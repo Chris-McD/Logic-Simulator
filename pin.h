@@ -14,7 +14,6 @@
 #include <string>
 #include <system_error>
 
-
 enum class Direction
 {
   NORTH,
@@ -23,15 +22,13 @@ enum class Direction
   WEST
 };
 
-
 enum class State
 {
   ON,       // 1
   OFF,      // 0 
-  Z,        // BLOCKER idk
+  Z,        // BLOCKER idk what this was supposed to do again...
   U         // UNKNOWN (initialize everything with this value!)
 };
-
 
 class Pin
 {
@@ -39,8 +36,8 @@ class Pin
 
   private:
     std::string name_;
-    State state;
+    State state_;
+    Direction dir_;
 };
-
 
 #endif
