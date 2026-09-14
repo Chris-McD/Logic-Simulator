@@ -12,15 +12,7 @@
 
 #include <iostream>
 #include <string>
-#include <system_error>
 
-enum class Direction
-{
-  NORTH,
-  EAST,
-  SOUTH, 
-  WEST
-};
 
 enum class State
 {
@@ -33,22 +25,19 @@ enum class State
 class Pin
 {
   public:
-    Pin(std::string name, State state, Direction dir)
-      : name_(std::move(name)), state_(state), dir_(dir) 
+    Pin(std::string name, State state)
+      : name_(std::move(name)), state_(state) 
     {}
 
     // get & set
     const std::string& getName() const { return name_; }
     State getState() const { return state_; }
-    Direction getDir() const { return dir_; }
     void  setName(std::string n) { name_ = n;}
     void  setState(State s) { state_ = s; }
-    void  setDir(Direction d) { dir_ = d; }
 
   private:
     std::string name_;
     State state_ = State::U;
-    Direction dir_;
 };
 
 #endif
