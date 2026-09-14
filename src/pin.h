@@ -24,8 +24,8 @@ enum class State
 class Pin
 {
 public:
-    Pin(std::string name, State state, Direction dir)
-        : name_(std::move(name)), state_(state), dir_(dir) 
+    Pin(std::string name, State state)
+        : name_(std::move(name)), state_(state) 
     {}
 
     const std::string& name() const { return name_; }
