@@ -8,3 +8,11 @@ enum class Direction
     SOUTH,
     WEST
 };
+
+enum class State
+{
+  ON,
+  OFF,
+  Z,
+  U
+};

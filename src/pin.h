@@ -11,15 +11,7 @@
 
 #include <iostream>
 #include <string>
-
-enum class State
-{
-    ON,       // 1
-    OFF,      // 0 
-    Z,        // Hi Impedance 
-    U         // UNKNOWN (initialize everything with this value!)
-};
-
+#include "utils.h"
 
 class Pin
 {

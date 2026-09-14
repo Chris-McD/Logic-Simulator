@@ -11,27 +11,6 @@
 
 #include "utils.h"
 
-// net stuff so this will actually compile
-enum class State
-{
-    ON,
-    OFF,
-    Z,
-    U
-};
-
-
-class Net
-{
-public: 
-    State state()        { return state_; }
-    State state(State s) { state_ = s; return state_; }
-    
-    void set_state(State s) { state_ = s; }
-private:
-    State state_ = State::U; 
-}; 
-
 // ---------------------------------------------------------
 // Error handling if too many inputs / outputs are given
 // to a gate
