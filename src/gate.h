@@ -4,10 +4,7 @@
 // Author: C. McDonald
 //
 // ----------------------------------------------------------------------------
-
-#ifndef GATE_H
-#define GATE_H
-
+#pragma once
 #include <iostream>
 #include <string> 
 #include <vector> 
@@ -28,8 +25,9 @@ class Net
 {
 public: 
     State state()        { return state_; }
-    State state(State s) { state_ = s; }
+    State state(State s) { state_ = s; return state_; }
     
+    void set_state(State s) { state_ = s; }
 private:
     State state_ = State::U; 
 }; 
@@ -48,7 +46,7 @@ class InvalidArgumentError {};
 class Gate
 {
 public:
-    Gate(std::string name, std::vector<Net *> in, stad::vector<Net *> out)
+    Gate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
         : name_(std::move(name)),
           p_inputs_(std::move(in)),
           p_outputs_(std::move(out))
@@ -77,8 +75,8 @@ protected:
     static State logical_and(State a, State b)
     {
         if (a == State::OFF || b == State::OFF) return State::OFF;
-        if (a == State::ON  && b == STATE::ON)  return State::ON;
-        return State:U;
+        if (a == State::ON  && b == State::ON)  return State::ON;
+        return State::U;
     }
 
     static State logical_or(State a, State b)
@@ -158,7 +156,7 @@ public:
             result = logical_or(result, p_inputs_[i]->state());
         p_outputs_[0]->set_state(result);
     }
-}
+};
 
 
 class XorGate : public Gate
@@ -178,6 +176,4 @@ public:
             result = logical_xor(result, p_inputs_[i]->state());
         p_outputs_[0]->set_state(result);
     }
-}    
-
-#endif
+};

@@ -1,5 +1,4 @@
-#ifndef UTILS_H
-#define UTILS_H
+#pragma once
 
 
 enum class Direction
@@ -9,6 +8,3 @@ enum class Direction
     SOUTH,
     WEST
 };
-
-
-#endif
