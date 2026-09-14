@@ -28,11 +28,11 @@ class Component
 
     // reads its input nets, writes its output nets
     // returns true if it changed a net's state.
-    virtual bool evaluate() = 0;
+    virtual void evaluate() = 0;
     // puts every attached net back to U before a fresh run of circuit. 
     virtual void reset() = 0;
 
-    const std::string& getName() const { return name_; }
+    const std::string& get_name() const { return name_; }
     virtual std::string type() const = 0; // "AND", "OR", "INPUT_PIN", etc.
 
   protected:

@@ -12,6 +12,8 @@
 #include <vector>
 #include <string>
 
+#include "utils.h"
+
 class Component;
 
 class Net
@@ -22,20 +24,20 @@ class Net
     Net(const Net&) = delete;
     Net& operator=(const Net&) = delete;
 
-    const std::string& getName() const { return name_; }
+    const std::string& get_name() const { return name_; }
 
     // the value settled at the end of the last pass
     // what the components read during evaluate().
-    State getState() const { return state_; }
+    State get_state() const { return state_; }
 
     // THEEEE 3 PHASES OF ONE SINGULAR SIM PASS !!!!
     
 
     // 1. clear the accumulator. Z means nobody has driven yet
-    void beginPass()
+    void begin_pass()
     {
       pending_ = State::Z;
-      conflict = false;
+      conflict_ = false;
     }
     // 2. a driver contributes a value. Several drivers may call this in one pass
     //    so, contributions are merged instead of over writing.
@@ -44,9 +46,9 @@ class Net
       if (pending_ != State::Z && s != State::Z &&
           pending_ != State::U && s != State::U && pending_ != s)
       {
-        conflict == true; // two drivers fighting, 1 against 0 etc
+        conflict_ = true;
       }
-      pending_ = merge(pending_ s);
+      pending_ = merge(pending_, s);
     }
   
 
@@ -55,11 +57,11 @@ class Net
     bool commit()
     {
       if (pending_ == state_) { return false; }
-      state_ == pending_;
+      state_ = pending_;
       return true;
     }
 
-    void resetState()
+    void reset_state()
     {
       state_ = State::U;
       pending_ = State::Z;
@@ -71,8 +73,8 @@ class Net
   
 
     // connectivity
-    void addDriver(Component* c) { drivers_.pushback(c); }
-    void addLoad(Component* c) { loads_.pushback(c); }
+    void add_driver(Component* c) { drivers_.push_back(c); }
+    void add_load(Component* c) { loads_.push_back(c); }
 
     const std::vector<Component*>& drivers() const { return drivers_; }
     const std::vector<Component*>& loads() const { return loads_; }
