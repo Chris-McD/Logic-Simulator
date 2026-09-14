@@ -5,11 +5,12 @@
 //
 // ----------------------------------------------------------------------------
 #pragma once
-#include <iostream>
 #include <string> 
 #include <vector> 
 
 #include "utils.h"
+#include "component.h"
+#include "net.h"
 
 // ---------------------------------------------------------
 // Error handling if too many inputs / outputs are given
