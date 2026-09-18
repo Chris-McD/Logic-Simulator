@@ -4,11 +4,17 @@ project(LogiSim LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Catch2 3 REQUIRED)
-#find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
-#qt_standard_project_setup()
+qt_standard_project_setup()
+
+qt_add_executable(main
+    src/app/main.cpp
+)
+target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
 add_executable(tests src/tests.cpp)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
@@ -18,7 +24,7 @@ target_compile_options(tests PRIVATE -fsanitize=address)
 target_link_options(tests PRIVATE -fsanitize=address)
 
 add_custom_target(build_all)
-add_dependencies(build_all tests)
+add_dependencies(build_all tests main)
 
 # run the program after build
 add_custom_command(
@@ -26,3 +32,7 @@ TARGET tests POST_BUILD
 COMMAND "$<TARGET_FILE:tests>"
 )
 
+add_custom_command(
+TARGET main POST_BUILD
+COMMAND "$<TARGET_FILE:main>"
+)
