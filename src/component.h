@@ -27,7 +27,6 @@ class Component
     Component& operator=(const Component&) = delete;
 
     // reads its input nets, writes its output nets
-    // returns true if it changed a net's state.
     virtual void evaluate() = 0;
     // puts every attached net back to U before a fresh run of circuit. 
     virtual void reset() = 0;
