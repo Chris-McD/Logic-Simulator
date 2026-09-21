@@ -4,7 +4,7 @@
 //
 //  File : circuit.h
 //
-//  Owns every net and component, and runs the simulation.
+//  Circuits own every net and component, and runs the simulation.
 //
 // ----------------------------
 
