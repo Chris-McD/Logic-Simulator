@@ -1,12 +1,9 @@
 // ------------------------------
 //
 //  Author : Brysen Landis
-//
 //  File : pin.h
 //
 // ------------------------------
-
-
 #pragma once
 
 #include <iostream>
@@ -25,7 +22,7 @@ class Pin
 {
 public:
     Pin(std::string name, State state)
-        : name_(std::move(name)), state_(state) 
+    : name_(std::move(name)), state_(state) 
     {}
 
     const std::string& name() const { return name_; }

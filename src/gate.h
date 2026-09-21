@@ -26,7 +26,7 @@ class Net
 public: 
     State state()        { return state_; }
     State state(State s) { state_ = s; return state_; }
-    
+
     void set_state(State s) { state_ = s; }
 private:
     State state_ = State::U; 
@@ -48,8 +48,8 @@ class Gate
 public:
     Gate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
         : name_(std::move(name)),
-          p_inputs_(std::move(in)),
-          p_outputs_(std::move(out))
+        p_inputs_(std::move(in)),
+        p_outputs_(std::move(out))
     {}
 
     virtual ~Gate() = default; 
@@ -59,7 +59,7 @@ public:
     const std::string &name() const           { return name_; }
     const std::vector<Net *> &inputs() const  { return p_inputs_; }
     const std::vector<Net *> &outputs() const { return p_outputs_; }
-    
+
 protected:
     // -----------------------------------------------------
     // Truth table for Z/U propagation.
@@ -71,7 +71,7 @@ protected:
         if (a == State::OFF) return State::ON;
         return State::U;
     }
-    
+
     static State logical_and(State a, State b)
     {
         if (a == State::OFF || b == State::OFF) return State::OFF;
@@ -95,7 +95,7 @@ protected:
         return State::U;
 
     }
-    
+
     std::string name_;
     std::vector<Net *> p_inputs_;
     std::vector<Net *> p_outputs_; 
@@ -106,7 +106,7 @@ class NotGate : public Gate
 {
 public:
     NotGate(std::vector<Net *> in, std::vector<Net *> out)
-        : Gate("NOT", std::move(in), std::move(out))
+    : Gate("NOT", std::move(in), std::move(out))
     {
         if (p_inputs_.size() != 1) throw InvalidArgumentError();
         if (p_outputs_.size() != 1) throw InvalidArgumentError();
@@ -123,7 +123,7 @@ class AndGate : public Gate
 {
 public:
     AndGate(std::vector<Net *> in, std::vector<Net *> out)
-        : Gate("AND", std::move(in), std::move(out))
+    : Gate("AND", std::move(in), std::move(out))
     {
         if (p_inputs_.size() < 1) throw InvalidArgumentError();
         if (p_outputs_.size() != 1) throw InvalidArgumentError();
@@ -143,7 +143,7 @@ class OrGate : public Gate
 {
 public:
     OrGate(std::vector<Net *> in, std::vector<Net *> out)
-        : Gate("Or", std::move(in), std::move(out))
+    : Gate("Or", std::move(in), std::move(out))
     {
         if (p_inputs_.size() < 1) throw InvalidArgumentError();
         if (p_outputs_.size() != 1) throw InvalidArgumentError();
@@ -163,7 +163,7 @@ class XorGate : public Gate
 {
 public:
     XorGate(std::vector<Net *> in, std::vector<Net *> out)
-        : Gate("Xor", std::move(in), std::move(out))
+    : Gate("Xor", std::move(in), std::move(out))
     {
         if (p_inputs_.size() < 1) throw InvalidArgumentError();
         if (p_outputs_.size() != 1) throw InvalidArgumentError();
