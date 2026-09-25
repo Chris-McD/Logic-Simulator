@@ -5,8 +5,8 @@
 
 MainWindow::MainWindow()
 {
-    QWidget *widget = new QWidget;
-    setCentralWidget(widget);
+    QWidget *centralWidget = new QWidget;
+    setCentralWidget(centralWidget);
 
     //QWidget *topFiller = new QWidget;
     //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -25,7 +25,7 @@ MainWindow::MainWindow()
     //layout->addWidget(topFiller);
     layout->addWidget(grid);
     //layout->addWidget(bottomFiller);
-    widget->setLayout(layout);
+    centralWidget->setLayout(layout);
 
     createActions();
     createMenus();

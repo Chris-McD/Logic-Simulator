@@ -6,7 +6,6 @@
 #include <qcheckbox.h>
 #include <QGraphicsView>
 #include <QGraphicsScene>
-#include <iostream>
 #include <qwidget.h>
 
 

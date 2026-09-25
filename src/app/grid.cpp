@@ -2,19 +2,24 @@
 #include "grid.h"
 
 Grid::Grid(QWidget* parent)
-    : QWidget(parent)
+    : QGraphicsView(parent)
 {
     setWindowTitle(tr("Grid Test"));
-    setFixedSize(800, 800);
+    scene.addText("Hello, world!");
+    QBrush brush(QColor::fromRgb(255,255,255));
+    QPen pen(brush, 10);
+    scene.addRect(0, 0, 200, 200, pen);
+    setScene(&scene);
+    rotate(0);
+    scroll(200, 200);
 }
 
 
-void Grid::paintEvent(QPaintEvent *event) 
+/*void Grid::paintEvent(QPaintEvent *event) 
 {
     QPainter painter(this);
+    painter.setBackground(QBrush(QColor::fromRgb(0,0,0)));
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.translate(width() / 2, height() / 2);
-    painter.fillRect(-25, -25, 50, 50, QColor::fromRgb(255, 255, 255));
+    painter.fillRect(0, 0, 500, 500, QColor::fromRgb(255, 255, 255));
     painter.setPen(Qt::NoPen);
-
-}
+}*/
