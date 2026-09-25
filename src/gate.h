@@ -1,179 +1,230 @@
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 //
 // File  : gate.h
 // Author: C. McDonald
 //
-// ----------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 #pragma once
-#include <iostream>
-#include <string> 
-#include <vector> 
 
-#include "utils.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
 
-// net stuff so this will actually compile
-enum class State
-{
-    ON,
-    OFF,
-    Z,
-    U
-};
+#include "component.h"
+#include "net.h"
+#include "utils.h"   
 
 
-class Net
-{
-public: 
-    State state()        { return state_; }
-    State state(State s) { state_ = s; return state_; }
-
-    void set_state(State s) { state_ = s; }
-private:
-    State state_ = State::U; 
-}; 
-
-// ---------------------------------------------------------
-// Error handling if too many inputs / outputs are given
-// to a gate
-// ---------------------------------------------------------
-class InvalidArgumentError {}; 
-
-// ---------------------------------------------------------
-// Base class for all gates
-//
-// Vectors hold net inputs and outputs
-// ---------------------------------------------------------
-class Gate
+class NotGate : public Component
 {
 public:
-    Gate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
-        : name_(std::move(name)),
-        p_inputs_(std::move(in)),
-        p_outputs_(std::move(out))
-    {}
-
-    virtual ~Gate() = default; 
-
-    virtual void evaluate() = 0; 
-
-    const std::string &name() const           { return name_; }
-    const std::vector<Net *> &inputs() const  { return p_inputs_; }
-    const std::vector<Net *> &outputs() const { return p_outputs_; }
-
-protected:
-    // -----------------------------------------------------
-    // Truth table for Z/U propagation.
-    // Makes sure all gates have same behavior
-    // -----------------------------------------------------
-    static State logical_not(State a)
+    NotGate(std::vector<Component *> in,
+            std::vector<Component *> out,
+            std::string label,
+            State state)
+        : Component(std::move(in), std::move(out),
+                    std::move(label), state)
     {
-        if (a == State::ON)  return State::OFF;
-        if (a == State::OFF) return State::ON;
-        return State::U;
+        for (Component *c : p_inputs_) as_net(c)->add_load(this); 
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
 
-    static State logical_and(State a, State b)
+    void reset() override
     {
-        if (a == State::OFF || b == State::OFF) return State::OFF;
-        if (a == State::ON  && b == State::ON)  return State::ON;
-        return State::U;
-    }
-
-    static State logical_or(State a, State b)
-    {
-        if (a == State::ON  || b == State::ON)  return State::ON;
-        if (a == State::OFF && b == State::OFF) return State::OFF;
-        return State::U;
-    }
-
-    static State logical_xor(State a, State b)
-    {
-        if (a == State::ON  && b == State::ON)  return State::OFF;
-        if (a == State::OFF && b == State::OFF) return State::OFF;
-        if (a == State::ON  && b == State::OFF) return State::ON;
-        if (a == State::OFF && b == State::ON)  return State::ON;
-        return State::U;
-
-    }
-
-    std::string name_;
-    std::vector<Net *> p_inputs_;
-    std::vector<Net *> p_outputs_; 
-};
-
-
-class NotGate : public Gate
-{
-public:
-    NotGate(std::vector<Net *> in, std::vector<Net *> out)
-    : Gate("NOT", std::move(in), std::move(out))
-    {
-        if (p_inputs_.size() != 1) throw InvalidArgumentError();
-        if (p_outputs_.size() != 1) throw InvalidArgumentError();
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
     {
-        p_outputs_[0]->set_state(logical_not(p_inputs_[0]->state()));
+        state_ = logical_not(p_inputs_[0]->get_state());
+        as_net(p_outputs_[0])->drive(state_);
     }
 };
 
 
-class AndGate : public Gate
+class AndGate : public Component
 {
 public:
-    AndGate(std::vector<Net *> in, std::vector<Net *> out)
-    : Gate("AND", std::move(in), std::move(out))
+    AndGate(std::vector<Component *> in,
+            std::vector<Component *> out,
+            std::string label,
+            State state)
+        : Component(std::move(in), std::move(out),
+                    std::move(label), state)
     {
-        if (p_inputs_.size() < 1) throw InvalidArgumentError();
-        if (p_outputs_.size() != 1) throw InvalidArgumentError();
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
+    }
+
+    void reset() override
+    {
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
     {
-        State result = p_inputs_[0]->state();
+        State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_and(result, p_inputs_[i]->state());
-        p_outputs_[0]->set_state(result);
+            result = logical_and(result, p_inputs_[i]->get_state());
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
 
 
-class OrGate : public Gate
+class OrGate : public Component
 {
 public:
-    OrGate(std::vector<Net *> in, std::vector<Net *> out)
-    : Gate("Or", std::move(in), std::move(out))
+    OrGate(std::vector<Component *> in,
+           std::vector<Component *> out,
+           std::string label,
+           State state)
+        : Component(std::move(in), std::move(out),
+                    std::move(label), state)
     {
-        if (p_inputs_.size() < 1) throw InvalidArgumentError();
-        if (p_outputs_.size() != 1) throw InvalidArgumentError();
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
+    }
+
+    void reset() override
+    {
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
     {
-        State result = p_inputs_[0]->state();
+        State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_or(result, p_inputs_[i]->state());
-        p_outputs_[0]->set_state(result);
+            result = logical_or(result, p_inputs_[i]->get_state());
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
 
 
-class XorGate : public Gate
+class XorGate : public Component
 {
 public:
-    XorGate(std::vector<Net *> in, std::vector<Net *> out)
-    : Gate("Xor", std::move(in), std::move(out))
+    XorGate(std::vector<Component *> in,
+            std::vector<Component *> out,
+            std::string label,
+            State state)
+        : Component(std::move(in), std::move(out),
+                    std::move(label), state)
     {
-        if (p_inputs_.size() < 1) throw InvalidArgumentError();
-        if (p_outputs_.size() != 1) throw InvalidArgumentError();
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
+    }
+
+    void reset() override
+    {
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
     {
-        State result = p_inputs_[0]->state();
+        State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_xor(result, p_inputs_[i]->state());
-        p_outputs_[0]->set_state(result);
+            result = logical_xor(result, p_inputs_[i]->get_state());
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
+
+
+// class TriStateBuffer : public Gate
+// {
+// public:
+//     TriStateBuffer(std::string name, std::vector<Net *> in,
+//                    std::vector<Net *> out)
+//         : Gate(std::move(name), std::move(in), std::move(out))
+//     {
+//         if (p_inputs_.size() != 2) throw InvalidArgumentError();
+//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
+//     }
+
+//     void evaluate() override
+//     {
+//         State enable = p_inputs_[1]->get_state();
+
+//         if (enable == State::OFF)     p_outputs_[0]->drive(State::Z);
+//         else if (enable == State::ON) p_outputs_[0]->drive(p_inputs_[0]->get_state());
+//         else                          p_outputs_[0]->drive(State::U);
+//     }
+
+//     std::string type() const override { return "TRISTATE"; }
+// };
+
+// class NandGate : public Gate
+// {
+// public:
+//     NandGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
+//         : Gate(std::move(name), std::move(in), std::move(out))
+//     {
+//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
+//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
+//     }
+
+//     void evaluate() override
+//     {
+//         State result = p_inputs_[0]->get_state();
+//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+//             result = logical_and(result, p_inputs_[i]->get_state());
+//         p_outputs_[0]->drive(logical_not(result));
+//     }
+
+//     std::string type() const override { return "NAND"; }
+// };
+
+
+// class NorGate : public Gate
+// {
+// public:
+//     NorGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
+//         : Gate(std::move(name), std::move(in), std::move(out))
+//     {
+//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
+//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
+//     }
+
+//     void evaluate() override
+//     {
+//         State result = p_inputs_[0]->get_state();
+//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+//             result = logical_or(result, p_inputs_[i]->get_state());
+//         p_outputs_[0]->drive(logical_not(result));
+//     }
+
+//     std::string type() const override { return "NOR"; }
+// };
+
+
+// class XnorGate : public Gate
+// {
+// public:
+//     XnorGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
+//         : Gate(std::move(name), std::move(in), std::move(out))
+//     {
+//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
+//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
+//     }
+
+//     void evaluate() override
+//     {
+//         State result = p_inputs_[0]->get_state();
+//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+//             result = logical_xor(result, p_inputs_[i]->get_state());
+//         p_outputs_[0]->drive(logical_not(result));
+//     }
+
+//     std::string type() const override { return "XNOR"; }
+// };
