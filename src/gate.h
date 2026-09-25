@@ -6,18 +6,14 @@
 // ---------------------------------------------------------------------------
 #pragma once
 
-#include <string> 
-#include <vector> 
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "component.h"
 #include "net.h"
-#include "utils.h"
-
-// ---------------------------------------------------------
-// Error handling if too many inputs / outputs are given
-// to a gate
-// ---------------------------------------------------------
-class InvalidArgumentError {}; 
+#include "utils.h"   
 
 
 class NotGate : public Component
@@ -28,29 +24,23 @@ public:
             std::string label,
             State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), std::move(state))
+                    std::move(label), state)
     {
-        for (Net *n : p_inputs_)
-        {
-            n->add_load(this);
-        }
-        for (Net *n : p_outputs_)
-        {
-            n->add_driver(this);
-        }
+        for (Component *c : p_inputs_) as_net(c)->add_load(this); 
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
 
     void reset() override
     {
-        for (Net *n : p_inputs_) n->reset_state();
-        for (Net *n : p_outputs_) n->reset_state();
-        state_ = State::OFF;
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
-    
     void evaluate() override
     {
-        p_outputs_[0]->drive(logical_not(p_inputs_[0]->get_state()));
+        state_ = logical_not(p_inputs_[0]->get_state());
+        as_net(p_outputs_[0])->drive(state_);
     }
 };
 
@@ -63,23 +53,17 @@ public:
             std::string label,
             State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), std::move(state))
+                    std::move(label), state)
     {
-        for (Net *n : p_inputs_)
-        {
-            n->add_load(this);
-        }
-        for (Net *n : p_outputs_)
-        {
-            n->add_driver(this);
-        }
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
-    
+
     void reset() override
     {
-        for (Net *n : p_inputs_) n->reset_state();
-        for (Net *n : p_outputs_) n->reset_state();
-        state_ = State::OFF;
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
@@ -87,7 +71,8 @@ public:
         State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
             result = logical_and(result, p_inputs_[i]->get_state());
-        p_outputs_[0]->drive(result);
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
 
@@ -96,27 +81,21 @@ class OrGate : public Component
 {
 public:
     OrGate(std::vector<Component *> in,
-            std::vector<Component *> out,
-            std::string label,
-            State state)
+           std::vector<Component *> out,
+           std::string label,
+           State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), std::move(state))
+                    std::move(label), state)
     {
-        for (Net *n : p_inputs_)
-        {
-            n->add_load(this);
-        }
-        for (Net *n : p_outputs_)
-        {
-            n->add_driver(this);
-        }
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
-    
+
     void reset() override
     {
-        for (Net *n : p_inputs_) n->reset_state();
-        for (Net *n : p_outputs_) n->reset_state();
-        state_ = State::OFF;
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
@@ -124,7 +103,8 @@ public:
         State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
             result = logical_or(result, p_inputs_[i]->get_state());
-        p_outputs_[0]->drive(result);
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
 
@@ -137,23 +117,17 @@ public:
             std::string label,
             State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), std::move(state))
+                    std::move(label), state)
     {
-        for (Net *n : p_inputs_)
-        {
-            n->add_load(this);
-        }
-        for (Net *n : p_outputs_)
-        {
-            n->add_driver(this);
-        }
+        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
-    
+
     void reset() override
     {
-        for (Net *n : p_inputs_) n->reset_state();
-        for (Net *n : p_outputs_) n->reset_state();
-        state_ = State::OFF;
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        state_ = State::U;
     }
 
     void evaluate() override
@@ -161,7 +135,8 @@ public:
         State result = p_inputs_[0]->get_state();
         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
             result = logical_xor(result, p_inputs_[i]->get_state());
-        p_outputs_[0]->drive(result);
+        state_ = result;
+        as_net(p_outputs_[0])->drive(result);
     }
 };
 
@@ -169,7 +144,7 @@ public:
 // class TriStateBuffer : public Gate
 // {
 // public:
-//     TriStateBuffer(std::string name, std::vector<Net *> in, 
+//     TriStateBuffer(std::string name, std::vector<Net *> in,
 //                    std::vector<Net *> out)
 //         : Gate(std::move(name), std::move(in), std::move(out))
 //     {
@@ -234,7 +209,7 @@ public:
 
 
 // class XnorGate : public Gate
-//
+// {
 // public:
 //     XnorGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
 //         : Gate(std::move(name), std::move(in), std::move(out))

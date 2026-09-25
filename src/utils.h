@@ -17,6 +17,12 @@ enum class State
 
 
 // ---------------------------------------------------------
+// thrown when a component is built with a bad argument
+// ---------------------------------------------------------
+class InvalidArgumentError {};
+
+
+// ---------------------------------------------------------
 //  For printing sake
 // ---------------------------------------------------------
 inline char to_char(State s)

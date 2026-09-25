@@ -6,14 +6,15 @@
 // ---------------------------------------------------------------------------
 #pragma once
 
-#include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "component.h"
 #include "utils.h"
 
 
-class Net : Component
+class Net : public Component
 {
 public:
     Net(std::vector<Component *> in,
@@ -21,12 +22,20 @@ public:
         std::string label,
         State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), std::move(state))
+                    std::move(label), state)
+    {}
+
+    // unconnected net
+    explicit Net(std::string label, State state = State::U)
+        : Net({}, {}, std::move(label), state)
     {}
 
     Net(const Net&) = delete;
     Net& operator=(const Net&) = delete;
 
+    //
+    void evaluate() override {}
+    void reset() override { reset_state(); }
 
     // THEEEE 3 PHASES OF ONE SINGULAR SIM PASS !!!!
     // 1. clear the accumulator. Z means nobody has driven yet
@@ -46,9 +55,9 @@ public:
         }
         pending_ = merge(pending_, s);
     }
-  
 
-    // 3. latch the accumulated value. Returns ture if the net changed,
+
+    // 3. latch the accumulated value. Returns true if the net changed,
     //    which is how the circuit knows whether it has settled or not.
     bool commit()
     {
@@ -63,14 +72,14 @@ public:
         pending_ = State::Z;
         conflict_ = false;
     }
-    
+
     // two or more drivers disagreed on the last pass
     bool conflict() const { return conflict_; }
-  
+
 
     // connectivity
-    void add_driver(Component* c) { drivers_.push_back(c); }
-    void add_load(Component* c) { loads_.push_back(c); }
+    void add_driver(Component* c) { p_inputs_.push_back(c); }
+    void add_load(Component* c) { p_outputs_.push_back(c); }
 
 
 protected:
@@ -92,10 +101,8 @@ protected:
         return State::U;
     }
 
-    State state_ = State::U;
     State pending_ = State::Z;
     bool conflict_ = false;
-
-    std::vector<Component*> drivers_;
-    std::vector<Component*> loads_;
 };
+
+inline Net *as_net(Component *c) { return static_cast<Net *>(c); }
