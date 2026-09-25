@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QWidget>
+#include <qpainter.h>
 
 
 class Grid : public QWidget
