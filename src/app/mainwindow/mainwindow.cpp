@@ -11,7 +11,9 @@ MainWindow::MainWindow()
     //QWidget *topFiller = new QWidget;
     //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    grid = new Grid();
+
+    circuitscene = new CircuitScene();
+    circuitview = new CircuitView(circuitscene);
     infoLabel = new QLabel(tr("<i>Choose a menu option, or right-click to "
                               "invoke a context menu</i>"));
     infoLabel->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
@@ -23,7 +25,7 @@ MainWindow::MainWindow()
     QVBoxLayout *layout = new QVBoxLayout;
     layout->setContentsMargins(5, 5, 5, 5);
     //layout->addWidget(topFiller);
-    layout->addWidget(grid);
+    layout->addWidget(circuitview);
     //layout->addWidget(bottomFiller);
     centralWidget->setLayout(layout);
 

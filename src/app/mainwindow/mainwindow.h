@@ -1,7 +1,8 @@
 // File: mainwindow.h
 #pragma once
 
-#include "grid.h"
+#include "../circuitview/circuitview.h"
+#include "../circuitscene/circuitscene.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
@@ -47,7 +48,9 @@ private:
     void createActions();
     void createMenus();
 
-    Grid *grid;
+    CircuitView *circuitview;
+    CircuitScene *circuitscene;
+
     QMenu *fileMenu;
     QMenu *editMenu;
     QMenu *formatMenu;

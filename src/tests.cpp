@@ -1,7 +1,7 @@
 // File: tests.cpp
 #include <iostream>
-
 #include "circuit.h"
+
 
 int main()
 {
