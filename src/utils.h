@@ -1,20 +1,11 @@
-// ----------------------------
+// ---------------------------------------------------------------------------
 //
-//  Author : Brysen Landis
+// File  : utils.h
+// Author: C. McDonald
 //
-//  File : utils.h
-//
-// ----------------------------
+// ---------------------------------------------------------------------------
 
 #pragma once
-
-enum class Direction
-{
-    NORTH,
-    EAST,
-    SOUTH,
-    WEST
-};
 
 enum class State
 {
@@ -23,6 +14,12 @@ enum class State
     Z,        // hi impedance, nothing driving
     U         // unknown, initialize everything to this
 };
+
+
+// ---------------------------------------------------------
+// thrown when a component is built with a bad argument
+// ---------------------------------------------------------
+class InvalidArgumentError {};
 
 
 // ---------------------------------------------------------

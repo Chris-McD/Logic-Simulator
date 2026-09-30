@@ -1,80 +1,51 @@
-// ------------------------------
+// ---------------------------------------------------------------------------
 //
-//  Author : Brysen Landis
+// File   : pin.h
+// Authors: B. Landis, C. McDonald
 //
-//  File : pin.h
+// Description:
+//     External connection point of a circuit.
+//       - A pin with output nets is an INPUT pin: it drives its value
+//         (set with set()) onto those nets every pass.
+//       - A pin with input nets is an OUTPUT pin: it samples the net's
+//         value, readable with get_state().
 //
-// ------------------------------
-
-
+// ---------------------------------------------------------------------------
 #pragma once
 
 #include <string>
+#include <utility>
+#include <vector>
 
-#include "utils.h"
 #include "component.h"
 #include "net.h"
-
 
 class Pin : public Component
 {
 public:
-    Pin(std::string name, Net* net, Direction facing = Direction::WEST)
-        : Component(std::move(name)), p_net_(net), facing_(facing)
-    {}
-
-    Net*      get_net() const    { return p_net_; }
-    Direction get_facing() const { return facing_; }
-    void      set_facing(Direction d) { facing_ = d; }
-
-    void reset() override
+    Pin(std::vector<Component *> in,
+        std::vector<Component *> out,
+        std::string label,
+        State state)
+        : Component(std::move(in), std::move(out),
+                    std::move(label), state)
     {
-        if (p_net_) p_net_->reset_state();
+        for (Component *c : p_inputs_)  as_net(c)->add_load(this);
+        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
 
-protected:
-    Net*      p_net_;
-    Direction facing_;
-};
-
-
-class InputPin : public Pin
-{
-public:
-    InputPin(std::string name, Net* net, State initial = State::U,
-             Direction facing = Direction::WEST)
-        : Pin(std::move(name), net, facing), state_(initial)
-    {
-        if (p_net_) p_net_->add_driver(this);
-    }
-
-    State get_state() const  { return state_; }
-    void  set_state(State s) { state_ = s; }
+    void set(State s) { state_ = s; }
 
     void evaluate() override
     {
-        if (p_net_) p_net_->drive(state_);
+        if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
+        for (Component *c : p_outputs_) as_net(c)->drive(state_);
     }
 
-    std::string type() const override { return "INPUT_PIN"; }
-
-private:
-    State state_ = State::U;
-};
-
-
-class OutputPin : public Pin
-{
-public:
-    OutputPin(std::string name, Net* net, Direction facing = Direction::EAST)
-        : Pin(std::move(name), net, facing)
+    void reset() override
     {
-        if (p_net_) p_net_->add_load(this);
+        for (Component *c : p_inputs_) as_net(c)->reset_state();
+        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        if (!p_inputs_.empty()) state_ = State::U;
     }
-
-    State get_state() const { return p_net_ ? p_net_->get_state() : State::U; }
-
-    void evaluate() override {}
-
-    std::string type() const override { return "OUTPUT_PIN"; }
 };
