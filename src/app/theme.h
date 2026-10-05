@@ -1,6 +1,7 @@
 // File: theme.h
 #pragma once
 #include <QColor>
+#include "../utils.h"
 
 // Central place for every colour and size used by the renderer.
 namespace Theme {
@@ -9,8 +10,10 @@ namespace Theme {
     inline const QColor GridMajor  {0x4d, 0x51, 0x5c};
     inline const QColor Body       {0x2b, 0x2e, 0x37};
     inline const QColor Outline    {0xd8, 0xdc, 0xe4};
-    inline const QColor High       {0x4a, 0xde, 0x80};   // logic 1
-    inline const QColor Low        {0x6b, 0x72, 0x80};   // logic 0
+    inline const QColor On         {0x4a, 0xde, 0x80};   // logic 1
+    inline const QColor Off        {0x6b, 0x72, 0x80};   // logic 0
+    inline const QColor Z          {0x00, 0xa2, 0x00};   // logic Z
+    inline const QColor U          {0x60, 0x00, 0x00};   // logic U
     inline const QColor Accent     {0x60, 0xa5, 0xfa};   // selection / hover
     inline const QColor Text       {0xe5, 0xe7, 0xeb};
 
@@ -18,6 +21,20 @@ namespace Theme {
     constexpr double WireWidth = 2.5;
     constexpr double BodyPen   = 2.0;
 
-    inline QColor signal(bool v) { return v ? High : Low; }
+    inline QColor signal(State v) 
+    { 
+        switch(v)
+        {
+        case State::ON:
+            return Theme::On;
+        case State::OFF:
+            return Theme::Off;
+        case State::Z:
+            return Theme::Z;
+        case State::U:
+            return Theme::U;
+        }
+    return QColor::fromRgb(255,255,255);
+    }
 }
 

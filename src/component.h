@@ -39,13 +39,11 @@ public:
     // puts every attached net back to U before a fresh run of circuit.
     virtual void reset() = 0;
 
-    const std::vector<Component *> &inputs() const  { return p_inputs_; }
-    const std::vector<Component *> &outputs() const { return p_outputs_; }
+    const std::vector<Component *>& inputs() const  { return p_inputs_; }
+    const std::vector<Component *>& outputs() const { return p_outputs_; }
     const std::string &label() const { return label_; }
     State state() const              { return state_; }
     State get_state() const          { return state_; }
-
-
 protected:
     // -----------------------------------------------------
     // Truth table for Z/U propagation.

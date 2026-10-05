@@ -13,6 +13,7 @@ qt_standard_project_setup()
 
 qt_add_executable(main
     src/app/main.cpp
+    src/app/qtwrappers.cpp
     src/app/mainwindow/mainwindow.cpp
     src/app/circuitview/circuitview.cpp
     src/app/circuitscene/circuitscene.cpp

@@ -78,10 +78,10 @@ public:
 
 
     // connectivity
+    // add input
     void add_driver(Component* c) { p_inputs_.push_back(c); }
+    // add output
     void add_load(Component* c) { p_outputs_.push_back(c); }
-
-
 protected:
     //---------------------------------------
     //  Resolution table for more than one

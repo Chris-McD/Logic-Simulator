@@ -2,6 +2,7 @@
 #pragma once
 #include <QGraphicsScene>
 #include "../qtwrappers.h"
+#include "../../circuit.h"
 #include "../theme.h"
 
 #include <QGraphicsPathItem>
@@ -12,11 +13,11 @@ class QGraphicsPathItem;
 
 // Owns the circuit: draws the grid, handles drag-to-wire, deletion,
 // and propagates signals through the gates.
-class CircuitScene : public QGraphicsScene
+class CircuitScene : public QGraphicsScene, public Circuit
 {
     Q_OBJECT
 public:
-    explicit CircuitScene(QObject *parent = nullptr);
+    explicit CircuitScene(std::string label, QObject *parent = nullptr);
 
     void addComponent(QtComponent *c, const QPointF &pos);
     bool connectPins(QtPin *a, QtPin *b);
@@ -37,9 +38,9 @@ private:
     void updatePreview(const QPointF &scenePos);
     void setTarget(QtPin *p);
 
-    QtPin *m_dragPin = nullptr;              // pin where the wire drag started
-    QtPin *m_target = nullptr;               // valid pin under cursor while dragging
-    QGraphicsPathItem *m_preview = nullptr;
+    QtPin *dragPin = nullptr;              // pin where the wire drag started
+    QtPin *target = nullptr;               // valid pin under cursor while dragging
+    QGraphicsPathItem *preview = nullptr;
 };
 
 

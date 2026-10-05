@@ -45,6 +45,10 @@ private slots:
     void about();
     void aboutQt();
 private:
+    QIcon iconFor(QtComponent *c) const;
+    void place(QtComponent *c);
+    void buildDemo();
+    void buildToolbar();
     void createActions();
     void createMenus();
 
@@ -77,4 +81,8 @@ private:
     QAction *aboutAct;
     QAction *aboutQtAct;
     QLabel *infoLabel;
+
+    int inputCount = 0;
+    int outputCount = 0;
+    int placeCount = 0;
 };
