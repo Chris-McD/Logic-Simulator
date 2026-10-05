@@ -19,10 +19,10 @@
 class Component
 {
 public:
-    explicit Component(std::vector<Component *> in,
-                       std::vector<Component *> out,
-                       std::string label,
-                       State state
+    explicit Component(std::vector<Component*> in = {},
+                       std::vector<Component*> out = {},
+                       std::string label = "",
+                       State state = State::U
                        )
         : p_inputs_(std::move(in)), p_outputs_(std::move(out)),
           label_(std::move(label)), state_(state)
@@ -41,6 +41,7 @@ public:
 
     const std::vector<Component *>& inputs() const  { return p_inputs_; }
     const std::vector<Component *>& outputs() const { return p_outputs_; }
+
     const std::string &label() const { return label_; }
     State state() const              { return state_; }
     State get_state() const          { return state_; }

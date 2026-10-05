@@ -70,7 +70,7 @@ class Circuit : public Component
     }
 
     template <typename T>
-    T *add(std::vector<Component *> in,
+    T* add(std::vector<Component *> in,
            std::vector<Component *> out,
            std::string label,
            State state = State::U)
