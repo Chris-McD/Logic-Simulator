@@ -1,14 +1,20 @@
-// ---------------------------------------------------------------------------
-//
-// File  : gate.h
-// Author: C. McDonald
-//
-// ---------------------------------------------------------------------------
+/* ---------------------------------------------------------------------------
+ *
+ * @file gate.h
+ * @author C. McDonald
+ * @date 2026-10-07
+ *
+ * @details
+ * Defines the BasicComponent class of the simulator
+ * Basic components include all of the basic gates (not, and, or, etc)
+ * as well as buffers and parities. The BasicComponent class has an
+ * id member of the BasicComponent type.
+ * 
+--------------------------------------------------------------------------- */
 #pragma once
 
 #include <cstddef>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "component.h"
@@ -16,49 +22,21 @@
 #include "utils.h"   
 
 
-class NotGate : public Component
+class BasicComponent : public Component
 {
 public:
-    NotGate(std::vector<Component *> in,
-            std::vector<Component *> out,
-            std::string label,
-            State state)
+    BasicComponent(std::vector<Component *> in,
+                   std::vector<Component *> out,
+                   std::string label,
+                   State state,
+                   BasicComponents id)
         : Component(std::move(in), std::move(out),
-                    std::move(label), state)
-    {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this); 
-        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
-    }
-
-    void reset() override
-    {
-        for (Component *c : p_inputs_) as_net(c)->reset_state();
-        for (Component *c : p_outputs_) as_net(c)->reset_state();
-        state_ = State::U;
-    }
-
-    void evaluate() override
-    {
-        state_ = logical_not(p_inputs_[0]->get_state());
-        as_net(p_outputs_[0])->drive(state_);
-    }
-};
-
-
-class AndGate : public Component
-{
-public:
-    AndGate(std::vector<Component *> in,
-            std::vector<Component *> out,
-            std::string label,
-            State state)
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state)
+                    std::move(label), state), id_(id)
     {
         for (Component *c : p_inputs_) as_net(c)->add_load(this);
         for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
-
+    
     void reset() override
     {
         for (Component *c : p_inputs_) as_net(c)->reset_state();
@@ -69,162 +47,74 @@ public:
     void evaluate() override
     {
         State result = p_inputs_[0]->get_state();
-        for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_and(result, p_inputs_[i]->get_state());
-        state_ = result;
-        as_net(p_outputs_[0])->drive(result);
+        State enable = p_inputs_[1]->get_state();
+        switch (id_)
+        {
+            case BasicComponents::NOT:
+                state_ = logical_not(p_inputs_[0]->get_state());
+                as_net(p_outputs_[0])->drive(state_);
+                break;
+
+            case BasicComponents::AND:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_and(result, p_inputs_[i]->get_state());
+                state_ = result;
+                as_net(p_outputs_[0])->drive(result);
+                break;
+
+            case BasicComponents::NAND:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_and(result, p_inputs_[i]->get_state());
+                state_ = logical_not(result);
+                as_net(p_outputs_[0])->drive(logical_not(result));
+                break;
+                
+            case BasicComponents::OR:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_and(result, p_inputs_[i]->get_state());
+                state_ = result;
+                as_net(p_outputs_[0])->drive(result);
+                break;
+
+            case BasicComponents::NOR:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_or(result, p_inputs_[i]->get_state());
+                state_ = logical_not(result);
+                as_net(p_outputs_[0])->drive(logical_not(result));
+                break;
+                
+            case BasicComponents::XOR:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_xor(result, p_inputs_[i]->get_state());
+                state_ = result;
+                as_net(p_outputs_[0])->drive(result);
+                break;
+
+            case BasicComponents::XNOR:
+                for (std::size_t i = 1; i < p_inputs_.size(); ++i)
+                    result = logical_xor(result, p_inputs_[i]->get_state());
+                state_ = logical_not(result);
+                as_net(p_outputs_[0])->drive(logical_not(result));
+                break;
+
+            case BasicComponents::BUFFER:
+                state_ = result;
+                as_net(p_outputs_[0])->drive(result);
+                break;
+                
+            case BasicComponents::CONTROLLED_BUFFER:
+                if (enable == State::OFF)
+                    as_net(p_outputs_[0])->drive(State::Z);
+                else if (enable == State::ON)
+                    as_net(p_outputs_[0])->drive(result);
+                else
+                    as_net(p_outputs_[0])->drive(State::U);
+                break;
+                
+            default: break;
+        }
     }
+              
+private:
+    BasicComponents id_; 
 };
-
-
-class OrGate : public Component
-{
-public:
-    OrGate(std::vector<Component *> in,
-           std::vector<Component *> out,
-           std::string label,
-           State state)
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state)
-    {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this);
-        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
-    }
-
-    void reset() override
-    {
-        for (Component *c : p_inputs_) as_net(c)->reset_state();
-        for (Component *c : p_outputs_) as_net(c)->reset_state();
-        state_ = State::U;
-    }
-
-    void evaluate() override
-    {
-        State result = p_inputs_[0]->get_state();
-        for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_or(result, p_inputs_[i]->get_state());
-        state_ = result;
-        as_net(p_outputs_[0])->drive(result);
-    }
-};
-
-
-class XorGate : public Component
-{
-public:
-    XorGate(std::vector<Component *> in,
-            std::vector<Component *> out,
-            std::string label,
-            State state)
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state)
-    {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this);
-        for (Component *c : p_outputs_) as_net(c)->add_driver(this);
-    }
-
-    void reset() override
-    {
-        for (Component *c : p_inputs_) as_net(c)->reset_state();
-        for (Component *c : p_outputs_) as_net(c)->reset_state();
-        state_ = State::U;
-    }
-
-    void evaluate() override
-    {
-        State result = p_inputs_[0]->get_state();
-        for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-            result = logical_xor(result, p_inputs_[i]->get_state());
-        state_ = result;
-        as_net(p_outputs_[0])->drive(result);
-    }
-};
-
-
-// class TriStateBuffer : public Gate
-// {
-// public:
-//     TriStateBuffer(std::string name, std::vector<Net *> in,
-//                    std::vector<Net *> out)
-//         : Gate(std::move(name), std::move(in), std::move(out))
-//     {
-//         if (p_inputs_.size() != 2) throw InvalidArgumentError();
-//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
-//     }
-
-//     void evaluate() override
-//     {
-//         State enable = p_inputs_[1]->get_state();
-
-//         if (enable == State::OFF)     p_outputs_[0]->drive(State::Z);
-//         else if (enable == State::ON) p_outputs_[0]->drive(p_inputs_[0]->get_state());
-//         else                          p_outputs_[0]->drive(State::U);
-//     }
-
-//     std::string type() const override { return "TRISTATE"; }
-// };
-
-// class NandGate : public Gate
-// {
-// public:
-//     NandGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
-//         : Gate(std::move(name), std::move(in), std::move(out))
-//     {
-//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
-//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
-//     }
-
-//     void evaluate() override
-//     {
-//         State result = p_inputs_[0]->get_state();
-//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-//             result = logical_and(result, p_inputs_[i]->get_state());
-//         p_outputs_[0]->drive(logical_not(result));
-//     }
-
-//     std::string type() const override { return "NAND"; }
-// };
-
-
-// class NorGate : public Gate
-// {
-// public:
-//     NorGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
-//         : Gate(std::move(name), std::move(in), std::move(out))
-//     {
-//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
-//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
-//     }
-
-//     void evaluate() override
-//     {
-//         State result = p_inputs_[0]->get_state();
-//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-//             result = logical_or(result, p_inputs_[i]->get_state());
-//         p_outputs_[0]->drive(logical_not(result));
-//     }
-
-//     std::string type() const override { return "NOR"; }
-// };
-
-
-// class XnorGate : public Gate
-// {
-// public:
-//     XnorGate(std::string name, std::vector<Net *> in, std::vector<Net *> out)
-//         : Gate(std::move(name), std::move(in), std::move(out))
-//     {
-//         if (p_inputs_.size() < 1) throw InvalidArgumentError();
-//         if (p_outputs_.size() != 1) throw InvalidArgumentError();
-//     }
-
-//     void evaluate() override
-//     {
-//         State result = p_inputs_[0]->get_state();
-//         for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-//             result = logical_xor(result, p_inputs_[i]->get_state());
-//         p_outputs_[0]->drive(logical_not(result));
-//     }
-
-//     std::string type() const override { return "XNOR"; }
-// };

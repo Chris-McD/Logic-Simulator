@@ -79,6 +79,16 @@ class Circuit : public Component
                            std::move(label), state));
     }
 
+    BasicComponent *add(std::vector<Component *> in,
+                        std::vector<Component *> out,
+                        std::string label,
+                        BasicComponents id,
+                        State state = State::U)
+    {
+        return adopt(new BasicComponent(std::move(in), std::move(out),
+                                        std::move(label), state, id));
+    }
+    
     Pin *add_input(const std::string &label, State state = State::U)
     {
         Net *n = add_net(label);
