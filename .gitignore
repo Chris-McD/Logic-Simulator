@@ -4,3 +4,9 @@ build/
 *.out
 *.env
 *~
+CMakeCache.txt
+compile_commands.json
+Makefile
+.qt/
+cmake_install.cmake
+CMakeFiles/

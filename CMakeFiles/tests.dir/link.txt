@@ -1,0 +1,1 @@
+/usr/sbin/c++ -fsanitize=address -Wl,--dependency-file=CMakeFiles/tests.dir/link.d CMakeFiles/tests.dir/tests_autogen/mocs_compilation.cpp.o CMakeFiles/tests.dir/src/tests.cpp.o -o tests  /usr/lib/libCatch2Main.a /usr/lib/libCatch2.a

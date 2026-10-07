@@ -100,7 +100,7 @@ public:
             case BasicComponents::BUFFER:
                 state_ = result;
                 as_net(p_outputs_[0])->drive(result);
-                break;
+                break; 
                 
             case BasicComponents::CONTROLLED_BUFFER:
                 if (enable == State::OFF)
