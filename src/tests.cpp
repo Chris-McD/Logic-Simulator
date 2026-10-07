@@ -1,8 +1,8 @@
 // File: tests.cpp
 #include <iostream>
-
 #include "circuit.h"
 #include "utils.h"
+
 
 int main()
 {

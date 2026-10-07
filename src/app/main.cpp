@@ -1,17 +1,20 @@
 // File: main.cpp
+#include "mainwindow/mainwindow.h"
 #include <QtGui>
 #include <QApplication>
 #include <qcheckbox.h>
 #include <QGraphicsView>
 #include <QGraphicsScene>
-#include <iostream>
 #include <qwidget.h>
 
 
 int main(int argc, char** argv)
 {
     QApplication app(argc, argv);
-    QWidget w;
+
+    MainWindow w;
+    w.setFixedSize(1200, 800);
+    w.show();
 
     return app.exec();
 }
