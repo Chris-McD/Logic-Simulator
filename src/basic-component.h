@@ -1,6 +1,6 @@
-/* ---------------------------------------------------------------------------
+/*****************************************************************************
  *
- * @file gate.h
+ * @file basic-component.h
  * @author C. McDonald
  * @date 2026-10-07
  *
@@ -8,9 +8,9 @@
  * Defines the BasicComponent class of the simulator
  * Basic components include all of the basic gates (not, and, or, etc)
  * as well as buffers and parities. The BasicComponent class has an
- * id member of the BasicComponent type.
+ * id member of the BasicComponents type.
  * 
---------------------------------------------------------------------------- */
+ *****************************************************************************/
 #pragma once
 
 #include <cstddef>
@@ -21,10 +21,30 @@
 #include "net.h"
 #include "utils.h"   
 
-
+/*****************************************************************************
+ * @brief BasicComponent Class. Inherits from Component class.
+ * @details
+ * Models every individual component by utilizing a switch-case
+ * on BasicComponents type to provide correct behavior to a component
+ * 
+ *****************************************************************************/
 class BasicComponent : public Component
 {
 public:
+    /*************************************************************************
+     * @brief BasicComponent constructor, initialized with...
+     * @param[in] Inputs which this component has
+     * @param[out] Outputs which this component has
+     * @param[label] Name of this component
+     * @param[state] State of this component
+     * @param[id] Component id
+     *
+     * @details
+     * Utilizes std::move for vector in/out ownership. Once a
+     * BasicComponent is initilized, every input and output net
+     * must have this component added to it's own input(loads)
+     * and output(drivers) vectors.
+     *************************************************************************/
     BasicComponent(std::vector<Component *> in,
                    std::vector<Component *> out,
                    std::string label,
@@ -36,6 +56,11 @@ public:
         for (Component *c : p_inputs_) as_net(c)->add_load(this);
         for (Component *c : p_outputs_) as_net(c)->add_driver(this);
     }
+
+    // TODO:
+    // update reset to use a new "set(State state)" method
+    // allows us to set components/nets with any state
+
     
     void reset() override
     {
