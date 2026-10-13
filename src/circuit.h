@@ -35,7 +35,7 @@
 #include <vector>
 
 #include "component.h"
-#include "gate.h"
+#include "basic-component.h"
 #include "net.h"
 #include "pin.h"
 #include "utils.h"
