@@ -16,6 +16,23 @@ enum class State
 };
 
 
+enum class BasicComponents
+{
+    // ---------- Gates ----------
+    NOT,
+    AND,
+    NAND,
+    OR,
+    XOR,
+    NOR,
+    XNOR,
+    EVEN_PARITY,
+    ODD_PARITY,
+    BUFFER,
+    CONTROLLED_BUFFER,
+    CONTROLLED_INVERTER
+};
+
 // ---------------------------------------------------------
 // thrown when a component is built with a bad argument
 // ---------------------------------------------------------
