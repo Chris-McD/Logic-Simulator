@@ -152,8 +152,8 @@ class Circuit : public Component
                         BasicComponents id,
                         State state = State::U)
     {
-        return adopt(new BasicComponent(std::move(in), std::move(out),
-                                        std::move(label), state, id));
+        return adopt(new BasicComponent(id, std::move(in), std::move(out),
+                                        std::move(label), state));
     }
 
     /************************************************************************
@@ -166,13 +166,15 @@ class Circuit : public Component
      * Creates a net with the same label and a Pin that drives it. The pin
      * can be found again later with input().
      ************************************************************************/
-    Pin *add_input(const std::string &label, State state = State::U)
+    BasicComponent *add_input(const std::string &label, State state = State::U)
     {
         Net *n = add_net(label);
-        Pin *ret = add<Pin>({}, {n}, label, state);
-        input_pins_[label] = ret;
+        BasicComponent *ret = add({}, {n}, label,
+                                  BasicComponents::SWITCH,state);
+        input_switches_[label] = ret;
         return ret;
     }
+    
 
     /************************************************************************
      * @brief Gets an input pin by label
@@ -182,9 +184,9 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if no input pin has that label.
      ************************************************************************/
-    Pin *input(const std::string &label) const
+    BasicComponent *input(const std::string &label) const
     {
-        return input_pins_.at(label);
+        return input_switches_.at(label);
     }
 
     /************************************************************************
@@ -198,11 +200,13 @@ class Circuit : public Component
      * itself is labeled with "_out" appended. It can be found again later
      * with output().
      ************************************************************************/
-    Pin *add_output(const std::string &label, State state = State::U)
+    BasicComponent *add_output(const std::string &label,
+                               State state = State::U)
     {
         Net *n = add_net(label);
-        Pin *ret = add<Pin>({n}, {}, label + "_out", state);
-        output_pins_[label] = ret;
+        BasicComponent *ret = add({n}, {}, label + "_out",
+                                  BasicComponents::SWITCH, state);
+        output_switches_[label] = ret;
         return ret;
     }
 
@@ -214,9 +218,9 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if no output pin has that label.
      ************************************************************************/
-    Pin *output(const std::string &label) const
+    BasicComponent *output(const std::string &label) const
     {
-        return output_pins_.at(label);
+        return output_switches_.at(label);
     }
 
     /************************************************************************
@@ -274,6 +278,13 @@ class Circuit : public Component
      ************************************************************************/
     void evaluate() override { settle(); }
 
+    void set(State state) override
+    {
+        for (auto &n : p_nets_) n->set(state);
+        for (auto &c : p_components_) c->set(state);
+        state_ = state;
+    }
+        
     /************************************************************************
      * @brief Resets this circuit to its starting state
      *
@@ -283,9 +294,7 @@ class Circuit : public Component
      ************************************************************************/
     void reset() override
     {
-        for (auto &n : p_nets_) n->reset_state();
-        for (auto &c : p_components_) c->reset();
-        state_ = State::U;
+        set(State::U);
     }
 
     /************************************************************************
@@ -385,6 +394,6 @@ class Circuit : public Component
     std::vector<std::unique_ptr<Component>> p_components_; ///< components owned by this circuit
     std::vector<Circuit *> subcircuits_;              ///< nested circuits, also in p_components_
     std::map<std::string, Net *> p_nets_by_label_;    ///< net lookup by label
-    std::map<std::string, Pin *> input_pins_;         ///< input pin lookup by label
-    std::map<std::string, Pin *> output_pins_;        ///< output pin lookup by label
+    std::map<std::string, BasicComponent *> input_switches_;         ///< input pin lookup by label
+    std::map<std::string, BasicComponent *> output_switches_;        ///< output pin lookup by label
 };

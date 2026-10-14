@@ -69,7 +69,7 @@ public:
      * Used on an INPUT pin to choose the value it drives onto its nets.
      * The value is placed on the nets the next time evaluate() runs.
      ************************************************************************/
-    void set(State s) { state_ = s; }
+    void set(State state) { state_ = state; }
 
     /************************************************************************
      * @brief Evaluates this pin for one simulation pass
@@ -95,8 +95,8 @@ public:
      ************************************************************************/
     void reset() override
     {
-        for (Component *c : p_inputs_) as_net(c)->reset_state();
-        for (Component *c : p_outputs_) as_net(c)->reset_state();
+        for (Component *c : p_inputs_) as_net(c)->reset();
+        for (Component *c : p_outputs_) as_net(c)->reset();
         if (!p_inputs_.empty()) state_ = State::U;
     }
 };

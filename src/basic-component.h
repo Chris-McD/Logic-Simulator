@@ -62,28 +62,35 @@ public:
     // update reset to use a new "set(State state)" method
     // allows us to set components/nets with any state
 
+
+    void set(State state)
+    {
+        for (Component *c : p_inputs_) as_net(c)->set(state);
+        for (Component *c : p_outputs_) as_net(c)->set(state);
+        state_ = state;
+    } 
     
     void reset() override
     {
-        for (Component *c : p_inputs_) as_net(c)->reset_state();
-        for (Component *c : p_outputs_) as_net(c)->reset_state();
-        if (id_ == BasicComponents::SWITCH)
-            if (!p_inputs_.empty()) state_ = State::U;
-        else
-            state_ = State::U;
+        set(State::U);
     }
 
     void evaluate() override
     {
+        if (id_ == BasicComponents::SWITCH)
+        {
+            if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
+            for (Component *c : p_outputs_) as_net(c)->drive(state_);
+            return;
+        }
+        
         State result = p_inputs_[0]->get_state();
-        State enable = p_inputs_[1]->get_state();
+        State enable = State::U;
+        if (p_inputs_.size() > 1)
+            enable = p_inputs_[1]->get_state();
+        
         switch (id_)
         {
-            case BasicComponents::SWITCH:
-                if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
-                for (Component *c : p_outputs_) as_net(c)->drive(state_);
-                break;
-                
             case BasicComponents::NOT:
                 state_ = logical_not(p_inputs_[0]->get_state());
                 as_net(p_outputs_[0])->drive(state_);
@@ -105,7 +112,7 @@ public:
                 
             case BasicComponents::OR:
                 for (std::size_t i = 1; i < p_inputs_.size(); ++i)
-                    result = logical_and(result, p_inputs_[i]->get_state());
+                    result = logical_or(result, p_inputs_[i]->get_state());
                 state_ = result;
                 as_net(p_outputs_[0])->drive(result);
                 break;

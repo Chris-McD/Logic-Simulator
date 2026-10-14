@@ -84,13 +84,23 @@ public:
      ************************************************************************/
     void evaluate() override {}
 
+    void set(State state)
+    {
+        state_ = state;
+    }
+
     /************************************************************************
      * @brief Resets this net to its starting state
      *
      * @details
-     * Overrides Component::reset(). Calls reset_state().
+     * Overrides Component::reset(). 
      ************************************************************************/
-    void reset() override { reset_state(); }
+    void reset() override
+    {
+        set(State::U);
+        pending_ = State::Z;
+        conflict_ = false;
+    }
 
     /************************************************************************
      * @brief Phase 1 of a simulation pass, clears the accumulator
@@ -138,20 +148,6 @@ public:
         if (pending_ == state_) { return false; }
         state_ = pending_;
         return true;
-    }
-
-    /************************************************************************
-     * @brief Puts the net back to its starting state
-     *
-     * @details
-     * Sets the state to State::U, the pending value to State::Z, and
-     * clears the conflict flag.
-     ************************************************************************/
-    void reset_state()
-    {
-        state_ = State::U;
-        pending_ = State::Z;
-        conflict_ = false;
     }
 
     /************************************************************************

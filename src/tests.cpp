@@ -7,10 +7,12 @@
 int main()
 {
     Circuit test_not("test_not");
-    Pin *a = test_not.add_input("A");
-    Pin *b = test_not.add_output("B");
-    test_not.add({test_not.net("A")}, {test_not.net("B")}, "NotGate",
-                   BasicComponents::NOT);
+    BasicComponent *a = test_not.add_input("A");
+    BasicComponent *b = test_not.add_output("B");
+    test_not.add({test_not.net("A")},
+                 {test_not.net("B")},
+                 "NotGate",
+                 BasicComponents::NOT);
     
     const State not_table[2][2] =
         {
@@ -22,7 +24,7 @@ int main()
     std::cout << "+----TEST NOT----+\n"
               << "  A | B | EXPECT\n"
               << "+---+---+--------+\n";
-
+    
     for (const auto &row : not_table)
     {
         test_not.reset();

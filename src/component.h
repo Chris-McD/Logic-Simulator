@@ -73,6 +73,8 @@ public:
      ************************************************************************/
     virtual void evaluate() = 0;
 
+    virtual void set(State state) = 0; 
+    
     /************************************************************************
      * @brief Resets this component to its starting state
      *
@@ -80,12 +82,7 @@ public:
      * Pure virtual. Puts every attached net back to State::U before a
      * fresh run of the circuit.
      ************************************************************************/
-    virtual void reset()
-    {
-        for (Component *c : p_inputs_) c->reset();
-        for (Component *c : p_outputs_) c->reset();
-        state_ = State::U;
-    }
+    virtual void reset() = 0;
 
     /************************************************************************
      * @brief Gets the inputs of this component

@@ -37,7 +37,7 @@ enum class State
 enum class BasicComponents
 {
     // Switch
-    SWITCH
+    SWITCH,
     // Gates
     NOT,                  ///< inverter
     AND,                  ///< logical AND
