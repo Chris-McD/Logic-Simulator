@@ -8,6 +8,126 @@
 #include <QStyleOptionGraphicsItem>
 #include <cmath>
 
+void QtComponent::drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const
+{
+    p->setPen(QPen(Theme::signal(v), Theme::WireWidth, Qt::SolidLine, Qt::RoundCap));
+    p->drawLine(a, b);
+}
+
+void QtComponent::drawSelection(QPainter *p, const QRectF &r) const
+{
+    if (!isSelected())
+        return;
+    QPen pen(Theme::Accent, 1.2, Qt::DashLine);
+    p->setPen(pen);
+    QColor fill = Theme::Accent;
+    fill.setAlpha(28);
+    p->setBrush(fill);
+    p->drawRoundedRect(r, 4, 4);
+}
+
+void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
+{
+    if (label_ == "")
+        return;
+    QFont f = p->font();
+    f.setPointSizeF(9);
+    f.setBold(true);
+    p->setFont(f);
+    p->setPen(Theme::Text);
+    p->drawText(r, Qt::AlignCenter, QString::fromStdString(label_));
+}
+
+// Body outlines, all inside x ∈ [10, 65], y ∈ [0, 40]
+QPainterPath QtComponent::bodyPath() const
+{
+    QPainterPath path;
+    // TOOD: other kinds
+    switch (kind_) {
+        case BasicComponents::NOT:
+        path.moveTo(15, 0);
+        path.lineTo(55, 20);
+        path.lineTo(15, 40);
+        path.closeSubpath();
+        break;
+    case BasicComponents::AND:
+        path.moveTo(15, 0);
+        path.lineTo(40, 0);
+        path.arcTo(QRectF(20, 0, 40, 40), 90, -180);
+        path.lineTo(15, 40);
+        path.closeSubpath();
+        break;
+    case BasicComponents::OR:
+        path.moveTo(15, 0);
+        path.quadTo(45, 0, 65, 20);
+        path.quadTo(45, 40, 15, 40);
+        path.quadTo(27, 20, 15, 0);
+        break;
+    case BasicComponents::XOR:
+        path.moveTo(20, 0);
+        path.quadTo(47, 0, 65, 20);
+        path.quadTo(47, 40, 20, 40);
+        path.quadTo(32, 20, 20, 0);
+        break;
+    }
+    return path;
+}
+
+// Where input leads meet the curved back of the gate (at y = 10 / 30)
+double QtComponent::inputLeadEnd() const
+{
+    switch (kind_) {
+    case BasicComponents::OR:  return 19.5;
+    case BasicComponents::XOR: return 17.5;
+    default:  return 15.0;
+    }
+}
+
+double QtComponent::outputLeadStart() const
+{
+    switch (kind_) {
+    case BasicComponents::NOT: return 63.0;   // after the inversion bubble
+    case BasicComponents::AND: return 60.0;
+    default:  return 65.0;
+    }
+}
+
+void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
+{
+    p->setRenderHint(QPainter::Antialiasing);
+
+    drawSelection(p, QRectF(-4, -6, 88, 52));
+
+    for (Component *in : inputs())
+    {
+        // *** TODO: create pins for each input, update when inputs/outputs is updated
+        // and draw here
+        drawLead(p, in->pos(), QPointF(inputLeadEnd(), in->pos().y()), in->value());
+    }
+    Pin *out = m_outputs.first();
+    drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->value());
+
+    QPen body(Theme::Outline, Theme::BodyPen);
+    body.setJoinStyle(Qt::RoundJoin);
+    p->setPen(body);
+    p->setBrush(Theme::Body);
+    p->drawPath(bodyPath());
+
+    if (kind_ == BasicComponents::XOR) {            // extra input curve
+        QPainterPath extra;
+        extra.moveTo(13, 0);
+        extra.quadTo(25, 20, 13, 40);
+        p->setBrush(Qt::NoBrush);
+        p->drawPath(extra);
+    }
+    // TODO: Not class & draw circle after all not gates
+    if (kind_ == BasicComponents::NOT) {            // inversion bubble
+        p->setBrush(Theme::Body);
+        p->drawEllipse(QPointF(59, 20), 4, 4);
+    }
+    // TODO draw rest of gates
+}
+
 // ===========================================================================
 // QtPin
 // ===========================================================================

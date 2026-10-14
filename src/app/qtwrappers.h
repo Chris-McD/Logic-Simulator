@@ -15,6 +15,9 @@ public:
     QtComponent(BasicComponents kind, std::string label = "") : BasicComponent(kind, {}, {}, label) {}
     ~QtComponent() override;
 
+    QRectF boundingRect() const override;
+    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+
     int type() const override { return Type; }
 protected:
     Pin *addInput(const QPointF &pos);
@@ -23,9 +26,13 @@ protected:
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
     // Shared drawing helpers
-    void drawLead(QPainter *p, const QPointF &a, const QPointF &b, bool v) const;
+    void drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const;
     void drawSelection(QPainter *p, const QRectF &r) const;
     void drawLabel(QPainter *p, const QRectF &r) const;
+
+    QPainterPath bodyPath() const;
+    double inputLeadEnd() const;
+    double outputLeadStart() const;
 };
 
 class QtPin : public QtComponent
