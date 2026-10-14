@@ -52,7 +52,7 @@ public:
                    State state = State::U
                    )
         : Component(std::move(in), std::move(out),
-                    std::move(label), state), id_(id)
+                    std::move(label), state), kind_(id)
     {
         for (Component *c : p_inputs_) as_net(c)->add_load(this);
         for (Component *c : p_outputs_) as_net(c)->add_driver(this);
@@ -85,11 +85,12 @@ public:
         }
         
         State result = p_inputs_[0]->get_state();
+
         State enable = State::U;
         if (p_inputs_.size() > 1)
             enable = p_inputs_[1]->get_state();
-        
-        switch (id_)
+
+        switch (kind_)
         {
             case BasicComponents::NOT:
                 state_ = logical_not(p_inputs_[0]->get_state());
@@ -156,6 +157,6 @@ public:
         }
     }
               
-private:
-    BasicComponents id_; 
+protected:
+    BasicComponents kind_; 
 };
