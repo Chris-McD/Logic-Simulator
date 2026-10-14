@@ -9,10 +9,10 @@
 
 class QtWire;
 class CircuitScene;
-class QtComponent : public QGraphicsItem, public Component 
+class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
-    QtComponent(std::string label) : Component({}, {}, label, State::U) {}
+    QtComponent(BasicComponents kind, std::string label = "") : BasicComponent(kind, {}, {}, label) {}
     ~QtComponent() override;
 
     int type() const override { return Type; }

@@ -45,11 +45,12 @@ public:
      * must have this component added to it's own input(loads)
      * and output(drivers) vectors.
      *************************************************************************/
-    BasicComponent(std::vector<Component *> in,
-                   std::vector<Component *> out,
-                   std::string label,
-                   State state,
-                   BasicComponents id)
+    BasicComponent(BasicComponents id,
+                   std::vector<Component *> in = {},
+                   std::vector<Component *> out = {},
+                   std::string label = "",
+                   State state = State::U
+                   )
         : Component(std::move(in), std::move(out),
                     std::move(label), state), id_(id)
     {

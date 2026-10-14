@@ -370,10 +370,10 @@ void MainWindow::buildToolbar()
     });
 
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return (QtComponent*)new NotGate({}, {}, "", State::U); });
-    addTool(QStringLiteral("AND"), [] { return (QtComponent*)new AndGate({}, {}, "", State::U); });
-    addTool(QStringLiteral("OR"),  [] { return (QtComponent*)new OrGate({}, {}, "", State::U);  });
-    addTool(QStringLiteral("XOR"), [] { return (QtComponent*)new XorGate({}, {}, "", State::U); });
+    addTool(QStringLiteral("NOT"), [] { return (QtComponent*)new BasicComponent(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"), [] { return (QtComponent*)new BasicComponent(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),  [] { return (QtComponent*)new BasicComponent(BasicComponents::OR);  });
+    addTool(QStringLiteral("XOR"), [] { return (QtComponent*)new BasicComponent(BasicComponents::XOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -426,19 +426,19 @@ void MainWindow::buildDemo()
     circuitscene->addComponent(b, {-40, 100});
     inputCount = 2;
 
-    struct Row { QtComponent* gate; std::string label; double y; };
+    struct Row { BasicComponents kind; std::string label; double y; };
 
     const Row rows[] = {
-        {(QtComponent*)new XorGate({}, {}, "A xor B", State::U), "A ⊕ B", -80},
-        {(QtComponent*)new AndGate({}, {}, "A * B", State::U), "A · B",  20},
-        {(QtComponent*)new OrGate({}, {}, "A + B", State::U),  "A + B", 120},
-        {(QtComponent*)new NotGate({}, {}, "not A", State::U), "¬A",    220},
+        {BasicComponents::XOR, "A ⊕ B", -80},
+        {BasicComponents::AND, "A · B",  20},
+        {BasicComponents::OR,  "A + B", 120},
+        {BasicComponents::NOT, "¬A",    220},
     };
 
     for (const Row &r : rows) {
-        auto *g = r.gate;
+        auto *g = new QtComponent(r.kind);
         auto *led = new OutputLed(r.label);
-        circuitscene->addComponent(g, {200, r.y});
+        circuitscene->addComponent((QtComponent*)g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
         circuitscene->connectComponents(a, g);

@@ -198,7 +198,7 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 // InputSwitch
 // ===========================================================================
 InputSwitch::InputSwitch(std::string label)
-    : QtComponent(label)
+    : QtComponent(, label)
 {
     addOutput({60, 20});
     setToolTip(QStringLiteral("Input — click to toggle"));
