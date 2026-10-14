@@ -4,7 +4,7 @@
 #include "../component.h"
 #include "../pin.h"
 #include "../net.h"
-#include "../gate.h"
+#include "../basic-component.h"
 #include "../utils.h"
 
 class QtWire;

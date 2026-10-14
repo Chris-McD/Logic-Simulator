@@ -40,10 +40,8 @@
 #include "pin.h"
 #include "utils.h"
 
-<<<<<<< HEAD
 class Net;
 
-=======
 /****************************************************************************
  * @brief Circuit Class. Inherits from Component class.
  * @details
@@ -54,7 +52,6 @@ class Net;
  * read from outside the circuit.
  *
  ****************************************************************************/
->>>>>>> ebb33775c689f668a20f0fde4396b6f52fabf925
 class Circuit : public Component
 {
   public:
