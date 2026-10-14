@@ -67,7 +67,10 @@ public:
     {
         for (Component *c : p_inputs_) as_net(c)->reset_state();
         for (Component *c : p_outputs_) as_net(c)->reset_state();
-        state_ = State::U;
+        if (id_ == BasicComponents::SWITCH)
+            if (!p_inputs_.empty()) state_ = State::U;
+        else
+            state_ = State::U;
     }
 
     void evaluate() override
@@ -76,6 +79,11 @@ public:
         State enable = p_inputs_[1]->get_state();
         switch (id_)
         {
+            case BasicComponents::SWITCH:
+                if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
+                for (Component *c : p_outputs_) as_net(c)->drive(state_);
+                break;
+                
             case BasicComponents::NOT:
                 state_ = logical_not(p_inputs_[0]->get_state());
                 as_net(p_outputs_[0])->drive(state_);
