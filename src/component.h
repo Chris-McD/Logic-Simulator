@@ -37,7 +37,12 @@ public:
     virtual void evaluate() = 0;
 
     // puts every attached net back to U before a fresh run of circuit.
-    virtual void reset() = 0;
+    virtual void reset()
+    {
+        for (Component *c : p_inputs_) c->reset();
+        for (Component *c : p_outputs_) c->reset();
+        state_ = State::U;
+    }
 
     const std::vector<Component *>& inputs() const  { return p_inputs_; }
     const std::vector<Component *>& outputs() const { return p_outputs_; }
@@ -45,6 +50,7 @@ public:
     const std::string &label() const { return label_; }
     State state() const              { return state_; }
     State get_state() const          { return state_; }
+    void set_state(State s)                { state_ = s; }
 protected:
     // -----------------------------------------------------
     // Truth table for Z/U propagation.

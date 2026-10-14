@@ -20,7 +20,7 @@ public:
     explicit CircuitScene(std::string label, QObject *parent = nullptr);
 
     void addComponent(QtComponent *c, const QPointF &pos);
-    bool connectPins(QtPin *a, QtPin *b);
+    bool connectComponents(QtComponent *a, QtComponent *b);
     void deleteSelected();
     void clearCircuit();
 
@@ -42,6 +42,3 @@ private:
     QtPin *target = nullptr;               // valid pin under cursor while dragging
     QGraphicsPathItem *preview = nullptr;
 };
-
-
-

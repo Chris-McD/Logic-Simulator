@@ -8,6 +8,7 @@
 #include "../utils.h"
 
 class QtWire;
+class CircuitScene;
 class QtComponent : public QGraphicsItem, public Component 
 {
 public:
@@ -15,17 +16,6 @@ public:
     ~QtComponent() override;
 
     int type() const override { return Type; }
-
-    const QList<Pin *> &inputs() const { return p_inputs_; }
-    const QList<Pin *> &outputs() const { return p_outputs_; }
-    QList<Pin *> pins() const { return m_inputs + m_outputs; }
-
-    // Compute outputs from current input values.
-    virtual void evaluate() = 0;
-
-    void setLabel(const QString &l) { m_label = l; update(); }
-    QString label() const { return m_label; }
-
 protected:
     Pin *addInput(const QPointF &pos);
     Pin *addOutput(const QPointF &pos);
@@ -38,7 +28,7 @@ protected:
     void drawLabel(QPainter *p, const QRectF &r) const;
 };
 
-class QtPin : public QGraphicsItem
+class QtPin : public QtComponent
 {
 public:
     enum Direction { Input, Output };
@@ -90,8 +80,8 @@ public:
 
     int type() const override { return Type; }
 
-    QtPin* from() const { return m_from; }
-    QtPin* to() const { return m_to; }
+    QtPin* from() const { return from_; }
+    QtPin* to() const { return to_; }
 
     void updatePath();
     QPainterPath shape() const override;
@@ -101,6 +91,45 @@ public:
     static QPainterPath route(const QPointF &a, const QPointF &b);
 
 private:
-    QtPin *m_from;
-    QtPin *m_to;
+    QtPin *from_;
+    QtPin *to_;
+};
+
+
+// ---------------------------------------------------------------------------
+// InputSwitch: click to toggle between 0 and 1. One output pin.
+// ---------------------------------------------------------------------------
+class InputSwitch : public QtComponent
+{
+public:
+    explicit InputSwitch(std::string label);
+
+    QRectF boundingRect() const override;
+    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    void evaluate() override;
+
+    bool isOn() const { return m_on; }
+    void setOn(bool on);
+protected:
+    void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
+
+private:
+    static QRectF bodyRect() { return {0, 0, 40, 40}; }
+    bool m_on = false;
+    QPointF m_pressPos;
+};
+
+// ---------------------------------------------------------------------------
+// OutputLed: lamp that lights when its single input is 1.
+// ---------------------------------------------------------------------------
+class OutputLed : public QtComponent
+{
+public:
+    explicit OutputLed(std::string label);
+
+    void evaluate() override;
+
+    QRectF boundingRect() const override;
+    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 };

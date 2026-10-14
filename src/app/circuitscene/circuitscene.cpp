@@ -16,9 +16,11 @@ void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
     simulate();
 }
 
-bool CircuitScene::connectPins(QtPin *a, QtPin *b)
+bool CircuitScene::connectComponents(QtComponent *a, QtComponent *b)
 {
-    if (!a || !a->canConnectTo(b))
+    return true;
+    // TODO: UNIMPLEMENTED
+    /*if (!a || !a->canConnectTo(b))
         return false;
     QtPin *out = a->direction() == QtPin::Output ? a : b;
     QtPin *in  = a->direction() == QtPin::Input  ? a : b;
@@ -29,7 +31,7 @@ bool CircuitScene::connectPins(QtPin *a, QtPin *b)
 
     addItem(new QtWire(out, in));
     simulate();
-    return true;
+    return true;*/
 }
 
 void CircuitScene::deleteSelected()
@@ -182,7 +184,7 @@ void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
         delete preview;
         preview = nullptr;
         if (target)
-            connectPins(dragPin, target);
+            connectComponents(dragPin, target);
         dragPin = nullptr;
         e->accept();
         return;

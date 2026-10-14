@@ -37,6 +37,8 @@
 #include "pin.h"
 #include "utils.h"
 
+class Net;
+
 class Circuit : public Component
 {
   public:

@@ -363,16 +363,17 @@ void MainWindow::buildToolbar()
     };
 
     addTool(QStringLiteral("Input"), [this] {
-        return new InputSwitch(QString(QChar('A' + (inputCount % 26))));
+        return new InputSwitch(std::string(1, 'A' + (inputCount % 26)));
     });
     addTool(QStringLiteral("Output"), [this] {
-        return new OutputLed(QStringLiteral("Q%1").arg(outputCount));
+        return new OutputLed("Q" + std::to_string(outputCount));
     });
+
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return new NotGate({}, {}, "", State::U); });
-    addTool(QStringLiteral("AND"), [] { return new AndGate({}, {}, "", State::U); });
-    addTool(QStringLiteral("OR"),  [] { return new OrGate({}, {}, "", State::U);  });
-    addTool(QStringLiteral("XOR"), [] { return new XorGate({}, {}, "", State::U); });
+    addTool(QStringLiteral("NOT"), [] { return (QtComponent*)new NotGate({}, {}, "", State::U); });
+    addTool(QStringLiteral("AND"), [] { return (QtComponent*)new AndGate({}, {}, "", State::U); });
+    addTool(QStringLiteral("OR"),  [] { return (QtComponent*)new OrGate({}, {}, "", State::U);  });
+    addTool(QStringLiteral("XOR"), [] { return (QtComponent*)new XorGate({}, {}, "", State::U); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -419,31 +420,33 @@ void MainWindow::place(QtComponent *c)
 // A small starter circuit that uses every gate type.
 void MainWindow::buildDemo()
 {
-    auto *a = new InputSwitch(QStringLiteral("A"));
-    auto *b = new InputSwitch(QStringLiteral("B"));
+    auto *a = new InputSwitch("A");
+    auto *b = new InputSwitch("B");
     circuitscene->addComponent(a, {0, 0});
     circuitscene->addComponent(b, {-40, 100});
     inputCount = 2;
 
-    struct Row { QtComponent* gate; QString label; double y; };
+    struct Row { QtComponent* gate; std::string label; double y; };
 
     const Row rows[] = {
-        {new XorGate({}, {}, "A xor B", State::U), QStringLiteral("A ⊕ B"), -80},
-        {new AndGate({}, {}, "A * B", State::U), QStringLiteral("A · B"),  20},
-        {new OrGate({}, {}, "A + B", State::U),  QStringLiteral("A + B"), 120},
-        {new NotGate({}, {}, "not A", State::U), QStringLiteral("¬A"),    220},
+        {(QtComponent*)new XorGate({}, {}, "A xor B", State::U), "A ⊕ B", -80},
+        {(QtComponent*)new AndGate({}, {}, "A * B", State::U), "A · B",  20},
+        {(QtComponent*)new OrGate({}, {}, "A + B", State::U),  "A + B", 120},
+        {(QtComponent*)new NotGate({}, {}, "not A", State::U), "¬A",    220},
     };
 
     for (const Row &r : rows) {
-        auto *g = new QtComponent(r.kind);
-        auto *led = new OutputLed(r.out);
+        auto *g = r.gate;
+        auto *led = new OutputLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
-        circuitscene->connectPins(a->outputs()[0], g->inputs()[0]);
+        circuitscene->connectComponents(a, g);
+
         if (g->inputs().size() > 1)
-            circuitscene->connectPins(b->outputs()[0], g->inputs()[1]);
-        circuitscene->connectPins(g->outputs()[0], led->inputs()[0]);
+            circuitscene->connectComponents(b, g);
+
+        circuitscene->connectComponents(g, led);
     }
     outputCount = 2;
 
