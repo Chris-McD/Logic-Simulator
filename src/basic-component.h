@@ -77,7 +77,7 @@ public:
 
     void evaluate() override
     {
-        if (id_ == BasicComponents::SWITCH)
+        if (kind_ == BasicComponents::SWITCH)
         {
             if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
             for (Component *c : p_outputs_) as_net(c)->drive(state_);
