@@ -2,7 +2,7 @@
  *
  * @file circuit.h
  * @author B. Landis, C. McDonald
- * @date 2026-10-12
+ * @date 2026-10-14
  *
  * @details
  * Defines the Circuit class of the simulator.
@@ -10,18 +10,17 @@
  * nested circuits) and the nets that wire them together. It runs the
  * simulation until every net has settled.
  *
- * One simulation pass (see net.h):
- *   1. begin_pass() on every net
- *   2. evaluate() every component, drivers call net->drive()
- *   3. commit() every net, returns true if anything changed
+ * Passes are run by a Scheduler (see scheduler.h) that only evaluates
+ * components whose inputs changed, plus delayed outputs that come due.
  *
- * settle() repeats passes until nothing changes (stable) or max_passes
- * is hit (the circuit oscillates).
+ * settle() repeats passes until nothing changes and nothing is waiting
+ * (stable) or max_passes is hit (the circuit oscillates). Time is counted
+ * in passes, so gate delays add to the passes a circuit needs.
  *
  * Nested circuits: a nested circuit's port nets (its in and out vectors)
- * belong to the parent. The nested circuit only begins and commits the
- * nets it created itself. The parent recurses into it every pass, so the
- * whole hierarchy moves in lock step.
+ * belong to the parent. The whole hierarchy shares the top level
+ * circuit's scheduler, so it moves in lock step. Calling step() or
+ * settle() on a nested circuit runs the whole hierarchy.
  *
  ****************************************************************************/
 #pragma once
@@ -37,7 +36,7 @@
 #include "component.h"
 #include "basic-component.h"
 #include "net.h"
-#include "pin.h"
+#include "scheduler.h"
 #include "utils.h"
 
 class Net;
@@ -71,8 +70,11 @@ class Circuit : public Component
             std::string label,
             State state = State::U)
         : Component(std::move(in), std::move(out),
-                    std::move(label), state)
-    {}
+                    std::move(label), state),
+          p_scheduler_owner_(std::make_shared<Scheduler>())
+    {
+        p_scheduler_ = p_scheduler_owner_.get();
+    }
 
     /************************************************************************
      * @brief Circuit constructor for a top level circuit with no ports
@@ -87,18 +89,19 @@ class Circuit : public Component
      * @brief Creates a new net owned by this circuit
      * @param[in] label Unique name of the net
      * @return Pointer to the new net, owned by this circuit
-     *
      * @details
      * Throws InvalidArgumentError if the label is empty or if this
      * circuit already has a net with the same label.
-     ************************************************************************/
+     *******************************p*****************************************/
     Net *add_net(const std::string &label)
     {
-        if (label.empty() || p_nets_by_label_.count(label))
+        if (label.empty() || nets_by_label_.count(label))
             throw InvalidArgumentError();
         p_nets_.push_back(std::make_unique<Net>(label));
         Net *ret = p_nets_.back().get();
-        p_nets_by_label_[label] = ret;
+        nets_by_label_[label] = ret;
+        static_cast<Component *>(ret)->p_scheduler_ = p_scheduler_;
+        p_scheduler_->mark_dirty(ret);
         return ret;
     }
 
@@ -109,8 +112,8 @@ class Circuit : public Component
      ************************************************************************/
     Net *net(const std::string &label) const
     {
-        auto it = p_nets_by_label_.find(label);
-        return it == p_nets_by_label_.end() ? nullptr : it->second;
+        auto ret = nets_by_label_.find(label);
+        return (ret == nets_by_label_.end() ? nullptr : ret->second);
     }
 
     /************************************************************************
@@ -239,18 +242,16 @@ class Circuit : public Component
 
     /************************************************************************
      * @brief Runs a single simulation pass
-     * @return true if any net changed during the pass
+     * @return true if any net changed or delayed outputs are waiting,
+     *         false once the circuit is stable
      *
      * @details
-     * Begins the pass on every net, evaluates every component, then
-     * commits every net. Nested circuits are included.
+     * Only components whose inputs changed in the last pass are
+     * evaluated, plus delayed outputs coming due. Nested circuits share
+     * this scheduler, so they are included.
      ************************************************************************/
-    bool step()
-    {
-        circuit_begin_pass();
-        circuit_evaluate();
-        return circuit_commit();
-    }
+    bool step() { return p_scheduler_->step(); }
+
 
     /************************************************************************
      * @brief Runs passes until the circuit is stable
@@ -278,9 +279,21 @@ class Circuit : public Component
      ************************************************************************/
     void evaluate() override { settle(); }
 
+
+    /*************************************************************************
+     * @brief Forces every net and component into this state
+     * @details
+     * Queued work is thrown away. Every component is moved to next in the
+     * queue, so everything is recomputed in this new state
+     *************************************************************************/
     void set(State state) override
     {
-        for (auto &n : p_nets_) n->set(state);
+        if (!nested_) p_scheduler_->clear();
+        for (auto &n : p_nets_)
+        {
+            n->set(state);
+            p_scheduler_->mark_dirty(n.get());
+        }
         for (auto &c : p_components_) c->set(state);
         state_ = state;
     }
@@ -297,6 +310,31 @@ class Circuit : public Component
         set(State::U);
     }
 
+    /*************************************************************************
+     * @brief Current simulation time
+     *************************************************************************/
+    time_t time() const { return p_scheduler_->now(); }
+    
+    /*************************************************************************
+     * @brief Number of evaluations run on this circuit, for testing
+     *************************************************************************/
+    std::uint64_t evaluations() const { return p_scheduler_->evaluations(); }
+    
+    /*************************************************************************
+     * @brief Number of BasicComponent objects in circuit, inc. contents
+     *        of subcircuits
+     *************************************************************************/
+    std::size_t leaf_count() const
+    {
+        std::size_t ret = 0;
+        for (const auto &c: p_components_)
+        {
+            const Circuit *s = subcircuit_of(c.get());
+            ret += s ? s->leaf_count() : 1;
+        }
+        return ret;
+    }
+    
     /************************************************************************
      * @brief Gets an input port of a nested circuit
      * @param[in] i Index into the input vector
@@ -325,75 +363,45 @@ class Circuit : public Component
      * @return The same pointer that was passed in
      *
      * @details
-     * If T derives from Circuit, the component is also recorded in
-     * subcircuits_ so passes can recurse into it.
+     * The component joins this hierarchy's scheduler. A nested circuit
+     * takes over the parent's scheduler (it is still empty at this
+     * point, so nothing was registered with its own). Anything else is
+     * queued for evaluation so a freshly built circuit computes its
+     * outputs on the first pass even without a reset.
      ************************************************************************/
     template <typename T>
     T *adopt(T *c)
     {
         p_components_.emplace_back(c);
+        static_cast<Component *>(c)->p_scheduler_ = p_scheduler_;
         // check if is sub-circuit
         if constexpr (std::is_base_of_v<Circuit, T>)
-            subcircuits_.push_back(c);
+        {
+            c->p_scheduler_owner_ = p_scheduler_owner_;
+            c->nested_ = true;
+            p_subcircuits_.push_back(c);
+        }
+        else
+            p_scheduler_->schedule_eval(c);
         return c;
     }
 
-    /************************************************************************
-     * @brief Checks whether a component is a nested circuit of this one
-     * @param[in] c Component to check
-     * @return true if c is in subcircuits_
-     ************************************************************************/
-    bool is_subcircuit(const Component *c) const
+    /*************************************************************************
+     * @brief Checks if circuit c is a subcircuit
+     * @return C as nested circuit or nullptr
+     *************************************************************************/
+    const Circuit *subcircuit_of(const Component *c) const
     {
-        for (const Circuit *s : subcircuits_)
-            if (s == c) return true;
-        return false;
+        for (const Circuit *s : p_subcircuits_) if (s == c) return s; 
+        return nullptr;
     }
-
-    /************************************************************************
-     * @brief Begins a pass on this circuit's nets and nested circuits
-     * @details Only nets this circuit created are begun here. Port nets
-     * belong to the parent.
-     ************************************************************************/
-    void circuit_begin_pass()
-    {
-        for (auto &n : p_nets_) n->begin_pass();
-        for (Circuit *s : subcircuits_) s->circuit_begin_pass();
-    }
-
-    /************************************************************************
-     * @brief Evaluates every component in this circuit
-     * @details Nested circuits are recursed into directly instead of
-     * calling evaluate(), so they do not settle on their own. This keeps
-     * the whole hierarchy in lock step.
-     ************************************************************************/
-    void circuit_evaluate()
-    {
-        for (auto &c : p_components_)
-        {
-            if (is_subcircuit(c.get()))
-                static_cast<Circuit *>(c.get())->circuit_evaluate();
-            else
-                c->evaluate();
-        }
-    }
-
-    /************************************************************************
-     * @brief Commits this circuit's nets and nested circuits
-     * @return true if any net changed
-     ************************************************************************/
-    bool circuit_commit()
-    {
-        bool changed = false;
-        for (auto &n : p_nets_) changed |= n->commit();
-        for (Circuit *s : subcircuits_) changed |= s->circuit_commit();
-        return changed;
-    }
-
-    std::vector<std::unique_ptr<Net>> p_nets_;        ///< nets owned by this circuit
+    
+    std::shared_ptr<Scheduler> p_scheduler_owner_; ///< Shared by hierarchy
+    bool nested_ = false;                        ///< true inside parent
+    std::vector<std::unique_ptr<Net>> p_nets_;   ///< nets owned by this circuit
     std::vector<std::unique_ptr<Component>> p_components_; ///< components owned by this circuit
-    std::vector<Circuit *> subcircuits_;              ///< nested circuits, also in p_components_
-    std::map<std::string, Net *> p_nets_by_label_;    ///< net lookup by label
+    std::vector<Circuit *> p_subcircuits_;              ///< nested circuits, also in p_components_
+    std::map<std::string, Net *> nets_by_label_;    ///< net lookup by label
     std::map<std::string, BasicComponent *> input_switches_;         ///< input pin lookup by label
     std::map<std::string, BasicComponent *> output_switches_;        ///< output pin lookup by label
 };

@@ -12,12 +12,13 @@
  ****************************************************************************/
 #pragma once
 
+#include <cstdint>
+
 /****************************************************************************
  * @brief State enum. The value a signal can hold.
  * @details
  * Used by every Component and Net. Every state should start as U until it
  * is driven.
- *
  ****************************************************************************/
 enum class State
 {
@@ -32,7 +33,6 @@ enum class State
  * @details
  * Stored in a BasicComponent as its id, which selects the behavior of
  * that component. All of these are gates, buffers, or parities.
- *
  ****************************************************************************/
 enum class BasicComponents
 {
@@ -54,11 +54,22 @@ enum class BasicComponents
 };
 
 /****************************************************************************
+ * @brief DelayModel enum. How a gate with a delay treats short pulses.
+ * @details
+ * Delays are measured in passes. With a delay of 1 both models behave
+ * the same as a plain unit delay gate.
+ ****************************************************************************/
+enum class DelayModel
+{
+    INERTIAL,   ///< pulses shorter than the delay are left alone
+    TRANSPORT   ///< every change is passed on with a delay
+};
+
+/****************************************************************************
  * @brief InvalidArgumentError. Thrown when a bad argument is given.
  * @details
  * Thrown when a component is built with a bad argument, for example
  * Circuit::add_net() with an empty or duplicate label.
- *
  ****************************************************************************/
 class InvalidArgumentError {};
 
@@ -80,3 +91,5 @@ inline char to_char(State s)
         default:         return 'U';
     }
 }
+
+typedef std::int64_t time_t;

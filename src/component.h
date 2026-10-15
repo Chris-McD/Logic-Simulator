@@ -13,11 +13,15 @@
  ****************************************************************************/
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "utils.h"
+
+class Scheduler;
+class Circuit;
 
 /****************************************************************************
  * @brief Component Class. Abstract parent of every simulated element.
@@ -26,7 +30,6 @@
  * Derived classes must implement evaluate() and reset(). The protected
  * logical_* functions give every derived component the same behavior for
  * ON, OFF, and U (unknown) states.
- *
  ****************************************************************************/
 class Component
 {
@@ -73,6 +76,17 @@ public:
      ************************************************************************/
     virtual void evaluate() = 0;
 
+    /*************************************************************************
+     * @brief Called by scheduler when a delayed output needs to evaluate
+     * @param[in] tag whichever component was passed to schedule_delay()
+     * @details
+     * Only components with a delay > 1 call this. Default does nothing
+     *************************************************************************/
+    virtual void evaluate_delay(std::uint64_t tag) { (void)tag; }
+
+    /*************************************************************************
+     * @brief Forces a component to this state
+     *************************************************************************/
     virtual void set(State state) = 0; 
     
     /************************************************************************
@@ -191,4 +205,10 @@ protected:
     std::vector<Component *> p_outputs_; ///< outputs of this component
     std::string label_;                  ///< name of this component
     State state_;                        ///< current state of this component
+
+    Scheduler *p_scheduler_     = nullptr; ///< circuits scheduler
+    time_t evaluation_marker_ = -1;      ///< position in queue
+
+    friend class Scheduler;
+    friend class Circuit;
 };

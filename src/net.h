@@ -1,24 +1,24 @@
-/****************************************************************************
+/*****************************************************************************
  *
  * @file net.h
  * @author B. Landis, C. McDonald
- * @date 2026-10-12
+ * @date 2026-10-14
  *
  * @details
  * Defines the Net class of the simulator.
  * A Net is the wire that connects components together. Drivers write a
- * value onto it and loads read the value back. Several drivers may share
- * one net, so values written during a pass are merged before they are
- * latched.
+ * value onto it and loads read the value back.
  *
- * One simulation pass uses three phases:
- *   1. begin_pass() clears the accumulator
- *   2. drive() is called by each driver to contribute a value
- *   3. commit() latches the merged value and reports if the net changed
+ * Every driver owns a slot on the net that remembers the last value it
+ * drove. A driver only has to drive again when its value changes, so a
+ * gate whose inputs did not change does not need to be evaluated at all.
+ * Driving a new value marks the net dirty; commit() resolves all of the
+ * slots into one value and reports whether the net changed.
  *
- ****************************************************************************/
+ *****************************************************************************/
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
@@ -29,11 +29,9 @@
 /****************************************************************************
  * @brief Net Class. Inherits from Component class.
  * @details
- * Stores the latched state of the wire plus a pending value that collects
- * contributions during a pass. The inputs of a net are its drivers and the
- * outputs of a net are its loads. A net does no work in evaluate(), the
- * circuit calls begin_pass() and commit() on it directly.
- *
+ * Stores the latched state of the wire plus one slot per driver. The
+ * inputs of a net are its drivers and the outputs of a net are its loads.
+ * A net does no work in evaluate(); the scheduler commits it directly.
  ****************************************************************************/
 class Net : public Component
 {
@@ -44,16 +42,14 @@ public:
      * @param[in] out Loads which this net has
      * @param[in] label Name of this net
      * @param[in] state State of this net
-     *
-     * @details
-     * Utilizes std::move for vector in/out ownership.
      ************************************************************************/
     Net(std::vector<Component *> in,
         std::vector<Component *> out,
         std::string label,
         State state)
         : Component(std::move(in), std::move(out),
-                    std::move(label), state)
+                    std::move(label), state),
+          slots_(p_inputs_.size(), State::Z)
     {}
 
     /************************************************************************
@@ -65,88 +61,88 @@ public:
         : Net({}, {}, std::move(label), state)
     {}
 
-    /************************************************************************
-     * @brief Copying is disabled
-     *
-     * @details
-     * Nets are held by pointer and referenced by components, so a copy
-     * would leave those references pointing at the wrong object.
-     ************************************************************************/
     Net(const Net&) = delete;
     Net& operator=(const Net&) = delete;
 
     /************************************************************************
-     * @brief Evaluates this net
-     *
-     * @details
-     * Overrides Component::evaluate(). Does nothing, since a net only
-     * holds a value. The circuit drives the three pass phases itself.
+     * @brief Does nothing, net holds only a value
      ************************************************************************/
     void evaluate() override {}
 
+    /*************************************************************************
+     * @brief Forces state, forgetting its drivers value
+     * @param[in] State to override with
+     * @details
+     * Owning circuit marks as dirty so the conflict becomes resolved
+     *************************************************************************/
     void set(State state)
     {
         state_ = state;
+        for (State &s : slots_) s = State::Z;
+        conflict_ = false;
+        dirty_ = false;
     }
 
     /************************************************************************
      * @brief Resets this net to its starting state
-     *
-     * @details
-     * Overrides Component::reset(). 
      ************************************************************************/
-    void reset() override
-    {
-        set(State::U);
-        pending_ = State::Z;
-        conflict_ = false;
-    }
+    void reset() override { set(State::U); }
 
     /************************************************************************
-     * @brief Phase 1 of a simulation pass, clears the accumulator
-     *
-     * @details
-     * Sets the pending value to State::Z, meaning nobody has driven the
-     * net yet, and clears the conflict flag.
+     * @brief Drive the value through the net into the component
+     * @param[in] Slot index returned by add_driver()
+     * @param[in] State driver is putting on net
+     * @return true if net was made dirty after call, lets caller
+     *         know to add this to event queue for commit
      ************************************************************************/
-    void begin_pass()
+    bool drive(std::size_t i, State s)
     {
-        pending_ = State::Z;
-        conflict_ = false;
+        if (slots_[i] == s) return false;
+        slots_[i] = s;
+        return mark_dirty();
     }
 
-    /************************************************************************
-     * @brief Phase 2 of a simulation pass, a driver contributes a value
-     * @param[in] s State the driver is putting on the net
-     *
-     * @details
-     * Several drivers may call this in one pass, so contributions are
-     * merged with the pending value instead of overwriting it. If two
-     * drivers put different known values (ON against OFF) on the net,
-     * the conflict flag is set.
-     ************************************************************************/
-    void drive(State s)
+    /*************************************************************************
+     * @brief Flags net to be resolved at next commit
+     * @return True if net was already clean
+     *************************************************************************/
+    bool mark_dirty()
     {
-        if (pending_ != State::Z && s != State::Z &&
-            pending_ != State::U && s != State::U && pending_ != s)
-        {
-            conflict_ = true;
-        }
-        pending_ = merge(pending_, s);
+        if (dirty_) return false;
+        dirty_ = true;
+        return true;
     }
-
+    
+    /*************************************************************************
+     * @brief Cleans dirty status without resolving
+     *************************************************************************/
+    void clean() { dirty_ = false; }
+    
     /************************************************************************
-     * @brief Phase 3 of a simulation pass, latches the merged value
+     * @brief Resolves all drivers in slot into one value
      * @return true if the state of the net changed
      *
      * @details
-     * The return value is how the circuit knows whether it has settled
-     * or not.
+     * If a net is clean, no work is done. Dirty flag is then recomputed
+     * for new work being done. 
      ************************************************************************/
     bool commit()
     {
-        if (pending_ == state_) { return false; }
-        state_ = pending_;
+        if (!dirty_) return false;
+        dirty_ = false;
+
+        State r = State::Z;
+        bool on = false, off = false;
+        for (State s : slots_)
+        {
+            if (s == State::ON) on = true;
+            if (s == State::OFF) off = true;
+            r = merge(r, s);
+        }
+        conflict_ = on && off;
+
+        if (r == state_) return false;
+        state_ = r;
         return true;
     }
 
@@ -155,15 +151,18 @@ public:
      * @return true if two or more drivers disagreed on the last pass
      ************************************************************************/
     bool conflict() const { return conflict_; }
-
+    
     /************************************************************************
      * @brief Adds a driver to this net
      * @param[in] c Component that drives this net
-     *
-     * @details
-     * Adds to the input vector of the net.
+     * @return Index of slot which driver must 'pass' to drive
      ************************************************************************/
-    void add_driver(Component* c) { p_inputs_.push_back(c); }
+    std::size_t add_driver(Component* c)
+    {
+        p_inputs_.push_back(c);
+        slots_.push_back(State::Z);
+        return slots_.size() - 1;
+    }
 
     /************************************************************************
      * @brief Adds a load to this net
@@ -197,8 +196,9 @@ protected:
         return State::U;
     }
 
-    State pending_ = State::Z;  ///< value collected during the current pass
-    bool conflict_ = false;     ///< true if drivers disagreed this pass
+    std::vector<State> slots_; ///< last value from every driver
+    bool dirty_    = false;    ///< slot changed from last commit   
+    bool conflict_ = false;    ///< true if drivers disagreed this pass
 };
 
 /****************************************************************************
