@@ -1,0 +1,161 @@
+\doxysection{Circuit Class Reference}
+\hypertarget{class_circuit}{}\label{class_circuit}\index{Circuit@{Circuit}}
+Inheritance diagram for Circuit:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=3.000000cm]{class_circuit}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{class_circuit_a7ebfad2f31705c5a914fa2c607a4fd07}\label{class_circuit_a7ebfad2f31705c5a914fa2c607a4fd07} 
+{\bfseries Circuit} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_acd43816b43c4f08e9b41b599e5e63a45}\label{class_circuit_acd43816b43c4f08e9b41b599e5e63a45} 
+{\bfseries Circuit} (std::\+string label, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12}\label{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12} 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+net} (const std::\+string \&label)
+\item 
+\Hypertarget{class_circuit_a4a61da21a959ad234b3e990cafc4cc0e}\label{class_circuit_a4a61da21a959ad234b3e990cafc4cc0e} 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries net} (const std::\+string \&label) const
+\item 
+\Hypertarget{class_circuit_ab87487e50834350d6be8bc171d2eb7df}\label{class_circuit_ab87487e50834350d6be8bc171d2eb7df} 
+{\footnotesize template$<$typename T$>$ }\\T \texorpdfstring{$\ast$}{*} {\bfseries add} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_a8fceeb629a83c36fb085c1123c2fc6af}\label{class_circuit_a8fceeb629a83c36fb085c1123c2fc6af} 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, Basic\+Components id, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_a6961767259b05529ce552362d083342a}\label{class_circuit_a6961767259b05529ce552362d083342a} 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+input} (const std::\+string \&label, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_a30ec07d152caa51b82097a7011bfc781}\label{class_circuit_a30ec07d152caa51b82097a7011bfc781} 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries input} (const std::\+string \&label) const
+\item 
+\Hypertarget{class_circuit_a21a36ff0ebc8980cc0338c4221cac8f2}\label{class_circuit_a21a36ff0ebc8980cc0338c4221cac8f2} 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+output} (const std::\+string \&label, State state=State::\+U)
+\item 
+\Hypertarget{class_circuit_a5b94900744f1dac1db8c29e7eedd446d}\label{class_circuit_a5b94900744f1dac1db8c29e7eedd446d} 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries output} (const std::\+string \&label) const
+\item 
+\Hypertarget{class_circuit_af72c8bc92e671980240b080aa0da0f1f}\label{class_circuit_af72c8bc92e671980240b080aa0da0f1f} 
+\doxymbox{\hyperlink{class_circuit}{Circuit}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+circuit} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label)
+\item 
+\Hypertarget{class_circuit_a13f9fb3892e8e4a2933637951eff5443}\label{class_circuit_a13f9fb3892e8e4a2933637951eff5443} 
+bool {\bfseries step} ()
+\item 
+\Hypertarget{class_circuit_ad32abfa6e0152e32c6b10eced5e61205}\label{class_circuit_ad32abfa6e0152e32c6b10eced5e61205} 
+bool {\bfseries settle} (int max\+\_\+passes=100)
+\item 
+void \doxymbox{\hyperlink{class_circuit_a2fe17fe50ebc03335a5f71f1943f7714}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{class_circuit_ad7e1401ac89f53c4ad7725bef824178b}{set}} (State state) override
+\item 
+void \doxymbox{\hyperlink{class_circuit_a18a1bdd82e388c3e14348472ddc45d65}{reset}} () override
+\item 
+\Hypertarget{class_circuit_a0f71af622cb6a79f8ae894a9d4e7c826}\label{class_circuit_a0f71af622cb6a79f8ae894a9d4e7c826} 
+time\+\_\+t {\bfseries time} () const
+\item 
+\Hypertarget{class_circuit_afadd63314dc210ec82059d267c5d0fd1}\label{class_circuit_afadd63314dc210ec82059d267c5d0fd1} 
+std::\+uint64\+\_\+t {\bfseries evaluations} () const
+\item 
+\Hypertarget{class_circuit_ade7a95ba6336d9661b4ded883236d978}\label{class_circuit_ade7a95ba6336d9661b4ded883236d978} 
+std::\+size\+\_\+t {\bfseries leaf\+\_\+count} () const
+\item 
+\Hypertarget{class_circuit_a66f4fe8d91c6a8974a57c7cad1117dad}\label{class_circuit_a66f4fe8d91c6a8974a57c7cad1117dad} 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+in} (std::\+size\+\_\+t i) const
+\item 
+\Hypertarget{class_circuit_ac3e608decaa7bb92079ad12fe80d5acc}\label{class_circuit_ac3e608decaa7bb92079ad12fe80d5acc} 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+out} (std::\+size\+\_\+t i) const
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Component} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+{\bfseries Component} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& {\bfseries operator=} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+virtual void {\bfseries evaluate\+\_\+delay} (std::\+uint64\+\_\+t tag)
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+\item 
+const std::\+string \& {\bfseries label} () const
+\item 
+State {\bfseries state} () const
+\item 
+State {\bfseries get\+\_\+state} () const
+\item 
+void {\bfseries set\+\_\+state} (State s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static State {\bfseries logical\+\_\+not} (State a)
+\item 
+static State {\bfseries logical\+\_\+and} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+or} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+xor} (State a, State b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\_}
+\begin{DoxyCompactList}\small\item\em inputs of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\_}
+\begin{DoxyCompactList}\small\item\em outputs of this component \end{DoxyCompactList}\item 
+std::\+string {\bfseries label\_}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+State {\bfseries state\_}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\_} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+time\+\_\+t {\bfseries evaluation\+\_\+marker\_} = -\/1
+\begin{DoxyCompactList}\small\item\em position in queue \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\label{class_circuit_doc-func-members}
+\Hypertarget{class_circuit_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_circuit_a2fe17fe50ebc03335a5f71f1943f7714}\index{Circuit@{Circuit}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!Circuit@{Circuit}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{class_circuit_a2fe17fe50ebc03335a5f71f1943f7714} 
+void Circuit::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component}{Component}}.
+
+\Hypertarget{class_circuit_a18a1bdd82e388c3e14348472ddc45d65}\index{Circuit@{Circuit}!reset@{reset}}
+\index{reset@{reset}!Circuit@{Circuit}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_circuit_a18a1bdd82e388c3e14348472ddc45d65} 
+void Circuit::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component}{Component}}.
+
+\Hypertarget{class_circuit_ad7e1401ac89f53c4ad7725bef824178b}\index{Circuit@{Circuit}!set@{set}}
+\index{set@{set}!Circuit@{Circuit}}
+\doxysubsubsection{\texorpdfstring{set()}{set()}}
+{\footnotesize\ttfamily \label{class_circuit_ad7e1401ac89f53c4ad7725bef824178b} 
+void Circuit::\+set (\begin{DoxyParamCaption}\item[{State}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component}{Component}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/circuit.\+h\end{DoxyCompactItemize}

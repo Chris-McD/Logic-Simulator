@@ -1,36 +1,36 @@
 var hierarchy =
 [
-    [ "AluResult", "structAluResult.html", null ],
-    [ "Component", "classComponent.html", [
-      [ "BasicComponent", "classBasicComponent.html", [
-        [ "QtComponent", "classQtComponent.html", [
-          [ "InputSwitch", "classInputSwitch.html", null ],
-          [ "OutputLed", "classOutputLed.html", null ],
-          [ "QtPin", "classQtPin.html", null ]
+    [ "AluResult", "struct_alu_result.html", null ],
+    [ "Component", "class_component.html", [
+      [ "BasicComponent", "class_basic_component.html", [
+        [ "QtComponent", "class_qt_component.html", [
+          [ "InputSwitch", "class_input_switch.html", null ],
+          [ "OutputLed", "class_output_led.html", null ]
         ] ]
       ] ],
-      [ "Circuit", "classCircuit.html", [
-        [ "CircuitScene", "classCircuitScene.html", null ]
+      [ "Circuit", "class_circuit.html", [
+        [ "CircuitScene", "class_circuit_scene.html", null ]
       ] ],
-      [ "Net", "classNet.html", null ]
+      [ "Net", "class_net.html", null ]
     ] ],
-    [ "Gate", "structGate.html", null ],
-    [ "InvalidArgumentError", "classInvalidArgumentError.html", null ],
+    [ "Gate", "struct_gate.html", null ],
+    [ "InvalidArgumentError", "class_invalid_argument_error.html", null ],
     [ "QGraphicsItem", null, [
-      [ "QtComponent", "classQtComponent.html", null ]
+      [ "QtComponent", "class_qt_component.html", null ],
+      [ "QtPin", "class_qt_pin.html", null ]
     ] ],
     [ "QGraphicsPathItem", null, [
-      [ "QtWire", "classQtWire.html", null ]
+      [ "QtWire", "class_qt_wire.html", null ]
     ] ],
     [ "QGraphicsScene", null, [
-      [ "CircuitScene", "classCircuitScene.html", null ]
+      [ "CircuitScene", "class_circuit_scene.html", null ]
     ] ],
     [ "QGraphicsView", null, [
-      [ "CircuitView", "classCircuitView.html", null ]
+      [ "CircuitView", "class_circuit_view.html", null ]
     ] ],
     [ "QMainWindow", null, [
-      [ "MainWindow", "classMainWindow.html", null ]
+      [ "MainWindow", "class_main_window.html", null ]
     ] ],
-    [ "Scheduler", "classScheduler.html", null ],
-    [ "Step", "structStep.html", null ]
+    [ "Scheduler", "class_scheduler.html", null ],
+    [ "Step", "struct_step.html", null ]
 ];

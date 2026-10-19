@@ -54,48 +54,50 @@
 \DoxyCodeLine{00050\ \ \ \ \ ODD\_PARITY,\ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00051\ \ \ \ \ BUFFER,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00052\ \ \ \ \ CONTROLLED\_BUFFER,\ \ \ \ }
-\DoxyCodeLine{00053\ \ \ \ \ CONTROLLED\_INVERTER\ \ \ }
-\DoxyCodeLine{00054\ \};}
-\DoxyCodeLine{00055\ }
-\DoxyCodeLine{00056\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{00057\ \textcolor{comment}{\ *\ @brief\ DelayModel\ enum.\ How\ a\ gate\ with\ a\ delay\ treats\ short\ pulses.}}
-\DoxyCodeLine{00058\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{00059\ \textcolor{comment}{\ *\ Delays\ are\ measured\ in\ passes.\ With\ a\ delay\ of\ 1\ both\ models\ behave}}
-\DoxyCodeLine{00060\ \textcolor{comment}{\ *\ the\ same\ as\ a\ plain\ unit\ delay\ gate.}}
-\DoxyCodeLine{00061\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{00062\ \textcolor{keyword}{enum\ class}\ DelayModel}
-\DoxyCodeLine{00063\ \{}
-\DoxyCodeLine{00064\ \ \ \ \ INERTIAL,\ \ \ }
-\DoxyCodeLine{00065\ \ \ \ \ TRANSPORT\ \ \ }
-\DoxyCodeLine{00066\ \};}
-\DoxyCodeLine{00067\ }
-\DoxyCodeLine{00068\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{00069\ \textcolor{comment}{\ *\ @brief\ InvalidArgumentError.\ Thrown\ when\ a\ bad\ argument\ is\ given.}}
-\DoxyCodeLine{00070\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{00071\ \textcolor{comment}{\ *\ Thrown\ when\ a\ component\ is\ built\ with\ a\ bad\ argument,\ for\ example}}
-\DoxyCodeLine{00072\ \textcolor{comment}{\ *\ Circuit::add\_net()\ with\ an\ empty\ or\ duplicate\ label.}}
-\DoxyCodeLine{00073\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{00074\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classInvalidArgumentError}{InvalidArgumentError}}\ \{\};}
-\DoxyCodeLine{00075\ }
-\DoxyCodeLine{00076\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{00077\ \textcolor{comment}{\ *\ @brief\ Converts\ a\ State\ to\ a\ printable\ character}}
-\DoxyCodeLine{00078\ \textcolor{comment}{\ *\ @param[in]\ s\ State\ to\ convert}}
-\DoxyCodeLine{00079\ \textcolor{comment}{\ *\ @return\ '1'\ for\ ON,\ '0'\ for\ OFF,\ 'Z'\ for\ Z,\ and\ 'U'\ for\ anything\ else}}
-\DoxyCodeLine{00080\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00081\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{00082\ \textcolor{comment}{\ *\ For\ printing\ sake.}}
-\DoxyCodeLine{00083\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{00084\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{char}\ to\_char(State\ s)}
-\DoxyCodeLine{00085\ \{}
-\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordflow}{switch}\ (s)}
-\DoxyCodeLine{00087\ \ \ \ \ \{}
-\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::ON:\ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'1'};}
-\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::OFF:\ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'0'};}
-\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::Z:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'Z'};}
-\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'U'};}
-\DoxyCodeLine{00092\ \ \ \ \ \}}
-\DoxyCodeLine{00093\ \}}
-\DoxyCodeLine{00094\ }
-\DoxyCodeLine{00095\ \textcolor{keyword}{typedef}\ std::int64\_t\ time\_t;}
+\DoxyCodeLine{00053\ \ \ \ \ CONTROLLED\_INVERTER,\ \ \ }
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//\ LED\ (Output\ Switch\ with\ no\ output\ pin)}}
+\DoxyCodeLine{00055\ \ \ \ \ LED,}
+\DoxyCodeLine{00056\ \};}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00059\ \textcolor{comment}{\ *\ @brief\ DelayModel\ enum.\ How\ a\ gate\ with\ a\ delay\ treats\ short\ pulses.}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ *\ Delays\ are\ measured\ in\ passes.\ With\ a\ delay\ of\ 1\ both\ models\ behave}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ *\ the\ same\ as\ a\ plain\ unit\ delay\ gate.}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00064\ \textcolor{keyword}{enum\ class}\ DelayModel}
+\DoxyCodeLine{00065\ \{}
+\DoxyCodeLine{00066\ \ \ \ \ INERTIAL,\ \ \ }
+\DoxyCodeLine{00067\ \ \ \ \ TRANSPORT\ \ \ }
+\DoxyCodeLine{00068\ \};}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ *\ @brief\ InvalidArgumentError.\ Thrown\ when\ a\ bad\ argument\ is\ given.}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ *\ Thrown\ when\ a\ component\ is\ built\ with\ a\ bad\ argument,\ for\ example}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ *\ Circuit::add\_net()\ with\ an\ empty\ or\ duplicate\ label.}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00076\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_invalid_argument_error}{InvalidArgumentError}}\ \{\};}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00078\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00079\ \textcolor{comment}{\ *\ @brief\ Converts\ a\ State\ to\ a\ printable\ character}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ *\ @param[in]\ s\ State\ to\ convert}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ *\ @return\ '1'\ for\ ON,\ '0'\ for\ OFF,\ 'Z'\ for\ Z,\ and\ 'U'\ for\ anything\ else}}
+\DoxyCodeLine{00082\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ *\ For\ printing\ sake.}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00086\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{char}\ to\_char(State\ s)}
+\DoxyCodeLine{00087\ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordflow}{switch}\ (s)}
+\DoxyCodeLine{00089\ \ \ \ \ \{}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::ON:\ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'1'};}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::OFF:\ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'0'};}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::Z:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'Z'};}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{charliteral}{'U'};}
+\DoxyCodeLine{00094\ \ \ \ \ \}}
+\DoxyCodeLine{00095\ \}}
+\DoxyCodeLine{00096\ }
+\DoxyCodeLine{00097\ \textcolor{keyword}{typedef}\ std::int64\_t\ time\_t;}
 
 \end{DoxyCode}

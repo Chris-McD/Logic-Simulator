@@ -127,14 +127,14 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('circuitscene_8
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">// Owns the circuit: draws the grid, handles drag-to-wire, deletion,</span></div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="comment">// and propagates signals through the gates.</span></div>
 <div class="foldopen" id="foldopen00016" data-start="{" data-end="};">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classCircuitScene.html">   16</a></span><span class="keyword">class </span>CircuitScene : <span class="keyword">public</span> QGraphicsScene, <span class="keyword">public</span> Circuit</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="class_circuit_scene.html">   16</a></span><span class="keyword">class </span>CircuitScene : <span class="keyword">public</span> QGraphicsScene, <span class="keyword">public</span> Circuit</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    Q_OBJECT</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">public</span>:</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keyword">explicit</span> CircuitScene(std::string label, QObject *parent = <span class="keyword">nullptr</span>);</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keywordtype">void</span> addComponent(<a class="code hl_class" href="classQtComponent.html">QtComponent</a> *c, <span class="keyword">const</span> QPointF &amp;pos);</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordtype">bool</span> connectComponents(<a class="code hl_class" href="classQtComponent.html">QtComponent</a> *a, <a class="code hl_class" href="classQtComponent.html">QtComponent</a> *b);</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keywordtype">void</span> addComponent(<a class="code hl_class" href="class_qt_component.html">QtComponent</a> *c, <span class="keyword">const</span> QPointF &amp;pos);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keywordtype">bool</span> connectComponents(<a class="code hl_class" href="class_qt_component.html">QtComponent</a> *a, <a class="code hl_class" href="class_qt_component.html">QtComponent</a> *b);</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keywordtype">void</span> deleteSelected();</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keywordtype">void</span> clearCircuit();</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
@@ -148,17 +148,17 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('circuitscene_8
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordtype">void</span> mouseReleaseEvent(QGraphicsSceneMouseEvent *e) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <a class="code hl_class" href="classQtPin.html">QtPin</a> *pinAt(<span class="keyword">const</span> QPointF &amp;scenePos) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <a class="code hl_class" href="class_qt_pin.html">QtPin</a> *pinAt(<span class="keyword">const</span> QPointF &amp;scenePos) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordtype">void</span> updatePreview(<span class="keyword">const</span> QPointF &amp;scenePos);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordtype">void</span> setTarget(<a class="code hl_class" href="classQtPin.html">QtPin</a> *p);</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    <span class="keywordtype">void</span> setTarget(<a class="code hl_class" href="class_qt_pin.html">QtPin</a> *p);</div>
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <a class="code hl_class" href="classQtPin.html">QtPin</a> *dragPin = <span class="keyword">nullptr</span>;              <span class="comment">// pin where the wire drag started</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <a class="code hl_class" href="classQtPin.html">QtPin</a> *target = <span class="keyword">nullptr</span>;               <span class="comment">// valid pin under cursor while dragging</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <a class="code hl_class" href="class_qt_pin.html">QtPin</a> *dragPin = <span class="keyword">nullptr</span>;              <span class="comment">// pin where the wire drag started</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <a class="code hl_class" href="class_qt_pin.html">QtPin</a> *target = <span class="keyword">nullptr</span>;               <span class="comment">// valid pin under cursor while dragging</span></div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    QGraphicsPathItem *preview = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>};</div>
 </div>
-<div class="ttc" id="aclassQtComponent_html"><div class="ttname"><a href="classQtComponent.html">QtComponent</a></div><div class="ttdef"><b>Definition</b> qtwrappers.h:12</div></div>
-<div class="ttc" id="aclassQtPin_html"><div class="ttname"><a href="classQtPin.html">QtPin</a></div><div class="ttdef"><b>Definition</b> qtwrappers.h:41</div></div>
+<div class="ttc" id="aclass_qt_component_html"><div class="ttname"><a href="class_qt_component.html">QtComponent</a></div><div class="ttdef"><b>Definition</b> qtwrappers.h:12</div></div>
+<div class="ttc" id="aclass_qt_pin_html"><div class="ttname"><a href="class_qt_pin.html">QtPin</a></div><div class="ttdef"><b>Definition</b> qtwrappers.h:42</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

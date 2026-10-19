@@ -8,9 +8,9 @@
 \DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}../basic-\/component.h"{}}}
 \DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}../utils.h"{}}}
 \DoxyCodeLine{00006\ }
-\DoxyCodeLine{00007\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classQtWire}{QtWire}};}
-\DoxyCodeLine{00008\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classCircuitScene}{CircuitScene}};}
-\DoxyCodeLine{00009\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classQtPin}{QtPin}};}
+\DoxyCodeLine{00007\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_wire}{QtWire}};}
+\DoxyCodeLine{00008\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}};}
+\DoxyCodeLine{00009\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_pin}{QtPin}};}
 \DoxyCodeLine{00010\ }
 \DoxyCodeLine{00011\ \textcolor{keyword}{class\ }QtComponent\ :\ \textcolor{keyword}{public}\ QGraphicsItem,\ \textcolor{keyword}{public}\ BasicComponent}
 \DoxyCodeLine{00012\ \{}
@@ -20,131 +20,132 @@
 \DoxyCodeLine{00016\ }
 \DoxyCodeLine{00017\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
 \DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00019\ }
-\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
-\DoxyCodeLine{00021\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00022\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}*\ addInput(\textcolor{keyword}{const}\ QPointF\ \&pos);}
-\DoxyCodeLine{00023\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}*\ addOutput(\textcolor{keyword}{const}\ QPointF\ \&pos);}
-\DoxyCodeLine{00024\ }
-\DoxyCodeLine{00025\ \ \ \ \ QVariant\ itemChange(GraphicsItemChange\ change,\ \textcolor{keyword}{const}\ QVariant\ \&value)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00026\ }
-\DoxyCodeLine{00027\ \ \ \ \ \textcolor{comment}{//\ Shared\ drawing\ helpers}}
-\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLead(QPainter\ *p,\ \textcolor{keyword}{const}\ QPointF\ \&a,\ \textcolor{keyword}{const}\ QPointF\ \&b,\ State\ v)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{void}\ drawSelection(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&r)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLabel(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&r)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00031\ }
-\DoxyCodeLine{00032\ \ \ \ \ QPainterPath\ bodyPath()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{double}\ inputLeadEnd()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{double}\ outputLeadStart()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00035\ }
-\DoxyCodeLine{00036\ \ \ \ \ std::vector<QtPin>\ in\_pins;}
-\DoxyCodeLine{00037\ \ \ \ \ std::vector<QtPin>\ out\_pins;}
-\DoxyCodeLine{00038\ \};}
-\DoxyCodeLine{00039\ }
-\DoxyCodeLine{00040\ \textcolor{keyword}{class\ }QtPin\ :\ \textcolor{keyword}{public}\ QtComponent}
-\DoxyCodeLine{00041\ \{}
-\DoxyCodeLine{00042\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{enum}\ Direction\ \{\ Input,\ Output\ \};}
-\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 1\ \};}
-\DoxyCodeLine{00045\ }
-\DoxyCodeLine{00046\ \ \ \ \ QtPin(Direction\ dir,\ QtComponent\ *owner,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
-\DoxyCodeLine{00047\ }
-\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
-\DoxyCodeLine{00049\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{00050\ \ \ \ \ QPainterPath\ shape()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00052\ }
-\DoxyCodeLine{00053\ \ \ \ \ Direction\ direction()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_dir;\ \}}
-\DoxyCodeLine{00054\ \ \ \ \ QtComponent\ *owner()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_owner;\ \}}
-\DoxyCodeLine{00055\ }
-\DoxyCodeLine{00056\ \ \ \ \ State\ state()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_state;\ \}}
-\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keywordtype}{void}\ setValue(State\ v);}
-\DoxyCodeLine{00058\ }
-\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{void}\ addWire(\doxymbox{\hyperlink{classQtWire}{QtWire}}\ *w);}
-\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ removeWire(\doxymbox{\hyperlink{classQtWire}{QtWire}}\ *w);}
-\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{const}\ QList<QtWire\ *>\ \&wires()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_wires;\ \}}
-\DoxyCodeLine{00062\ }
-\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{bool}\ canConnectTo(\textcolor{keyword}{const}\ QtPin\ *other)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{void}\ setHighlighted(\textcolor{keywordtype}{bool}\ on);}
-\DoxyCodeLine{00065\ }
-\DoxyCodeLine{00066\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{void}\ hoverEnterEvent(QGraphicsSceneHoverEvent\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ hoverLeaveEvent(QGraphicsSceneHoverEvent\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00069\ }
-\DoxyCodeLine{00070\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00071\ \ \ \ \ Direction\ m\_dir;}
-\DoxyCodeLine{00072\ \ \ \ \ QtComponent\ *m\_owner;}
-\DoxyCodeLine{00073\ \ \ \ \ QList<QtWire\ *>\ m\_wires;}
-\DoxyCodeLine{00074\ \ \ \ \ State\ m\_state\ =\ State::OFF;}
-\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_hover\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_highlight\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00077\ }
-\DoxyCodeLine{00078\ \};}
-\DoxyCodeLine{00079\ }
-\DoxyCodeLine{00080\ \textcolor{comment}{//\ A\ wire\ always\ runs\ from\ an\ output\ pin\ to\ an\ input\ pin\ and\ is\ drawn}}
-\DoxyCodeLine{00081\ \textcolor{comment}{//\ with\ orthogonal\ (Manhattan)\ routing.\ Its\ colour\ follows\ the\ signal.}}
-\DoxyCodeLine{00082\ \textcolor{keyword}{class\ }QtWire\ :\ \textcolor{keyword}{public}\ QGraphicsPathItem}
-\DoxyCodeLine{00083\ \{}
-\DoxyCodeLine{00084\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 3\ \};}
-\DoxyCodeLine{00086\ }
-\DoxyCodeLine{00087\ \ \ \ \ QtWire(\doxymbox{\hyperlink{classQtPin}{QtPin}}\ *from,\ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *to);}
-\DoxyCodeLine{00088\ \ \ \ \ \string~QtWire()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00089\ }
-\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
-\DoxyCodeLine{00091\ }
-\DoxyCodeLine{00092\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}*\ from()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ from\_;\ \}}
-\DoxyCodeLine{00093\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}*\ to()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ to\_;\ \}}
-\DoxyCodeLine{00094\ }
-\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePath();}
-\DoxyCodeLine{00096\ \ \ \ \ QPainterPath\ shape()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00098\ }
-\DoxyCodeLine{00099\ \ \ \ \ \textcolor{comment}{//\ Orthogonal\ route\ from\ an\ output\ point\ a\ to\ an\ input\ point\ b.}}
-\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keyword}{static}\ QPainterPath\ route(\textcolor{keyword}{const}\ QPointF\ \&a,\ \textcolor{keyword}{const}\ QPointF\ \&b);}
-\DoxyCodeLine{00101\ }
-\DoxyCodeLine{00102\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00103\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *from\_;}
-\DoxyCodeLine{00104\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *to\_;}
-\DoxyCodeLine{00105\ \};}
-\DoxyCodeLine{00106\ }
+\DoxyCodeLine{00019\ \ \ \ \ QList<QtPin\ *>\ pins()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ in\_pins\_\ +\ out\_pins\_;\ \}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
+\DoxyCodeLine{00022\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00023\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ addInput(\textcolor{keyword}{const}\ QPointF\ \&pos);}
+\DoxyCodeLine{00024\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ addOutput(\textcolor{keyword}{const}\ QPointF\ \&pos);}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \ \ \ \ QVariant\ itemChange(GraphicsItemChange\ change,\ \textcolor{keyword}{const}\ QVariant\ \&value)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{comment}{//\ Shared\ drawing\ helpers}}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLead(QPainter\ *p,\ \textcolor{keyword}{const}\ QPointF\ \&a,\ \textcolor{keyword}{const}\ QPointF\ \&b,\ State\ v)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{void}\ drawSelection(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&r)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLabel(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&r)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \ \ \ \ QPainterPath\ bodyPath()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{double}\ inputLeadEnd()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{double}\ outputLeadStart()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \ \ \ \ QList<QtPin*>\ in\_pins\_;}
+\DoxyCodeLine{00038\ \ \ \ \ QList<QtPin*>\ out\_pins\_;}
+\DoxyCodeLine{00039\ \};}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{class\ }QtPin\ :\ \textcolor{keyword}{public}\ QGraphicsItem}
+\DoxyCodeLine{00042\ \{}
+\DoxyCodeLine{00043\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keyword}{enum}\ Direction\ \{\ Input,\ Output\ \};}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 1\ \};}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \ \ \ \ QtPin(Direction\ dir,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *owner,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
+\DoxyCodeLine{00050\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00051\ \ \ \ \ QPainterPath\ shape()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \ \ \ \ Direction\ direction()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ dir\_;\ \}}
+\DoxyCodeLine{00055\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *owner()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ owner\_;\ \}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ State\ state()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ state\_;\ \}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordtype}{void}\ setValue(State\ v);}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordtype}{void}\ addWire(\doxymbox{\hyperlink{class_qt_wire}{QtWire}}\ *w);}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{void}\ removeWire(\doxymbox{\hyperlink{class_qt_wire}{QtWire}}\ *w);}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{const}\ QList<QtWire\ *>\ \&wires()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ wires\_;\ \}}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{bool}\ canConnectTo(\textcolor{keyword}{const}\ QtPin\ *other)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{void}\ setHighlighted(\textcolor{keywordtype}{bool}\ on);}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ hoverEnterEvent(QGraphicsSceneHoverEvent\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{void}\ hoverLeaveEvent(QGraphicsSceneHoverEvent\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00072\ \ \ \ \ Direction\ dir\_;}
+\DoxyCodeLine{00073\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *owner\_;}
+\DoxyCodeLine{00074\ \ \ \ \ QList<QtWire\ *>\ wires\_;}
+\DoxyCodeLine{00075\ \ \ \ \ State\ state\_\ =\ State::OFF;}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{bool}\ hover\_\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keywordtype}{bool}\ highlight\_\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \};}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \textcolor{comment}{//\ A\ wire\ always\ runs\ from\ an\ output\ pin\ to\ an\ input\ pin\ and\ is\ drawn}}
+\DoxyCodeLine{00082\ \textcolor{comment}{//\ with\ orthogonal\ (Manhattan)\ routing.\ Its\ colour\ follows\ the\ signal.}}
+\DoxyCodeLine{00083\ \textcolor{keyword}{class\ }QtWire\ :\ \textcolor{keyword}{public}\ QGraphicsPathItem}
+\DoxyCodeLine{00084\ \{}
+\DoxyCodeLine{00085\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 3\ \};}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ QtWire(\doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *from,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *to);}
+\DoxyCodeLine{00089\ \ \ \ \ \string~QtWire()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ from()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ from\_;\ \}}
+\DoxyCodeLine{00094\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ to()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ to\_;\ \}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePath();}
+\DoxyCodeLine{00097\ \ \ \ \ QPainterPath\ shape()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{comment}{//\ Orthogonal\ route\ from\ an\ output\ point\ a\ to\ an\ input\ point\ b.}}
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keyword}{static}\ QPainterPath\ route(\textcolor{keyword}{const}\ QPointF\ \&a,\ \textcolor{keyword}{const}\ QPointF\ \&b);}
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00103\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00104\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *from\_;}
+\DoxyCodeLine{00105\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *to\_;}
+\DoxyCodeLine{00106\ \};}
 \DoxyCodeLine{00107\ }
-\DoxyCodeLine{00108\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
-\DoxyCodeLine{00109\ \textcolor{comment}{//\ InputSwitch:\ click\ to\ toggle\ between\ 0\ and\ 1.\ One\ output\ pin.}}
-\DoxyCodeLine{00110\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
-\DoxyCodeLine{00111\ \textcolor{keyword}{class\ }InputSwitch\ :\ \textcolor{keyword}{public}\ QtComponent}
-\DoxyCodeLine{00112\ \{}
-\DoxyCodeLine{00113\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keyword}{explicit}\ InputSwitch(std::string\ label);}
-\DoxyCodeLine{00115\ }
-\DoxyCodeLine{00116\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00119\ }
-\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{bool}\ isOn()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_on;\ \}}
-\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{void}\ setOn(\textcolor{keywordtype}{bool}\ on);}
-\DoxyCodeLine{00122\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00123\ \ \ \ \ \textcolor{keywordtype}{void}\ mousePressEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00125\ }
-\DoxyCodeLine{00126\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keyword}{static}\ QRectF\ bodyRect()\ \{\ \textcolor{keywordflow}{return}\ \{0,\ 0,\ 40,\ 40\};\ \}}
-\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_on\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00129\ \ \ \ \ QPointF\ m\_pressPos;}
-\DoxyCodeLine{00130\ \};}
-\DoxyCodeLine{00131\ }
-\DoxyCodeLine{00132\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
-\DoxyCodeLine{00133\ \textcolor{comment}{//\ OutputLed:\ lamp\ that\ lights\ when\ its\ single\ input\ is\ 1.}}
-\DoxyCodeLine{00134\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
-\DoxyCodeLine{00135\ \textcolor{keyword}{class\ }OutputLed\ :\ \textcolor{keyword}{public}\ QtComponent}
-\DoxyCodeLine{00136\ \{}
-\DoxyCodeLine{00137\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keyword}{explicit}\ OutputLed(std::string\ label);}
-\DoxyCodeLine{00139\ }
-\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00141\ }
-\DoxyCodeLine{00142\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{00143\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00144\ \};}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00110\ \textcolor{comment}{//\ InputSwitch:\ click\ to\ toggle\ between\ 0\ and\ 1.\ One\ output\ pin.}}
+\DoxyCodeLine{00111\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00112\ \textcolor{keyword}{class\ }InputSwitch\ :\ \textcolor{keyword}{public}\ QtComponent}
+\DoxyCodeLine{00113\ \{}
+\DoxyCodeLine{00114\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keyword}{explicit}\ InputSwitch(std::string\ label);}
+\DoxyCodeLine{00116\ }
+\DoxyCodeLine{00117\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00119\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{bool}\ isOn()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_on;\ \}}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{void}\ setOn(\textcolor{keywordtype}{bool}\ on);}
+\DoxyCodeLine{00123\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keywordtype}{void}\ mousePressEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keyword}{static}\ QRectF\ bodyRect()\ \{\ \textcolor{keywordflow}{return}\ \{0,\ 0,\ 40,\ 40\};\ \}}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_on\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00130\ \ \ \ \ QPointF\ m\_pressPos;}
+\DoxyCodeLine{00131\ \};}
+\DoxyCodeLine{00132\ }
+\DoxyCodeLine{00133\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00134\ \textcolor{comment}{//\ OutputLed:\ lamp\ that\ lights\ when\ its\ single\ input\ is\ 1.}}
+\DoxyCodeLine{00135\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00136\ \textcolor{keyword}{class\ }OutputLed\ :\ \textcolor{keyword}{public}\ QtComponent}
+\DoxyCodeLine{00137\ \{}
+\DoxyCodeLine{00138\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keyword}{explicit}\ OutputLed(std::string\ label);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \ \ \ \ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter\ *p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem\ *,\ QWidget\ *)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00145\ \};}
 
 \end{DoxyCode}

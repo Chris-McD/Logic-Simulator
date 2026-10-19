@@ -23,8 +23,8 @@
 \DoxyCodeLine{00019\ \textcolor{keyword}{public}:}
 \DoxyCodeLine{00020\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitScene(std::string\ label,\ QObject\ *parent\ =\ \textcolor{keyword}{nullptr});}
 \DoxyCodeLine{00021\ }
-\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ addComponent(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *c,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
-\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}\ connectComponents(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *a,\ \doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *b);}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ addComponent(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *c,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}\ connectComponents(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *a,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}\ *b);}
 \DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{void}\ deleteSelected();}
 \DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{void}\ clearCircuit();}
 \DoxyCodeLine{00026\ }
@@ -38,12 +38,12 @@
 \DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
 \DoxyCodeLine{00035\ }
 \DoxyCodeLine{00036\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00037\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *pinAt(\textcolor{keyword}{const}\ QPointF\ \&scenePos)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00037\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *pinAt(\textcolor{keyword}{const}\ QPointF\ \&scenePos)\ \textcolor{keyword}{const};}
 \DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePreview(\textcolor{keyword}{const}\ QPointF\ \&scenePos);}
-\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ setTarget(\doxymbox{\hyperlink{classQtPin}{QtPin}}\ *p);}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ setTarget(\doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *p);}
 \DoxyCodeLine{00040\ }
-\DoxyCodeLine{00041\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *dragPin\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ pin\ where\ the\ wire\ drag\ started}}
-\DoxyCodeLine{00042\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *target\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ valid\ pin\ under\ cursor\ while\ dragging}}
+\DoxyCodeLine{00041\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *dragPin\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ pin\ where\ the\ wire\ drag\ started}}
+\DoxyCodeLine{00042\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}\ *target\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ valid\ pin\ under\ cursor\ while\ dragging}}
 \DoxyCodeLine{00043\ \ \ \ \ QGraphicsPathItem\ *preview\ =\ \textcolor{keyword}{nullptr};}
 \DoxyCodeLine{00044\ \};}
 

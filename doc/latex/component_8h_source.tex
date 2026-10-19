@@ -24,8 +24,8 @@
 \DoxyCodeLine{00020\ }
 \DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ "{}utils.h"{}}}
 \DoxyCodeLine{00022\ }
-\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classScheduler}{Scheduler}};}
-\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classCircuit}{Circuit}};}
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_scheduler}{Scheduler}};}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit}{Circuit}};}
 \DoxyCodeLine{00025\ }
 \DoxyCodeLine{00026\ \textcolor{comment}{/****************************************************************************}}
 \DoxyCodeLine{00027\ \textcolor{comment}{\ *\ @brief\ Component\ Class.\ Abstract\ parent\ of\ every\ simulated\ element.}}
@@ -53,8 +53,8 @@
 \DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label\ =\ \textcolor{stringliteral}{"{}"{}},}
 \DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U}
 \DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ )}
-\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}(std::move(in)),\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}(std::move(out)),}
-\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}}(std::move(label)),\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}(state)}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}(std::move(in)),\ \doxymbox{\hyperlink{class_component_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}(std::move(out)),}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}(std::move(label)),\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}(state)}
 \DoxyCodeLine{00054\ \ \ \ \ \{\}}
 \DoxyCodeLine{00055\ }
 \DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
@@ -106,25 +106,25 @@
 \DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ inputs\ of\ this\ component}}
 \DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ input\ vector}}
 \DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Component\ *>\&\ inputs()\textcolor{keyword}{\ const\ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}};\ \}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Component\ *>\&\ inputs()\textcolor{keyword}{\ const\ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}};\ \}}
 \DoxyCodeLine{00106\ }
 \DoxyCodeLine{00107\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
 \DoxyCodeLine{00108\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ outputs\ of\ this\ component}}
 \DoxyCodeLine{00109\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ output\ vector}}
 \DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Component\ *>\&\ outputs()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}};\ \}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Component\ *>\&\ outputs()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}};\ \}}
 \DoxyCodeLine{00112\ }
 \DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
 \DoxyCodeLine{00114\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ name\ of\ this\ component}}
 \DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ label}}
 \DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&label()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \}}
+\DoxyCodeLine{00117\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&label()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \}}
 \DoxyCodeLine{00118\ }
 \DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
 \DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
 \DoxyCodeLine{00121\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ state}}
 \DoxyCodeLine{00122\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{00123\ \ \ \ \ State\ state()\textcolor{keyword}{\ const\ \ \ \ \ \ \ \ \ \ \ \ \ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
+\DoxyCodeLine{00123\ \ \ \ \ State\ state()\textcolor{keyword}{\ const\ \ \ \ \ \ \ \ \ \ \ \ \ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
 \DoxyCodeLine{00124\ }
 \DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
 \DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
@@ -133,8 +133,8 @@
 \DoxyCodeLine{00129\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
 \DoxyCodeLine{00130\ \textcolor{comment}{\ \ \ \ \ *\ Same\ as\ state(),\ kept\ as\ an\ alternate\ name.}}
 \DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{00132\ \ \ \ \ State\ get\_state()\textcolor{keyword}{\ const\ \ \ \ \ \ \ \ \ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
-\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_state(State\ s)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ s;\ \}}
+\DoxyCodeLine{00132\ \ \ \ \ State\ get\_state()\textcolor{keyword}{\ const\ \ \ \ \ \ \ \ \ \ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_state(State\ s)\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ s;\ \}}
 \DoxyCodeLine{00134\ }
 \DoxyCodeLine{00135\ \textcolor{keyword}{protected}:}
 \DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
@@ -205,13 +205,13 @@
 \DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
 \DoxyCodeLine{00202\ \ \ \ \ \}}
 \DoxyCodeLine{00203\ }
-\DoxyCodeLine{00204\ \ \ \ \ std::vector<Component\ *>\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}};\ \ }
-\DoxyCodeLine{00205\ \ \ \ \ std::vector<Component\ *>\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}};\ }
-\DoxyCodeLine{00206\ \ \ \ \ std::string\ \doxymbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00207\ \ \ \ \ State\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00204\ \ \ \ \ std::vector<Component\ *>\ \doxymbox{\hyperlink{class_component_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}};\ \ }
+\DoxyCodeLine{00205\ \ \ \ \ std::vector<Component\ *>\ \doxymbox{\hyperlink{class_component_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}};\ }
+\DoxyCodeLine{00206\ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00207\ \ \ \ \ State\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
 \DoxyCodeLine{00208\ }
-\DoxyCodeLine{00209\ \ \ \ \ Scheduler\ *\doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ \ \ \ \ =\ \textcolor{keyword}{nullptr};\ }
-\DoxyCodeLine{00210\ \ \ \ \ time\_t\ \doxymbox{\hyperlink{classComponent_a9d3e1509a16483d07fb38e6f733a2715}{evaluation\_marker\_}}\ =\ -\/1;\ \ \ \ \ \ }
+\DoxyCodeLine{00209\ \ \ \ \ Scheduler\ *\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ \ \ \ \ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00210\ \ \ \ \ time\_t\ \doxymbox{\hyperlink{class_component_a9d3e1509a16483d07fb38e6f733a2715}{evaluation\_marker\_}}\ =\ -\/1;\ \ \ \ \ \ }
 \DoxyCodeLine{00211\ }
 \DoxyCodeLine{00212\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }Scheduler;}
 \DoxyCodeLine{00213\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }Circuit;}
