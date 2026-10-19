@@ -8,6 +8,79 @@
 #include <QStyleOptionGraphicsItem>
 #include <cmath>
 
+
+QtComponent::QtComponent(BasicComponents kind, std::string label) 
+    : BasicComponent(kind, {}, {}, label) 
+{
+    if (kind == BasicComponents::NOT) {
+        addInput({0, 20});
+    } 
+    else {
+        addInput({0, 10});
+        addInput({0, 30});
+    }
+    addOutput({80, 20});
+    // TODO:
+    //setToolTip(kindName(kind) + QStringLiteral(" gate"));
+}
+
+
+QtComponent::~QtComponent()
+{
+    // Wires detach themselves from both pins in their destructor,
+    // so iterate over a copy.
+    for (QtPin *pin : pins()) 
+    {
+        const QList<QtWire *> ws = pin->wires();
+        qDeleteAll(ws);
+    }
+}
+
+
+QRectF QtComponent::boundingRect() const
+{
+    // TODO: Add bounding boxes for each kind
+    switch(kind())
+    {
+    default:
+        return {-8, -22, 76, 70};
+    }
+}
+
+
+QtPin *QtComponent::addInput(const QPointF &pos)
+{
+    auto *p = new QtPin(QtPin::Input, this, pos);
+    in_pins_.append(p);
+    return p;
+}
+
+QtPin *QtComponent::addOutput(const QPointF &pos)
+{
+    auto *p = new QtPin(QtPin::Output, this, pos);
+    out_pins_.append(p);
+    return p;
+}
+
+QVariant QtComponent::itemChange(GraphicsItemChange change, const QVariant &value)
+{
+    if (change == ItemPositionChange && scene()) {
+        // Snap to grid so pins always land on grid points.
+        const QPointF p = value.toPointF();
+        const double g = Theme::GridSize;
+        return QPointF(std::round(p.x() / g) * g, std::round(p.y() / g) * g);
+    }
+
+    if (change == ItemPositionHasChanged) {
+        for (QtPin *pin : pins())
+            for (QtWire *w : pin->wires())
+                w->updatePath();
+    }
+
+    return QGraphicsItem::itemChange(change, value);
+}
+
+
 void QtComponent::drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const
 {
     p->setPen(QPen(Theme::signal(v), Theme::WireWidth, Qt::SolidLine, Qt::RoundCap));
@@ -43,7 +116,7 @@ QPainterPath QtComponent::bodyPath() const
 {
     QPainterPath path;
     // TOOD: other kinds
-    switch (kind_) {
+    switch (kind()) {
         case BasicComponents::NOT:
         path.moveTo(15, 0);
         path.lineTo(55, 20);
@@ -76,7 +149,7 @@ QPainterPath QtComponent::bodyPath() const
 // Where input leads meet the curved back of the gate (at y = 10 / 30)
 double QtComponent::inputLeadEnd() const
 {
-    switch (kind_) {
+    switch (kind()) {
     case BasicComponents::OR:  return 19.5;
     case BasicComponents::XOR: return 17.5;
     default:  return 15.0;
@@ -85,7 +158,7 @@ double QtComponent::inputLeadEnd() const
 
 double QtComponent::outputLeadStart() const
 {
-    switch (kind_) {
+    switch (kind()) {
     case BasicComponents::NOT: return 63.0;   // after the inversion bubble
     case BasicComponents::AND: return 60.0;
     default:  return 65.0;
@@ -98,14 +171,11 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 
     drawSelection(p, QRectF(-4, -6, 88, 52));
 
-    for (Component *in : inputs())
-    {
-        // *** TODO: create pins for each input, update when inputs/outputs is updated
-        // and draw here
-        drawLead(p, in->pos(), QPointF(inputLeadEnd(), in->pos().y()), in->value());
-    }
-    Pin *out = m_outputs.first();
-    drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->value());
+    for (QtPin *in : in_pins_)
+        drawLead(p, in->pos(), QPointF(inputLeadEnd(), in->pos().y()), in->state());
+
+    QtPin *out = out_pins_.first();
+    drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->state());
 
     QPen body(Theme::Outline, Theme::BodyPen);
     body.setJoinStyle(Qt::RoundJoin);
@@ -113,7 +183,7 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     p->setBrush(Theme::Body);
     p->drawPath(bodyPath());
 
-    if (kind_ == BasicComponents::XOR) {            // extra input curve
+    if (kind() == BasicComponents::XOR) {            // extra input curve
         QPainterPath extra;
         extra.moveTo(13, 0);
         extra.quadTo(25, 20, 13, 40);
@@ -121,7 +191,7 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
         p->drawPath(extra);
     }
     // TODO: Not class & draw circle after all not gates
-    if (kind_ == BasicComponents::NOT) {            // inversion bubble
+    if (kind() == BasicComponents::NOT) {            // inversion bubble
         p->setBrush(Theme::Body);
         p->drawEllipse(QPointF(59, 20), 4, 4);
     }
@@ -132,8 +202,7 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 // QtPin
 // ===========================================================================
 QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos)
-// TODO fix label here
-    : QtComponent(owner->label() + " pin"), m_dir(dir), m_owner(owner)
+    : dir_(dir), owner_(owner)
 {
     setPos(pos);
     setAcceptHoverEvents(true);
@@ -154,15 +223,15 @@ QPainterPath QtPin::shape() const
 void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const QColor c = Theme::signal(m_state);
+    const QColor c = Theme::signal(state_);
 
-    if (m_hover || m_highlight) {
+    if (hover_ || highlight_) {
         p->setPen(QPen(Theme::Accent, 2));
         p->setBrush(Qt::NoBrush);
         p->drawEllipse(QPointF(0, 0), 6.5, 6.5);
     }
 
-    const bool filled = m_dir == Output || !m_wires.isEmpty();
+    const bool filled = dir_ == Output || !wires_.isEmpty();
     p->setPen(QPen(c, 1.5));
     p->setBrush(filled ? c : Theme::Background);
     p->drawEllipse(QPointF(0, 0), 3.5, 3.5);
@@ -170,44 +239,44 @@ void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 
 void QtPin::setValue(State v)
 {
-    if (m_state == v)
+    if (state_ == v)
         return;
-    m_state = v;
+    state_ = v;
     update();
-    if (m_owner)
-        m_owner->update();          // leads are drawn by the owner
+    if (owner_)
+        owner_->update();          // leads are drawn by the owner
 }
 
 void QtPin::addWire(QtWire *w)
 {
-    if (!m_wires.contains(w))
-        m_wires.append(w);
+    if (!wires_.contains(w))
+        wires_.append(w);
     update();
 }
 
 void QtPin::removeWire(QtWire *w)
 {
-    m_wires.removeAll(w);
+    wires_.removeAll(w);
     update();
 }
 
 bool QtPin::canConnectTo(const QtPin *other) const
 {
     return other && other != this
-        && other->m_dir != m_dir
-        && other->m_owner != m_owner;
+        && other->dir_ != dir_
+        && other->owner_ != owner_;
 }
 
 void QtPin::setHighlighted(bool on)
 {
-    if (m_highlight == on)
+    if (highlight_ == on)
         return;
-    m_highlight = on;
+    highlight_ = on;
     update();
 }
 
-void QtPin::hoverEnterEvent(QGraphicsSceneHoverEvent *) { m_hover = true;  update(); }
-void QtPin::hoverLeaveEvent(QGraphicsSceneHoverEvent *) { m_hover = false; update(); }
+void QtPin::hoverEnterEvent(QGraphicsSceneHoverEvent *) { hover_ = true;  update(); }
+void QtPin::hoverLeaveEvent(QGraphicsSceneHoverEvent *) { hover_ = false; update(); }
 
 
 // ===========================================================================
@@ -318,7 +387,7 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 // InputSwitch
 // ===========================================================================
 InputSwitch::InputSwitch(std::string label)
-    : QtComponent(, label)
+    : QtComponent(BasicComponents::SWITCH, label)
 {
     addOutput({60, 20});
     setToolTip(QStringLiteral("Input — click to toggle"));
@@ -389,7 +458,7 @@ void InputSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 // OutputLed
 // ===========================================================================
 OutputLed::OutputLed(std::string label)
-    : QtComponent(label)
+    : QtComponent(BasicComponents::LED, label)
 {
     addInput({0, 20});
     setToolTip(QStringLiteral("Output"));

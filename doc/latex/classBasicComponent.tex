@@ -1,0 +1,132 @@
+\doxysection{Basic\+Component Class Reference}
+\hypertarget{classBasicComponent}{}\label{classBasicComponent}\index{BasicComponent@{BasicComponent}}
+Inheritance diagram for Basic\+Component:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=4.000000cm]{classBasicComponent}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBasicComponent_a7b69fd93fe2cf21f8aebc183d5b131ec}\label{classBasicComponent_a7b69fd93fe2cf21f8aebc183d5b131ec} 
+{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+\Hypertarget{classBasicComponent_a8445029871073e5af0241a2562be337f}\label{classBasicComponent_a8445029871073e5af0241a2562be337f} 
+\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries set\+\_\+delay} (std::\+uint64\+\_\+t delay, Delay\+Model model=Delay\+Model::\+\+INERTIAL)
+\item 
+\Hypertarget{classBasicComponent_a3b7c0c97294e0529bee92cdb204b5748}\label{classBasicComponent_a3b7c0c97294e0529bee92cdb204b5748} 
+std::\+uint64\+\_\+t {\bfseries delay} () const
+\item 
+\Hypertarget{classBasicComponent_a253afd499e24520edc64f8fb04b20753}\label{classBasicComponent_a253afd499e24520edc64f8fb04b20753} 
+Delay\+Model {\bfseries delay\+\_\+model} () const
+\item 
+\Hypertarget{classBasicComponent_a3616ddf7a93cf11db1c3b31d6a1a4245}\label{classBasicComponent_a3616ddf7a93cf11db1c3b31d6a1a4245} 
+Basic\+Components {\bfseries kind} () const
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_a6bccb08e09b76a358cd0b039fe277967}{set}} (State state)
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_acef58325c6f22e724401673b94c67a55}{reset}} () override
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_ac6a19dc27aef38bc193b03e21448b989}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Component} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+{\bfseries Component} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{classComponent}{Component}} \& {\bfseries operator=} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+\item 
+const std::\+string \& {\bfseries label} () const
+\item 
+State {\bfseries state} () const
+\item 
+State {\bfseries get\+\_\+state} () const
+\item 
+void {\bfseries set\+\_\+state} (State s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static State {\bfseries logical\+\_\+not} (State a)
+\item 
+static State {\bfseries logical\+\_\+and} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+or} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+xor} (State a, State b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\_}
+\begin{DoxyCompactList}\small\item\em inputs of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\_}
+\begin{DoxyCompactList}\small\item\em outputs of this component \end{DoxyCompactList}\item 
+std::\+string {\bfseries label\_}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+State {\bfseries state\_}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\_} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+time\+\_\+t {\bfseries evaluation\+\_\+marker\_} = -\/1
+\begin{DoxyCompactList}\small\item\em position in queue \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\label{classBasicComponent_doc-func-members}
+\Hypertarget{classBasicComponent_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBasicComponent_ac6a19dc27aef38bc193b03e21448b989}\index{BasicComponent@{BasicComponent}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!BasicComponent@{BasicComponent}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{classBasicComponent_ac6a19dc27aef38bc193b03e21448b989} 
+void Basic\+Component::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{classComponent}{Component}}.
+
+\Hypertarget{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b}\index{BasicComponent@{BasicComponent}!evaluate\_delay@{evaluate\_delay}}
+\index{evaluate\_delay@{evaluate\_delay}!BasicComponent@{BasicComponent}}
+\doxysubsubsection{\texorpdfstring{evaluate\_delay()}{evaluate\_delay()}}
+{\footnotesize\ttfamily \label{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b} 
+void Basic\+Component::\+evaluate\+\_\+delay (\begin{DoxyParamCaption}\item[{std::\+uint64\+\_\+t}]{tag}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented from \doxymbox{\hyperlink{classComponent}{Component}}.
+
+\Hypertarget{classBasicComponent_acef58325c6f22e724401673b94c67a55}\index{BasicComponent@{BasicComponent}!reset@{reset}}
+\index{reset@{reset}!BasicComponent@{BasicComponent}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{classBasicComponent_acef58325c6f22e724401673b94c67a55} 
+void Basic\+Component::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{classComponent}{Component}}.
+
+\Hypertarget{classBasicComponent_a6bccb08e09b76a358cd0b039fe277967}\index{BasicComponent@{BasicComponent}!set@{set}}
+\index{set@{set}!BasicComponent@{BasicComponent}}
+\doxysubsubsection{\texorpdfstring{set()}{set()}}
+{\footnotesize\ttfamily \label{classBasicComponent_a6bccb08e09b76a358cd0b039fe277967} 
+void Basic\+Component::\+set (\begin{DoxyParamCaption}\item[{State}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{classComponent}{Component}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/basic-\/component.\+h\end{DoxyCompactItemize}

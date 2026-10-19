@@ -1,0 +1,188 @@
+\doxysection{Qt\+Pin Class Reference}
+\hypertarget{classQtPin}{}\label{classQtPin}\index{QtPin@{QtPin}}
+Inheritance diagram for Qt\+Pin:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=4.000000cm]{classQtPin}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtPin_a156a278196f65fbb285de81d2577e3e6}\label{classQtPin_a156a278196f65fbb285de81d2577e3e6} 
+enum {\bfseries Direction} \{ {\bfseries Input}
+, {\bfseries Output}
+ \}
+\item 
+\Hypertarget{classQtPin_a1344a46605f835412115be0c99e3ff41}\label{classQtPin_a1344a46605f835412115be0c99e3ff41} 
+\doxymbox{\hyperlink{classQtPin_a1344a46605f835412115be0c99e3ff41}{enum }}\{ {\bfseries Type} = User\+Type + 1
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtPin_ab0774f9f58f2b89d1a0fdd39ae5fb46e}\label{classQtPin_ab0774f9f58f2b89d1a0fdd39ae5fb46e} 
+{\bfseries Qt\+Pin} (Direction dir, \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}owner, const QPointF \&pos)
+\item 
+\Hypertarget{classQtPin_a2ed66e7198f6e5ca623a1d4c09601e0c}\label{classQtPin_a2ed66e7198f6e5ca623a1d4c09601e0c} 
+int {\bfseries type} () const override
+\item 
+\Hypertarget{classQtPin_a0c7742a9e42b30d9c11d5ad833894c7a}\label{classQtPin_a0c7742a9e42b30d9c11d5ad833894c7a} 
+QRectF {\bfseries bounding\+Rect} () const override
+\item 
+\Hypertarget{classQtPin_a5f7b9a500f4a8c79caca4e80378c4e4c}\label{classQtPin_a5f7b9a500f4a8c79caca4e80378c4e4c} 
+QPainter\+Path {\bfseries shape} () const override
+\item 
+\Hypertarget{classQtPin_aea9665c432fa4d9d9e59d22c6d13ca60}\label{classQtPin_aea9665c432fa4d9d9e59d22c6d13ca60} 
+void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+\Hypertarget{classQtPin_a17dcc0a134229be8293f6c05a638ed62}\label{classQtPin_a17dcc0a134229be8293f6c05a638ed62} 
+Direction {\bfseries direction} () const
+\item 
+\Hypertarget{classQtPin_a706e4454c8ecae19feb4451069d39661}\label{classQtPin_a706e4454c8ecae19feb4451069d39661} 
+\doxymbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries owner} () const
+\item 
+\Hypertarget{classQtPin_a8d0d43a6466171999603e14403a55355}\label{classQtPin_a8d0d43a6466171999603e14403a55355} 
+State {\bfseries state} () const
+\item 
+\Hypertarget{classQtPin_a178a5c639e4b9fc76c5d48a8b3bf0b3d}\label{classQtPin_a178a5c639e4b9fc76c5d48a8b3bf0b3d} 
+void {\bfseries set\+Value} (State v)
+\item 
+\Hypertarget{classQtPin_a01a61ee13d1f11f72464aaeaa0af8b4b}\label{classQtPin_a01a61ee13d1f11f72464aaeaa0af8b4b} 
+void {\bfseries add\+Wire} (\doxymbox{\hyperlink{classQtWire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+\Hypertarget{classQtPin_a6c494e4c30a636f997b7485f4c3f53a0}\label{classQtPin_a6c494e4c30a636f997b7485f4c3f53a0} 
+void {\bfseries remove\+Wire} (\doxymbox{\hyperlink{classQtWire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+\Hypertarget{classQtPin_aecb654782eb45973b3f7bb8a7747b50a}\label{classQtPin_aecb654782eb45973b3f7bb8a7747b50a} 
+const QList$<$ \doxymbox{\hyperlink{classQtWire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries wires} () const
+\item 
+\Hypertarget{classQtPin_a46d47c6ea71a9263e5297d4b0bbfcd16}\label{classQtPin_a46d47c6ea71a9263e5297d4b0bbfcd16} 
+bool {\bfseries can\+Connect\+To} (const \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}other) const
+\item 
+\Hypertarget{classQtPin_aecea77a6f2c9a50776c318def64fc963}\label{classQtPin_aecea77a6f2c9a50776c318def64fc963} 
+void {\bfseries set\+Highlighted} (bool on)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Qt\+Component} (Basic\+Components kind, std::\+string label="{}"{})
+\item 
+QRectF {\bfseries bounding\+Rect} () const override
+\item 
+void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+int {\bfseries type} () const override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries set\+\_\+delay} (std::\+uint64\+\_\+t delay, Delay\+Model model=Delay\+Model::\+\+INERTIAL)
+\item 
+std::\+uint64\+\_\+t {\bfseries delay} () const
+\item 
+Delay\+Model {\bfseries delay\+\_\+model} () const
+\item 
+Basic\+Components {\bfseries kind} () const
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_a6bccb08e09b76a358cd0b039fe277967}{set}} (State state)
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_acef58325c6f22e724401673b94c67a55}{reset}} () override
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_ac6a19dc27aef38bc193b03e21448b989}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Component} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+{\bfseries Component} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{classComponent}{Component}} \& {\bfseries operator=} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+\item 
+const std::\+string \& {\bfseries label} () const
+\item 
+State {\bfseries state} () const
+\item 
+State {\bfseries get\+\_\+state} () const
+\item 
+void {\bfseries set\+\_\+state} (State s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtPin_af3890e0111a414c5a697425b305a5e81}\label{classQtPin_af3890e0111a414c5a697425b305a5e81} 
+void {\bfseries hover\+Enter\+Event} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\item 
+\Hypertarget{classQtPin_ab75549226acf6236395e3a593db9ca7f}\label{classQtPin_ab75549226acf6236395e3a593db9ca7f} 
+void {\bfseries hover\+Leave\+Event} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries add\+Input} (const QPointF \&pos)
+\item 
+\doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries add\+Output} (const QPointF \&pos)
+\item 
+QVariant {\bfseries item\+Change} (Graphics\+Item\+Change change, const QVariant \&value) override
+\item 
+void {\bfseries draw\+Lead} (QPainter \texorpdfstring{$\ast$}{*}p, const QPointF \&a, const QPointF \&b, State v) const
+\item 
+void {\bfseries draw\+Selection} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+void {\bfseries draw\+Label} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+QPainter\+Path {\bfseries body\+Path} () const
+\item 
+double {\bfseries input\+Lead\+End} () const
+\item 
+double {\bfseries output\+Lead\+Start} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static State {\bfseries logical\+\_\+not} (State a)
+\item 
+static State {\bfseries logical\+\_\+and} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+or} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+xor} (State a, State b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries in\+\_\+pins}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries out\+\_\+pins}
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\_}
+\begin{DoxyCompactList}\small\item\em inputs of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\_}
+\begin{DoxyCompactList}\small\item\em outputs of this component \end{DoxyCompactList}\item 
+std::\+string {\bfseries label\_}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+State {\bfseries state\_}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\_} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+time\+\_\+t {\bfseries evaluation\+\_\+marker\_} = -\/1
+\begin{DoxyCompactList}\small\item\em position in queue \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+app/qtwrappers.\+h\item 
+src/\+app/qtwrappers.\+cpp\end{DoxyCompactItemize}

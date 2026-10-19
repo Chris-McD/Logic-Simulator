@@ -24,8 +24,8 @@ add_executable(tests src/tests.cpp)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
 # google ASAN
-target_compile_options(tests PRIVATE -fsanitize=address)
-target_link_options(tests PRIVATE -fsanitize=address)
+target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+target_link_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 
 add_custom_target(build_all)
 add_dependencies(build_all tests main)

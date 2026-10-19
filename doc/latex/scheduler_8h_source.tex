@@ -1,0 +1,213 @@
+\doxysection{scheduler.\+h}
+\hypertarget{scheduler_8h_source}{}\label{scheduler_8h_source}\index{src/scheduler.h@{src/scheduler.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ scheduler.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ Scheduler\ class\ of\ the\ simulator.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ One\ Scheduler\ is\ shared\ by\ a\ whole\ circuit.\ It\ ensures\ that}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ only\ components\ which\ have\ changed\ are\ ran.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ One\ pass\ is\ completed\ at\ time\ t\ as\ follows:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ \ \ 1.\ evaluate\ every\ component\ queued\ for\ t\ (an\ input\ of\ it\ changed}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ \ \ \ \ \ at\ the\ end\ of\ t-\/1,\ or\ it\ was\ reset\ or\ newly\ added)}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ \ \ 2.\ fire\ every\ delayed\ output\ that\ comes\ due\ at\ t}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ \ \ 3.\ commit\ every\ net\ that\ was\ driven\ with\ a\ new\ value,\ and\ queue\ the}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ \ \ \ \ \ loads\ of\ every\ net\ whose\ value\ changed\ for\ t+1}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}component.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}net.h"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}utils.h"{}}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ @brief\ Scheduler\ Class.\ Pass\ based\ event\ scheduler.}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ Holds\ the\ components\ to\ evaluate\ next\ pass,\ a\ timing\ wheel\ of\ delayed}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ outputs\ keyed\ by\ the\ pass\ they\ come\ due,\ and\ the\ nets\ to\ commit.}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classScheduler}{Scheduler}}}
+\DoxyCodeLine{00038\ \{}
+\DoxyCodeLine{00039\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Current\ simulation\ time}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00043\ \ \ \ \ time\_t\ now()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ now\_;\ \}}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Total\ number\ of\ component\ evaluations\ used\ for\ testing}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00048\ \ \ \ \ std::uint64\_t\ evaluations()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ evaluations\_;\ \}}
+\DoxyCodeLine{00049\ \ \ \ \ }
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ component\ to\ the\ evaluation\ queue\ for\ next\ pass}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ into\ queue}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ If\ a\ component\ has\ already\ been\ added,\ it\ is\ skipped\ during\ the\ pass}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordtype}{void}\ schedule\_eval(\doxymbox{\hyperlink{classComponent}{Component}}\ *c)}
+\DoxyCodeLine{00057\ \ \ \ \ \{}
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Get\ current\ time\ +\ 1}}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ time\_t\ target\ =\ now\_\ +\ 1;\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ component\ is\ already\ in\ queue,\ return\ if\ yes}}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c-\/>\doxymbox{\hyperlink{classComponent_a9d3e1509a16483d07fb38e6f733a2715}{evaluation\_marker\_}}\ ==\ target)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Add\ component\ to\ queue\ if\ no}}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ c-\/>\doxymbox{\hyperlink{classComponent_a9d3e1509a16483d07fb38e6f733a2715}{evaluation\_marker\_}}\ =\ target;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ next\_eval\_.push\_back(c);}
+\DoxyCodeLine{00067\ \ \ \ \ \}}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00070\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ delayed\ component\ to\ evaluation\ wheel}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ to\ wheel}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Delay\ time\ for\ component\ to\ be\ added\ at}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Event\ tag}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ schedule\_delay(\doxymbox{\hyperlink{classComponent}{Component}}\ *c,\ time\_t\ delay,\ std::uint64\_t\ tag)}
+\DoxyCodeLine{00076\ \ \ \ \ \{}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ wheel\_[delay].push\_back(\{c,\ tag\});}
+\DoxyCodeLine{00078\ \ \ \ \ \}}
+\DoxyCodeLine{00079\ }
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Puts\ a\ value\ into\ a\ 'drive'\ slot,\ queues\ net\ to\ commit}}
+\DoxyCodeLine{00082\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ driven}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Index\ of\ drive\ slot}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ to\ be\ commited}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{void}\ drive(\doxymbox{\hyperlink{classNet}{Net}}\ *n,\ std::size\_t\ i,\ State\ s)}
+\DoxyCodeLine{00087\ \ \ \ \ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>drive(i,\ s))\ dirty\_.push\_back(n);}
+\DoxyCodeLine{00089\ \ \ \ \ \}}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ altered\ net\ to\ the\ queue}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ added}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ mark\_dirty(\doxymbox{\hyperlink{classNet}{Net}}\ *n)}
+\DoxyCodeLine{00096\ \ \ \ \ \{}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>mark\_dirty())\ dirty\_.push\_back(n);}
+\DoxyCodeLine{00098\ \ \ \ \ \}}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00101\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Commits\ a\ net\ right\ away,\ outside\ of\ the\ queue}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ commited}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ *\ When\ an\ input\ switch\ is\ added\ or\ changed,\ the\ net\ is\ changed}}
+\DoxyCodeLine{00105\ \textcolor{comment}{\ \ \ \ \ *\ right\ away.\ The\ loads\ will\ then\ be\ updated\ at\ the\ next\ pass}}
+\DoxyCodeLine{00106\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{void}\ commit\_now(\doxymbox{\hyperlink{classNet}{Net}}\ *n)}
+\DoxyCodeLine{00108\ \ \ \ \ \{}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>commit())\ queue\_loads(n);}
+\DoxyCodeLine{00110\ \ \ \ \ \}}
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ true\ if\ there\ is\ any\ work\ waiting}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{bool}\ busy()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00116\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !next\_eval\_.empty()\ ||\ !wheel\_.empty()\ ||\ !dirty\_.empty();}
+\DoxyCodeLine{00118\ \ \ \ \ \}}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00121\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ one\ pass}}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ a\ net\ has\ changed\ or\ work\ is\ still\ waiting}}
+\DoxyCodeLine{00123\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ false\ when\ the\ circuit\ is\ stable}}
+\DoxyCodeLine{00124\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keywordtype}{bool}\ step()}
+\DoxyCodeLine{00126\ \ \ \ \ \{}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ increment\ time\ by\ 1}}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ ++now\_;}
+\DoxyCodeLine{00129\ }
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ components\ from\ queue\ and\ move\ to\ working\ vector}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ current\_eval\_.swap(next\_eval\_);}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ next\_eval\_.clear();}
+\DoxyCodeLine{00133\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ new\ items}}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{classComponent}{Component}}\ *c\ :\ current\_eval\_)}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ ++evaluations\_;}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>evaluate();}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ current\_eval\_.clear();}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ work\ on\ delayed\ items\ in\ wheel}}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ due\ =\ wheel\_.find(now\_);}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (due\ !=\ wheel\_.end())}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ the\ delayed\ events\ from\ wheel\ and\ move\ to\ temp\ vector}}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ and\ remove\ events\ from\ the\ wheel}}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Event>\ events;}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ events.swap(due-\/>second);}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ wheel\_.erase(due);}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ delayed\ events,}}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ Event\ \&e\ :\ events)\ e.c-\/>evaluate\_delay(e.tag);}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00154\ }
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ changed\ nets\ from\ queue\ and\ move\ to\ working\ vector}}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ changed\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ committing\_.swap(dirty\_);}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ dirty\_.clear();}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ changed\ nets}}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{classNet}{Net}}\ *n\ :\ committing\_)}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ a\ net\ changes\ on\ commit,\ queue\ its\ outputs}}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>commit())}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ changed\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ queue\_loads(n);}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ committing\_.clear();}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ return\ if\ changed\ or\ busy}}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ changed\ ||\ busy();}
+\DoxyCodeLine{00174\ \ \ \ \ \}}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00177\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Throws\ away\ all\ queued\ work}}
+\DoxyCodeLine{00178\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{keywordtype}{void}\ clear()}
+\DoxyCodeLine{00180\ \ \ \ \ \{}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{classComponent}{Component}}\ *c\ :\ next\_eval\_)\ c-\/>\doxymbox{\hyperlink{classComponent_a9d3e1509a16483d07fb38e6f733a2715}{evaluation\_marker\_}}\ =\ -\/1;}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ next\_eval\_.clear();}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{classNet}{Net}}\ *n\ :\ dirty\_)\ n-\/>clean();}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ dirty\_.clear();}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ wheel\_.clear();}
+\DoxyCodeLine{00186\ \ \ \ \ \}}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{keyword}{struct\ }Event}
+\DoxyCodeLine{00190\ \ \ \ \ \{}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent}{Component}}\ *c;}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ std::uint64\_t\ tag;}
+\DoxyCodeLine{00193\ \ \ \ \ \};}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{void}\ queue\_loads(\doxymbox{\hyperlink{classNet}{Net}}\ *n)}
+\DoxyCodeLine{00196\ \ \ \ \ \{}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{classComponent}{Component}}\ *load\ :\ n-\/>outputs())\ schedule\_eval(load);}
+\DoxyCodeLine{00198\ \ \ \ \ \}}
+\DoxyCodeLine{00199\ \ \ \ \ }
+\DoxyCodeLine{00200\ \ \ \ \ time\_t\ now\_\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00201\ \ \ \ \ std::uint64\_t\ evaluations\_\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00202\ \ \ \ \ std::vector<Component\ *>\ next\_eval\_;\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00203\ \ \ \ \ std::vector<Component\ *>\ current\_eval\_;\ \ \ \ \ \ }
+\DoxyCodeLine{00204\ \ \ \ \ std::vector<Net\ *>\ dirty\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00205\ \ \ \ \ std::vector<Net\ *>\ committing\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00206\ \ \ \ \ std::map<time\_t,\ std::vector<Event>>\ wheel\_;\ }
+\DoxyCodeLine{00207\ \};}
+
+\end{DoxyCode}

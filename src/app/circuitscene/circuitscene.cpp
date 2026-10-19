@@ -183,8 +183,8 @@ void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
         dragPin->setHighlighted(false);
         delete preview;
         preview = nullptr;
-        if (target)
-            connectComponents(dragPin, target);
+        //if (target)
+            //connectComponents(dragPin, target);
         dragPin = nullptr;
         e->accept();
         return;

@@ -1,0 +1,413 @@
+\doxysection{circuit.\+h}
+\hypertarget{circuit_8h_source}{}\label{circuit_8h_source}\index{src/circuit.h@{src/circuit.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ circuit.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis,\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ Circuit\ class\ of\ the\ simulator.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ A\ Circuit\ is\ a\ Component\ that\ owns\ other\ components\ (gates,\ pins,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ nested\ circuits)\ and\ the\ nets\ that\ wire\ them\ together.\ It\ runs\ the}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ simulation\ until\ every\ net\ has\ settled.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ Passes\ are\ run\ by\ a\ Scheduler\ (see\ scheduler.h)\ that\ only\ evaluates}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ components\ whose\ inputs\ changed,\ plus\ delayed\ outputs\ that\ come\ due.}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ settle()\ repeats\ passes\ until\ nothing\ changes\ and\ nothing\ is\ waiting}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ (stable)\ or\ max\_passes\ is\ hit\ (the\ circuit\ oscillates).\ Time\ is\ counted}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ in\ passes,\ so\ gate\ delays\ add\ to\ the\ passes\ a\ circuit\ needs.}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ Nested\ circuits:\ a\ nested\ circuit's\ port\ nets\ (its\ in\ and\ out\ vectors)}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ belong\ to\ the\ parent.\ The\ whole\ hierarchy\ shares\ the\ top\ level}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ circuit's\ scheduler,\ so\ it\ moves\ in\ lock\ step.\ Calling\ step()\ or}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ settle()\ on\ a\ nested\ circuit\ runs\ the\ whole\ hierarchy.}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ "{}component.h"{}}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ "{}basic-\/component.h"{}}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ "{}net.h"{}}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ "{}scheduler.h"{}}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ "{}utils.h"{}}}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classNet}{Net}};}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ *\ @brief\ Circuit\ Class.\ Inherits\ from\ Component\ class.}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ *\ Owns\ the\ nets,\ components,\ and\ nested\ circuits\ that\ make\ up\ a\ design.}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ *\ Components\ and\ nets\ are\ created\ through\ the\ add\ functions\ so\ that\ the}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ *\ circuit\ keeps\ ownership\ of\ everything\ it\ builds.\ Named\ input\ and\ output}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ *\ pins\ are\ tracked\ by\ label\ so\ they\ can\ be\ looked\ up\ later\ and\ driven\ or}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ *\ read\ from\ outside\ the\ circuit.}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00054\ \textcolor{keyword}{class\ }Circuit\ :\ \textcolor{keyword}{public}\ Component}
+\DoxyCodeLine{00055\ \{}
+\DoxyCodeLine{00056\ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Circuit\ constructor,\ initialized\ with...}}
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Inputs\ which\ this\ circuit\ has}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Outputs\ which\ this\ circuit\ has}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ circuit}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ circuit,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *\ Utilizes\ std::move\ for\ vector\ in/out\ ownership.\ For\ a\ nested\ circuit}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ the\ in\ and\ out\ vectors\ hold\ the\ nets\ the\ parent\ passes\ in\ as\ ports.}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00068\ \ \ \ \ Circuit(std::vector<Component\ *>\ in,}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out,}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label,}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U)}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ :\ Component(std::move(in),\ std::move(out),}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(label),\ state),}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \ \ p\_scheduler\_owner\_(std::make\_shared<Scheduler>())}
+\DoxyCodeLine{00075\ \ \ \ \ \{}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ p\_scheduler\_owner\_.get();}
+\DoxyCodeLine{00077\ \ \ \ \ \}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Circuit\ constructor\ for\ a\ top\ level\ circuit\ with\ no\ ports}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ circuit}}
+\DoxyCodeLine{00082\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ circuit,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00084\ \ \ \ \ \textcolor{keyword}{explicit}\ Circuit(std::string\ label,\ State\ state\ =\ State::U)}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ :\ Circuit(\{\},\ \{\},\ std::move(label),\ state)}
+\DoxyCodeLine{00086\ \ \ \ \ \{\}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00089\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ a\ new\ net\ owned\ by\ this\ circuit}}
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Unique\ name\ of\ the\ net}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ net,\ owned\ by\ this\ circuit}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ Throws\ InvalidArgumentError\ if\ the\ label\ is\ empty\ or\ if\ this}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ circuit\ already\ has\ a\ net\ with\ the\ same\ label.}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *******************************p*****************************************/}}
+\DoxyCodeLine{00096\ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *add\_net(\textcolor{keyword}{const}\ std::string\ \&label)}
+\DoxyCodeLine{00097\ \ \ \ \ \{}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (label.empty()\ ||\ nets\_by\_label\_.count(label))}
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ \doxymbox{\hyperlink{classInvalidArgumentError}{InvalidArgumentError}}();}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ p\_nets\_.push\_back(std::make\_unique<Net>(label));}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *ret\ =\ p\_nets\_.back().get();}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ nets\_by\_label\_[label]\ =\ ret;}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}Component\ *\textcolor{keyword}{>}(ret)-\/>\doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}};}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>mark\_dirty(ret);}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ret;}
+\DoxyCodeLine{00106\ \ \ \ \ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00109\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Looks\ up\ a\ net\ this\ circuit\ created}}
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ the\ net\ to\ find}}
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ net,\ or\ nullptr\ if\ there\ is\ none}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00113\ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *net(\textcolor{keyword}{const}\ std::string\ \&label)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00114\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ ret\ =\ nets\_by\_label\_.find(label);}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (ret\ ==\ nets\_by\_label\_.end()\ ?\ \textcolor{keyword}{nullptr}\ :\ ret-\/>second);}
+\DoxyCodeLine{00117\ \ \ \ \ \}}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ a\ component\ of\ type\ T\ and\ adds\ it\ to\ this\ circuit}}
+\DoxyCodeLine{00121\ \textcolor{comment}{\ \ \ \ \ *\ @tparam\ T\ Component\ type\ to\ create,\ must\ be\ constructible\ from}}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ (in,\ out,\ label,\ state)}}
+\DoxyCodeLine{00123\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Inputs\ which\ the\ component\ has}}
+\DoxyCodeLine{00124\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Outputs\ which\ the\ component\ has}}
+\DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ the\ component}}
+\DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ the\ component,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00127\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ component,\ owned\ by\ this\ circuit}}
+\DoxyCodeLine{00128\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00129\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ \ \ \ \ *\ If\ T\ is\ a\ Circuit\ it\ is\ also\ recorded\ as\ a\ nested\ circuit\ so\ the}}
+\DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ \ *\ simulation\ can\ recurse\ into\ it\ every\ pass.}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00134\ \ \ \ \ T*\ add(std::vector<Component\ *>\ in,}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out,}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ std::string\ label,}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U)}
+\DoxyCodeLine{00138\ \ \ \ \ \{}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ adopt(\textcolor{keyword}{new}\ T(std::move(in),\ std::move(out),}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(label),\ state));}
+\DoxyCodeLine{00141\ \ \ \ \ \}}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00144\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ a\ BasicComponent\ and\ adds\ it\ to\ this\ circuit}}
+\DoxyCodeLine{00145\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Inputs\ which\ the\ component\ has}}
+\DoxyCodeLine{00146\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Outputs\ which\ the\ component\ has}}
+\DoxyCodeLine{00147\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ the\ component}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ id\ Which\ basic\ component\ this\ is\ (not,\ and,\ or,\ etc)}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ the\ component,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00150\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ BasicComponent,\ owned\ by\ this\ circuit}}
+\DoxyCodeLine{00151\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00152\ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *add(std::vector<Component\ *>\ in,}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out,}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label,}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ BasicComponents\ \textcolor{keywordtype}{id},}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U)}
+\DoxyCodeLine{00157\ \ \ \ \ \{}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ adopt(\textcolor{keyword}{new}\ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}(\textcolor{keywordtype}{id},\ std::move(in),\ std::move(out),}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(label),\ state));}
+\DoxyCodeLine{00160\ \ \ \ \ \}}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ named\ input\ pin\ to\ this\ circuit}}
+\DoxyCodeLine{00164\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Unique\ name\ of\ the\ pin,\ also\ used\ as\ its\ net\ label}}
+\DoxyCodeLine{00165\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ Starting\ state\ of\ the\ pin,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ input\ pin}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00168\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00169\ \textcolor{comment}{\ \ \ \ \ *\ Creates\ a\ net\ with\ the\ same\ label\ and\ a\ Pin\ that\ drives\ it.\ The\ pin}}
+\DoxyCodeLine{00170\ \textcolor{comment}{\ \ \ \ \ *\ can\ be\ found\ again\ later\ with\ input().}}
+\DoxyCodeLine{00171\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00172\ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *add\_input(\textcolor{keyword}{const}\ std::string\ \&label,\ State\ state\ =\ State::U)}
+\DoxyCodeLine{00173\ \ \ \ \ \{}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *n\ =\ add\_net(label);}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *ret\ =\ add(\{\},\ \{n\},\ label,}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ BasicComponents::SWITCH,state);}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ input\_switches\_[label]\ =\ ret;}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ret;}
+\DoxyCodeLine{00179\ \ \ \ \ \}}
+\DoxyCodeLine{00180\ \ \ \ \ }
+\DoxyCodeLine{00181\ }
+\DoxyCodeLine{00182\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00183\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ an\ input\ pin\ by\ label}}
+\DoxyCodeLine{00184\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ given\ to\ add\_input()}}
+\DoxyCodeLine{00185\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ input\ pin}}
+\DoxyCodeLine{00186\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00187\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00188\ \textcolor{comment}{\ \ \ \ \ *\ Throws\ std::out\_of\_range\ if\ no\ input\ pin\ has\ that\ label.}}
+\DoxyCodeLine{00189\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00190\ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *input(\textcolor{keyword}{const}\ std::string\ \&label)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00191\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ input\_switches\_.at(label);}
+\DoxyCodeLine{00193\ \ \ \ \ \}}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ named\ output\ pin\ to\ this\ circuit}}
+\DoxyCodeLine{00197\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Unique\ name\ of\ the\ output,\ also\ used\ as\ its\ net\ label}}
+\DoxyCodeLine{00198\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ Starting\ state\ of\ the\ pin,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00199\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ output\ pin}}
+\DoxyCodeLine{00200\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00201\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00202\ \textcolor{comment}{\ \ \ \ \ *\ Creates\ a\ net\ with\ the\ given\ label\ and\ a\ Pin\ that\ reads\ it.\ The\ pin}}
+\DoxyCodeLine{00203\ \textcolor{comment}{\ \ \ \ \ *\ itself\ is\ labeled\ with\ "{}\_out"{}\ appended.\ It\ can\ be\ found\ again\ later}}
+\DoxyCodeLine{00204\ \textcolor{comment}{\ \ \ \ \ *\ with\ output().}}
+\DoxyCodeLine{00205\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00206\ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *add\_output(\textcolor{keyword}{const}\ std::string\ \&label,}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U)}
+\DoxyCodeLine{00208\ \ \ \ \ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *n\ =\ add\_net(label);}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *ret\ =\ add(\{n\},\ \{\},\ label\ +\ \textcolor{stringliteral}{"{}\_out"{}},}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ BasicComponents::SWITCH,\ state);}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ output\_switches\_[label]\ =\ ret;}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ret;}
+\DoxyCodeLine{00214\ \ \ \ \ \}}
+\DoxyCodeLine{00215\ }
+\DoxyCodeLine{00216\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00217\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ an\ output\ pin\ by\ label}}
+\DoxyCodeLine{00218\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ given\ to\ add\_output()}}
+\DoxyCodeLine{00219\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ output\ pin}}
+\DoxyCodeLine{00220\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00221\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00222\ \textcolor{comment}{\ \ \ \ \ *\ Throws\ std::out\_of\_range\ if\ no\ output\ pin\ has\ that\ label.}}
+\DoxyCodeLine{00223\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00224\ \ \ \ \ \doxymbox{\hyperlink{classBasicComponent}{BasicComponent}}\ *output(\textcolor{keyword}{const}\ std::string\ \&label)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00225\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ output\_switches\_.at(label);}
+\DoxyCodeLine{00227\ \ \ \ \ \}}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00230\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ a\ nested\ circuit\ and\ adds\ it\ to\ this\ circuit}}
+\DoxyCodeLine{00231\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Nets\ the\ parent\ passes\ in\ as\ the\ input\ ports}}
+\DoxyCodeLine{00232\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Nets\ the\ parent\ passes\ in\ as\ the\ output\ ports}}
+\DoxyCodeLine{00233\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ the\ nested\ circuit}}
+\DoxyCodeLine{00234\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ circuit,\ owned\ by\ this\ circuit}}
+\DoxyCodeLine{00235\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00236\ \ \ \ \ Circuit\ *add\_circuit(std::vector<Component\ *>\ in,}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out,}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label)}
+\DoxyCodeLine{00239\ \ \ \ \ \{}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ add<Circuit>(std::move(in),\ std::move(out),\ std::move(label));}
+\DoxyCodeLine{00241\ \ \ \ \ \}}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00243\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00244\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ a\ single\ simulation\ pass}}
+\DoxyCodeLine{00245\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ any\ net\ changed\ or\ delayed\ outputs\ are\ waiting,}}
+\DoxyCodeLine{00246\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ false\ once\ the\ circuit\ is\ stable}}
+\DoxyCodeLine{00247\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00248\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00249\ \textcolor{comment}{\ \ \ \ \ *\ Only\ components\ whose\ inputs\ changed\ in\ the\ last\ pass\ are}}
+\DoxyCodeLine{00250\ \textcolor{comment}{\ \ \ \ \ *\ evaluated,\ plus\ delayed\ outputs\ coming\ due.\ Nested\ circuits\ share}}
+\DoxyCodeLine{00251\ \textcolor{comment}{\ \ \ \ \ *\ this\ scheduler,\ so\ they\ are\ included.}}
+\DoxyCodeLine{00252\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordtype}{bool}\ step()\ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>step();\ \}}
+\DoxyCodeLine{00254\ }
+\DoxyCodeLine{00255\ }
+\DoxyCodeLine{00256\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00257\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ passes\ until\ the\ circuit\ is\ stable}}
+\DoxyCodeLine{00258\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ max\_passes\ Most\ passes\ to\ run\ before\ giving\ up,}}
+\DoxyCodeLine{00259\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ defaults\ to\ 100}}
+\DoxyCodeLine{00260\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ the\ circuit\ settled,\ false\ if\ max\_passes\ was\ hit}}
+\DoxyCodeLine{00261\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00262\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00263\ \textcolor{comment}{\ \ \ \ \ *\ A\ return\ of\ false\ means\ the\ circuit\ is\ still\ changing\ after}}
+\DoxyCodeLine{00264\ \textcolor{comment}{\ \ \ \ \ *\ max\_passes,\ which\ usually\ means\ it\ oscillates.}}
+\DoxyCodeLine{00265\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00266\ \ \ \ \ \textcolor{keywordtype}{bool}\ settle(\textcolor{keywordtype}{int}\ max\_passes\ =\ 100)}
+\DoxyCodeLine{00267\ \ \ \ \ \{}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ passes\ =\ 0;\ passes\ <\ max\_passes;\ ++passes)}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!step())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00271\ \ \ \ \ \}}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00274\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Evaluates\ this\ circuit\ by\ settling\ it}}
+\DoxyCodeLine{00275\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00276\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00277\ \textcolor{comment}{\ \ \ \ \ *\ Overrides\ Component::evaluate().\ Lets\ a\ Circuit\ be\ used\ like\ any}}
+\DoxyCodeLine{00278\ \textcolor{comment}{\ \ \ \ \ *\ other\ component\ when\ it\ is\ placed\ inside\ a\ parent\ circuit.}}
+\DoxyCodeLine{00279\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00280\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\textcolor{keyword}{\ override\ }\{\ settle();\ \}}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ }
+\DoxyCodeLine{00283\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00284\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ every\ net\ and\ component\ into\ this\ state}}
+\DoxyCodeLine{00285\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00286\ \textcolor{comment}{\ \ \ \ \ *\ Queued\ work\ is\ thrown\ away.\ Every\ component\ is\ moved\ to\ next\ in\ the}}
+\DoxyCodeLine{00287\ \textcolor{comment}{\ \ \ \ \ *\ queue,\ so\ everything\ is\ recomputed\ in\ this\ new\ state}}
+\DoxyCodeLine{00288\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keywordtype}{void}\ set(State\ state)\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00290\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!nested\_)\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>clear();}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ \&n\ :\ p\_nets\_)}
+\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ n-\/>set(state);}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>mark\_dirty(n.get());}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ \&c\ :\ p\_components\_)\ c-\/>set(state);}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ state;}
+\DoxyCodeLine{00299\ \ \ \ \ \}}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00301\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00302\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ this\ circuit\ to\ its\ starting\ state}}
+\DoxyCodeLine{00303\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00304\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00305\ \textcolor{comment}{\ \ \ \ \ *\ Overrides\ Component::reset().\ Resets\ every\ net\ and\ every\ owned}}
+\DoxyCodeLine{00306\ \textcolor{comment}{\ \ \ \ \ *\ component,\ then\ sets\ this\ circuit's\ own\ state\ to\ State::U.}}
+\DoxyCodeLine{00307\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00308\ \ \ \ \ \textcolor{keywordtype}{void}\ reset()\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00309\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ set(State::U);}
+\DoxyCodeLine{00311\ \ \ \ \ \}}
+\DoxyCodeLine{00312\ }
+\DoxyCodeLine{00313\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00314\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Current\ simulation\ time}}
+\DoxyCodeLine{00315\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00316\ \ \ \ \ time\_t\ time()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>now();\ \}}
+\DoxyCodeLine{00317\ \ \ \ \ }
+\DoxyCodeLine{00318\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00319\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ evaluations\ run\ on\ this\ circuit,\ for\ testing}}
+\DoxyCodeLine{00320\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00321\ \ \ \ \ std::uint64\_t\ evaluations()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>evaluations();\ \}}
+\DoxyCodeLine{00322\ \ \ \ \ }
+\DoxyCodeLine{00323\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00324\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ BasicComponent\ objects\ in\ circuit,\ inc.\ contents}}
+\DoxyCodeLine{00325\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ of\ subcircuits}}
+\DoxyCodeLine{00326\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00327\ \ \ \ \ std::size\_t\ leaf\_count()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00328\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ std::size\_t\ ret\ =\ 0;}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ \&c:\ p\_components\_)}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Circuit\ *s\ =\ subcircuit\_of(c.get());}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ \ \ \ \ ret\ +=\ s\ ?\ s-\/>leaf\_count()\ :\ 1;}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ret;}
+\DoxyCodeLine{00336\ \ \ \ \ \}}
+\DoxyCodeLine{00337\ \ \ \ \ }
+\DoxyCodeLine{00338\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00339\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ an\ input\ port\ of\ a\ nested\ circuit}}
+\DoxyCodeLine{00340\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ i\ Index\ into\ the\ input\ vector}}
+\DoxyCodeLine{00341\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ net\ the\ parent\ passed\ in\ at\ that\ index}}
+\DoxyCodeLine{00342\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00343\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00344\ \textcolor{comment}{\ \ \ \ \ *\ Throws\ std::out\_of\_range\ if\ i\ is\ past\ the\ end\ of\ the\ input\ vector.}}
+\DoxyCodeLine{00345\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00346\ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *port\_in(std::size\_t\ i)\textcolor{keyword}{\ const\ \ }\{\ \textcolor{keywordflow}{return}\ as\_net(\doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.at(i));\ \}}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00348\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00349\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ an\ output\ port\ of\ a\ nested\ circuit}}
+\DoxyCodeLine{00350\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ i\ Index\ into\ the\ output\ vector}}
+\DoxyCodeLine{00351\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ net\ the\ parent\ passed\ in\ at\ that\ index}}
+\DoxyCodeLine{00352\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00353\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00354\ \textcolor{comment}{\ \ \ \ \ *\ Throws\ std::out\_of\_range\ if\ i\ is\ past\ the\ end\ of\ the\ output\ vector.}}
+\DoxyCodeLine{00355\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00356\ \ \ \ \ \doxymbox{\hyperlink{classNet}{Net}}\ *port\_out(std::size\_t\ i)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ as\_net(\doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}.at(i));\ \}}
+\DoxyCodeLine{00357\ }
+\DoxyCodeLine{00358\ \ \ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00359\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00360\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Takes\ ownership\ of\ a\ new\ component}}
+\DoxyCodeLine{00361\ \textcolor{comment}{\ \ \ \ \ *\ @tparam\ T\ Type\ of\ the\ component}}
+\DoxyCodeLine{00362\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Newly\ allocated\ component}}
+\DoxyCodeLine{00363\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ same\ pointer\ that\ was\ passed\ in}}
+\DoxyCodeLine{00364\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00365\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00366\ \textcolor{comment}{\ \ \ \ \ *\ The\ component\ joins\ this\ hierarchy's\ scheduler.\ A\ nested\ circuit}}
+\DoxyCodeLine{00367\ \textcolor{comment}{\ \ \ \ \ *\ takes\ over\ the\ parent's\ scheduler\ (it\ is\ still\ empty\ at\ this}}
+\DoxyCodeLine{00368\ \textcolor{comment}{\ \ \ \ \ *\ point,\ so\ nothing\ was\ registered\ with\ its\ own).\ Anything\ else\ is}}
+\DoxyCodeLine{00369\ \textcolor{comment}{\ \ \ \ \ *\ queued\ for\ evaluation\ so\ a\ freshly\ built\ circuit\ computes\ its}}
+\DoxyCodeLine{00370\ \textcolor{comment}{\ \ \ \ \ *\ outputs\ on\ the\ first\ pass\ even\ without\ a\ reset.}}
+\DoxyCodeLine{00371\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00372\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00373\ \ \ \ \ T\ *adopt(T\ *c)}
+\DoxyCodeLine{00374\ \ \ \ \ \{}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ p\_components\_.emplace\_back(c);}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}Component\ *\textcolor{keyword}{>}(c)-\/>\doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}};}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ check\ if\ is\ sub-\/circuit}}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_base\_of\_v<Circuit,\ T>)}
+\DoxyCodeLine{00379\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00380\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>p\_scheduler\_owner\_\ =\ p\_scheduler\_owner\_;}
+\DoxyCodeLine{00381\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>nested\_\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \ \ \ \ p\_subcircuits\_.push\_back(c);}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_eval(c);}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ c;}
+\DoxyCodeLine{00387\ \ \ \ \ \}}
+\DoxyCodeLine{00388\ }
+\DoxyCodeLine{00389\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00390\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Checks\ if\ circuit\ c\ is\ a\ subcircuit}}
+\DoxyCodeLine{00391\ \textcolor{comment}{\ \ \ \ \ *\ @return\ C\ as\ nested\ circuit\ or\ nullptr}}
+\DoxyCodeLine{00392\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00393\ \ \ \ \ \textcolor{keyword}{const}\ Circuit\ *subcircuit\_of(\textcolor{keyword}{const}\ Component\ *c)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00394\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00395\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ Circuit\ *s\ :\ p\_subcircuits\_)\ \textcolor{keywordflow}{if}\ (s\ ==\ c)\ \textcolor{keywordflow}{return}\ s;\ }
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00397\ \ \ \ \ \}}
+\DoxyCodeLine{00398\ \ \ \ \ }
+\DoxyCodeLine{00399\ \ \ \ \ std::shared\_ptr<Scheduler>\ p\_scheduler\_owner\_;\ }
+\DoxyCodeLine{00400\ \ \ \ \ \textcolor{keywordtype}{bool}\ nested\_\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00401\ \ \ \ \ std::vector<std::unique\_ptr<Net>>\ p\_nets\_;\ \ \ }
+\DoxyCodeLine{00402\ \ \ \ \ std::vector<std::unique\_ptr<Component>>\ p\_components\_;\ }
+\DoxyCodeLine{00403\ \ \ \ \ std::vector<Circuit\ *>\ p\_subcircuits\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00404\ \ \ \ \ std::map<std::string,\ Net\ *>\ nets\_by\_label\_;\ \ \ \ }
+\DoxyCodeLine{00405\ \ \ \ \ std::map<std::string,\ BasicComponent\ *>\ input\_switches\_;\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00406\ \ \ \ \ std::map<std::string,\ BasicComponent\ *>\ output\_switches\_;\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00407\ \};}
+
+\end{DoxyCode}

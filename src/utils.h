@@ -50,7 +50,9 @@ enum class BasicComponents
     ODD_PARITY,           ///< odd parity of its inputs
     BUFFER,               ///< passes its input through
     CONTROLLED_BUFFER,    ///< buffer with a control input
-    CONTROLLED_INVERTER   ///< inverter with a control input
+    CONTROLLED_INVERTER,   ///< inverter with a control input
+    // LED (Output Switch with no output pin)
+    LED,
 };
 
 /****************************************************************************

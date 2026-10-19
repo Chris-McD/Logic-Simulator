@@ -1,27 +1,27 @@
 // File: graphicscomponent.h
 #pragma once
 #include <qgraphicsitem.h>
-#include "../component.h"
-#include "../pin.h"
-#include "../net.h"
 #include "../basic-component.h"
 #include "../utils.h"
 
 class QtWire;
 class CircuitScene;
+class QtPin;
+
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
-    QtComponent(BasicComponents kind, std::string label = "") : BasicComponent(kind, {}, {}, label) {}
+    QtComponent(BasicComponents kind, std::string label = "");
     ~QtComponent() override;
 
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
 
     int type() const override { return Type; }
 protected:
-    Pin *addInput(const QPointF &pos);
-    Pin *addOutput(const QPointF &pos);
+    QtPin* addInput(const QPointF &pos);
+    QtPin* addOutput(const QPointF &pos);
 
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
@@ -33,9 +33,12 @@ protected:
     QPainterPath bodyPath() const;
     double inputLeadEnd() const;
     double outputLeadStart() const;
+
+    QList<QtPin*> in_pins_;
+    QList<QtPin*> out_pins_;
 };
 
-class QtPin : public QtComponent
+class QtPin : public QGraphicsItem
 {
 public:
     enum Direction { Input, Output };
@@ -48,15 +51,15 @@ public:
     QPainterPath shape() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 
-    Direction direction() const { return m_dir; }
-    QtComponent *owner() const { return m_owner; }
+    Direction direction() const { return dir_; }
+    QtComponent *owner() const { return owner_; }
 
-    State state() const { return m_state; }
+    State state() const { return state_; }
     void setValue(State v);
 
     void addWire(QtWire *w);
     void removeWire(QtWire *w);
-    const QList<QtWire *> &wires() const { return m_wires; }
+    const QList<QtWire *> &wires() const { return wires_; }
 
     bool canConnectTo(const QtPin *other) const;
     void setHighlighted(bool on);
@@ -66,12 +69,12 @@ protected:
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *) override;
 
 private:
-    Direction m_dir;
-    QtComponent *m_owner;
-    QList<QtWire *> m_wires;
-    State m_state = State::OFF;
-    bool m_hover = false;
-    bool m_highlight = false;
+    Direction dir_;
+    QtComponent *owner_;
+    QList<QtWire *> wires_;
+    State state_ = State::OFF;
+    bool hover_ = false;
+    bool highlight_ = false;
 
 };
 

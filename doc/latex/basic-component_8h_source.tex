@@ -1,0 +1,265 @@
+\doxysection{basic-\/component.h}
+\hypertarget{basic-component_8h_source}{}\label{basic-component_8h_source}\index{src/basic-\/component.h@{src/basic-\/component.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ basic-\/component.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ BasicComponent\ class\ of\ the\ simulator}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Basic\ components\ include\ all\ of\ the\ basic\ gates\ (not,\ and,\ or,\ etc)}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ as\ well\ as\ buffers,\ parities\ and\ switches.\ The\ BasicComponent\ class\ has}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ an\ id\ member\ of\ the\ BasicComponents\ type.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ Delay:}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ Every\ gate\ has\ a\ delay\ in\ passes,\ 1\ by\ default.\ A\ gate\ evaluated\ in}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ pass\ t\ puts\ its\ new\ value\ on\ its\ output\ net\ at\ the\ end\ of\ pass}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ t\ +\ delay\ -\/\ 1,\ so\ a\ delay\ of\ 1\ is\ the\ plain\ unit\ delay.\ With}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ DelayModel::INERTIAL\ (the\ default)\ a\ change\ that\ is\ undone\ before\ it}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ comes\ due\ is\ dropped,\ so\ pulses\ shorter\ than\ the\ delay\ never\ get}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ through.\ With\ DelayModel::TRANSPORT\ every\ change\ gets\ through,\ later.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ Switches\ ignore\ delay.\ Setting\ an\ input\ switch\ changes\ its\ net\ at}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ once;\ it\ is\ stimulus,\ not\ a\ gate.}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}component.h"{}}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}net.h"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ "{}scheduler.h"{}}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ "{}utils.h"{}}\ \ \ }
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ @brief\ BasicComponent\ Class.\ Inherits\ from\ Component\ class.}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ Models\ every\ individual\ component\ by\ utilizing\ a\ switch-\/case}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ on\ BasicComponents\ type\ to\ provide\ correct\ behavior\ to\ a\ component}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00043\ \textcolor{keyword}{class\ }BasicComponent\ :\ \textcolor{keyword}{public}\ Component}
+\DoxyCodeLine{00044\ \{}
+\DoxyCodeLine{00045\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ constructor,\ initialized\ with...}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Inputs\ which\ this\ component\ has}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ @param[out]\ Outputs\ which\ this\ component\ has}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[label]\ Name\ of\ this\ component}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ *\ @param[state]\ State\ of\ this\ component}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ \ *\ @param[id]\ Component\ id}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ Registers\ as\ a\ load\ on\ every\ input\ net\ and\ as\ a\ driver\ on\ every}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ *\ output\ net,\ keeping\ the\ slot\ each\ output\ net\ hands\ back.}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00058\ \ \ \ \ BasicComponent(BasicComponents\ kind,}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ in\ =\ \{\},}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out\ =\ \{\},}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label\ =\ \textcolor{stringliteral}{"{}"{}},}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ )}
+\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ :\ Component(std::move(in),\ std::move(out),}
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(label),\ state),\ kind\_(kind)}
+\DoxyCodeLine{00066\ \ \ \ \ \{}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}})\ as\_net(c)-\/>add\_load(\textcolor{keyword}{this});}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}})}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ out\_slots\_.push\_back(as\_net(c)-\/>add\_driver(\textcolor{keyword}{this}));}
+\DoxyCodeLine{00070\ \ \ \ \ \}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sets\ delay\ for\ this\ component}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ delay\ Delay\ in\ in\ passes\ 0\ ==\ 1}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ model\ DelayModel\ type}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ *\ @return\ this,\ so\ it\ can\ be\ chained\ into\ Circuit::add()}}
+\DoxyCodeLine{00077\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00078\ \ \ \ \ BasicComponent\ *set\_delay(std::uint64\_t\ delay,}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ DelayModel\ model\ =\ DelayModel::INERTIAL)}
+\DoxyCodeLine{00080\ \ \ \ \ \{}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ delay\_\ =\ delay\ ?\ delay\ :\ 1;}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ model\_\ =\ model;}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{this};}
+\DoxyCodeLine{00084\ \ \ \ \ \}}
+\DoxyCodeLine{00085\ \ \ \ \ }
+\DoxyCodeLine{00086\ \ \ \ \ std::uint64\_t\ delay()\textcolor{keyword}{\ const\ \ \ \ }\{\ \textcolor{keywordflow}{return}\ delay\_;\ \}}
+\DoxyCodeLine{00087\ \ \ \ \ DelayModel\ delay\_model()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ model\_;\ \}}
+\DoxyCodeLine{00088\ \ \ \ \ BasicComponents\ kind()\textcolor{keyword}{\ const\ \ \ }\{\ \textcolor{keywordflow}{return}\ kind\_;\ \}}
+\DoxyCodeLine{00089\ \ \ \ \ }
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ component\ to\ this\ state}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ to\ be\ forced\ in}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ Cancels\ any\ delayed\ output\ and\ puts\ state\ on\ every\ output\ net.}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ An\ input\ switch\ commits\ its\ nets\ right\ away\ so\ the\ new\ value\ is}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *\ seen\ in\ the\ next\ pass;\ anything\ else\ is\ queued\ to\ re-\/evaluate.}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ set(State\ state)}
+\DoxyCodeLine{00099\ \ \ \ \ \{}
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ state;}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ ++curr\_generation\_;}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}.size();\ ++i)}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>drive(as\_net(\doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}[i]),\ out\_slots\_[i],\ state);}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ driven\_\ =\ projected\_\ =\ state;}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (is\_input\_switch())}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}})}
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>commit\_now(as\_net(c));}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_eval(\textcolor{keyword}{this});}
+\DoxyCodeLine{00111\ \ \ \ \ \}\ }
+\DoxyCodeLine{00112\ \ \ \ \ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{void}\ reset()\textcolor{keyword}{\ override\ }\{\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ State::U;\ \}}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Recomputes\ output\ from\ committed\ input\ values}}
+\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00119\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\_\ ==\ BasicComponents::SWITCH)}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty())\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}[0]-\/>get\_state();}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ drive\_all(\doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ compute();}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ output(\doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00130\ \ \ \ \ \}}
+\DoxyCodeLine{00131\ \ \ \ \ }
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ delayed\ output\ is\ due}}
+\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tag\ of\ component,\ carries\ state\ +\ generation}}
+\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ \ *\ If\ gate\ was\ reset\ or\ rescheduled\ it\ is\ ignored\ because\ it\ was}}
+\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ \ *\ requeued\ }}
+\DoxyCodeLine{00138\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate\_delay(std::uint64\_t\ tag)\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00140\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((tag\ >>\ 2)\ !=\ curr\_generation\_)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ tag\ \&\ 3u\ resets\ generation\ to\ 1,\ sets\ state\ of\ generation}}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ to\ off}}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ State\ s\ =\ \textcolor{keyword}{static\_cast<}State\textcolor{keyword}{>}(tag\ \&\ 3u);}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ drive\_all(s);}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ driven\_\ =\ s;}
+\DoxyCodeLine{00147\ \ \ \ \ \}}
+\DoxyCodeLine{00148\ \ \ \ \ }
+\DoxyCodeLine{00149\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_input\_switch()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00151\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::SWITCH\ \&\&\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty());}
+\DoxyCodeLine{00153\ \ \ \ \ \}}
+\DoxyCodeLine{00154\ \ \ \ \ }
+\DoxyCodeLine{00155\ \ \ \ \ State\ in(std::size\_t\ i)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}[i]-\/>get\_state();\ \}}
+\DoxyCodeLine{00156\ \ \ \ \ }
+\DoxyCodeLine{00157\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00158\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ logic\ table}}
+\DoxyCodeLine{00159\ \textcolor{comment}{\ \ \ \ \ *\ @return\ computed\ State\ of\ logic\ component}}
+\DoxyCodeLine{00160\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ \ *\ Switch-\/case\ for\ different\ kind\ of\ gate,\ allowing\ logic\ to\ be}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ encapsulated\ into\ one\ base\ class}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00164\ \ \ \ \ State\ compute()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00165\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty())\ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ State\ r\ =\ in(0);}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ std::size\_t\ n\ =\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.size();}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}(kind\_)}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NOT:}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ logical\_not(r);}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::AND:}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NAND:}
+\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_and(r,\ in(i));}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::AND\ ?\ r\ :\ logical\_not(r));}
+\DoxyCodeLine{00179\ }
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::OR:}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NOR:}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_or(r,\ in(i));}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::OR\ ?\ r\ :\ logical\_not(r));}
+\DoxyCodeLine{00184\ }
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::XOR:}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::XNOR:}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::ODD\_PARITY:}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::EVEN\_PARITY:}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_xor(r,\ in(i));}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((kind\_\ ==\ BasicComponents::XOR\ ||}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ kind\_\ ==\ BasicComponents::ODD\_PARITY)}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ r\ :\ logical\_not(r));}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::BUFFER:}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ r;}
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_BUFFER:}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_INVERTER:}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ enable\ =\ (n\ >\ 1\ ?\ in(1)\ :\ State::U);}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ ==\ State::OFF)\ \textcolor{keywordflow}{return}\ State::Z;}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ !=\ State::ON)\ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::CONTROLLED\_BUFFER\ ?}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ r\ :\ logical\_not(r));}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00206\ }
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00210\ \ \ \ \ \}}
+\DoxyCodeLine{00211\ \ \ \ \ }
+\DoxyCodeLine{00212\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00213\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ out\ newly\ computed\ values,\ either\ now\ or\ after\ delay}}
+\DoxyCodeLine{00214\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ incoming\ state\ of\ net}}
+\DoxyCodeLine{00215\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{void}\ output(State\ s)}
+\DoxyCodeLine{00217\ \ \ \ \ \{}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (delay\_\ <=\ 1)}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ drive\_all(s);}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ driven\_\ =\ projected\_\ =\ s;}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ projected\_)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ time\_t\ due\ =\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>now()\ +\ \textcolor{keyword}{static\_cast<}time\_t\textcolor{keyword}{>}(delay\_)\ -\/\ 1;}
+\DoxyCodeLine{00226\ }
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (model\_\ ==\ DelayModel::TRANSPORT)}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ projected\_\ =\ s;}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_delay(\textcolor{keyword}{this},\ due,\ tag(s));}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00233\ }
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ ++curr\_generation\_;}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ projected\_\ =\ s;}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ !=\ driven\_)\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_delay(\textcolor{keyword}{this},\ due,\ tag(s));}
+\DoxyCodeLine{00237\ \ \ \ \ \}}
+\DoxyCodeLine{00238\ }
+\DoxyCodeLine{00239\ \ \ \ \ }
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordtype}{void}\ drive\_all(State\ s)}
+\DoxyCodeLine{00241\ \ \ \ \ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}.size();\ ++i)}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>drive(as\_net(\doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}[i]),\ out\_slots\_[i],\ s);}
+\DoxyCodeLine{00244\ \ \ \ \ \}}
+\DoxyCodeLine{00245\ \ \ \ \ }
+\DoxyCodeLine{00246\ \ \ \ \ }
+\DoxyCodeLine{00247\ \ \ \ \ std::uint64\_t\ tag(State\ s)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00248\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((curr\_generation\_\ <<\ 2)\ |\ \textcolor{keyword}{static\_cast<}std::uint64\_t\textcolor{keyword}{>}(s));}
+\DoxyCodeLine{00250\ \ \ \ \ \}}
+\DoxyCodeLine{00251\ \ \ \ \ }
+\DoxyCodeLine{00252\ \ \ \ \ BasicComponents\ kind\_;}
+\DoxyCodeLine{00253\ \ \ \ \ std::vector<std::size\_t>\ out\_slots\_;}
+\DoxyCodeLine{00254\ \ \ \ \ std::uint64\_t\ delay\_\ =\ 1;}
+\DoxyCodeLine{00255\ \ \ \ \ DelayModel\ model\_\ =\ DelayModel::INERTIAL;}
+\DoxyCodeLine{00256\ \ \ \ \ State\ driven\_\ =\ State::U;}
+\DoxyCodeLine{00257\ \ \ \ \ State\ projected\_\ =\ State::U;}
+\DoxyCodeLine{00258\ \ \ \ \ std::uint64\_t\ curr\_generation\_\ =\ 0;\ }
+\DoxyCodeLine{00259\ \};}
+
+\end{DoxyCode}
