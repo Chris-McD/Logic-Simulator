@@ -29,13 +29,23 @@ MainWindow::MainWindow()
     //layout->addWidget(bottomFiller);
     centralWidget->setLayout(layout);
 
+    // Debug log first, so the demo circuit's edits show up in it.
+    debugConsole = new DebugConsole(circuitscene);
+    debugDock = new QDockWidget(tr("Debug log"), this);
+    debugDock->setObjectName(QStringLiteral("debugDock"));
+    debugDock->setWidget(debugConsole);
+    addDockWidget(Qt::BottomDockWidgetArea, debugDock);
+    resizeDocks({debugDock}, {220}, Qt::Vertical);
+
     createActions();
     createMenus();
+    buildToolbar();
+    buildDemo();
 
     QString message = tr("A context menu is available by right-clicking");
     statusBar()->showMessage(message);
 
-    setWindowTitle(tr("Menus"));
+    setWindowTitle(tr("Logic Simulator"));
     setMinimumSize(160, 160);
     resize(480, 320);
 }
@@ -53,17 +63,89 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 
 void MainWindow::newFile()
 {
-    infoLabel->setText(tr("Invoked <b>File|New</b>"));
+    circuitscene->clearCircuit();
+    inputCount = outputCount = placeCount = 0;
+    currentFile.clear();
+    setWindowTitle(tr("Logic Simulator"));
 }
 
 void MainWindow::open()
 {
-    infoLabel->setText(tr("Invoked <b>File|Open</b>"));
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Open circuit"), currentFile, tr("Circuit JSON (*.json);;All files (*)"));
+    if (path.isEmpty())
+        return;
+
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, tr("Open circuit"),
+                             tr("Can't read %1:\n%2").arg(path, f.errorString()));
+        return;
+    }
+    QJsonParseError perr;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &perr);
+    QString err;
+    if (!doc.isObject())
+        err = perr.error != QJsonParseError::NoError ? perr.errorString()
+                                                     : tr("top level is not a JSON object");
+    else if (!circuitscene->fromJson(doc.object(), &err))
+        err = err.isEmpty() ? tr("invalid circuit") : err;
+    if (!err.isEmpty()) {
+        QMessageBox::warning(this, tr("Open circuit"),
+                             tr("%1 isn't a valid circuit:\n%2").arg(path, err));
+        return;
+    }
+
+    // Keep new switch/LED names from colliding with the loaded ones.
+    inputCount = outputCount = placeCount = 0;
+    for (const QJsonValue &v : circuitscene->toJson().value("components").toArray()) {
+        const QString kind = v.toObject().value("kind").toString();
+        if (kind == QLatin1String("SWITCH")) ++inputCount;
+        if (kind == QLatin1String("LED"))    ++outputCount;
+    }
+    currentFile = path;
+    setWindowTitle(tr("Logic Simulator - %1").arg(QFileInfo(path).fileName()));
+    circuitview->fitCircuit();
+    statusBar()->showMessage(tr("Opened %1").arg(path), 5000);
 }
 
 void MainWindow::save()
 {
-    infoLabel->setText(tr("Invoked <b>File|Save</b>"));
+    if (currentFile.isEmpty())
+        saveAs();
+    else
+        writeFile(currentFile);
+}
+
+bool MainWindow::saveAs()
+{
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Save circuit"),
+        currentFile.isEmpty() ? QStringLiteral("circuit.json") : currentFile,
+        tr("Circuit JSON (*.json)"));
+    if (path.isEmpty())
+        return false;
+    if (!writeFile(path))
+        return false;
+    currentFile = path;
+    setWindowTitle(tr("Logic Simulator - %1").arg(QFileInfo(path).fileName()));
+    return true;
+}
+
+// QSaveFile writes to a temp file and renames it, so a failed save
+// never leaves a half-written circuit behind.
+bool MainWindow::writeFile(const QString &path)
+{
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)
+        || f.write(QJsonDocument(circuitscene->toJson()).toJson(QJsonDocument::Indented)) < 0
+        || !f.commit()) {
+        QMessageBox::warning(this, tr("Save circuit"),
+                             tr("Can't write %1:\n%2").arg(path, f.errorString()));
+        return false;
+    }
+    statusBar()->showMessage(tr("Saved %1").arg(path), 5000);
+    return true;
 }
 
 void MainWindow::print()
@@ -168,6 +250,12 @@ void MainWindow::createActions()
     saveAct->setShortcuts(QKeySequence::Save);
     saveAct->setStatusTip(tr("Save the document to disk"));
     connect(saveAct, &QAction::triggered, this, &MainWindow::save);
+
+    saveAsAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentSaveAs),
+                            tr("Save &As..."), this);
+    saveAsAct->setShortcuts(QKeySequence::SaveAs);
+    saveAsAct->setStatusTip(tr("Save the circuit to a new JSON file"));
+    connect(saveAsAct, &QAction::triggered, this, &MainWindow::saveAs);
 
     printAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentPrint),
                            tr("&Print..."), this);
@@ -298,7 +386,8 @@ void MainWindow::createMenus()
     fileMenu->addAction(newAct);
     fileMenu->addAction(openAct);
     fileMenu->addAction(saveAct);
-    fileMenu->addAction(printAct);
+    fileMenu->addAction(saveAsAct);
+fileMenu->addAction(printAct);
     fileMenu->addSeparator();
     fileMenu->addAction(exitAct);
 
@@ -311,8 +400,13 @@ void MainWindow::createMenus()
     editMenu->addAction(pasteAct);
     editMenu->addSeparator();
 
+    viewMenu = menuBar()->addMenu(tr("&View"));
+    QAction *toggleLog = debugDock->toggleViewAction();
+    toggleLog->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_QuoteLeft));
+    viewMenu->addAction(toggleLog);
+
     helpMenu = menuBar()->addMenu(tr("&Help"));
-    helpMenu->addAction(aboutAct);
+helpMenu->addAction(aboutAct);
     helpMenu->addAction(aboutQtAct);
 
     formatMenu = editMenu->addMenu(tr("&Format"));
@@ -370,10 +464,10 @@ void MainWindow::buildToolbar()
     });
 
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return (QtComponent*)new BasicComponent(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"), [] { return (QtComponent*)new BasicComponent(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),  [] { return (QtComponent*)new BasicComponent(BasicComponents::OR);  });
-    addTool(QStringLiteral("XOR"), [] { return (QtComponent*)new BasicComponent(BasicComponents::XOR); });
+    addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
+    addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -443,12 +537,12 @@ void MainWindow::buildDemo()
 
         circuitscene->connectComponents(a, g);
 
-        if (g->inputs().size() > 1)
+        if (g->inputPins().size() > 1)
             circuitscene->connectComponents(b, g);
 
         circuitscene->connectComponents(g, led);
     }
-    outputCount = 2;
+    outputCount = 4;
 
     a->setOn(true);
 }

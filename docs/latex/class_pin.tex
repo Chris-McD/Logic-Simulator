@@ -1,0 +1,93 @@
+\doxysection{Pin Class Reference}
+\hypertarget{class_pin}{}\label{class_pin}\index{Pin@{Pin}}
+Inheritance diagram for Pin:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_pin}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{class_pin_a7eba8c41f26cd003a6c2f0e64dee5c9d}\label{class_pin_a7eba8c41f26cd003a6c2f0e64dee5c9d} 
+{\bfseries Pin} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, State state)
+\item 
+\Hypertarget{class_pin_a53f860887084e0ec59c7fc989e59bcbb}\label{class_pin_a53f860887084e0ec59c7fc989e59bcbb} 
+void {\bfseries set} (State s)
+\item 
+void \doxymbox{\hyperlink{class_pin_a1dac64a4428d1148f4a6c74c58630489}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{class_pin_a96a0bf7e19552929d71cfc07bab98af9}{reset}} () override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Component} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+\item 
+{\bfseries Component} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& {\bfseries operator=} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+\item 
+const std::\+string \& {\bfseries label} () const
+\item 
+State {\bfseries state} () const
+\item 
+State {\bfseries get\+\_\+state} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static State {\bfseries logical\+\_\+not} (State a)
+\item 
+static State {\bfseries logical\+\_\+and} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+or} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+xor} (State a, State b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\_}
+\begin{DoxyCompactList}\small\item\em inputs of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\_}
+\begin{DoxyCompactList}\small\item\em outputs of this component \end{DoxyCompactList}\item 
+std::\+string {\bfseries label\_}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+State {\bfseries state\_}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\label{class_pin_doc-func-members}
+\Hypertarget{class_pin_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_pin_a1dac64a4428d1148f4a6c74c58630489}\index{Pin@{Pin}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!Pin@{Pin}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{class_pin_a1dac64a4428d1148f4a6c74c58630489} 
+void Pin::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component}{Component}}.
+
+\Hypertarget{class_pin_a96a0bf7e19552929d71cfc07bab98af9}\index{Pin@{Pin}!reset@{reset}}
+\index{reset@{reset}!Pin@{Pin}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_pin_a96a0bf7e19552929d71cfc07bab98af9} 
+void Pin::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component}{Component}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/pin.\+h\end{DoxyCompactItemize}

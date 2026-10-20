@@ -1,0 +1,46 @@
+\doxysection{theme.\+h}
+\hypertarget{theme_8h_source}{}\label{theme_8h_source}\index{src/app/theme.h@{src/app/theme.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{//\ File:\ theme.h}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <QColor>}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}../utils.h"{}}}
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{comment}{//\ Central\ place\ for\ every\ colour\ and\ size\ used\ by\ the\ renderer.}}
+\DoxyCodeLine{00007\ \textcolor{keyword}{namespace\ }Theme\ \{}
+\DoxyCodeLine{00008\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Background\ \{0x1e,\ 0x1f,\ 0x24\};}
+\DoxyCodeLine{00009\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ GridDot\ \ \ \ \{0x3a,\ 0x3d,\ 0x46\};}
+\DoxyCodeLine{00010\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ GridMajor\ \ \{0x4d,\ 0x51,\ 0x5c\};}
+\DoxyCodeLine{00011\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Body\ \ \ \ \ \ \ \{0x2b,\ 0x2e,\ 0x37\};}
+\DoxyCodeLine{00012\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Outline\ \ \ \ \{0xd8,\ 0xdc,\ 0xe4\};}
+\DoxyCodeLine{00013\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ On\ \ \ \ \ \ \ \ \ \{0x4a,\ 0xde,\ 0x80\};\ \ \ \textcolor{comment}{//\ logic\ 1}}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Off\ \ \ \ \ \ \ \ \{0x6b,\ 0x72,\ 0x80\};\ \ \ \textcolor{comment}{//\ logic\ 0}}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Z\ \ \ \ \ \ \ \ \ \ \{0x00,\ 0xa2,\ 0x00\};\ \ \ \textcolor{comment}{//\ logic\ Z}}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ U\ \ \ \ \ \ \ \ \ \ \{0x60,\ 0x00,\ 0x00\};\ \ \ \textcolor{comment}{//\ logic\ U}}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Accent\ \ \ \ \ \{0x60,\ 0xa5,\ 0xfa\};\ \ \ \textcolor{comment}{//\ selection\ /\ hover}}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Text\ \ \ \ \ \ \ \{0xe5,\ 0xe7,\ 0xeb\};}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ GridSize\ \ =\ 10.0;}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ WireWidth\ =\ 2.5;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ BodyPen\ \ \ =\ 2.0;}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keyword}{inline}\ QColor\ signal(State\ v)\ }
+\DoxyCodeLine{00025\ \ \ \ \ \{\ }
+\DoxyCodeLine{00026\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}(v)}
+\DoxyCodeLine{00027\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00028\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::ON:}
+\DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Theme::On;}
+\DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::OFF:}
+\DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Theme::Off;}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::Z:}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Theme::Z;}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ State::U:}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ Theme::U;}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordflow}{return}\ QColor::fromRgb(255,255,255);}
+\DoxyCodeLine{00038\ \ \ \ \ \}}
+\DoxyCodeLine{00039\ \}}
+\DoxyCodeLine{00040\ }
+
+\end{DoxyCode}

@@ -1,0 +1,80 @@
+\doxysection{Qt\+Pin Class Reference}
+\hypertarget{class_qt_pin}{}\label{class_qt_pin}\index{QtPin@{QtPin}}
+Inheritance diagram for Qt\+Pin:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_qt_pin}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}\label{class_qt_pin_a156a278196f65fbb285de81d2577e3e6} 
+enum {\bfseries Direction} \{ {\bfseries Input}
+, {\bfseries Output}
+ \}
+\item 
+\Hypertarget{class_qt_pin_a1344a46605f835412115be0c99e3ff41}\label{class_qt_pin_a1344a46605f835412115be0c99e3ff41} 
+\doxymbox{\hyperlink{class_qt_pin_a1344a46605f835412115be0c99e3ff41}{enum }}\{ {\bfseries Type} = User\+Type + 1
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{class_qt_pin_ab0774f9f58f2b89d1a0fdd39ae5fb46e}\label{class_qt_pin_ab0774f9f58f2b89d1a0fdd39ae5fb46e} 
+{\bfseries Qt\+Pin} (Direction dir, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}owner, const QPointF \&pos)
+\item 
+\Hypertarget{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c}\label{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c} 
+int {\bfseries type} () const override
+\item 
+\Hypertarget{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a}\label{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a} 
+QRectF {\bfseries bounding\+Rect} () const override
+\item 
+\Hypertarget{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c}\label{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c} 
+QPainter\+Path {\bfseries shape} () const override
+\item 
+\Hypertarget{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60}\label{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60} 
+void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+\Hypertarget{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}\label{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62} 
+Direction {\bfseries direction} () const
+\item 
+\Hypertarget{class_qt_pin_a706e4454c8ecae19feb4451069d39661}\label{class_qt_pin_a706e4454c8ecae19feb4451069d39661} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries owner} () const
+\item 
+\Hypertarget{class_qt_pin_a8d0d43a6466171999603e14403a55355}\label{class_qt_pin_a8d0d43a6466171999603e14403a55355} 
+State {\bfseries state} () const
+\item 
+\Hypertarget{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d}\label{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d} 
+void {\bfseries set\+Value} (State v)
+\item 
+\Hypertarget{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}\label{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b} 
+void {\bfseries add\+Wire} (\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+\Hypertarget{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}\label{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0} 
+void {\bfseries remove\+Wire} (\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+\Hypertarget{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}\label{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a} 
+const QList$<$ \doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries wires} () const
+\item 
+\Hypertarget{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16}\label{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16} 
+bool {\bfseries can\+Connect\+To} (const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}other) const
+\item 
+\Hypertarget{class_qt_pin_aecea77a6f2c9a50776c318def64fc963}\label{class_qt_pin_aecea77a6f2c9a50776c318def64fc963} 
+void {\bfseries set\+Highlighted} (bool on)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{class_qt_pin_af3890e0111a414c5a697425b305a5e81}\label{class_qt_pin_af3890e0111a414c5a697425b305a5e81} 
+void {\bfseries hover\+Enter\+Event} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\item 
+\Hypertarget{class_qt_pin_ab75549226acf6236395e3a593db9ca7f}\label{class_qt_pin_ab75549226acf6236395e3a593db9ca7f} 
+void {\bfseries hover\+Leave\+Event} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+app/qtwrappers.\+h\item 
+src/\+app/qtwrappers.\+cpp\end{DoxyCompactItemize}

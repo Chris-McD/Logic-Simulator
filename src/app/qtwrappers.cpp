@@ -1,6 +1,7 @@
 // File: qtwrappers.cpp
 #include "qtwrappers.h"
 #include "theme.h"
+#include "circuitscene/circuitscene.h"
 
 #include <QPainter>
 #include <QGraphicsSceneMouseEvent>
@@ -10,8 +11,14 @@
 
 
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
-    : BasicComponent(kind, {}, {}, label) 
+    : BasicComponent(kind, {}, {}, label)
 {
+    setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+
+// Switches and LEDs add their own single pin in their constructors.
+    if (kind == BasicComponents::SWITCH || kind == BasicComponents::LED)
+        return;
+
     if (kind == BasicComponents::NOT) {
         addInput({0, 20});
     } 
@@ -75,6 +82,8 @@ QVariant QtComponent::itemChange(GraphicsItemChange change, const QVariant &valu
         for (QtPin *pin : pins())
             for (QtWire *w : pin->wires())
                 w->updatePath();
+        if (auto *s = dynamic_cast<CircuitScene *>(scene()))
+            s->componentMoved(this);
     }
 
     return QGraphicsItem::itemChange(change, value);
@@ -202,7 +211,7 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 // QtPin
 // ===========================================================================
 QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos)
-    : dir_(dir), owner_(owner)
+    : QGraphicsItem(owner), dir_(dir), owner_(owner)
 {
     setPos(pos);
     setAcceptHoverEvents(true);
@@ -245,6 +254,8 @@ void QtPin::setValue(State v)
     update();
     if (owner_)
         owner_->update();          // leads are drawn by the owner
+    for (QtWire *w : wires_)
+        w->update();               // wires are coloured by their driver
 }
 
 void QtPin::addWire(QtWire *w)
@@ -425,18 +436,14 @@ void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     p->drawText(inner, Qt::AlignCenter, m_on ? QStringLiteral("1") : QStringLiteral("0"));
 }
 
-void InputSwitch::evaluate()
-{
-    p_outputs_[0]->set_state(m_on ? State::ON : State::OFF);
-}
-
 void InputSwitch::setOn(bool on)
 {
     if (m_on == on)
         return;
     m_on = on;
     update();
-    // simulate()
+    if (auto *s = dynamic_cast<CircuitScene *>(scene()))
+        s->switchToggled(this);
 }
 
 void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
@@ -469,7 +476,7 @@ QRectF OutputLed::boundingRect() const { return {-8, -22, 76, 70}; }
 void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const bool on = p_inputs_[0]->get_state() == State::ON;
+    const bool on = in_pins_[0]->state() == State::ON;
     const QPointF c(40, 20);
     const double r = 18;
 

@@ -3,11 +3,13 @@
 
 #include "../circuitview/circuitview.h"
 #include "../circuitscene/circuitscene.h"
+#include "../debugconsole/debugconsole.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
 class QAction;
 class QActionGroup;
+class QDockWidget;
 class QLabel;
 class QMenu;
 QT_END_NAMESPACE
@@ -28,7 +30,8 @@ private slots:
     void newFile();
     void open();
     void save();
-    void print();
+    bool saveAs();
+void print();
     void undo();
     void redo();
     void cut();
@@ -51,19 +54,25 @@ private:
     void buildToolbar();
     void createActions();
     void createMenus();
+    bool writeFile(const QString &path);
 
     CircuitView *circuitview;
     CircuitScene *circuitscene;
+    DebugConsole *debugConsole;
+    QDockWidget *debugDock;
+    QString currentFile;
 
     QMenu *fileMenu;
     QMenu *editMenu;
     QMenu *formatMenu;
     QMenu *helpMenu;
-    QActionGroup *alignmentGroup;
+    QMenu *viewMenu;
+QActionGroup *alignmentGroup;
     QAction *newAct;
     QAction *openAct;
     QAction *saveAct;
-    QAction *printAct;
+    QAction *saveAsAct;
+QAction *printAct;
     QAction *exitAct;
     QAction *undoAct;
     QAction *redoAct;

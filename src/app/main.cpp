@@ -13,7 +13,7 @@ int main(int argc, char** argv)
     QApplication app(argc, argv);
 
     MainWindow w;
-    w.setFixedSize(1200, 800);
+    w.resize(1200, 900);
     w.show();
 
     return app.exec();

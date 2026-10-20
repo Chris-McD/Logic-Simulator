@@ -11,12 +11,21 @@ class QtPin;
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
+    enum { Type = UserType + 2 };
+
     QtComponent(BasicComponents kind, std::string label = "");
     ~QtComponent() override;
 
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
     QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
+    const QList<QtPin *> &inputPins() const  { return in_pins_; }
+    const QList<QtPin *> &outputPins() const { return out_pins_; }
+
+    // Shared with wires; 0 until the scene assigns one. Same ids as the
+    // collab protocol, so logs and saved files line up with server traffic.
+    qint64 id() const       { return id_; }
+    void setId(qint64 id)   { id_ = id; }
 
     int type() const override { return Type; }
 protected:
@@ -36,6 +45,7 @@ protected:
 
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
+    qint64 id_ = 0;
 };
 
 class QtPin : public QGraphicsItem
@@ -92,6 +102,8 @@ public:
 
     QtPin* from() const { return from_; }
     QtPin* to() const { return to_; }
+    qint64 id() const       { return id_; }
+    void setId(qint64 id)   { id_ = id; }
 
     void updatePath();
     QPainterPath shape() const override;
@@ -103,6 +115,7 @@ public:
 private:
     QtPin *from_;
     QtPin *to_;
+    qint64 id_ = 0;
 };
 
 
@@ -116,7 +129,6 @@ public:
 
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-    void evaluate() override;
 
     bool isOn() const { return m_on; }
     void setOn(bool on);
