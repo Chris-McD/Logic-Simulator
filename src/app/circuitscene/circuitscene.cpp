@@ -95,11 +95,7 @@ void CircuitScene::simulate()
         w->update();*/
 }
 
-/************************************************************************
- * @brief Draws the background for the CircuitScene
- * @param[in] p Painter
- * @param[in] rect Rect
- ************************************************************************/
+
 void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
 {
     p->fillRect(rect, Theme::Background);
@@ -128,11 +124,7 @@ void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
     p->drawPoints(majorPoints.constData(), int(majorPoints.size()));
 }
 
-/************************************************************************
- * @brief Fetches pin.
- * @param[in] scenePos Clicked position
- * @return The pin at the position scenePos or nullptr.
- ************************************************************************/
+
 QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 {
     for (QGraphicsItem *it : items(scenePos))
@@ -158,10 +150,11 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
 
     const QPointF start = dragPin->scenePos();
     const QPointF end = target ? target->scenePos() : scenePos;
-    preview->setPath(dragPin->direction() == QtPin::Output
+    wirePreview->setPath(dragPin->direction() == QtPin::Output
                            ? QtWire::route(start, end)
                            : QtWire::route(end, start));
 }
+
 
 void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
@@ -169,11 +162,11 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
         if (QtPin *p = pinAt(e->scenePos())) {
             dragPin = p;
             dragPin->setHighlighted(true);
-            preview = new QGraphicsPathItem;
+            wirePreview = new QGraphicsPathItem;
             QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin);
-            preview->setPen(pen);
-            preview->setZValue(10);
-            addItem(preview);
+            wirePreview->setPen(pen);
+            wirePreview->setZValue(10);
+            addItem(wirePreview);
             updatePreview(e->scenePos());
             e->accept();
             return;
@@ -181,6 +174,7 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
     }
     QGraphicsScene::mousePressEvent(e);
 }
+
 
 void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 {
@@ -192,14 +186,15 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
     QGraphicsScene::mouseMoveEvent(e);
 }
 
+
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     if (dragPin) {
         QtPin *target = target;
         setTarget(nullptr);
         dragPin->setHighlighted(false);
-        delete preview;
-        preview = nullptr;
+        delete wirePreview;
+        wirePreview = nullptr;
         //if (target)
             //connectComponents(dragPin, target);
         dragPin = nullptr;
