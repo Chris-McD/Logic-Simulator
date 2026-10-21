@@ -95,35 +95,52 @@ void CircuitScene::simulate()
         w->update();*/
 }
 
+/************************************************************************
+ * @brief Draws the background for the CircuitScene
+ * @param[in] p Painter
+ * @param[in] rect Rect
+ ************************************************************************/
 void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
 {
     p->fillRect(rect, Theme::Background);
 
-    const double g = Theme::GridSize;
-    const double left = std::floor(rect.left() / g) * g;
-    const double top  = std::floor(rect.top()  / g) * g;
+    const double gridSize = Theme::GridSize;
+    const double left = std::floor(rect.left() / gridSize) * gridSize;
+    const double top  = std::floor(rect.top()  / gridSize) * gridSize;
 
-    QVector<QPointF> minor, major;
-    for (double x = left; x < rect.right(); x += g) {
-        for (double y = top; y < rect.bottom(); y += g) {
-            const bool isMajor = std::fmod(std::abs(x), g * 5) < 0.5
-                              && std::fmod(std::abs(y), g * 5) < 0.5;
-            (isMajor ? major : minor) << QPointF(x, y);
+    QVector<QPointF> minorPoints, majorPoints;
+    
+    // iterate through & add the points
+    for (double x = left; x < rect.right(); x += gridSize)
+    {
+        for (double y = top; y < rect.bottom(); y += gridSize)
+        {
+            const bool isMajor = std::fmod(std::abs(x), gridSize * 5) < 0.5
+                              && std::fmod(std::abs(y), gridSize * 5) < 0.5;
+            (isMajor ? majorPoints : minorPoints) << QPointF(x, y);
         }
     }
+
     p->setPen(QPen(Theme::GridDot, 1.2));
-    p->drawPoints(minor.constData(), int(minor.size()));
+    p->drawPoints(minorPoints.constData(), int(minorPoints.size()));
+
     p->setPen(QPen(Theme::GridMajor, 2.2, Qt::SolidLine, Qt::RoundCap));
-    p->drawPoints(major.constData(), int(major.size()));
+    p->drawPoints(majorPoints.constData(), int(majorPoints.size()));
 }
 
-QtPin *CircuitScene::pinAt(const QPointF &scenePos) const
+/************************************************************************
+ * @brief Fetches pin.
+ * @param[in] scenePos Clicked position
+ * @return The pin at the position scenePos or nullptr.
+ ************************************************************************/
+QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 {
     for (QGraphicsItem *it : items(scenePos))
         if (auto *p = qgraphicsitem_cast<QtPin *>(it))
             return p;
     return nullptr;
 }
+
 
 void CircuitScene::setTarget(QtPin *p)
 {
@@ -136,7 +153,7 @@ void CircuitScene::setTarget(QtPin *p)
 
 void CircuitScene::updatePreview(const QPointF &scenePos)
 {
-    QtPin *hit = pinAt(scenePos);
+    QtPin* hit = pinAt(scenePos);
     setTarget(hit && dragPin->canConnectTo(hit) ? hit : nullptr);
 
     const QPointF start = dragPin->scenePos();

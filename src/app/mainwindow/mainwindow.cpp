@@ -18,7 +18,7 @@ MainWindow::MainWindow()
     infoLabel->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
     infoLabel->setAlignment(Qt::AlignCenter);
 
-    // TODO: figure out why this errors
+    // TODO: figure out why this errors on close
     buildToolbar();
 
     QWidget *bottomFiller = new QWidget;
@@ -375,10 +375,10 @@ void MainWindow::buildToolbar()
     });
 
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return (QtComponent*)new BasicComponent(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"), [] { return (QtComponent*)new BasicComponent(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),  [] { return (QtComponent*)new BasicComponent(BasicComponents::OR);  });
-    addTool(QStringLiteral("XOR"), [] { return (QtComponent*)new BasicComponent(BasicComponents::XOR); });
+    addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
+    addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -443,7 +443,7 @@ void MainWindow::buildDemo()
     for (const Row &r : rows) {
         auto *g = new QtComponent(r.kind);
         auto *led = new OutputLed(r.label);
-        circuitscene->addComponent((QtComponent*)g, {200, r.y});
+        circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
         circuitscene->connectComponents(a, g);

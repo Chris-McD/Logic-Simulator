@@ -10,8 +10,12 @@
 
 
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
-    : BasicComponent(kind, {}, {}, label) 
+    : BasicComponent(kind, {}, {}, label)
 {
+    // Without these the item can't be selected or dragged, and Qt never
+    // delivers ItemPositionChange (needed for grid snapping / wire updates).
+    setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+
     if (kind == BasicComponents::NOT) {
         addInput({0, 20});
     } 
@@ -204,6 +208,9 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos)
     : dir_(dir), owner_(owner)
 {
+    // Child of the component: moves with it, is drawn/hit-tested in its
+    // coordinates, and is deleted by Qt along with it.
+    setParentItem(owner);
     setPos(pos);
     setAcceptHoverEvents(true);
     setZValue(1);
@@ -427,7 +434,9 @@ void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 
 void InputSwitch::evaluate()
 {
-    p_outputs_[0]->set_state(m_on ? State::ON : State::OFF);
+    // Same empty-vector issue as OutputLed::paint: use the Qt pin, not p_outputs_.
+    if (!out_pins_.isEmpty())
+        out_pins_.last()->setValue(m_on ? State::ON : State::OFF);
 }
 
 void InputSwitch::setOn(bool on)
@@ -469,7 +478,9 @@ QRectF OutputLed::boundingRect() const { return {-8, -22, 76, 70}; }
 void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const bool on = p_inputs_[0]->get_state() == State::ON;
+    // p_inputs_ (the simulator-side vector) is empty for Qt components;
+    // the LED's own pin lives in in_pins_ (it is the last one added).
+    const bool on = !in_pins_.isEmpty() && in_pins_.last()->state() == State::ON;
     const QPointF c(40, 20);
     const double r = 18;
 

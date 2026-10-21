@@ -20,11 +20,14 @@ qt_add_executable(main
 )
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
+target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+
 add_executable(tests src/tests.cpp)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
 # google ASAN
-target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g )
 target_link_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 
 add_custom_target(build_all)
