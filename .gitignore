@@ -1,4 +1,8 @@
+
+
 build/
+
+.qt/
 
 .DS_store
 
