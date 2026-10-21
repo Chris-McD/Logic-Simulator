@@ -5,8 +5,7 @@ var hierarchy =
       [ "BasicComponent", "classBasicComponent.html", [
         [ "QtComponent", "classQtComponent.html", [
           [ "InputSwitch", "classInputSwitch.html", null ],
-          [ "OutputLed", "classOutputLed.html", null ],
-          [ "QtPin", "classQtPin.html", null ]
+          [ "OutputLed", "classOutputLed.html", null ]
         ] ]
       ] ],
       [ "Circuit", "classCircuit.html", [
@@ -17,7 +16,8 @@ var hierarchy =
     [ "Gate", "structGate.html", null ],
     [ "InvalidArgumentError", "classInvalidArgumentError.html", null ],
     [ "QGraphicsItem", null, [
-      [ "QtComponent", "classQtComponent.html", null ]
+      [ "QtComponent", "classQtComponent.html", null ],
+      [ "QtPin", "classQtPin.html", null ]
     ] ],
     [ "QGraphicsPathItem", null, [
       [ "QtWire", "classQtWire.html", null ]
