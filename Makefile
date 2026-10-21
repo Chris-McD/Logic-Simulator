@@ -57,10 +57,10 @@ RM = /usr/local/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/chris/Documents/Logic-Simulator
+CMAKE_SOURCE_DIR = /home/chris/Documents/logic-simulator
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/chris/Documents/Logic-Simulator
+CMAKE_BINARY_DIR = /home/chris/Documents/logic-simulator
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,16 +87,16 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/Logic-Simulator/CMakeFiles /home/chris/Documents/Logic-Simulator//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/logic-simulator/CMakeFiles /home/chris/Documents/logic-simulator//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/Logic-Simulator/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/logic-simulator/CMakeFiles 0
 .PHONY : all
 
 # The main codegen target
 codegen: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/Logic-Simulator/CMakeFiles /home/chris/Documents/Logic-Simulator//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/logic-simulator/CMakeFiles /home/chris/Documents/logic-simulator//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 codegen
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/Logic-Simulator/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/chris/Documents/logic-simulator/CMakeFiles 0
 .PHONY : codegen
 
 # The main clean target
@@ -358,29 +358,29 @@ src/app/qtwrappers.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/app/qtwrappers.cpp.s
 .PHONY : src/app/qtwrappers.cpp.s
 
-src/tests.o: src/tests.cpp.o
-.PHONY : src/tests.o
+test/tests.o: test/tests.cpp.o
+.PHONY : test/tests.o
 
 # target to build an object file
-src/tests.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.o
-.PHONY : src/tests.cpp.o
+test/tests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.o
+.PHONY : test/tests.cpp.o
 
-src/tests.i: src/tests.cpp.i
-.PHONY : src/tests.i
+test/tests.i: test/tests.cpp.i
+.PHONY : test/tests.i
 
 # target to preprocess a source file
-src/tests.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.i
-.PHONY : src/tests.cpp.i
+test/tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.i
+.PHONY : test/tests.cpp.i
 
-src/tests.s: src/tests.cpp.s
-.PHONY : src/tests.s
+test/tests.s: test/tests.cpp.s
+.PHONY : test/tests.s
 
 # target to generate assembly for a file
-src/tests.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.s
-.PHONY : src/tests.cpp.s
+test/tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.s
+.PHONY : test/tests.cpp.s
 
 tests_autogen/mocs_compilation.o: tests_autogen/mocs_compilation.cpp.o
 .PHONY : tests_autogen/mocs_compilation.o
@@ -440,9 +440,9 @@ help:
 	@echo "... src/app/qtwrappers.o"
 	@echo "... src/app/qtwrappers.i"
 	@echo "... src/app/qtwrappers.s"
-	@echo "... src/tests.o"
-	@echo "... src/tests.i"
-	@echo "... src/tests.s"
+	@echo "... test/tests.o"
+	@echo "... test/tests.i"
+	@echo "... test/tests.s"
 	@echo "... tests_autogen/mocs_compilation.o"
 	@echo "... tests_autogen/mocs_compilation.i"
 	@echo "... tests_autogen/mocs_compilation.s"

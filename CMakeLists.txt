@@ -20,7 +20,7 @@ qt_add_executable(main
 )
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
-add_executable(tests src/tests.cpp)
+add_executable(tests test/tests.cpp)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
 # google ASAN
