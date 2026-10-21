@@ -18,7 +18,10 @@ qt_add_executable(main
     src/app/circuitview/circuitview.cpp
     src/app/circuitscene/circuitscene.cpp
     src/app/debugconsole/debugconsole.cpp
+    src/protocol.cpp
+    src/http.cpp
     src/server.cpp
+    src/client.cpp
 )
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
 

@@ -245,6 +245,7 @@ main_autogen/timestamp: \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/bit_reference.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/byte.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/complex.h \
+	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/deque.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/fstream.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/functional.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__fwd/ios.h \
@@ -611,6 +612,7 @@ main_autogen/timestamp: \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/ctype.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/cwchar \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/cwctype \
+	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/deque \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/errno.h \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/exception \
 	/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/execution \
@@ -767,17 +769,36 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/app/theme.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/basic-component.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/circuit.h \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/client.cpp \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/client.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/component.h \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/http.cpp \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/http.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/net.h \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/protocol.cpp \
+	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/protocol.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/scheduler.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/server.cpp \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/server.h \
 	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/src/utils.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QByteArray \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QElapsedTimer \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QFlags \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QHash \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QJsonArray \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QJsonObject \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QJsonValue \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QList \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QMetaType \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QObject \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QPointF \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QPointer \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QSharedDataPointer \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QString \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QTimer \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QUrl \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QUrlQuery \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/QVariant \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q17memory.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q20bit.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q20functional.h \
@@ -787,6 +808,7 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q20utility.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q23type_traits.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q23utility.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/q26numeric.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qabstracteventdispatcher.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qalgorithms.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qalloc.h \
@@ -820,11 +842,13 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qcontainertools_impl.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qcontiguouscache.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qcoreevent.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qcryptographichash.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qdarwinhelpers.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qdatastream.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qdatetime.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qdeadlinetimer.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qdebug.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qelapsedtimer.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qendian.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qeventloop.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qexceptionhandling.h \
@@ -857,6 +881,7 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qmargins.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qmath.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qmetacontainer.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qmetaobject.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qmetatype.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qminmax.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qnamespace.h \
@@ -868,6 +893,7 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qoverload.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qpair.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qpoint.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qpointer.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qprocessordetection.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qrect.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qrefcount.h \
@@ -907,6 +933,7 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtenvironmentvariables.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtextstream.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtformat_impl.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtimer.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtmetamacros.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtnoop.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtpreprocessorsupport.h \
@@ -918,6 +945,7 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtypeinfo.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qtypes.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qurl.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qurlquery.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qutf8stringview.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/quuid.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtCore.framework/Versions/A/Headers/qvariant.h \
@@ -957,10 +985,23 @@ main_autogen/timestamp: \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtGui.framework/Versions/A/Headers/qtransform.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtGui.framework/Versions/A/Headers/qwindowdefs.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/QHostAddress \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/QNetworkAccessManager \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/QSslConfiguration \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/QSslPreSharedKeyAuthenticator \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/QTcpServer \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qabstractsocket.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qhostaddress.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qhttpheaders.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qnetworkaccessmanager.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qnetworkrequest.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qssl.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qsslcertificate.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qsslconfiguration.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qsslerror.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qsslpresharedkeyauthenticator.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qsslsocket.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qtcpserver.h \
+	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qtcpsocket.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qtnetwork-config.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qtnetworkexports.h \
 	/Users/brysenlandis/Qt/6.11.2/macos/lib/QtNetwork.framework/Versions/A/Headers/qtnetworkglobal.h \
@@ -1234,82 +1275,23 @@ main_autogen/timestamp: \
 	/opt/homebrew/lib/cmake/Catch2/Catch2ConfigVersion.cmake \
 	/opt/homebrew/lib/cmake/Catch2/Catch2Targets-release.cmake \
 	/opt/homebrew/lib/cmake/Catch2/Catch2Targets.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeCXXCompiler.cmake.in \
-	/opt/homebrew/share/cmake/Modules/CMakeCXXCompilerABI.cpp \
 	/opt/homebrew/share/cmake/Modules/CMakeCXXInformation.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeCheckCompilerFlagCommonPatterns.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeCommonLanguageInclude.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeCompilerIdDetection.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerABI.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerId.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineCompilerSupport.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeDetermineSystem.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeFindBinUtils.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeFindDependencyMacro.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeGenericSystem.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeInitializeConfigs.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeLanguageInformation.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeNinjaFindMake.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeParseImplicitIncludeInfo.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeParseImplicitLinkInfo.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeParseLibraryArchitecture.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeSystem.cmake.in \
 	/opt/homebrew/share/cmake/Modules/CMakeSystemSpecificInformation.cmake \
 	/opt/homebrew/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeTestCXXCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/CMakeTestCompilerCommon.cmake \
 	/opt/homebrew/share/cmake/Modules/CheckCXXCompilerFlag.cmake \
 	/opt/homebrew/share/cmake/Modules/CheckCXXSourceCompiles.cmake \
 	/opt/homebrew/share/cmake/Modules/CheckIncludeFileCXX.cmake \
 	/opt/homebrew/share/cmake/Modules/CheckLibraryExists.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/ADSP-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/ARMCC-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/ARMClang-DetermineCompiler.cmake \
 	/opt/homebrew/share/cmake/Modules/Compiler/AppleClang-CXX.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/AppleClang-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Borland-DetermineCompiler.cmake \
 	/opt/homebrew/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Clang-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Clang-DetermineCompilerInternal.cmake \
 	/opt/homebrew/share/cmake/Modules/Compiler/Clang.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Cray-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/CrayClang-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Diab-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Embarcadero-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Fujitsu-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/GHS-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake \
 	/opt/homebrew/share/cmake/Modules/Compiler/GNU.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/HP-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/IAR-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Intel-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/MSVC-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/NVHPC-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/NVIDIA-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/OrangeC-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/PGI-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/PathScale-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/PellesC-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Renesas-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/SCO-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/TI-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/TIClang-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Tasking-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/Watcom-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/XL-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake \
-	/opt/homebrew/share/cmake/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake \
 	/opt/homebrew/share/cmake/Modules/FindOpenGL.cmake \
 	/opt/homebrew/share/cmake/Modules/FindPackageHandleStandardArgs.cmake \
 	/opt/homebrew/share/cmake/Modules/FindPackageMessage.cmake \
@@ -1317,20 +1299,16 @@ main_autogen/timestamp: \
 	/opt/homebrew/share/cmake/Modules/GNUInstallDirs.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake \
-	/opt/homebrew/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake \
-	/opt/homebrew/share/cmake/Modules/Internal/CMakeInspectCXXLinker.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CheckCommon.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CheckCompilerFlag.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CheckFlagCommonConfig.cmake \
 	/opt/homebrew/share/cmake/Modules/Internal/CheckSourceCompiles.cmake \
-	/opt/homebrew/share/cmake/Modules/Internal/FeatureTesting.cmake \
 	/opt/homebrew/share/cmake/Modules/Linker/AppleClang-CXX.cmake \
 	/opt/homebrew/share/cmake/Modules/Linker/AppleClang.cmake \
 	/opt/homebrew/share/cmake/Modules/MacroAddFileDependencies.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Apple-AppleClang-CXX.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Apple-Clang-CXX.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Apple-Clang.cmake \
-	/opt/homebrew/share/cmake/Modules/Platform/Darwin-Determine-CXX.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Darwin-Initialize.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Darwin.cmake \
 	/opt/homebrew/share/cmake/Modules/Platform/Linker/Apple-AppleClang-CXX.cmake \

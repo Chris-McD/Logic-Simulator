@@ -11,99 +11,38 @@
 
 #include "server.h"
 
-#include <QJsonDocument>
-#include <QJsonParseError>
+#include <QPointer>
+#include <QRandomGenerator>
 #include <QTcpSocket>
-#include <cmath>
 
 namespace
 {
-
-/// Wire names for every BasicComponents id
-const std::pair<const char *, BasicComponents> kKinds[] = {
-    {"SWITCH",              BasicComponents::SWITCH},
-    {"NOT",                 BasicComponents::NOT},
-    {"AND",                 BasicComponents::AND},
-    {"NAND",                BasicComponents::NAND},
-    {"OR",                  BasicComponents::OR},
-    {"XOR",                 BasicComponents::XOR},
-    {"NOR",                 BasicComponents::NOR},
-    {"XNOR",                BasicComponents::XNOR},
-    {"EVEN_PARITY",         BasicComponents::EVEN_PARITY},
-    {"ODD_PARITY",          BasicComponents::ODD_PARITY},
-    {"BUFFER",              BasicComponents::BUFFER},
-    {"CONTROLLED_BUFFER",   BasicComponents::CONTROLLED_BUFFER},
-    {"CONTROLLED_INVERTER", BasicComponents::CONTROLLED_INVERTER},
-    {"LED",                 BasicComponents::LED},
-};
 
 constexpr int kMaxPin = 63;
 constexpr int kMaxLabel = 64;
 constexpr int kMaxName = 32;
 
-/// Reads a whole number in [lo, hi] from a JSON value
-std::optional<qint64> read_int(const QJsonValue &v, qint64 lo, qint64 hi)
-{
-    if (!v.isDouble()) return std::nullopt;
-    const double d = v.toDouble();
-    if (d != std::floor(d) || d < double(lo) || d > double(hi))
-        return std::nullopt;
-    return qint64(d);
-}
+using protocol::pin_json;
+using protocol::read_coord;
+using protocol::read_int;
 
-/// Reads a finite coordinate from a JSON value
-std::optional<double> read_coord(const QJsonValue &v)
+/// 128 random bits as 32 hex characters
+QByteArray new_token()
 {
-    if (!v.isDouble() || !std::isfinite(v.toDouble())) return std::nullopt;
-    return v.toDouble();
-}
-
-QJsonObject pin_json(qint64 id, int pin)
-{
-    return {{"id", id}, {"pin", pin}};
+    quint32 words[4];
+    QRandomGenerator::system()->fillRange(words);
+    return QByteArray(reinterpret_cast<const char *>(words), sizeof(words)).toHex();
 }
 
 } // namespace
-
-QString state_name(State s)
-{
-    switch (s)
-    {
-        case State::ON:  return "ON";
-        case State::OFF: return "OFF";
-        case State::Z:   return "Z";
-        default:         return "U";
-    }
-}
-
-std::optional<State> state_from_name(const QJsonValue &v)
-{
-    const QString s = v.toString();
-    if (s == "ON")  return State::ON;
-    if (s == "OFF") return State::OFF;
-    if (s == "Z")   return State::Z;
-    if (s == "U")   return State::U;
-    return std::nullopt;
-}
-
-std::optional<BasicComponents> kind_from_name(const QString &name)
-{
-    for (const auto &[n, k] : kKinds)
-        if (name == QLatin1String(n)) return k;
-    return std::nullopt;
-}
-
-QString kind_name(BasicComponents kind)
-{
-    for (const auto &[n, k] : kKinds)
-        if (k == kind) return QString::fromLatin1(n);
-    return {};
-}
 
 CollabServer::CollabServer(QObject *parent) : QObject(parent)
 {
     connect(&server_, &QTcpServer::newConnection,
             this, &CollabServer::on_new_connection);
+    connect(&tick_, &QTimer::timeout, this, &CollabServer::on_tick);
+    clock_.start();
+    tick_.start(1000);
 }
 
 CollabServer::~CollabServer() { close(); }
@@ -116,13 +55,14 @@ bool CollabServer::listen(quint16 port, const QHostAddress &address)
 void CollabServer::close()
 {
     server_.close();
-    for (auto it = clients_.begin(); it != clients_.end(); ++it)
+    for (auto it = connections_.begin(); it != connections_.end(); ++it)
     {
         QTcpSocket *s = it.key();
         s->disconnect(this);    // don't run on_disconnected while clearing
         s->abort();
         s->deleteLater();
     }
+    connections_.clear();
     clients_.clear();
 }
 
@@ -152,20 +92,19 @@ void CollabServer::on_new_connection()
 {
     while (QTcpSocket *s = server_.nextPendingConnection())
     {
-        if (clients_.size() >= kMaxClients)
+        if (connections_.size() >= kMaxConnections)
         {
-            s->write(QJsonDocument(QJsonObject{{"type", "error"},
-                                               {"reason", "server is full"}})
-                         .toJson(QJsonDocument::Compact) + '\n');
+            const QJsonObject body = error(503, "too many connections").body;
+            s->write(http::response(503, protocol::to_bytes(body), false));
             connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
             s->disconnectFromHost();
             continue;
         }
 
-        Client c;
-        c.id = next_client_id_++;
-        c.socket = s;
-        clients_.insert(s, c);
+        Connection conn;
+        conn.socket = s;
+        conn.last_active = clock_.elapsed();
+        connections_.insert(s, conn);
 
         connect(s, &QTcpSocket::readyRead, this,
                 [this, s] { on_ready_read(s); });
@@ -176,72 +115,189 @@ void CollabServer::on_new_connection()
 
 void CollabServer::on_disconnected(QTcpSocket *socket)
 {
-    auto it = clients_.find(socket);
-    if (it == clients_.end()) return;
-    const Client c = it.value();
-    clients_.erase(it);
-    socket->deleteLater();
-
-    if (c.greeted)
-    {
-        broadcast({{"type", "left"}, {"client", c.id}, {"name", c.name}});
-        emit client_left(c.id, c.name);
-    }
+    // A client whose poll socket drops stops being seen and times out
+    // in on_tick, so only the connection is forgotten here.
+    if (connections_.remove(socket))
+        socket->deleteLater();
 }
 
 void CollabServer::on_ready_read(QTcpSocket *socket)
 {
-    auto it = clients_.find(socket);
-    if (it == clients_.end()) return;
-    Client &c = it.value();
-    if (c.kicked)
+    auto it = connections_.find(socket);
+    if (it == connections_.end()) return;
+    Connection &conn = it.value();
+    if (conn.closing)
     {
         socket->readAll();
         return;
     }
+    conn.buffer += socket->readAll();
+    conn.last_active = clock_.elapsed();
 
-    c.buffer += socket->readAll();
-    qsizetype nl;
-    while (!c.kicked && (nl = c.buffer.indexOf('\n')) >= 0)
+    // While a poll waits, requests behind it pile up unparsed: cap them.
+    if (conn.buffer.size() > http::kMaxHeaderBytes + http::kMaxBodyBytes + 4)
     {
-        const QByteArray line = c.buffer.left(nl).trimmed();
-        c.buffer.remove(0, nl + 1);
-        if (!line.isEmpty()) handle_line(c, line);
+        conn.polling = false;
+        respond(conn, 413, error(413, "too much data").body, false);
+        return;
     }
-    if (!c.kicked && c.buffer.size() > kMaxLineBytes)
-        kick(c, "message too long");
+    process(socket);
+}
+
+void CollabServer::process(QTcpSocket *socket)
+{
+    auto it = connections_.find(socket);
+    if (it == connections_.end()) return;
+    Connection &conn = it.value();
+
+    while (!conn.closing && !conn.polling)
+    {
+        http::Request req;
+        http::ParseError perr;
+        const http::ParseStatus status = http::parse_request(conn.buffer, req, perr);
+        if (status == http::ParseStatus::NeedMore) break;
+        if (status == http::ParseStatus::Error)
+        {
+            respond(conn, perr.status, error(perr.status, perr.reason).body, false);
+            break;
+        }
+        Reply reply;
+        if (route(conn, req, reply))
+            respond(conn, reply.status, reply.body, req.keep_alive);
+    }
+}
+
+void CollabServer::respond(Connection &conn, int status, const QJsonObject &body,
+                           bool keep_alive)
+{
+    conn.socket->write(http::response(status, protocol::to_bytes(body), keep_alive));
+    conn.last_active = clock_.elapsed();
+    if (!keep_alive)
+    {
+        conn.closing = true;
+        // Queued so the connection isn't removed while it is being used
+        QMetaObject::invokeMethod(conn.socket, &QTcpSocket::disconnectFromHost,
+                                  Qt::QueuedConnection);
+    }
+}
+
+void CollabServer::on_tick()
+{
+    const qint64 now = clock_.elapsed();
+
+    QHash<int, bool> waiting;   // clients with a poll open
+    for (auto it = connections_.begin(); it != connections_.end(); ++it)
+    {
+        Connection &conn = it.value();
+        if (conn.polling && now >= conn.poll_deadline)
+            finish_poll(conn, events_reply(conn.poll_since));
+        else if (conn.polling)
+            waiting.insert(conn.poll_client, true);
+        else if (!conn.closing && now - conn.last_active > kIdleSocketMs)
+        {
+            conn.closing = true;
+            QMetaObject::invokeMethod(conn.socket, &QTcpSocket::disconnectFromHost,
+                                      Qt::QueuedConnection);
+        }
+    }
+
+    QList<int> silent;
+    for (const auto &[id, c] : clients_)
+        if (!waiting.contains(id) && now - c.last_seen > kClientTimeoutMs)
+            silent.append(id);
+    for (int id : silent)
+        drop_client(id);
 }
 
 /*****************************************************************************
- * Message dispatch
+ * Routing
  *****************************************************************************/
 
-void CollabServer::handle_line(Client &c, const QByteArray &line)
+bool CollabServer::route(Connection &conn, const http::Request &req, Reply &reply)
 {
-    QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(line, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    static const QHash<QString, QByteArray> methods = {
+        {protocol::kHello,    "POST"},
+        {protocol::kEdit,     "POST"},
+        {protocol::kBye,      "POST"},
+        {protocol::kEvents,   "GET"},
+        {protocol::kSnapshot, "GET"},
+    };
+    const auto m = methods.find(req.path);
+    if (m == methods.end())
     {
-        send_error(c, "invalid JSON", {});
-        return;
+        reply = error(404, "no such endpoint");
+        return true;
     }
-    const QJsonObject msg = doc.object();
-    const QString type = msg.value("type").toString();
+    if (req.method != m.value())
+    {
+        reply = error(405, "use " + QString::fromLatin1(m.value()));
+        return true;
+    }
 
-    if (!c.greeted)
+    if (req.path == protocol::kHello)
     {
-        if (type == "hello") handle_hello(c, msg);
-        else                 send_error(c, "send hello first", msg);
-        return;
+        reply = handle_hello(req);
+        return true;
     }
 
-    if (type == "ping")
+    Client *c = find_client(req);
+    if (!c)
     {
-        QJsonObject out{{"type", "pong"}};
-        if (msg.contains("req")) out["req"] = msg["req"];
-        send(c, out);
-        return;
+        reply = error(401, "missing or unknown token, send hello");
+        return true;
     }
+    c->last_seen = clock_.elapsed();
+
+    if (req.path == protocol::kEvents)
+        return handle_events(conn, *c, req, reply);
+    if (req.path == protocol::kEdit)
+        reply = handle_edit(*c, req);
+    else if (req.path == protocol::kSnapshot)
+        reply = handle_snapshot();
+    else
+        reply = handle_bye(*c);
+    return true;
+}
+
+CollabServer::Reply CollabServer::handle_hello(const http::Request &req)
+{
+    QString why;
+    const auto msg = protocol::parse_object(req.body, &why);
+    if (!msg) return error(400, why);
+    if (msg->value("protocol").toInt(-1) != kProtocolVersion)
+        return error(400, QString("protocol version %1 required").arg(kProtocolVersion),
+                     *msg);
+    if (int(clients_.size()) >= kMaxClients)
+        return error(503, "server is full", *msg);
+
+    Client c;
+    c.id = next_client_id_++;
+    c.token = new_token();
+    c.last_seen = clock_.elapsed();
+    c.name = msg->value("name").toString().trimmed().left(kMaxName);
+    if (c.name.isEmpty()) c.name = QString("guest %1").arg(c.id);
+    clients_[c.id] = c;
+
+    QJsonObject welcome{{"type", "welcome"},
+                        {"client", c.id},
+                        {"name", c.name},
+                        {"token", QString::fromLatin1(c.token)},
+                        {"seq", seq_},
+                        {"snapshot", snapshot()},
+                        {"clients", client_list(c.id)}};
+    if (msg->contains("req")) welcome["req"] = msg->value("req");
+
+    publish({{"type", "joined"}, {"client", c.id}, {"name", c.name}});
+    emit client_joined(c.id, c.name);
+    return {200, welcome};
+}
+
+CollabServer::Reply CollabServer::handle_edit(Client &c, const http::Request &req)
+{
+    QString why;
+    const auto msg = protocol::parse_object(req.body, &why);
+    if (!msg) return error(400, why);
+    const QString type = msg->value("type").toString();
 
     static const QHash<QString, Handler> handlers = {
         {"add_component",    &CollabServer::op_add_component},
@@ -254,61 +310,171 @@ void CollabServer::handle_line(Client &c, const QByteArray &line)
     };
     const auto h = handlers.find(type);
     if (h == handlers.end())
-    {
-        send_error(c, "unknown type", msg);
-        return;
-    }
+        return error(400, "unknown type", *msg);
 
-    // Handlers read the request and replace its contents with the edit to
-    // broadcast, so nothing the client sent is relayed unchecked.
-    QJsonObject out = msg;
-    const QString error = (this->*h.value())(out);
-    if (!error.isEmpty())
-    {
-        send_error(c, error, msg);
-        return;
-    }
+    // Handlers read the request and replace its contents with the event to
+    // log, so nothing the client sent is relayed unchecked.
+    QJsonObject out = *msg;
+    const QString problem = (this->*h.value())(out);
+    if (!problem.isEmpty())
+        return error(400, problem, *msg);
     out["type"] = type;
-    out["seq"] = ++seq_;
     out["by"] = c.id;
-    if (msg.contains("req")) out["req"] = msg["req"];
-    broadcast(out);
+    if (msg->contains("req")) out["req"] = msg->value("req");
+    return {200, publish(out)};
 }
 
-void CollabServer::handle_hello(Client &c, const QJsonObject &msg)
+CollabServer::Reply CollabServer::handle_snapshot()
 {
-    if (msg.value("protocol").toInt(-1) != kProtocolVersion)
+    return {200, {{"type", "snapshot"},
+                  {"seq", seq_},
+                  {"snapshot", snapshot()},
+                  {"clients", client_list()}}};
+}
+
+CollabServer::Reply CollabServer::handle_bye(Client &c)
+{
+    drop_client(c.id);   // c is gone after this
+    return {200, {{"type", "bye"}}};
+}
+
+bool CollabServer::handle_events(Connection &conn, Client &c,
+                                 const http::Request &req, Reply &reply)
+{
+    bool ok = false;
+    const qint64 since = req.query.queryItemValue("since").toLongLong(&ok);
+    if (!ok || since < 0)
     {
-        kick(c, QString("protocol version %1 required").arg(kProtocolVersion));
-        return;
+        reply = error(400, "since must be a whole number");
+        return true;
     }
-    QString name = msg.value("name").toString().trimmed().left(kMaxName);
-    if (name.isEmpty()) name = QString("guest %1").arg(c.id);
+    if (since > seq_)
+    {
+        reply = error(400, "since is ahead of the server");
+        return true;
+    }
 
-    c.name = name;
-    c.greeted = true;
+    // Optional ?wait=<ms>, mostly so curl can ask without blocking
+    qint64 wait = kPollWaitMs;
+    if (req.query.hasQueryItem("wait"))
+        wait = qBound(qint64(0), req.query.queryItemValue("wait").toLongLong(),
+                     qint64(kPollWaitMs));
 
-    QJsonArray others;
-    for (const Client &o : std::as_const(clients_))
-        if (o.greeted && o.id != c.id)
-            others.append(QJsonObject{{"client", o.id}, {"name", o.name}});
+    if (since < seq_ || wait == 0)
+    {
+        reply = events_reply(since);
+        return true;
+    }
 
-    QJsonObject welcome{{"type", "welcome"},
-                        {"client", c.id},
-                        {"name", c.name},
-                        {"seq", seq_},
-                        {"snapshot", snapshot()},
-                        {"clients", others}};
-    if (msg.contains("req")) welcome["req"] = msg["req"];
-    send(c, welcome);
+    conn.polling = true;
+    conn.poll_client = c.id;
+    conn.poll_since = since;
+    conn.poll_deadline = clock_.elapsed() + wait;
+    conn.poll_keep_alive = req.keep_alive;
+    return false;
+}
 
-    broadcast({{"type", "joined"}, {"client", c.id}, {"name", c.name}});
-    emit client_joined(c.id, c.name);
+/*****************************************************************************
+ * Event log
+ *****************************************************************************/
+
+QJsonObject CollabServer::publish(QJsonObject event)
+{
+    event["seq"] = ++seq_;
+    log_.push_back(event);
+    if (log_.size() > kMaxLogEvents)
+        log_.pop_front();
+    wake_polls();
+    return event;
+}
+
+CollabServer::Reply CollabServer::events_reply(qint64 since) const
+{
+    // log_ holds events oldest+1 .. seq_
+    const qint64 oldest = seq_ - qint64(log_.size());
+    if (since < oldest)
+        return error(410, "events after since are gone, GET the snapshot");
+
+    QJsonArray events;
+    for (auto i = size_t(since - oldest); i < log_.size(); ++i)
+        events.append(log_[i]);
+    return {200, {{"type", "events"}, {"seq", seq_}, {"events", events}}};
+}
+
+void CollabServer::finish_poll(Connection &conn, const Reply &reply)
+{
+    conn.polling = false;
+    auto c = clients_.find(conn.poll_client);
+    if (c != clients_.end()) c->second.last_seen = clock_.elapsed();
+    respond(conn, reply.status, reply.body, conn.poll_keep_alive);
+
+    // Requests that arrived behind the poll. Queued, since this may run
+    // while another connection's request is being handled.
+    if (!conn.closing && !conn.buffer.isEmpty())
+        QMetaObject::invokeMethod(this, [this, s = QPointer<QTcpSocket>(conn.socket)] {
+            if (s) process(s);
+        }, Qt::QueuedConnection);
+}
+
+void CollabServer::wake_polls()
+{
+    for (auto it = connections_.begin(); it != connections_.end(); ++it)
+    {
+        Connection &conn = it.value();
+        if (conn.polling && conn.poll_since < seq_)
+            finish_poll(conn, events_reply(conn.poll_since));
+    }
+}
+
+/*****************************************************************************
+ * Clients
+ *****************************************************************************/
+
+CollabServer::Client *CollabServer::find_client(const http::Request &req)
+{
+    const QByteArray token = req.header(protocol::kTokenHeader);
+    if (token.isEmpty()) return nullptr;
+    for (auto &[id, c] : clients_)
+        if (c.token == token) return &c;
+    return nullptr;
+}
+
+void CollabServer::drop_client(int id)
+{
+    auto it = clients_.find(id);
+    if (it == clients_.end()) return;
+    const Client c = it->second;
+    clients_.erase(it);
+
+    for (auto ct = connections_.begin(); ct != connections_.end(); ++ct)
+        if (ct->polling && ct->poll_client == id)
+            finish_poll(ct.value(), error(401, "session ended"));
+
+    publish({{"type", "left"}, {"client", c.id}, {"name", c.name}});
+    emit client_left(c.id, c.name);
+}
+
+QJsonArray CollabServer::client_list(int except) const
+{
+    QJsonArray out;
+    for (const auto &[id, c] : clients_)
+        if (id != except)
+            out.append(QJsonObject{{"client", id}, {"name", c.name}});
+    return out;
+}
+
+CollabServer::Reply CollabServer::error(int status, const QString &reason,
+                                        const QJsonObject &request)
+{
+    QJsonObject out{{"type", "error"}, {"reason", reason}};
+    if (request.contains("type")) out["request"] = request["type"];
+    if (request.contains("req")) out["req"] = request["req"];
+    return {status, out};
 }
 
 /*****************************************************************************
  * Edits. Each one checks the request in msg, changes the document, and
- * leaves the message to broadcast in msg.
+ * leaves the event to log in msg.
  *****************************************************************************/
 
 QString CollabServer::op_add_component(QJsonObject &msg)
@@ -451,39 +617,4 @@ QString CollabServer::op_clear(QJsonObject &msg)
     wires_.clear();
     msg = {};
     return {};
-}
-
-/*****************************************************************************
- * Sending
- *****************************************************************************/
-
-void CollabServer::send(Client &c, const QJsonObject &msg)
-{
-    c.socket->write(QJsonDocument(msg).toJson(QJsonDocument::Compact) + '\n');
-}
-
-void CollabServer::broadcast(const QJsonObject &msg)
-{
-    const QByteArray line =
-        QJsonDocument(msg).toJson(QJsonDocument::Compact) + '\n';
-    for (Client &c : clients_)
-        if (c.greeted && !c.kicked) c.socket->write(line);
-}
-
-void CollabServer::send_error(Client &c, const QString &reason,
-                              const QJsonObject &request)
-{
-    QJsonObject out{{"type", "error"}, {"reason", reason}};
-    if (request.contains("type")) out["request"] = request["type"];
-    if (request.contains("req")) out["req"] = request["req"];
-    send(c, out);
-}
-
-void CollabServer::kick(Client &c, const QString &reason)
-{
-    send_error(c, reason, {});
-    c.kicked = true;
-    // Queued so the client isn't removed while its input is being read
-    QMetaObject::invokeMethod(c.socket, &QTcpSocket::disconnectFromHost,
-                              Qt::QueuedConnection);
 }

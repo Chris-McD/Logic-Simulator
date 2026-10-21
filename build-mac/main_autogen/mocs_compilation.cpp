@@ -3,4 +3,5 @@
 #include "BHT7ANUON7/moc_circuitview.cpp"
 #include "HU2PSZMWZI/moc_debugconsole.cpp"
 #include "36UW6F3IQF/moc_mainwindow.cpp"
+#include "UVLADIE3JM/moc_client.cpp"
 #include "UVLADIE3JM/moc_server.cpp"

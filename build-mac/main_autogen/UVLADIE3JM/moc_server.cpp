@@ -44,7 +44,8 @@ template <> constexpr inline auto CollabServer::qt_create_metaobjectdata<qt_meta
         "client",
         "name",
         "client_left",
-        "on_new_connection"
+        "on_new_connection",
+        "on_tick"
     };
 
     QtMocHelpers::UintData qt_methods {
@@ -58,6 +59,8 @@ template <> constexpr inline auto CollabServer::qt_create_metaobjectdata<qt_meta
         }}),
         // Slot 'on_new_connection'
         QtMocHelpers::SlotData<void()>(6, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'on_tick'
+        QtMocHelpers::SlotData<void()>(7, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -84,6 +87,7 @@ void CollabServer::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         case 0: _t->client_joined((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2]))); break;
         case 1: _t->client_left((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2]))); break;
         case 2: _t->on_new_connection(); break;
+        case 3: _t->on_tick(); break;
         default: ;
         }
     }
@@ -114,14 +118,14 @@ int CollabServer::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
+        if (_id < 4)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
+        _id -= 4;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 3)
+        if (_id < 4)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 3;
+        _id -= 4;
     }
     return _id;
 }

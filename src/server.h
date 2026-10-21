@@ -10,36 +10,56 @@
  *
  * The server owns the shared copy of the design (which components exist,
  * where they sit and how they are wired). Clients send edit requests, the
- * server checks them, gives new objects their ids, and sends the result to
- * every client, including the one that asked. Clients only change their own
- * CircuitScene when the server's broadcast arrives, so everyone applies the
- * same edits in the same order and never drifts apart.
+ * server checks them, gives new objects their ids, and adds the result to
+ * an event log that every client reads, including the one that asked.
+ * Clients only change their own CircuitScene when an event arrives from the
+ * log, so everyone applies the same edits in the same order and never
+ * drifts apart.
  *
- * Protocol: one compact JSON object per line ('\n' terminated), UTF-8.
- * Every message has a "type" field. A client may add a "req" field to any
- * request; it is copied into the reply so the client can match them up.
+ * Protocol: HTTP/1.1, every body is a JSON object (UTF-8). Every JSON body
+ * the server sends has a "type" field. Paths are in protocol.h.
  *
- * Client -> server
- *   hello            { name, protocol }              must be sent first
- *   add_component    { kind, label?, x, y, state? }
- *   move_component   { id, x, y }
- *   remove_component { id }
- *   connect          { from: {id, pin}, to: {id, pin} }   from = output pin
- *   disconnect       { id }                               wire id
- *   set_input        { id, state }                        SWITCH only
- *   clear            {}
- *   ping             {}
+ *   POST /api/hello     { name, protocol }
+ *       200 welcome { client, name, token, seq, snapshot, clients }
+ *       The token goes in the X-Collab-Token header of every later request.
  *
- * Server -> client
- *   welcome  { client, seq, snapshot, clients }      reply to hello
- *   error    { reason }                              sender only
- *   pong     {}                                      sender only
- *   joined / left { client, name }                   presence, everyone
- *   every accepted edit is sent to everyone with the request's fields plus
- *   "seq" (increases by one each edit) and "by" (sender's client id).
- *   add_component also gets "id", connect gets "id" and "replaced" (the
- *   wire it replaced on that input pin, or null), remove_component gets
- *   "wires" (ids of the wires removed with it).
+ *   POST /api/edit      { type, ...fields, req? }      needs token
+ *       type is one of:
+ *         add_component    { kind, label?, x, y, state? }
+ *         move_component   { id, x, y }
+ *         remove_component { id }
+ *         connect          { from: {id, pin}, to: {id, pin} }  from = output
+ *         disconnect       { id }                              wire id
+ *         set_input        { id, state }                       SWITCH only
+ *         clear            {}
+ *       200 with the accepted edit as it was added to the log (see below).
+ *       The same edit also shows up in /api/events; clients should apply it
+ *       from there only, so every client applies edits in log order.
+ *
+ *   GET  /api/events?since=<seq>                       needs token
+ *       Long poll. Returns at once if the log has events after seq,
+ *       otherwise waits up to kPollWaitMs for one.
+ *       200 events { seq, events: [...] }   (events may be empty)
+ *       410 if the events after seq are no longer kept: GET the snapshot.
+ *
+ *   GET  /api/snapshot                                 needs token
+ *       200 snapshot { seq, snapshot, clients }
+ *
+ *   POST /api/bye       {}                             needs token
+ *       200 bye {}
+ *
+ * Errors are { type: "error", reason, request?, req? } with a 4xx/5xx
+ * status. A client may add a "req" field to an edit; it is copied into the
+ * reply and the event so the client can match them up.
+ *
+ * Events in the log: every accepted edit with the request's fields plus
+ * "seq" and "by" (sender's client id), and joined / left { client, name }.
+ * add_component also gets "id", connect gets "id" and "replaced" (the wire
+ * it replaced on that input pin, or null), remove_component gets "wires"
+ * (ids of the wires removed with it). seq goes up by one per event.
+ *
+ * A client that makes no request for kClientTimeoutMs (and has no poll
+ * waiting) is dropped and a "left" event is added.
  *
  * States are "ON", "OFF", "Z" or "U". Kinds are the BasicComponents names,
  * e.g. "AND", "SWITCH", "LED" (see kind_from_name()).
@@ -48,6 +68,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QHostAddress>
 #include <QJsonArray>
@@ -55,56 +76,39 @@
 #include <QObject>
 #include <QString>
 #include <QTcpServer>
+#include <QTimer>
+#include <deque>
 #include <map>
-#include <optional>
 
-#include "utils.h"
+#include "http.h"
+#include "protocol.h"
 
 class QTcpSocket;
 
 /*****************************************************************************
- * @brief Converts a kind name used on the wire to a BasicComponents id
- * @param[in] name Name such as "AND" or "SWITCH"
- * @return The id, or std::nullopt if the name is unknown
- *****************************************************************************/
-std::optional<BasicComponents> kind_from_name(const QString &name);
-
-/*****************************************************************************
- * @brief Converts a BasicComponents id to the name used on the wire
- *****************************************************************************/
-QString kind_name(BasicComponents kind);
-
-/*****************************************************************************
- * @brief Converts a State to the name used on the wire ("ON", "OFF", ...)
- *****************************************************************************/
-QString state_name(State s);
-
-/*****************************************************************************
- * @brief Converts a wire name back to a State
- * @return The state, or std::nullopt if the name is unknown
- *****************************************************************************/
-std::optional<State> state_from_name(const QJsonValue &v);
-
-/*****************************************************************************
- * @brief CollabServer Class. Hosts a shared editing session.
+ * @brief CollabServer Class. Hosts a shared editing session over HTTP.
  * @details
  * Runs on the Qt event loop, so no threads are needed. Call listen() and
- * keep the object alive; clients are handled through signals and slots.
+ * keep the object alive; requests are handled through signals and slots.
  *****************************************************************************/
 class CollabServer : public QObject
 {
     Q_OBJECT
 
   public:
-    static constexpr int kProtocolVersion = 1;
+    static constexpr int kProtocolVersion = protocol::kVersion;
     static constexpr int kMaxClients = 16;
-    static constexpr qsizetype kMaxLineBytes = 64 * 1024;
+    static constexpr int kMaxConnections = 128;
+    static constexpr int kPollWaitMs = 20000;        ///< long poll hold time
+    static constexpr int kClientTimeoutMs = 45000;   ///< drop silent clients
+    static constexpr int kIdleSocketMs = 60000;      ///< close idle sockets
+    static constexpr size_t kMaxLogEvents = 1024;    ///< events kept for polls
 
     explicit CollabServer(QObject *parent = nullptr);
     ~CollabServer() override;
 
     /*************************************************************************
-     * @brief Starts accepting clients
+     * @brief Starts accepting connections
      * @param[in] port Port to listen on, 0 picks a free one
      * @param[in] address Interface to bind, defaults to every interface
      * @return true on success, otherwise see error_string()
@@ -112,7 +116,7 @@ class CollabServer : public QObject
     bool listen(quint16 port, const QHostAddress &address = QHostAddress::Any);
 
     /*************************************************************************
-     * @brief Disconnects every client and stops listening
+     * @brief Closes every connection, forgets every client, stops listening
      *************************************************************************/
     void close();
 
@@ -132,17 +136,34 @@ class CollabServer : public QObject
 
   private slots:
     void on_new_connection();
+    void on_tick();
 
   private:
-    /// One connected socket
+    /// One TCP connection. A client may use several (QNetworkAccessManager
+    /// opens more than one), so connections and clients are kept apart.
+    struct Connection
+    {
+        QTcpSocket *socket = nullptr;
+        QByteArray buffer;          ///< bytes received but not yet a request
+        qint64 last_active = 0;     ///< ms on clock_
+        bool closing = false;       ///< ignore further input
+
+        // A long poll waiting for events. Requests behind it on the same
+        // socket stay in buffer until it is answered.
+        bool polling = false;
+        int poll_client = 0;
+        qint64 poll_since = 0;
+        qint64 poll_deadline = 0;   ///< ms on clock_
+        bool poll_keep_alive = true;
+    };
+
+    /// One participant, known by the token handed out in hello
     struct Client
     {
         int id = 0;
         QString name;
-        QTcpSocket *socket = nullptr;
-        QByteArray buffer;      ///< bytes received but not yet a full line
-        bool greeted = false;   ///< hello received
-        bool kicked = false;    ///< being disconnected, ignore further input
+        QByteArray token;
+        qint64 last_seen = 0;       ///< ms on clock_
     };
 
     /// A component placed on the canvas
@@ -164,13 +185,30 @@ class CollabServer : public QObject
         int to_pin;
     };
 
-    /// Handlers fill in the broadcast message and return an error or ""
+    /// What a route sends back
+    struct Reply
+    {
+        int status = 200;
+        QJsonObject body;
+    };
+
+    /// Handlers fill in the event to log and return an error or ""
     using Handler = QString (CollabServer::*)(QJsonObject &msg);
 
     void on_ready_read(QTcpSocket *socket);
     void on_disconnected(QTcpSocket *socket);
-    void handle_line(Client &c, const QByteArray &line);
-    void handle_hello(Client &c, const QJsonObject &msg);
+    void process(QTcpSocket *socket);
+    void respond(Connection &conn, int status, const QJsonObject &body,
+                 bool keep_alive);
+
+    // Routes. handle_events returns false when the request is left waiting.
+    bool route(Connection &conn, const http::Request &req, Reply &reply);
+    Reply handle_hello(const http::Request &req);
+    Reply handle_edit(Client &c, const http::Request &req);
+    Reply handle_snapshot();
+    Reply handle_bye(Client &c);
+    bool handle_events(Connection &conn, Client &c, const http::Request &req,
+                       Reply &reply);
 
     QString op_add_component(QJsonObject &msg);
     QString op_move_component(QJsonObject &msg);
@@ -180,17 +218,27 @@ class CollabServer : public QObject
     QString op_set_input(QJsonObject &msg);
     QString op_clear(QJsonObject &msg);
 
-    void send(Client &c, const QJsonObject &msg);
-    void broadcast(const QJsonObject &msg);
-    void send_error(Client &c, const QString &reason, const QJsonObject &request);
-    void kick(Client &c, const QString &reason);
+    Client *find_client(const http::Request &req);
+    void drop_client(int id);
+    QJsonArray client_list(int except = 0) const;
+    QJsonObject publish(QJsonObject event);
+    Reply events_reply(qint64 since) const;
+    void finish_poll(Connection &conn, const Reply &reply);
+    void wake_polls();
+
+    static Reply error(int status, const QString &reason,
+                       const QJsonObject &request = {});
 
     QTcpServer server_;
-    QHash<QTcpSocket *, Client> clients_;
+    QTimer tick_;
+    QElapsedTimer clock_;
+    QHash<QTcpSocket *, Connection> connections_;
+    std::map<int, Client> clients_;          ///< by client id
     int next_client_id_ = 1;
 
     std::map<qint64, Placed> components_;   ///< by id, ordered for snapshots
     std::map<qint64, Wire> wires_;          ///< by id, ordered for snapshots
     qint64 next_object_id_ = 1;             ///< shared by components and wires
-    qint64 seq_ = 0;                        ///< number of accepted edits
+    qint64 seq_ = 0;                        ///< seq of the newest event
+    std::deque<QJsonObject> log_;           ///< newest kMaxLogEvents events
 };

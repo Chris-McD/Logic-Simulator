@@ -19,3 +19,14 @@
 1376	3297	1792477279887796937	CMakeFiles/main.dir/src/app/main.cpp.o	8e2dfffa92bd0f4f
 1376	3647	1792477279888127817	CMakeFiles/main.dir/src/app/mainwindow/mainwindow.cpp.o	37ca2a298f96fdd0
 3648	30433	1792477282159956822	main	3c0bcb38aea77cdf
+8	1302	1792478185880466000	main_autogen/timestamp	657d5826a890b73e
+8	1302	1792478185880466000	main_autogen/mocs_compilation.cpp	657d5826a890b73e
+8	1302	1792478185880466000	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/build-mac/main_autogen/timestamp	657d5826a890b73e
+8	1302	1792478185880466000	/Users/brysenlandis/Desktop/Logic-Simulator/Logic-Simulator/build-mac/main_autogen/mocs_compilation.cpp	657d5826a890b73e
+1303	1932	1792478185894539724	CMakeFiles/main.dir/src/http.cpp.o	cc56ae1ba759ad3d
+1303	2120	1792478185894372305	CMakeFiles/main.dir/src/protocol.cpp.o	e5190ad430550357
+1304	2312	1792478185894862395	CMakeFiles/main.dir/src/client.cpp.o	e31fb194a25d4520
+1303	2474	1792478185894702268	CMakeFiles/main.dir/src/server.cpp.o	10aca492522fac09
+1303	2647	1792478185893949466	CMakeFiles/main.dir/main_autogen/mocs_compilation.cpp.o	695464a2361e898b
+1303	2801	1792478185894204220	CMakeFiles/main.dir/src/app/circuitscene/circuitscene.cpp.o	4bdf215a0d968ef0
+11	5934	1792478272912511430	main	4b009c2a07e7ef43
