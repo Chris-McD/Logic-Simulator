@@ -358,29 +358,29 @@ src/app/qtwrappers.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/src/app/qtwrappers.cpp.s
 .PHONY : src/app/qtwrappers.cpp.s
 
-test/tests.o: test/tests.cpp.o
-.PHONY : test/tests.o
+src/tests.o: src/tests.cpp.o
+.PHONY : src/tests.o
 
 # target to build an object file
-test/tests.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.o
-.PHONY : test/tests.cpp.o
+src/tests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.o
+.PHONY : src/tests.cpp.o
 
-test/tests.i: test/tests.cpp.i
-.PHONY : test/tests.i
+src/tests.i: src/tests.cpp.i
+.PHONY : src/tests.i
 
 # target to preprocess a source file
-test/tests.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.i
-.PHONY : test/tests.cpp.i
+src/tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.i
+.PHONY : src/tests.cpp.i
 
-test/tests.s: test/tests.cpp.s
-.PHONY : test/tests.s
+src/tests.s: src/tests.cpp.s
+.PHONY : src/tests.s
 
 # target to generate assembly for a file
-test/tests.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/test/tests.cpp.s
-.PHONY : test/tests.cpp.s
+src/tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tests.dir/build.make CMakeFiles/tests.dir/src/tests.cpp.s
+.PHONY : src/tests.cpp.s
 
 tests_autogen/mocs_compilation.o: tests_autogen/mocs_compilation.cpp.o
 .PHONY : tests_autogen/mocs_compilation.o
@@ -440,9 +440,9 @@ help:
 	@echo "... src/app/qtwrappers.o"
 	@echo "... src/app/qtwrappers.i"
 	@echo "... src/app/qtwrappers.s"
-	@echo "... test/tests.o"
-	@echo "... test/tests.i"
-	@echo "... test/tests.s"
+	@echo "... src/tests.o"
+	@echo "... src/tests.i"
+	@echo "... src/tests.s"
 	@echo "... tests_autogen/mocs_compilation.o"
 	@echo "... tests_autogen/mocs_compilation.i"
 	@echo "... tests_autogen/mocs_compilation.s"
