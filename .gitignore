@@ -1,8 +1,4 @@
-
-
 build/
-
-.qt/
 
 .DS_store
 
@@ -33,3 +29,6 @@ compile_commands.json
 _deps/
 .clangd/
 .ccls-cache/
+.qt/
+tests_autogen/
+main_autogen/
