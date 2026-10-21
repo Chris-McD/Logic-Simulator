@@ -5,6 +5,7 @@
 #include <QScrollBar>
 #include <QtMath>
 
+
 CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
     : QGraphicsView(scene, parent)
 {
@@ -18,6 +19,7 @@ CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 }
 
+
 void CircuitView::zoomBy(double factor)
 {
     const double current = transform().m11();
@@ -28,6 +30,7 @@ void CircuitView::zoomBy(double factor)
 void CircuitView::zoomIn()    { zoomBy(1.2); }
 void CircuitView::zoomOut()   { zoomBy(1 / 1.2); }
 void CircuitView::resetZoom() { resetTransform(); }
+
 
 void CircuitView::fitCircuit()
 {

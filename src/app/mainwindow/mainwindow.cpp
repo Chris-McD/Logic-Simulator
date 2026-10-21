@@ -11,13 +11,15 @@ MainWindow::MainWindow()
     //QWidget *topFiller = new QWidget;
     //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-
     circuitscene = new CircuitScene("main");
     circuitview = new CircuitView(circuitscene);
     infoLabel = new QLabel(tr("<i>Choose a menu option, or right-click to "
                               "invoke a context menu</i>"));
     infoLabel->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
     infoLabel->setAlignment(Qt::AlignCenter);
+
+    // TODO: figure out why this errors
+    buildToolbar();
 
     QWidget *bottomFiller = new QWidget;
     bottomFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -34,6 +36,9 @@ MainWindow::MainWindow()
 
     QString message = tr("A context menu is available by right-clicking");
     statusBar()->showMessage(message);
+
+    //buildDemo();
+    //QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
 
     setWindowTitle(tr("Menus"));
     setMinimumSize(160, 160);
