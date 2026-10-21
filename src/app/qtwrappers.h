@@ -34,6 +34,11 @@ protected:
      * @param[in] v The state--affects the color of the lead.
      */
     void drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const;
+    /*
+     * @brief Draws the selection box around the component.
+     * @param[in] p Painter
+     * @param[in] r The box to draw
+     */
     void drawSelection(QPainter *p, const QRectF &r) const;
     void drawLabel(QPainter *p, const QRectF &r) const;
 
