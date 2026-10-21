@@ -3,48 +3,64 @@
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{00001\ \textcolor{comment}{//\ File:\ circuitscene.h}}
-\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <QGraphicsScene>}}
-\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}../qtwrappers.h"{}}}
-\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}../../circuit.h"{}}}
-\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}../theme.h"{}}}
-\DoxyCodeLine{00007\ }
-\DoxyCodeLine{00008\ \textcolor{preprocessor}{\#include\ <QGraphicsPathItem>}}
-\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <QGraphicsSceneMouseEvent>}}
-\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <QPainter>}}
-\DoxyCodeLine{00011\ }
-\DoxyCodeLine{00012\ \textcolor{keyword}{class\ }QGraphicsPathItem;}
-\DoxyCodeLine{00013\ }
-\DoxyCodeLine{00014\ \textcolor{comment}{//\ Owns\ the\ circuit:\ draws\ the\ grid,\ handles\ drag-\/to-\/wire,\ deletion,}}
-\DoxyCodeLine{00015\ \textcolor{comment}{//\ and\ propagates\ signals\ through\ the\ gates.}}
-\DoxyCodeLine{00016\ \textcolor{keyword}{class\ }CircuitScene\ :\ \textcolor{keyword}{public}\ QGraphicsScene,\ \textcolor{keyword}{public}\ Circuit}
-\DoxyCodeLine{00017\ \{}
-\DoxyCodeLine{00018\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{00019\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitScene(std::string\ label,\ QObject\ *parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{00021\ }
-\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ addComponent(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *c,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
-\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}\ connectComponents(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *a,\ \doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *b);}
-\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{void}\ deleteSelected();}
-\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{void}\ clearCircuit();}
-\DoxyCodeLine{00026\ }
-\DoxyCodeLine{00027\ \textcolor{keyword}{public}\ slots:}
-\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ simulate();}
-\DoxyCodeLine{00029\ }
-\DoxyCodeLine{00030\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{void}\ drawBackground(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&rect)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{void}\ mousePressEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseMoveEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00035\ }
-\DoxyCodeLine{00036\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00037\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *pinAt(\textcolor{keyword}{const}\ QPointF\ \&scenePos)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePreview(\textcolor{keyword}{const}\ QPointF\ \&scenePos);}
-\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ setTarget(\doxymbox{\hyperlink{classQtPin}{QtPin}}\ *p);}
-\DoxyCodeLine{00040\ }
-\DoxyCodeLine{00041\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *dragPin\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ pin\ where\ the\ wire\ drag\ started}}
-\DoxyCodeLine{00042\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *target\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ valid\ pin\ under\ cursor\ while\ dragging}}
-\DoxyCodeLine{00043\ \ \ \ \ QGraphicsPathItem\ *preview\ =\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00044\ \};}
+\DoxyCodeLine{00002\ \textcolor{comment}{//\ Documented\ mostly\ 10-\/21-\/26}}
+\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ <QGraphicsScene>}}
+\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}../qtwrappers.h"{}}}
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ "{}../../circuit.h"{}}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ "{}../theme.h"{}}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <QGraphicsPathItem>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <QGraphicsSceneMouseEvent>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <QPainter>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{keyword}{class\ }QGraphicsPathItem;}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{comment}{//\ Owns\ the\ circuit:\ draws\ the\ grid,\ handles\ drag-\/to-\/wire,\ deletion,}}
+\DoxyCodeLine{00016\ \textcolor{comment}{//\ and\ propagates\ signals\ through\ the\ gates.}}
+\DoxyCodeLine{00017\ \textcolor{keyword}{class\ }CircuitScene\ :\ \textcolor{keyword}{public}\ QGraphicsScene,\ \textcolor{keyword}{public}\ Circuit}
+\DoxyCodeLine{00018\ \{}
+\DoxyCodeLine{00019\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00020\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitScene(std::string\ label,\ QObject\ *parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{void}\ addComponent(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *c,\ \textcolor{keyword}{const}\ QPointF\ \&pos);}
+\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{bool}\ connectComponents(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *a,\ \doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *b);}
+\DoxyCodeLine{00025\ \ \ \ \ \textcolor{keywordtype}{void}\ deleteSelected();}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{void}\ clearCircuit();}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{public}\ slots:}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{void}\ simulate();}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ \ \ \ *\ @brief\ Draws\ the\ background\ for\ the\ CircuitScene}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ \ \ \ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ *\ @param[in]\ rect\ Rect}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ */}}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keywordtype}{void}\ drawBackground(QPainter\ *p,\ \textcolor{keyword}{const}\ QRectF\ \&rect)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ mousePressEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseMoveEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QGraphicsSceneMouseEvent\ *e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Fetches\ pin.}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scenePos\ Clicked\ position}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ pin\ at\ the\ position\ scenePos\ or\ nullptr.}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00048\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}*\ pinAt(\textcolor{keyword}{const}\ QPointF\ \&scenePos)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ *\ @brief\ Updates\ the\ preview\ of\ where\ a\ wire\ will\ go.}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ *\ @param[in]\ scenePos\ Mouse\ position.}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ */}}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{keywordtype}{void}\ updatePreview(\textcolor{keyword}{const}\ QPointF\ \&scenePos);}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{void}\ setTarget(\doxymbox{\hyperlink{classQtPin}{QtPin}}\ *p);}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *dragPin\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ pin\ where\ the\ wire\ drag\ started}}
+\DoxyCodeLine{00058\ \ \ \ \ \doxymbox{\hyperlink{classQtPin}{QtPin}}\ *target\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ valid\ pin\ under\ cursor\ while\ dragging}}
+\DoxyCodeLine{00059\ \ \ \ \ QGraphicsPathItem\ *wirePreview\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00060\ \};}
 
 \end{DoxyCode}

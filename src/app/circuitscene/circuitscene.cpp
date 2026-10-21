@@ -95,35 +95,44 @@ void CircuitScene::simulate()
         w->update();*/
 }
 
+
 void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
 {
     p->fillRect(rect, Theme::Background);
 
-    const double g = Theme::GridSize;
-    const double left = std::floor(rect.left() / g) * g;
-    const double top  = std::floor(rect.top()  / g) * g;
+    const double gridSize = Theme::GridSize;
+    const double left = std::floor(rect.left() / gridSize) * gridSize;
+    const double top  = std::floor(rect.top()  / gridSize) * gridSize;
 
-    QVector<QPointF> minor, major;
-    for (double x = left; x < rect.right(); x += g) {
-        for (double y = top; y < rect.bottom(); y += g) {
-            const bool isMajor = std::fmod(std::abs(x), g * 5) < 0.5
-                              && std::fmod(std::abs(y), g * 5) < 0.5;
-            (isMajor ? major : minor) << QPointF(x, y);
+    QVector<QPointF> minorPoints, majorPoints;
+    
+    // iterate through & add the points
+    for (double x = left; x < rect.right(); x += gridSize)
+    {
+        for (double y = top; y < rect.bottom(); y += gridSize)
+        {
+            const bool isMajor = std::fmod(std::abs(x), gridSize * 5) < 0.5
+                              && std::fmod(std::abs(y), gridSize * 5) < 0.5;
+            (isMajor ? majorPoints : minorPoints) << QPointF(x, y);
         }
     }
+
     p->setPen(QPen(Theme::GridDot, 1.2));
-    p->drawPoints(minor.constData(), int(minor.size()));
+    p->drawPoints(minorPoints.constData(), int(minorPoints.size()));
+
     p->setPen(QPen(Theme::GridMajor, 2.2, Qt::SolidLine, Qt::RoundCap));
-    p->drawPoints(major.constData(), int(major.size()));
+    p->drawPoints(majorPoints.constData(), int(majorPoints.size()));
 }
 
-QtPin *CircuitScene::pinAt(const QPointF &scenePos) const
+
+QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 {
     for (QGraphicsItem *it : items(scenePos))
         if (auto *p = qgraphicsitem_cast<QtPin *>(it))
             return p;
     return nullptr;
 }
+
 
 void CircuitScene::setTarget(QtPin *p)
 {
@@ -136,15 +145,16 @@ void CircuitScene::setTarget(QtPin *p)
 
 void CircuitScene::updatePreview(const QPointF &scenePos)
 {
-    QtPin *hit = pinAt(scenePos);
+    QtPin* hit = pinAt(scenePos);
     setTarget(hit && dragPin->canConnectTo(hit) ? hit : nullptr);
 
     const QPointF start = dragPin->scenePos();
     const QPointF end = target ? target->scenePos() : scenePos;
-    preview->setPath(dragPin->direction() == QtPin::Output
+    wirePreview->setPath(dragPin->direction() == QtPin::Output
                            ? QtWire::route(start, end)
                            : QtWire::route(end, start));
 }
+
 
 void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
@@ -152,11 +162,11 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
         if (QtPin *p = pinAt(e->scenePos())) {
             dragPin = p;
             dragPin->setHighlighted(true);
-            preview = new QGraphicsPathItem;
+            wirePreview = new QGraphicsPathItem;
             QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin);
-            preview->setPen(pen);
-            preview->setZValue(10);
-            addItem(preview);
+            wirePreview->setPen(pen);
+            wirePreview->setZValue(10);
+            addItem(wirePreview);
             updatePreview(e->scenePos());
             e->accept();
             return;
@@ -164,6 +174,7 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
     }
     QGraphicsScene::mousePressEvent(e);
 }
+
 
 void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 {
@@ -175,14 +186,15 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
     QGraphicsScene::mouseMoveEvent(e);
 }
 
+
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     if (dragPin) {
         QtPin *target = target;
         setTarget(nullptr);
         dragPin->setHighlighted(false);
-        delete preview;
-        preview = nullptr;
+        delete wirePreview;
+        wirePreview = nullptr;
         //if (target)
             //connectComponents(dragPin, target);
         dragPin = nullptr;

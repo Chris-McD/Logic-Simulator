@@ -1,4 +1,5 @@
 // File: circuitscene.h
+// Documented mostly 10-21-26
 #pragma once
 #include <QGraphicsScene>
 #include "../qtwrappers.h"
@@ -28,17 +29,32 @@ public slots:
     void simulate();
 
 protected:
+    /*
+    * @brief Draws the background for the CircuitScene
+    * @param[in] p Painter
+    * @param[in] rect Rect
+    */
     void drawBackground(QPainter *p, const QRectF &rect) override;
     void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
     void mouseMoveEvent(QGraphicsSceneMouseEvent *e) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
 
 private:
-    QtPin *pinAt(const QPointF &scenePos) const;
+    /*
+     * @brief Fetches pin.
+     * @param[in] scenePos Clicked position
+     * @return The pin at the position scenePos or nullptr.
+     */
+    QtPin* pinAt(const QPointF &scenePos) const;
+
+    /*
+    * @brief Updates the preview of where a wire will go.
+    * @param[in] scenePos Mouse position.
+    */
     void updatePreview(const QPointF &scenePos);
     void setTarget(QtPin *p);
 
-    QtPin *dragPin = nullptr;              // pin where the wire drag started
-    QtPin *target = nullptr;               // valid pin under cursor while dragging
-    QGraphicsPathItem *preview = nullptr;
+    QtPin *dragPin = nullptr; // pin where the wire drag started
+    QtPin *target = nullptr; // valid pin under cursor while dragging
+    QGraphicsPathItem *wirePreview = nullptr;
 };

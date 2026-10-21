@@ -12,8 +12,6 @@ Inheritance diagram for Output\+Led:\begin{figure}[H]
 \Hypertarget{classOutputLed_a23ec36e8ebff829f9e96effe9b1c1b87}\label{classOutputLed_a23ec36e8ebff829f9e96effe9b1c1b87} 
 {\bfseries Output\+Led} (std::\+string label)
 \item 
-void \doxymbox{\hyperlink{classOutputLed_a67f646ef7cba2f3e94377e5e495055c5}{evaluate}} () override
-\item 
 \Hypertarget{classOutputLed_af031828f54cea81955d079fd7ffc06e6}\label{classOutputLed_af031828f54cea81955d079fd7ffc06e6} 
 QRectF {\bfseries bounding\+Rect} () const override
 \item 
@@ -29,12 +27,14 @@ QRectF {\bfseries bounding\+Rect} () const override
 \item 
 void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
 \item 
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries pins} () const
+\item 
 int {\bfseries type} () const override
 \end{DoxyCompactItemize}
 \doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}}}
 \begin{DoxyCompactItemize}
 \item 
-{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+\+OFF)
 \item 
 \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries set\+\_\+delay} (std::\+uint64\+\_\+t delay, Delay\+Model model=Delay\+Model::\+\+INERTIAL)
 \item 
@@ -47,6 +47,8 @@ Basic\+Components {\bfseries kind} () const
 void \doxymbox{\hyperlink{classBasicComponent_a6bccb08e09b76a358cd0b039fe277967}{set}} (State state)
 \item 
 void \doxymbox{\hyperlink{classBasicComponent_acef58325c6f22e724401673b94c67a55}{reset}} () override
+\item 
+void \doxymbox{\hyperlink{classBasicComponent_ac6a19dc27aef38bc193b03e21448b989}{evaluate}} () override
 \item 
 void \doxymbox{\hyperlink{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag) override
 \end{DoxyCompactItemize}
@@ -107,9 +109,9 @@ static State {\bfseries logical\+\_\+xor} (State a, State b)
 \doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}}}
 \begin{DoxyCompactItemize}
 \item 
-std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries in\+\_\+pins}
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries in\+\_\+pins\_}
 \item 
-std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries out\+\_\+pins}
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries out\+\_\+pins\_}
 \end{DoxyCompactItemize}
 \doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
 \begin{DoxyCompactItemize}
@@ -126,21 +128,6 @@ State {\bfseries state\_}
 \begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
 time\+\_\+t {\bfseries evaluation\+\_\+marker\_} = -\/1
 \begin{DoxyCompactList}\small\item\em position in queue \end{DoxyCompactList}\end{DoxyCompactItemize}
-
-
-\label{classOutputLed_doc-func-members}
-\Hypertarget{classOutputLed_doc-func-members}
-\doxysubsection{Member Function Documentation}
-\Hypertarget{classOutputLed_a67f646ef7cba2f3e94377e5e495055c5}\index{OutputLed@{OutputLed}!evaluate@{evaluate}}
-\index{evaluate@{evaluate}!OutputLed@{OutputLed}}
-\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
-{\footnotesize\ttfamily \label{classOutputLed_a67f646ef7cba2f3e94377e5e495055c5} 
-void Output\+Led::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
-
-
-
-Reimplemented from \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}}.
-
 
 
 The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}

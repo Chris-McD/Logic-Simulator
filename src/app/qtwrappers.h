@@ -26,7 +26,19 @@ protected:
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
     // Shared drawing helpers
+    /*
+     * @brief Draws the line between the component and Qtpin.
+     * @param[in] p Painter
+     * @param[in] a Point A
+     * @param[in] b Point B
+     * @param[in] v The state--affects the color of the lead.
+     */
     void drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const;
+    /*
+     * @brief Draws the selection box around the component.
+     * @param[in] p Painter
+     * @param[in] r The box to draw
+     */
     void drawSelection(QPainter *p, const QRectF &r) const;
     void drawLabel(QPainter *p, const QRectF &r) const;
 
@@ -116,7 +128,6 @@ public:
 
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-    void evaluate() override;
 
     bool isOn() const { return m_on; }
     void setOn(bool on);
@@ -137,8 +148,6 @@ class OutputLed : public QtComponent
 {
 public:
     explicit OutputLed(std::string label);
-
-    void evaluate() override;
 
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;

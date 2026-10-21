@@ -59,7 +59,7 @@ public:
                    std::vector<Component *> in = {},
                    std::vector<Component *> out = {},
                    std::string label = "",
-                   State state = State::U
+                   State state = State::OFF
                    )
         : Component(std::move(in), std::move(out),
                     std::move(label), state), kind_(kind)

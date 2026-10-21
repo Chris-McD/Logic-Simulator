@@ -36,23 +36,24 @@ enum class State
  ****************************************************************************/
 enum class BasicComponents
 {
-    // Switch
+    // 1 in 0 out
+    LED, // LED (Output Switch with no output pin)
+    // 1 in 1 out
     SWITCH,
-    // Gates
     NOT,                  ///< inverter
+    BUFFER,               ///< passes its input through
+    CONTROLLED_BUFFER,    ///< buffer with a control input
+    // 2 ins 1 out
     AND,                  ///< logical AND
     NAND,                 ///< inverted AND
     OR,                   ///< logical OR
     XOR,                  ///< logical XOR
     NOR,                  ///< inverted OR
     XNOR,                 ///< inverted XOR
+    CONTROLLED_INVERTER,   ///< inverter with a control input
+    // ? ins 1 out
     EVEN_PARITY,          ///< even parity of its inputs
     ODD_PARITY,           ///< odd parity of its inputs
-    BUFFER,               ///< passes its input through
-    CONTROLLED_BUFFER,    ///< buffer with a control input
-    CONTROLLED_INVERTER,   ///< inverter with a control input
-    // LED (Output Switch with no output pin)
-    LED,
 };
 
 /****************************************************************************

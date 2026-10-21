@@ -10,16 +10,44 @@
 
 
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
-    : BasicComponent(kind, {}, {}, label) 
+    : BasicComponent(kind, {}, {}, label)
 {
-    if (kind == BasicComponents::NOT) {
+    // without these the item can't be selected or dragged, and Qt never
+    // delivers ItemPositionChange (needed for grid snapping / wire updates).
+    setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+
+    switch(kind)
+    {
+    case BasicComponents::LED:
+        addInput({10, 20});
+        break;
+    case BasicComponents::SWITCH:
+    case BasicComponents::NOT:
+    case BasicComponents::BUFFER:
         addInput({0, 20});
-    } 
-    else {
+        break;
+    case BasicComponents::CONTROLLED_BUFFER:
+    case BasicComponents::AND:
+    case BasicComponents::NAND:
+    case BasicComponents::OR:
+    case BasicComponents::XOR:
+    case BasicComponents::NOR:
+    case BasicComponents::XNOR:
+    case BasicComponents::CONTROLLED_INVERTER:
         addInput({0, 10});
         addInput({0, 30});
+        break;
+    case BasicComponents::EVEN_PARITY:
+    case BasicComponents::ODD_PARITY:
+        //TODO: parity gates
+        break;
     }
-    addOutput({80, 20});
+
+    if(kind == BasicComponents::SWITCH)
+        addOutput({60, 20});
+    else if(kind != BasicComponents::LED)
+        addOutput({80, 20});
+
     // TODO:
     //setToolTip(kindName(kind) + QStringLiteral(" gate"));
 }
@@ -43,6 +71,9 @@ QRectF QtComponent::boundingRect() const
     switch(kind())
     {
     default:
+        return {-8, -8, 96, 56};
+    case BasicComponents::LED:
+    case BasicComponents::SWITCH:
         return {-8, -22, 76, 70};
     }
 }
@@ -83,7 +114,7 @@ QVariant QtComponent::itemChange(GraphicsItemChange change, const QVariant &valu
 
 void QtComponent::drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const
 {
-    p->setPen(QPen(Theme::signal(v), Theme::WireWidth, Qt::SolidLine, Qt::RoundCap));
+    p->setPen(QPen(Theme::stateColor(v), Theme::WireWidth, Qt::SolidLine, Qt::RoundCap));
     p->drawLine(a, b);
 }
 
@@ -117,7 +148,7 @@ QPainterPath QtComponent::bodyPath() const
     QPainterPath path;
     // TOOD: other kinds
     switch (kind()) {
-        case BasicComponents::NOT:
+    case BasicComponents::NOT:
         path.moveTo(15, 0);
         path.lineTo(55, 20);
         path.lineTo(15, 40);
@@ -180,7 +211,7 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     QPen body(Theme::Outline, Theme::BodyPen);
     body.setJoinStyle(Qt::RoundJoin);
     p->setPen(body);
-    p->setBrush(Theme::Body);
+    p->setBrush(Theme::stateColor(get_state()));
     p->drawPath(bodyPath());
 
     if (kind() == BasicComponents::XOR) {            // extra input curve
@@ -204,6 +235,9 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos)
     : dir_(dir), owner_(owner)
 {
+    // Child of the component: moves with it, is drawn/hit-tested in its
+    // coordinates, and is deleted by Qt along with it.
+    setParentItem(owner);
     setPos(pos);
     setAcceptHoverEvents(true);
     setZValue(1);
@@ -223,7 +257,7 @@ QPainterPath QtPin::shape() const
 void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const QColor c = Theme::signal(state_);
+    const QColor c = Theme::stateColor(state_);
 
     if (hover_ || highlight_) {
         p->setPen(QPen(Theme::Accent, 2));
@@ -304,6 +338,12 @@ static double snap(double v)
     return std::round(v / Theme::GridSize) * Theme::GridSize;
 }
 
+/************************************************************************
+ * @brief Routes wires between 2 points.
+ * @param[in] a Point a
+ * @param[in] b Point b
+ * @return Path
+ ************************************************************************/
 QPainterPath QtWire::route(const QPointF &a, const QPointF &b)
 {
     QPainterPath path(a);
@@ -352,7 +392,7 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
         p->drawPath(path());
     }
 
-    const QColor c = Theme::signal(from_->state());
+    const QColor c = Theme::stateColor(from_->state());
 
     p->setPen(QPen(c, Theme::WireWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p->drawPath(path());
@@ -389,7 +429,6 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 InputSwitch::InputSwitch(std::string label)
     : QtComponent(BasicComponents::SWITCH, label)
 {
-    addOutput({60, 20});
     setToolTip(QStringLiteral("Input — click to toggle"));
     setCursor(Qt::PointingHandCursor);
 }
@@ -399,45 +438,37 @@ QRectF InputSwitch::boundingRect() const { return {-8, -22, 76, 70}; }
 void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const QRectF r = bodyRect();
+    QRectF r = bodyRect();
+    r = r.translated(10, 0);
+    QColor fillColor = get_state() == State::ON ? Theme::On : Theme::Background;
+    QColor indicatorColor = Theme::stateColor(get_state());
 
     drawSelection(p, QRectF(-4, -20, 72, 64));
     drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
-    //drawLead(p, QPointF(r.right(), 20), p_outputs_[0]->pos(), m_on);
+    drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
+    drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
 
     // Square body
-    p->setPen(QPen(m_on ? Theme::On : Theme::Outline, Theme::BodyPen));
+    p->setPen(QPen(indicatorColor, Theme::BodyPen));
     p->setBrush(Theme::Body);
     p->drawRoundedRect(r, 5, 5);
 
     // Inner indicator
     const QRectF inner = r.adjusted(7, 7, -7, -7);
-    QColor fill = m_on ? Theme::On : Theme::Background;
     p->setPen(Qt::NoPen);
-    p->setBrush(fill);
+    p->setBrush(fillColor);
     p->drawRoundedRect(inner, 3, 3);
 
+    // Text
     QFont f = p->font();
     f.setPointSizeF(12);
     f.setBold(true);
     p->setFont(f);
-    p->setPen(m_on ? Theme::Background : Theme::Off);
-    p->drawText(inner, Qt::AlignCenter, m_on ? QStringLiteral("1") : QStringLiteral("0"));
+    p->setPen(Theme::Text);
+    p->drawText(inner, Qt::AlignCenter, Theme::stateText(get_state()));
 }
 
-void InputSwitch::evaluate()
-{
-    p_outputs_[0]->set_state(m_on ? State::ON : State::OFF);
-}
-
-void InputSwitch::setOn(bool on)
-{
-    if (m_on == on)
-        return;
-    m_on = on;
-    update();
-    // simulate()
-}
+// TODO: Make sure pins are updated to the state of parent
 
 void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
@@ -451,7 +482,11 @@ void InputSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
     // A click (not a drag) on the body toggles the switch.
     if (e->button() == Qt::LeftButton && scenePos() == m_pressPos
         && bodyRect().contains(e->pos()))
-        setOn(!m_on);
+    {
+        set_state(get_state() == State::OFF ? State::ON : State::OFF);
+        update();
+        //TODO: simulate();
+    }
 }
 
 // ===========================================================================
@@ -460,7 +495,6 @@ void InputSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 OutputLed::OutputLed(std::string label)
     : QtComponent(BasicComponents::LED, label)
 {
-    addInput({0, 20});
     setToolTip(QStringLiteral("Output"));
 }
 
@@ -469,16 +503,17 @@ QRectF OutputLed::boundingRect() const { return {-8, -22, 76, 70}; }
 void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const bool on = p_inputs_[0]->get_state() == State::ON;
-    const QPointF c(40, 20);
+    const bool on = get_state() == State::ON;
+    const QPointF center(40, 20);
     const double r = 18;
 
     drawSelection(p, QRectF(-4, -20, 68, 64));
-    drawLabel(p, QRectF(c.x() - 30, -20, 60, 16));
-    //drawLead(p, p_inputs_[0]->pos(), QPointF(c.x() - r, 20), on);
+    drawLabel(p, QRectF(center.x() - 30, -20, 60, 16));
+    drawLead(p, in_pins_[0]->pos(), QPointF(center.x() - r, 20), get_state());
+    QColor indicatorColor = Theme::stateColor(get_state());
 
     if (on) {                        // soft glow
-        QRadialGradient glow(c, r + 10);
+        QRadialGradient glow(center, r + 10);
         QColor g = Theme::On;
         g.setAlpha(110);
         glow.setColorAt(0.55, g);
@@ -486,10 +521,11 @@ void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
         glow.setColorAt(1.0, g);
         p->setPen(Qt::NoPen);
         p->setBrush(glow);
-        p->drawEllipse(c, r + 10, r + 10);
+        p->drawEllipse(center, r + 10, r + 10);
     }
 
-    QRadialGradient lamp(c - QPointF(5, 5), r);
+    // draw led
+    QRadialGradient lamp(center - QPointF(5, 5), r);
     if (on) {
         lamp.setColorAt(0, QColor(0xd9, 0xff, 0xe6));
         lamp.setColorAt(1, Theme::On);
@@ -497,20 +533,20 @@ void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
         lamp.setColorAt(0, Theme::Body.lighter(140));
         lamp.setColorAt(1, Theme::Body);
     }
-    p->setPen(QPen(on ? Theme::On.lighter(120) : Theme::Outline, Theme::BodyPen));
+    p->setPen(Theme::stateColor(get_state()));
     p->setBrush(lamp);
-    p->drawEllipse(c, r, r);
+    p->drawEllipse(center, r, r);
 
+    // draw text
     QFont f = p->font();
     f.setPointSizeF(11);
     f.setBold(true);
     p->setFont(f);
-    p->setPen(on ? Theme::Background : Theme::Off);
-    p->drawText(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), Qt::AlignCenter,
-                on ? QStringLiteral("1") : QStringLiteral("0"));
+    p->setPen(Theme::Text);
+    p->drawText(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r), Qt::AlignCenter,
+                Theme::stateText(get_state()));
 }
 
-void OutputLed::evaluate()
-{
-    update();
-}
+
+
+
