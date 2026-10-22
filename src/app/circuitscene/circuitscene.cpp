@@ -18,20 +18,20 @@ void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
 
 bool CircuitScene::connectComponents(QtComponent *a, QtComponent *b)
 {
-    return true;
     // TODO: UNIMPLEMENTED
-    /*if (!a || !a->canConnectTo(b))
+    if (!a || !a->canConnectTo(b))
         return false;
+
     QtPin *out = a->direction() == QtPin::Output ? a : b;
     QtPin *in  = a->direction() == QtPin::Input  ? a : b;
 
     // An input can only be driven by one wire: replace any existing one.
-    const QList<QtWire *> old = in->wires();
+    const QList<QtWire*> old = in->wires();
     qDeleteAll(old);
 
     addItem(new QtWire(out, in));
     simulate();
-    return true;*/
+    return true;
 }
 
 void CircuitScene::deleteSelected()

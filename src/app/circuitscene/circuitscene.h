@@ -21,7 +21,7 @@ public:
     explicit CircuitScene(std::string label, QObject *parent = nullptr);
 
     void addComponent(QtComponent *c, const QPointF &pos);
-    bool connectComponents(QtComponent *a, QtComponent *b);
+    bool connectComponents(QtPin *a, QtPin *b);
     void deleteSelected();
     void clearCircuit();
 

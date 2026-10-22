@@ -58,11 +58,6 @@ void MainWindow::save()
     return;
 }
 
-void MainWindow::print()
-{
-    return;
-}
-
 void MainWindow::undo()
 {
     return;
@@ -105,12 +100,6 @@ void MainWindow::createActions()
     saveAct->setStatusTip(tr("Save the document to disk"));
     connect(saveAct, &QAction::triggered, this, &MainWindow::save);
 
-    printAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentPrint),
-                           tr("&Print..."), this);
-    printAct->setShortcuts(QKeySequence::Print);
-    printAct->setStatusTip(tr("Print the document"));
-    connect(printAct, &QAction::triggered, this, &MainWindow::print);
-
     exitAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ApplicationExit),
                           tr("E&xit"), this);
     exitAct->setShortcuts(QKeySequence::Quit);
@@ -146,7 +135,6 @@ void MainWindow::createMenus()
     fileMenu->addAction(newAct);
     fileMenu->addAction(openAct);
     fileMenu->addAction(saveAct);
-    fileMenu->addAction(printAct);
     fileMenu->addSeparator();
     fileMenu->addAction(exitAct);
 
@@ -199,7 +187,7 @@ void MainWindow::buildToolbar()
     addTool(QStringLiteral("Output"), [this] {
         return new OutputLed("Q" + std::to_string(outputCount));
     });
-
+    
     tb->addSeparator();
     addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
     addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });

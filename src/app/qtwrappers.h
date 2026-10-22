@@ -75,7 +75,6 @@ public:
 
     bool canConnectTo(const QtPin *other) const;
     void setHighlighted(bool on);
-
 protected:
     void hoverEnterEvent(QGraphicsSceneHoverEvent *) override;
     void hoverLeaveEvent(QGraphicsSceneHoverEvent *) override;
@@ -118,6 +117,7 @@ private:
 };
 
 
+// TODO: Convert to QtComponent
 // ---------------------------------------------------------------------------
 // InputSwitch: click to toggle between 0 and 1. One output pin.
 // ---------------------------------------------------------------------------
@@ -125,22 +125,16 @@ class InputSwitch : public QtComponent
 {
 public:
     explicit InputSwitch(std::string label);
-
-    QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-
-    bool isOn() const { return m_on; }
-    void setOn(bool on);
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
-
 private:
     static QRectF bodyRect() { return {0, 0, 40, 40}; }
-    bool m_on = false;
-    QPointF m_pressPos;
+    QPointF pressPos_;
 };
 
+// TODO: Convert to QtComponent
 // ---------------------------------------------------------------------------
 // OutputLed: lamp that lights when its single input is 1.
 // ---------------------------------------------------------------------------
@@ -148,7 +142,5 @@ class OutputLed : public QtComponent
 {
 public:
     explicit OutputLed(std::string label);
-
-    QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 };

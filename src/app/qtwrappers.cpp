@@ -21,7 +21,6 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     case BasicComponents::LED:
         addInput({10, 20});
         break;
-    case BasicComponents::SWITCH:
     case BasicComponents::NOT:
     case BasicComponents::BUFFER:
         addInput({0, 20});
@@ -39,6 +38,7 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
         break;
     case BasicComponents::EVEN_PARITY:
     case BasicComponents::ODD_PARITY:
+    case BasicComponents::SWITCH:
         //TODO: parity gates
         break;
     }
@@ -147,6 +147,7 @@ QPainterPath QtComponent::bodyPath() const
 {
     QPainterPath path;
     // TOOD: other kinds
+
     switch (kind()) {
     case BasicComponents::NOT:
         path.moveTo(15, 0);
@@ -433,8 +434,6 @@ InputSwitch::InputSwitch(std::string label)
     setCursor(Qt::PointingHandCursor);
 }
 
-QRectF InputSwitch::boundingRect() const { return {-8, -22, 76, 70}; }
-
 void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
@@ -446,7 +445,7 @@ void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     drawSelection(p, QRectF(-4, -20, 72, 64));
     drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
     drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
-    drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
+    //drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
 
     // Square body
     p->setPen(QPen(indicatorColor, Theme::BodyPen));
@@ -472,7 +471,7 @@ void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 
 void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
-    m_pressPos = scenePos();
+    pressPos_ = scenePos();
     QtComponent::mousePressEvent(e);
 }
 
@@ -480,7 +479,7 @@ void InputSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     QtComponent::mouseReleaseEvent(e);
     // A click (not a drag) on the body toggles the switch.
-    if (e->button() == Qt::LeftButton && scenePos() == m_pressPos
+    if (e->button() == Qt::LeftButton && scenePos() == pressPos_
         && bodyRect().contains(e->pos()))
     {
         set_state(get_state() == State::OFF ? State::ON : State::OFF);
@@ -498,8 +497,6 @@ OutputLed::OutputLed(std::string label)
     setToolTip(QStringLiteral("Output"));
 }
 
-QRectF OutputLed::boundingRect() const { return {-8, -22, 76, 70}; }
-
 void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
@@ -510,7 +507,6 @@ void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     drawSelection(p, QRectF(-4, -20, 68, 64));
     drawLabel(p, QRectF(center.x() - 30, -20, 60, 16));
     drawLead(p, in_pins_[0]->pos(), QPointF(center.x() - r, 20), get_state());
-    QColor indicatorColor = Theme::stateColor(get_state());
 
     if (on) {                        // soft glow
         QRadialGradient glow(center, r + 10);

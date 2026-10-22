@@ -145,7 +145,6 @@ public:
         drive_all(s);
         driven_ = s;
     }
-    
 private:
     bool is_input_switch() const
     {
