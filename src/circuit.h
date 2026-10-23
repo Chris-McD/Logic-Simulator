@@ -313,7 +313,7 @@ class Circuit : public Component
     /*************************************************************************
      * @brief Current simulation time
      *************************************************************************/
-    sim_time_t time() const { return p_scheduler_->now(); }
+    time_t time() const { return p_scheduler_->now(); }
     
     /*************************************************************************
      * @brief Number of evaluations run on this circuit, for testing

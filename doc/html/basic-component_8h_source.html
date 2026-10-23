@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment"> * on BasicComponents type to provide correct behavior to a component</span></div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment"> *****************************************************************************/</span></div>
 <div class="foldopen" id="foldopen00043" data-start="{" data-end="};">
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="class_basic_component.html">   43</a></span><span class="keyword">class </span>BasicComponent : <span class="keyword">public</span> Component</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classBasicComponent.html">   43</a></span><span class="keyword">class </span>BasicComponent : <span class="keyword">public</span> Component</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>{</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="keyword">public</span>:</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">    /*************************************************************************</span></div>
@@ -173,13 +173,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>                   std::vector&lt;Component *&gt; in = {},</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>                   std::vector&lt;Component *&gt; out = {},</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>                   std::string label = <span class="stringliteral">&quot;&quot;</span>,</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>                   State state = State::U</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>                   State state = State::OFF</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>                   )</div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        : Component(std::move(in), std::move(out),</div>
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>                    std::move(label), state), kind_(kind)</div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    {</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>) as_net(c)-&gt;add_load(<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>)</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>) as_net(c)-&gt;add_load(<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>)</div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>            out_slots_.push_back(as_net(c)-&gt;add_driver(<span class="keyword">this</span>));</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>    }</div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
@@ -211,20 +211,20 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="comment">     *************************************************************************/</span></div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordtype">void</span> set(State state)</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    {</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = state;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = state;</div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        ++curr_generation_;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; <a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.size(); ++i)</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>            <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;drive(as_net(<a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>[i]), out_slots_[i], state);</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; <a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.size(); ++i)</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>            <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;drive(as_net(<a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>[i]), out_slots_[i], state);</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        driven_ = projected_ = state;</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span> </div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        <span class="keywordflow">if</span> (is_input_switch())</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>            <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>)</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>                <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;commit_now(as_net(c));</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>            <span class="keywordflow">for</span> (Component *c : <a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>)</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>                <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;commit_now(as_net(c));</div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <span class="keywordflow">else</span></div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>            <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_eval(<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>            <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_eval(<span class="keyword">this</span>);</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    } </div>
 <div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    </div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordtype">void</span> reset()<span class="keyword"> override </span>{ <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = State::U; }</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordtype">void</span> reset()<span class="keyword"> override </span>{ <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = State::U; }</div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="comment">    /*************************************************************************</span></div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">     * @brief Recomputes output from committed input values</span></div>
@@ -233,13 +233,13 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keywordflow">if</span> (kind_ == BasicComponents::SWITCH)</div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        {</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>            <span class="keywordflow">if</span> (!<a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty()) <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>[0]-&gt;get_state();</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>            drive_all(<a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>            <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty()) <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>[0]-&gt;get_state();</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>            drive_all(<a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>);</div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        }</div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        <span class="keywordflow">else</span></div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        {</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>            <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = compute();</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>            output(<a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>            <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = compute();</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>            output(<a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>);</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        }</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    }</div>
 <div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    </div>
@@ -263,10 +263,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="keyword">private</span>:</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordtype">bool</span> is_input_switch()<span class="keyword"> const</span></div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        <span class="keywordflow">return</span> (kind_ == BasicComponents::SWITCH &amp;&amp; <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty());</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        <span class="keywordflow">return</span> (kind_ == BasicComponents::SWITCH &amp;&amp; <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty());</div>
 <div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    }</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    </div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    State in(std::size_t i)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>[i]-&gt;get_state(); }</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    State in(std::size_t i)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>[i]-&gt;get_state(); }</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    </div>
 <div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span><span class="comment">    /*************************************************************************</span></div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span><span class="comment">     * @brief BasicComponent logic table</span></div>
@@ -277,9 +277,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span><span class="comment">     *************************************************************************/</span></div>
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    State compute()<span class="keyword"> const</span></div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty()) <span class="keywordflow">return</span> State::U;</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.empty()) <span class="keywordflow">return</span> State::U;</div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        State r = in(0);</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        std::size_t n = <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.size();</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        std::size_t n = <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.size();</div>
 <div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
 <div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        <span class="keywordflow">switch</span>(kind_)</div>
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        {</div>
@@ -336,25 +336,25 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>            <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>        }</div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>        <span class="keywordflow">if</span> (s == projected_) <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        time_t due = <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;now() + <span class="keyword">static_cast&lt;</span>time_t<span class="keyword">&gt;</span>(delay_) - 1;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>        time_t due = <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;now() + <span class="keyword">static_cast&lt;</span>time_t<span class="keyword">&gt;</span>(delay_) - 1;</div>
 <div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
 <div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        <span class="keywordflow">if</span> (model_ == DelayModel::TRANSPORT)</div>
 <div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        {</div>
 <div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>            projected_ = s;</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>            <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_delay(<span class="keyword">this</span>, due, tag(s));</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>            <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_delay(<span class="keyword">this</span>, due, tag(s));</div>
 <div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>        }</div>
 <div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span> </div>
 <div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>        ++curr_generation_;</div>
 <div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>        projected_ = s;</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keywordflow">if</span> (s != driven_) <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_delay(<span class="keyword">this</span>, due, tag(s));</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>        <span class="keywordflow">if</span> (s != driven_) <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;schedule_delay(<span class="keyword">this</span>, due, tag(s));</div>
 <div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    }</div>
 <div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
 <div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    </div>
 <div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordtype">void</span> drive_all(State s)</div>
 <div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    {</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; <a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.size(); ++i)</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <a class="code hl_variable" href="class_component.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;drive(as_net(<a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>[i]), out_slots_[i], s);</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        <span class="keywordflow">for</span> (std::size_t i = 0; i &lt; <a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.size(); ++i)</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <a class="code hl_variable" href="classComponent.html#aa252aaec7328792a25a1f29754f43630">p_scheduler_</a>-&gt;drive(as_net(<a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>[i]), out_slots_[i], s);</div>
 <div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    }</div>
 <div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    </div>
 <div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    </div>
@@ -372,10 +372,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('basic-componen
 <div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    std::uint64_t curr_generation_ = 0; </div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>};</div>
 </div>
-<div class="ttc" id="aclass_component_html_aa252aaec7328792a25a1f29754f43630"><div class="ttname"><a href="class_component.html#aa252aaec7328792a25a1f29754f43630">Component::p_scheduler_</a></div><div class="ttdeci">Scheduler * p_scheduler_</div><div class="ttdoc">circuits scheduler</div><div class="ttdef"><b>Definition</b> component.h:209</div></div>
-<div class="ttc" id="aclass_component_html_acdfa3179e414e3722fa51dbbbee66df0"><div class="ttname"><a href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">Component::state_</a></div><div class="ttdeci">State state_</div><div class="ttdoc">current state of this component</div><div class="ttdef"><b>Definition</b> component.h:207</div></div>
-<div class="ttc" id="aclass_component_html_adfb9d9066180714c7bf7e40bff8617b9"><div class="ttname"><a href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">Component::p_inputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_inputs_</div><div class="ttdoc">inputs of this component</div><div class="ttdef"><b>Definition</b> component.h:204</div></div>
-<div class="ttc" id="aclass_component_html_afe24d7a681986afb260ef55fffb63b00"><div class="ttname"><a href="class_component.html#afe24d7a681986afb260ef55fffb63b00">Component::p_outputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_outputs_</div><div class="ttdoc">outputs of this component</div><div class="ttdef"><b>Definition</b> component.h:205</div></div>
+<div class="ttc" id="aclassComponent_html_aa252aaec7328792a25a1f29754f43630"><div class="ttname"><a href="classComponent.html#aa252aaec7328792a25a1f29754f43630">Component::p_scheduler_</a></div><div class="ttdeci">Scheduler * p_scheduler_</div><div class="ttdoc">circuits scheduler</div><div class="ttdef"><b>Definition</b> component.h:209</div></div>
+<div class="ttc" id="aclassComponent_html_acdfa3179e414e3722fa51dbbbee66df0"><div class="ttname"><a href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">Component::state_</a></div><div class="ttdeci">State state_</div><div class="ttdoc">current state of this component</div><div class="ttdef"><b>Definition</b> component.h:207</div></div>
+<div class="ttc" id="aclassComponent_html_adfb9d9066180714c7bf7e40bff8617b9"><div class="ttname"><a href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">Component::p_inputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_inputs_</div><div class="ttdoc">inputs of this component</div><div class="ttdef"><b>Definition</b> component.h:204</div></div>
+<div class="ttc" id="aclassComponent_html_afe24d7a681986afb260ef55fffb63b00"><div class="ttname"><a href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">Component::p_outputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_outputs_</div><div class="ttdoc">outputs of this component</div><div class="ttdef"><b>Definition</b> component.h:205</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

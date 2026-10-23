@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['aluresult_0',['AluResult',['../struct_alu_result.html',1,'']]]
+  ['aluresult_0',['AluResult',['../structAluResult.html',1,'']]]
 ];

@@ -18,13 +18,16 @@ QRectF {\bfseries bounding\+Rect} () const override
 \Hypertarget{classQtComponent_a9dcb25f19b6a1c17cb0bcaaef1a4ac8a}\label{classQtComponent_a9dcb25f19b6a1c17cb0bcaaef1a4ac8a} 
 void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
 \item 
+\Hypertarget{classQtComponent_a647aeb23f92cb6455ca17884fca133fe}\label{classQtComponent_a647aeb23f92cb6455ca17884fca133fe} 
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries pins} () const
+\item 
 \Hypertarget{classQtComponent_a6367248843546566091c4a7687e9d7d3}\label{classQtComponent_a6367248843546566091c4a7687e9d7d3} 
 int {\bfseries type} () const override
 \end{DoxyCompactItemize}
 \doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}}}
 \begin{DoxyCompactItemize}
 \item 
-{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+{\bfseries Basic\+Component} (Basic\+Components kind, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+\+OFF)
 \item 
 \doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries set\+\_\+delay} (std::\+uint64\+\_\+t delay, Delay\+Model model=Delay\+Model::\+\+INERTIAL)
 \item 
@@ -96,11 +99,11 @@ double {\bfseries output\+Lead\+Start} () const
 \doxysubsubsection*{Protected Attributes}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classQtComponent_aed8b5f547fd858d63a2a6f82e7debb88}\label{classQtComponent_aed8b5f547fd858d63a2a6f82e7debb88} 
-std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries in\+\_\+pins}
+\Hypertarget{classQtComponent_a42f27510e2109c831546246e98ace77a}\label{classQtComponent_a42f27510e2109c831546246e98ace77a} 
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries in\+\_\+pins\_}
 \item 
-\Hypertarget{classQtComponent_a008b13ba2d94b5ef6b0410557683cf23}\label{classQtComponent_a008b13ba2d94b5ef6b0410557683cf23} 
-std::\+vector$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} $>$ {\bfseries out\+\_\+pins}
+\Hypertarget{classQtComponent_af22d85176914baf02cac91b4dfd4f6b0}\label{classQtComponent_af22d85176914baf02cac91b4dfd4f6b0} 
+QList$<$ \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries out\+\_\+pins\_}
 \end{DoxyCompactItemize}
 \doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
 \begin{DoxyCompactItemize}
@@ -131,6 +134,7 @@ static State {\bfseries logical\+\_\+xor} (State a, State b)
 \end{DoxyCompactItemize}
 
 
-The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
 \item 
-src/\+app/qtwrappers.\+h\end{DoxyCompactItemize}
+src/\+app/qtwrappers.\+h\item 
+src/\+app/qtwrappers.\+cpp\end{DoxyCompactItemize}

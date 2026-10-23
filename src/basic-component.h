@@ -59,7 +59,7 @@ public:
                    std::vector<Component *> in = {},
                    std::vector<Component *> out = {},
                    std::string label = "",
-                   State state = State::U
+                   State state = State::OFF
                    )
         : Component(std::move(in), std::move(out),
                     std::move(label), state), kind_(kind)
@@ -222,7 +222,7 @@ private:
             return;
         }
         if (s == projected_) return;
-        sim_time_t due = p_scheduler_->now() + static_cast<sim_time_t>(delay_) - 1;
+        time_t due = p_scheduler_->now() + static_cast<time_t>(delay_) - 1;
 
         if (model_ == DelayModel::TRANSPORT)
         {

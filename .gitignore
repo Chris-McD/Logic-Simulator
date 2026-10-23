@@ -1,5 +1,4 @@
 build/
-build-mac/
 
 .DS_store
 
@@ -23,6 +22,7 @@ build-mac/
 *.d
 CMakeFiles/
 CMakeCache.txt
+Makefile
 cmake_install.cmake
 CMakeUserPresets.json
 cmake-build-*/
@@ -30,3 +30,6 @@ compile_commands.json
 _deps/
 .clangd/
 .ccls-cache/
+.qt/
+tests_autogen/
+main_autogen/

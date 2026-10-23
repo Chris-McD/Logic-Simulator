@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment"> * A net does no work in evaluate(); the scheduler commits it directly.</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment"> ****************************************************************************/</span></div>
 <div class="foldopen" id="foldopen00036" data-start="{" data-end="};">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="class_net.html">   36</a></span><span class="keyword">class </span>Net : <span class="keyword">public</span> Component</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="classNet.html">   36</a></span><span class="keyword">class </span>Net : <span class="keyword">public</span> Component</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>{</div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="keyword">public</span>:</div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">    /************************************************************************</span></div>
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        State state)</div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        : Component(std::move(in), std::move(out),</div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>                    std::move(label), state),</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>          <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>(<a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.size(), State::Z)</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>          <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>(<a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.size(), State::Z)</div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    {}</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">    /************************************************************************</span></div>
@@ -191,10 +191,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="comment">     *************************************************************************/</span></div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    <span class="keywordtype">void</span> set(State state)</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    {</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = state;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordflow">for</span> (State &amp;s : <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>) s = State::Z;</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <a class="code hl_variable" href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = state;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordflow">for</span> (State &amp;s : <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>) s = State::Z;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <a class="code hl_variable" href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    }</div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">    /************************************************************************</span></div>
@@ -211,8 +211,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="comment">     ************************************************************************/</span></div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keywordtype">bool</span> drive(std::size_t i, State s)</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    {</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>[i] == s) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>[i] = s;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>[i] == s) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>[i] = s;</div>
 <div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordflow">return</span> mark_dirty();</div>
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    }</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
@@ -222,15 +222,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span><span class="comment">     *************************************************************************/</span></div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    <span class="keywordtype">bool</span> mark_dirty()</div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    {</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>        <a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>        <a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    }</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    </div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="comment">    /*************************************************************************</span></div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="comment">     * @brief Cleans dirty status without resolving</span></div>
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment">     *************************************************************************/</span></div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> clean() { <a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>; }</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> clean() { <a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>; }</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    </div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="comment">    /************************************************************************</span></div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="comment">     * @brief Resolves all drivers in slot into one value</span></div>
@@ -242,21 +242,21 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span><span class="comment">     ************************************************************************/</span></div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">bool</span> commit()</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    {</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        State r = State::Z;</div>
 <div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        <span class="keywordtype">bool</span> on = <span class="keyword">false</span>, off = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordflow">for</span> (State s : <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>)</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordflow">for</span> (State s : <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>)</div>
 <div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        {</div>
 <div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>            <span class="keywordflow">if</span> (s == State::ON) on = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>            <span class="keywordflow">if</span> (s == State::OFF) off = <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>            r = merge(r, s);</div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        }</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        <a class="code hl_variable" href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = on &amp;&amp; off;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        <a class="code hl_variable" href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = on &amp;&amp; off;</div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span> </div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <span class="keywordflow">if</span> (r == <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        <a class="code hl_variable" href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = r;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        <span class="keywordflow">if</span> (r == <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        <a class="code hl_variable" href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">state_</a> = r;</div>
 <div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    }</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span><span class="comment">     * @brief Checks for a driver conflict</span></div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span><span class="comment">     * @return true if two or more drivers disagreed on the last pass</span></div>
 <div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span><span class="comment">     ************************************************************************/</span></div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keywordtype">bool</span> conflict()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a>; }</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keywordtype">bool</span> conflict()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a>; }</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    </div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span><span class="comment">    /************************************************************************</span></div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span><span class="comment">     * @brief Adds a driver to this net</span></div>
@@ -273,9 +273,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span><span class="comment">     ************************************************************************/</span></div>
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    std::size_t add_driver(Component* c)</div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    {</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        <a class="code hl_variable" href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.push_back(c);</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>.push_back(State::Z);</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>.size() - 1;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        <a class="code hl_variable" href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">p_inputs_</a>.push_back(c);</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>.push_back(State::Z);</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>.size() - 1;</div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    }</div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
 <div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><span class="comment">    /************************************************************************</span></div>
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span><span class="comment">     * @details</span></div>
 <div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span><span class="comment">     * Adds to the output vector of the net.</span></div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span><span class="comment">     ************************************************************************/</span></div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keywordtype">void</span> add_load(Component* c) { <a class="code hl_variable" href="class_component.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.push_back(c); }</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keywordtype">void</span> add_load(Component* c) { <a class="code hl_variable" href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">p_outputs_</a>.push_back(c); }</div>
 <div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span> </div>
 <div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span><span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="comment">    /************************************************************************</span></div>
@@ -310,9 +310,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>        <span class="keywordflow">return</span> State::U;</div>
 <div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    }</div>
 <div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno"><a class="line" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">  199</a></span>    std::vector&lt;State&gt; <a class="code hl_variable" href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>; </div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno"><a class="line" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">  200</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>    = <span class="keyword">false</span>;    </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno"><a class="line" href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">  201</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = <span class="keyword">false</span>;    </div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno"><a class="line" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">  199</a></span>    std::vector&lt;State&gt; <a class="code hl_variable" href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">slots_</a>; </div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno"><a class="line" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">  200</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">dirty_</a>    = <span class="keyword">false</span>;    </div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno"><a class="line" href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">  201</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">conflict_</a> = <span class="keyword">false</span>;    </div>
 <div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>};</div>
 </div>
 <div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span> </div>
@@ -324,15 +324,15 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('net_8h_source.
 <div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span><span class="comment"> * @details</span></div>
 <div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span><span class="comment"> * Uses static_cast with no runtime check, so c must really be a Net.</span></div>
 <div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span><span class="comment"> ****************************************************************************/</span></div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keyword">inline</span> <a class="code hl_class" href="class_net.html">Net</a> *as_net(<a class="code hl_class" href="class_component.html">Component</a> *c) { <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><a class="code hl_class" href="class_net.html">Net</a> *<span class="keyword">&gt;</span>(c); }</div>
-<div class="ttc" id="aclass_component_html"><div class="ttname"><a href="class_component.html">Component</a></div><div class="ttdef"><b>Definition</b> component.h:35</div></div>
-<div class="ttc" id="aclass_component_html_acdfa3179e414e3722fa51dbbbee66df0"><div class="ttname"><a href="class_component.html#acdfa3179e414e3722fa51dbbbee66df0">Component::state_</a></div><div class="ttdeci">State state_</div><div class="ttdoc">current state of this component</div><div class="ttdef"><b>Definition</b> component.h:207</div></div>
-<div class="ttc" id="aclass_component_html_adfb9d9066180714c7bf7e40bff8617b9"><div class="ttname"><a href="class_component.html#adfb9d9066180714c7bf7e40bff8617b9">Component::p_inputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_inputs_</div><div class="ttdoc">inputs of this component</div><div class="ttdef"><b>Definition</b> component.h:204</div></div>
-<div class="ttc" id="aclass_component_html_afe24d7a681986afb260ef55fffb63b00"><div class="ttname"><a href="class_component.html#afe24d7a681986afb260ef55fffb63b00">Component::p_outputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_outputs_</div><div class="ttdoc">outputs of this component</div><div class="ttdef"><b>Definition</b> component.h:205</div></div>
-<div class="ttc" id="aclass_net_html"><div class="ttname"><a href="class_net.html">Net</a></div><div class="ttdef"><b>Definition</b> net.h:37</div></div>
-<div class="ttc" id="aclass_net_html_a77e8154a5a5bc6b74f56377d42018fb8"><div class="ttname"><a href="class_net.html#a77e8154a5a5bc6b74f56377d42018fb8">Net::dirty_</a></div><div class="ttdeci">bool dirty_</div><div class="ttdoc">slot changed from last commit</div><div class="ttdef"><b>Definition</b> net.h:200</div></div>
-<div class="ttc" id="aclass_net_html_a8add6544a83ad979da7e9f876f318aa1"><div class="ttname"><a href="class_net.html#a8add6544a83ad979da7e9f876f318aa1">Net::conflict_</a></div><div class="ttdeci">bool conflict_</div><div class="ttdoc">true if drivers disagreed this pass</div><div class="ttdef"><b>Definition</b> net.h:201</div></div>
-<div class="ttc" id="aclass_net_html_ae2e10f5c9f1182b0f12531f0dba21ae7"><div class="ttname"><a href="class_net.html#ae2e10f5c9f1182b0f12531f0dba21ae7">Net::slots_</a></div><div class="ttdeci">std::vector&lt; State &gt; slots_</div><div class="ttdoc">last value from every driver</div><div class="ttdef"><b>Definition</b> net.h:199</div></div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span><span class="keyword">inline</span> <a class="code hl_class" href="classNet.html">Net</a> *as_net(<a class="code hl_class" href="classComponent.html">Component</a> *c) { <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><a class="code hl_class" href="classNet.html">Net</a> *<span class="keyword">&gt;</span>(c); }</div>
+<div class="ttc" id="aclassComponent_html"><div class="ttname"><a href="classComponent.html">Component</a></div><div class="ttdef"><b>Definition</b> component.h:35</div></div>
+<div class="ttc" id="aclassComponent_html_acdfa3179e414e3722fa51dbbbee66df0"><div class="ttname"><a href="classComponent.html#acdfa3179e414e3722fa51dbbbee66df0">Component::state_</a></div><div class="ttdeci">State state_</div><div class="ttdoc">current state of this component</div><div class="ttdef"><b>Definition</b> component.h:207</div></div>
+<div class="ttc" id="aclassComponent_html_adfb9d9066180714c7bf7e40bff8617b9"><div class="ttname"><a href="classComponent.html#adfb9d9066180714c7bf7e40bff8617b9">Component::p_inputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_inputs_</div><div class="ttdoc">inputs of this component</div><div class="ttdef"><b>Definition</b> component.h:204</div></div>
+<div class="ttc" id="aclassComponent_html_afe24d7a681986afb260ef55fffb63b00"><div class="ttname"><a href="classComponent.html#afe24d7a681986afb260ef55fffb63b00">Component::p_outputs_</a></div><div class="ttdeci">std::vector&lt; Component * &gt; p_outputs_</div><div class="ttdoc">outputs of this component</div><div class="ttdef"><b>Definition</b> component.h:205</div></div>
+<div class="ttc" id="aclassNet_html"><div class="ttname"><a href="classNet.html">Net</a></div><div class="ttdef"><b>Definition</b> net.h:37</div></div>
+<div class="ttc" id="aclassNet_html_a77e8154a5a5bc6b74f56377d42018fb8"><div class="ttname"><a href="classNet.html#a77e8154a5a5bc6b74f56377d42018fb8">Net::dirty_</a></div><div class="ttdeci">bool dirty_</div><div class="ttdoc">slot changed from last commit</div><div class="ttdef"><b>Definition</b> net.h:200</div></div>
+<div class="ttc" id="aclassNet_html_a8add6544a83ad979da7e9f876f318aa1"><div class="ttname"><a href="classNet.html#a8add6544a83ad979da7e9f876f318aa1">Net::conflict_</a></div><div class="ttdeci">bool conflict_</div><div class="ttdoc">true if drivers disagreed this pass</div><div class="ttdef"><b>Definition</b> net.h:201</div></div>
+<div class="ttc" id="aclassNet_html_ae2e10f5c9f1182b0f12531f0dba21ae7"><div class="ttname"><a href="classNet.html#ae2e10f5c9f1182b0f12531f0dba21ae7">Net::slots_</a></div><div class="ttdeci">std::vector&lt; State &gt; slots_</div><div class="ttdoc">last value from every driver</div><div class="ttdef"><b>Definition</b> net.h:199</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

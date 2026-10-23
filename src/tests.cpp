@@ -7,8 +7,8 @@
 #include <string>
 #include <vector>
 
-#include "circuit.h"
-#include "utils.h"
+#include "../src/circuit.h"
+#include "../src/utils.h"
 
 /****************************************************************************
  * @brief One row of a test: values to put on the inputs, values expected
