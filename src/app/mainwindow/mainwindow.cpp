@@ -182,10 +182,10 @@ void MainWindow::buildToolbar()
     };
 
     addTool(QStringLiteral("Input"), [this] {
-        return new InputSwitch(std::string(1, 'A' + (inputCount % 26)));
+        return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
     });
     addTool(QStringLiteral("Output"), [this] {
-        return new OutputLed("Q" + std::to_string(outputCount));
+        return new QtLed("Q" + std::to_string(outputCount));
     });
     
     tb->addSeparator();
@@ -193,6 +193,8 @@ void MainWindow::buildToolbar()
     addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
     addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
     addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
+    addTool(QStringLiteral("NAND"), [] { return new QtComponent(BasicComponents::NAND); });
+    addTool(QStringLiteral("NOR"), [] { return new QtComponent(BasicComponents::NOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -223,8 +225,8 @@ void MainWindow::buildToolbar()
 // repeated clicks don't stack items exactly on top of each other.
 void MainWindow::place(QtComponent *c)
 {
-    if (dynamic_cast<InputSwitch *>(c)) ++inputCount;
-    if (dynamic_cast<OutputLed *>(c))   ++outputCount;
+    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
+    if (dynamic_cast<QtLed *>(c))   ++outputCount;
 
     const QPointF centre = circuitview->mapToScene(circuitview->viewport()->rect().center());
     const QPointF offset(20 * (placeCount % 6), 20 * (placeCount % 6));
@@ -239,24 +241,26 @@ void MainWindow::place(QtComponent *c)
 // A small starter circuit that uses every gate type.
 void MainWindow::buildDemo()
 {
-    auto *a = new InputSwitch("A");
-    auto *b = new InputSwitch("B");
-    circuitscene->addComponent(a, {0, 0});
+    auto *a = new QtSwitch("A");
+    auto *b = new QtSwitch("B");
+    circuitscene->addComponent(a, {-20, 0});
     circuitscene->addComponent(b, {0, 100});
     inputCount = 2;
 
     struct Row { BasicComponents kind; std::string label; double y; };
 
     const Row rows[] = {
-        {BasicComponents::XOR, "A ⊕ B", -80},
+        {BasicComponents::XOR, "A ⊕ B", -180},
+        {BasicComponents::NAND,  "¬(A ∧ B)", -80},
         {BasicComponents::AND, "A ∧ B",  20},
         {BasicComponents::OR,  "A ∨ B", 120},
-        {BasicComponents::NOT, "¬A",    220},
+        {BasicComponents::NOR, "¬(A ∨ B)", 220},
+        {BasicComponents::NOT, "¬A", 320},
     };
 
     for (const Row &r : rows) {
         auto *g = new QtComponent(r.kind);
-        auto *led = new OutputLed(r.label);
+        auto *led = new QtLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 

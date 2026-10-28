@@ -95,7 +95,7 @@ public:
      * An input switch commits its nets right away so the new value is
      * seen in the next pass; anything else is queued to re-evaluate.
      *************************************************************************/
-    void set(State state)
+    void set(State state) override
     {
         state_ = state;
         ++curr_generation_;

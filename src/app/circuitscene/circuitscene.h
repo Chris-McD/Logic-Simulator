@@ -2,9 +2,8 @@
 // Documented mostly 10-21-26
 #pragma once
 #include <QGraphicsScene>
-#include "../qtwrappers.h"
+#include "../qtwrappers/qtwrappers.h"
 #include "../../circuit.h"
-#include "../theme.h"
 
 #include <QGraphicsPathItem>
 #include <QGraphicsSceneMouseEvent>

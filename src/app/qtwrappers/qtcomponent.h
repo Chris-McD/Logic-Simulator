@@ -1,21 +1,25 @@
-// File: graphicscomponent.h
+// File: qtcomponent.h
 #pragma once
-#include <qgraphicsitem.h>
 
-#include <algorithm>
+#include <QGraphicsItem>
+
+#include <QPainter>
+#include <QGraphicsSceneMouseEvent>
+#include <QPainterPathStroker>
+#include <QStyleOptionGraphicsItem>
+
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "../basic-component.h"
-#include "../net.h"
-#include "../utils.h"
+#include "../theme.h"
+#include "../../basic-component.h"
+#include "../../net.h"
+#include "../../utils.h"
 
 class QtWire;
 class CircuitScene;
 class QtPin;
-
-
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
@@ -103,105 +107,3 @@ private:
     std::vector<std::unique_ptr<Net>> out_nets_;  ///< one per output pin, driven by this component
     std::vector<std::unique_ptr<Net>> floating_;  ///< one per input pin, used while unwired (stays U)
 };
-
-class QtPin : public QGraphicsItem
-{
-public:
-    enum Direction { Input, Output };
-    enum { Type = UserType + 1 };
-
-    QtPin(Direction dir, QtComponent *owner, const QPointF &pos, int index);
-
-    int type() const override { return Type; }
-    QRectF boundingRect() const override;
-    QPainterPath shape() const override;
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-
-    Direction direction() const { return dir_; }
-    QtComponent *owner() const { return owner_; }
-    int index() const { return index_; }       // position in owner's in/out pin list
-
-    // The simulator net on this pin (output: the net it drives,
-    // input: the net it reads, or its private floating net).
-    Net *net() const;
-
-    State state() const { return state_; }
-    void setValue(State v);
-
-    void addWire(QtWire *w);
-    void removeWire(QtWire *w);
-    const QList<QtWire *> &wires() const { return wires_; }
-
-    bool canConnectTo(const QtPin *other) const;
-    void setHighlighted(bool on);
-protected:
-    void hoverEnterEvent(QGraphicsSceneHoverEvent *) override;
-    void hoverLeaveEvent(QGraphicsSceneHoverEvent *) override;
-
-private:
-    Direction dir_;
-    QtComponent *owner_;
-    int index_;
-    QList<QtWire *> wires_;
-    State state_ = State::OFF;
-    bool hover_ = false;
-    bool highlight_ = false;
-
-};
-
-// A wire always runs from an output pin to an input pin and is drawn
-// with orthogonal (Manhattan) routing. Its colour follows the signal.
-class QtWire : public QGraphicsPathItem
-{
-public:
-    enum { Type = UserType + 3 };
-
-    QtWire(QtPin *from, QtPin *to);
-    ~QtWire() override;
-
-    int type() const override { return Type; }
-
-    QtPin* from() const { return from_; }
-    QtPin* to() const { return to_; }
-
-    void updatePath();
-    QPainterPath shape() const override;
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-
-    // Orthogonal route from an output point a to an input point b.
-    static QPainterPath route(const QPointF &a, const QPointF &b);
-
-private:
-    QtPin *from_;
-    QtPin *to_;
-};
-
-
-// TODO: Convert to QtComponent
-// ---------------------------------------------------------------------------
-// InputSwitch: click to toggle between 0 and 1. One output pin.
-// ---------------------------------------------------------------------------
-class InputSwitch : public QtComponent
-{
-public:
-    explicit InputSwitch(std::string label);
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-protected:
-    void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
-private:
-    static QRectF bodyRect() { return {0, 0, 40, 40}; }
-    QPointF pressPos_;
-};
-
-// TODO: Convert to QtComponent
-// ---------------------------------------------------------------------------
-// OutputLed: lamp that lights when its single input is 1.
-// ---------------------------------------------------------------------------
-class OutputLed : public QtComponent
-{
-public:
-    explicit OutputLed(std::string label);
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
-};
-
