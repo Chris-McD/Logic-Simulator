@@ -31,6 +31,7 @@ inline QColor stateColor(State v)
         case State::Z: return Theme::Z;
         case State::U: return Theme::U;
     }
+    return Theme::U;
 }
 
 inline QString stateText(State v)
@@ -42,6 +43,7 @@ inline QString stateText(State v)
         case State::Z: return "Z";
         case State::U: return "U";
     }
+    return "U";
 }
 }
 

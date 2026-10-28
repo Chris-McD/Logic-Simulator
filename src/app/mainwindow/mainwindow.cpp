@@ -11,7 +11,7 @@ MainWindow::MainWindow()
     //QWidget *topFiller = new QWidget;
     //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    circuitscene = new CircuitScene("main");
+    circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
     buildToolbar();
@@ -249,8 +249,8 @@ void MainWindow::buildDemo()
 
     const Row rows[] = {
         {BasicComponents::XOR, "A ⊕ B", -80},
-        {BasicComponents::AND, "A · B",  20},
-        {BasicComponents::OR,  "A + B", 120},
+        {BasicComponents::AND, "A ∧ B",  20},
+        {BasicComponents::OR,  "A ∨ B", 120},
         {BasicComponents::NOT, "¬A",    220},
     };
 
@@ -260,14 +260,15 @@ void MainWindow::buildDemo()
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
-        circuitscene->connectComponents(a, g);
+        circuitscene->connectPins(a->outputPin(0), g->inputPin(0));
 
-        if (g->inputs().size() > 1)
-            circuitscene->connectComponents(b, g);
+        if (g->inputPins().size() > 1)
+            circuitscene->connectPins(b->outputPin(0), g->inputPin(1));
 
-        circuitscene->connectComponents(g, led);
+        circuitscene->connectPins(g->outputPin(0), led->inputPin(0));
     }
     outputCount = 2;
 
-    a->set_state(State::ON);
+    a->set(State::ON);            // drives A's net (set_state would not)
+    circuitscene->simulate();
 }

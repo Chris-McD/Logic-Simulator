@@ -1,6 +1,7 @@
 // File: qtwrappers.cpp
 #include "qtwrappers.h"
 #include "theme.h"
+#include "circuitscene/circuitscene.h"
 
 #include <QPainter>
 #include <QGraphicsSceneMouseEvent>
@@ -9,8 +10,23 @@
 #include <cmath>
 
 
+// Every kind except an LED drives exactly one output net.
+static int outputCountFor(BasicComponents kind)
+{
+    return kind == BasicComponents::LED ? 0 : 1;
+}
+
+std::vector<Component *> QtComponent::makeOutputNets(BasicComponents kind,
+                                                     const std::string &label)
+{
+    std::vector<Component *> nets;
+    for (int i = 0; i < outputCountFor(kind); ++i)
+        nets.push_back(new Net(label + ".out" + std::to_string(i)));
+    return nets;
+}
+
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
-    : BasicComponent(kind, {}, {}, label)
+    : BasicComponent(kind, {}, makeOutputNets(kind, label), label)
 {
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
@@ -48,6 +64,23 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     else if(kind != BasicComponents::LED)
         addOutput({80, 20});
 
+    // BasicComponent registered us as a driver of the nets from
+    // makeOutputNets(); we are now the owner of those nets.
+    for (Component *c : p_outputs_)
+        out_nets_.emplace_back(static_cast<Net *>(c));
+    Q_ASSERT(out_nets_.size() == std::size_t(out_pins_.size()));
+
+    // An unwired input still needs a net, because evaluate() reads
+    // p_inputs_[i] for every input. A private net that nobody drives stays
+    // U, so an open input behaves as "unknown" rather than crashing.
+    for (int i = 0; i < in_pins_.size(); ++i)
+    {
+        auto net = std::make_unique<Net>(label_ + ".in" + std::to_string(i));
+        net->add_load(this);
+        p_inputs_.push_back(net.get());
+        floating_.push_back(std::move(net));
+    }
+
     // TODO:
     //setToolTip(kindName(kind) + QStringLiteral(" gate"));
 }
@@ -55,13 +88,91 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
 
 QtComponent::~QtComponent()
 {
-    // Wires detach themselves from both pins in their destructor,
-    // so iterate over a copy.
+    // Wires detach themselves from both pins in their destructor (which also
+    // unhooks the simulator nets), so iterate over a copy.
+    // Must not touch the scheduler here: during scene teardown it may
+    // already be gone. The scene clears the queues before deleting.
     for (QtPin *pin : pins()) 
     {
         const QList<QtWire *> ws = pin->wires();
         qDeleteAll(ws);
     }
+}
+
+
+void QtComponent::queueAll(Scheduler *s)
+{
+    s->schedule_eval(this);
+    for (Component *n : p_outputs_)
+        s->mark_dirty(as_net(n));
+}
+
+
+void QtComponent::set(State s)
+{
+    if (p_scheduler_)
+        BasicComponent::set(s); // drives + commits the output nets
+    else
+        state_ = s; // not in a scene yet
+    update();
+}
+
+
+void QtComponent::evaluate()
+{
+    if (kind() == BasicComponents::LED)
+        // BasicComponent has no LED rule, an LED just shows its input net
+        state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
+    else
+        BasicComponent::evaluate();
+    update();
+}
+
+
+Net* QtComponent::netOf(const QtPin *pin) const
+{
+    const auto i = static_cast<std::size_t>(pin->index());
+
+    if (pin->direction() == QtPin::Output)
+        return out_nets_[i].get();
+
+    return static_cast<Net *>(as_net(p_inputs_[i]));
+}
+
+
+void QtComponent::inputWiresChanged(QtPin *pin)
+{
+    const auto i = static_cast<std::size_t>(pin->index());
+
+    // An input has one source: the first wire, otherwise its floating net.
+    Net *want = pin->wires().isEmpty()
+                      ? floating_[i].get()
+                      : pin->wires().first()->from()->net();
+    Net *have = static_cast<Net *>(as_net(p_inputs_[i]));
+    if (want == have)
+        return;
+
+    have->remove_load(this);
+    p_inputs_[i] = want;
+    want->add_load(this);
+    // No scheduling here: this also runs from destructors. The scene queues
+    // the affected component after it edits wires.
+}
+
+
+void QtComponent::syncPins()
+{
+    for (int i = 0; i < in_pins_.size(); ++i)
+        in_pins_[i]->setValue(p_inputs_[std::size_t(i)]->get_state());
+    for (int i = 0; i < out_pins_.size(); ++i)
+        out_pins_[i]->setValue(p_outputs_[std::size_t(i)]->get_state());
+}
+
+
+void QtComponent::requestSimulate()
+{
+    if (auto *cs = qobject_cast<CircuitScene *>(scene()))
+        cs->simulate();
 }
 
 
@@ -81,14 +192,14 @@ QRectF QtComponent::boundingRect() const
 
 QtPin *QtComponent::addInput(const QPointF &pos)
 {
-    auto *p = new QtPin(QtPin::Input, this, pos);
+    auto *p = new QtPin(QtPin::Input, this, pos, int(in_pins_.size()));
     in_pins_.append(p);
     return p;
 }
 
 QtPin *QtComponent::addOutput(const QPointF &pos)
 {
-    auto *p = new QtPin(QtPin::Output, this, pos);
+    auto *p = new QtPin(QtPin::Output, this, pos, int(out_pins_.size()));
     out_pins_.append(p);
     return p;
 }
@@ -174,6 +285,8 @@ QPainterPath QtComponent::bodyPath() const
         path.quadTo(47, 40, 20, 40);
         path.quadTo(32, 20, 20, 0);
         break;
+    default:   // TODO: other kinds
+        break;
     }
     return path;
 }
@@ -233,8 +346,8 @@ void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
 // ===========================================================================
 // QtPin
 // ===========================================================================
-QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos)
-    : dir_(dir), owner_(owner)
+QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos, int index)
+    : dir_(dir), owner_(owner), index_(index)
 {
     // Child of the component: moves with it, is drawn/hit-tested in its
     // coordinates, and is deleted by Qt along with it.
@@ -272,6 +385,11 @@ void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     p->drawEllipse(QPointF(0, 0), 3.5, 3.5);
 }
 
+Net *QtPin::net() const
+{
+    return owner_->netOf(this);
+}
+
 void QtPin::setValue(State v)
 {
     if (state_ == v)
@@ -280,6 +398,8 @@ void QtPin::setValue(State v)
     update();
     if (owner_)
         owner_->update();          // leads are drawn by the owner
+    for (QtWire *w : wires_)
+        w->update();               // wires take their colour from the source pin
 }
 
 void QtPin::addWire(QtWire *w)
@@ -287,12 +407,16 @@ void QtPin::addWire(QtWire *w)
     if (!wires_.contains(w))
         wires_.append(w);
     update();
+    if (dir_ == Input && owner_)
+        owner_->inputWiresChanged(this);   // wire added -> read its net
 }
 
 void QtPin::removeWire(QtWire *w)
 {
     wires_.removeAll(w);
     update();
+    if (dir_ == Input && owner_)
+        owner_->inputWiresChanged(this);   // wire removed -> back to floating
 }
 
 bool QtPin::canConnectTo(const QtPin *other) const
@@ -467,8 +591,6 @@ void InputSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     p->drawText(inner, Qt::AlignCenter, Theme::stateText(get_state()));
 }
 
-// TODO: Make sure pins are updated to the state of parent
-
 void InputSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
     pressPos_ = scenePos();
@@ -482,9 +604,9 @@ void InputSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
     if (e->button() == Qt::LeftButton && scenePos() == pressPos_
         && bodyRect().contains(e->pos()))
     {
-        set_state(get_state() == State::OFF ? State::ON : State::OFF);
-        update();
-        //TODO: simulate();
+        // set() (not set_state) so the new value is driven onto the net
+        set(get_state() == State::ON ? State::OFF : State::ON);
+        requestSimulate();
     }
 }
 
@@ -500,7 +622,6 @@ OutputLed::OutputLed(std::string label)
 void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const bool on = get_state() == State::ON;
     const QPointF center(40, 20);
     const double r = 18;
 
@@ -508,7 +629,7 @@ void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     drawLabel(p, QRectF(center.x() - 30, -20, 60, 16));
     drawLead(p, in_pins_[0]->pos(), QPointF(center.x() - r, 20), get_state());
 
-    if (on) {                        // soft glow
+    if (false) {                        // soft glow
         QRadialGradient glow(center, r + 10);
         QColor g = Theme::On;
         g.setAlpha(110);
@@ -521,28 +642,15 @@ void OutputLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     }
 
     // draw led
-    QRadialGradient lamp(center - QPointF(5, 5), r);
-    if (on) {
-        lamp.setColorAt(0, QColor(0xd9, 0xff, 0xe6));
-        lamp.setColorAt(1, Theme::On);
-    } else {
-        lamp.setColorAt(0, Theme::Body.lighter(140));
-        lamp.setColorAt(1, Theme::Body);
-    }
     p->setPen(Theme::stateColor(get_state()));
-    p->setBrush(lamp);
     p->drawEllipse(center, r, r);
 
     // draw text
     QFont f = p->font();
-    f.setPointSizeF(11);
+    f.setPointSizeF(12);
     f.setBold(true);
     p->setFont(f);
     p->setPen(Theme::Text);
     p->drawText(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r), Qt::AlignCenter,
                 Theme::stateText(get_state()));
 }
-
-
-
-
