@@ -67,16 +67,15 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     out_nets_.emplace_back(static_cast<Net *>(c));
     Q_ASSERT(out_nets_.size() == std::size_t(out_pins_.size()));
 
-    // An unwired input still needs a net, because evaluate() reads
-    // p_inputs_[i] for every input. A private net that nobody drives stays
-    // U, so an open input behaves as "unknown" rather than crashing.
+    // A single shared net for all unwired input pins: it stays U until a
+    // pin is wired, at which point inputWiresChanged() repoints that pin
+    // at the source net (dropping the load). One net per component, not
+    // one per input pin -- it is not part of any wire group. The component
+    // owns it (deletes it in its destructor, like out_nets_).
+    floating_ = new Net(label_ + ".in");
+    floating_->add_load(this);
     for (int i = 0; i < in_pins_.size(); ++i)
-    {
-        auto net = std::make_unique<Net>(label_ + ".in" + std::to_string(i));
-        net->add_load(this);
-        p_inputs_.push_back(net.get());
-        floating_.push_back(std::move(net));
-    }
+        p_inputs_.push_back(floating_);
 
     // TODO:
     //setToolTip(kindName(kind) + QStringLiteral(" gate"));
@@ -89,11 +88,14 @@ QtComponent::~QtComponent()
     // unhooks the simulator nets), so iterate over a copy.
     // Must not touch the scheduler here: during scene teardown it may
     // already be gone. The scene clears the queues before deleting.
-    for (QtPin *pin : pins()) 
+    for (QtPin *pin : pins())
     {
         const QList<QtWire *> ws = pin->wires();
         qDeleteAll(ws);
     }
+    // Own the shared floating net (like out_nets_): release it here, the
+    // pins are already gone so nothing else references it.
+    delete floating_;
 }
 
 
@@ -141,9 +143,10 @@ void QtComponent::inputWiresChanged(QtPin *pin)
 {
     const auto i = static_cast<std::size_t>(pin->index());
 
-    // An input has one source: the first wire, otherwise its floating net.
+    // An input has one source: the first wire, otherwise the component's
+    // shared floating net.
     Net *want = pin->wires().isEmpty()
-        ? floating_[i].get()
+        ? floating_
         : pin->wires().first()->from()->net();
     Net *have = static_cast<Net *>(as_net(p_inputs_[i]));
     if (want == have)

@@ -34,12 +34,12 @@ add_custom_target(build_all)
 add_dependencies(build_all tests main)
 
 # run the program after build
-add_custom_command(
-TARGET tests POST_BUILD
-COMMAND "$<TARGET_FILE:tests>"
-)
+#add_custom_command(
+#TARGET tests POST_BUILD
+#COMMAND "$<TARGET_FILE:tests>"
+#)
 
-add_custom_command(
-TARGET main POST_BUILD
-COMMAND "$<TARGET_FILE:main>"
-)
+#add_custom_command(
+#TARGET main POST_BUILD
+#COMMAND "$<TARGET_FILE:main>"
+#)

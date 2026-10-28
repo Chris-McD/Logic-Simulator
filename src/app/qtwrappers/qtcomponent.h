@@ -105,5 +105,5 @@ private:
                                                    const std::string &label);
 
     std::vector<std::unique_ptr<Net>> out_nets_;  ///< one per output pin, driven by this component
-    std::vector<std::unique_ptr<Net>> floating_;  ///< one per input pin, used while unwired (stays U)
+    Net *floating_ = nullptr;                    ///< shared net all unwired input pins point at (stays U until wired; wired pins repoint to their source net); owned and deleted by this component
 };

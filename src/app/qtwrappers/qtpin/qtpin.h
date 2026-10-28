@@ -21,7 +21,7 @@ public:
     int index() const { return index_; }       // position in owner's in/out pin list
 
     // The simulator net on this pin (output: the net it drives,
-    // input: the net it reads, or its private floating net).
+    // input: the net it reads, or its floating net).
     Net *net() const;
 
     State state() const { return state_; }
