@@ -37,9 +37,9 @@ enum class State
 enum class BasicComponents
 {
     // 1 in 0 out
-    LED, // LED (Output Switch with no output pin)
-    // 1 in 1 out
+    LED,
     SWITCH,
+    // 1 in 1 out
     NOT,                  ///< inverter
     BUFFER,               ///< passes its input through
     CONTROLLED_BUFFER,    ///< buffer with a control input

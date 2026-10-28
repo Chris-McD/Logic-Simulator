@@ -1,6 +1,8 @@
 // File: circuitscene.cpp
 #include "circuitscene.h"
 
+#include <cmath>
+
 
 CircuitScene::CircuitScene(std::string label, QObject *parent) 
     : QGraphicsScene(parent), Circuit(label)
@@ -9,29 +11,60 @@ CircuitScene::CircuitScene(std::string label, QObject *parent)
     setBackgroundBrush(Theme::Background);
 }
 
+CircuitScene::~CircuitScene()
+{
+    // Delete the items while the scheduler and nets still exist (this
+    // destructor runs before the Circuit base is destroyed).
+    clearCircuit();
+}
+
+QList<QtComponent *> CircuitScene::components() const
+{
+    QList<QtComponent *> comps;
+    for (QGraphicsItem *it : items())
+        if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
+            comps << c;
+    return comps;
+}
+
+void CircuitScene::requeueAll()
+{
+    for (QtComponent *c : components())
+        c->queueAll(p_scheduler_);
+}
+
 void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
 {
     addItem(c);
-    c->setPos(pos);          // snapped by QtComponent::itemChange
+    c->setPos(pos); // snapped by QtComponent::itemChange
+
+    // Join the scene's scheduler and queue the first evaluation.
+    c->attachScheduler(p_scheduler_);
+    c->queueAll(p_scheduler_);
     simulate();
 }
 
-bool CircuitScene::connectComponents(QtComponent *a, QtComponent *b)
+bool CircuitScene::connectPins(QtPin *a, QtPin *b)
 {
-    return true;
-    // TODO: UNIMPLEMENTED
-    /*if (!a || !a->canConnectTo(b))
+    if (!a || !a->canConnectTo(b))
         return false;
+
     QtPin *out = a->direction() == QtPin::Output ? a : b;
     QtPin *in  = a->direction() == QtPin::Input  ? a : b;
 
     // An input can only be driven by one wire: replace any existing one.
-    const QList<QtWire *> old = in->wires();
+    const QList<QtWire*> old = in->wires();
     qDeleteAll(old);
 
+    // The QtWire constructor registers itself with both pins, and the input
+    // pin then points its component at the output pin's Net.
     addItem(new QtWire(out, in));
+
+    // The net did not change value, so nothing would wake the load up on
+    // its own. Queue it by hand.
+    p_scheduler_->schedule_eval(in->owner());
     simulate();
-    return true;*/
+    return true;
 }
 
 void CircuitScene::deleteSelected()
@@ -39,60 +72,40 @@ void CircuitScene::deleteSelected()
     QList<QtWire *> wires;
     QList<QtComponent *> comps;
     for (QGraphicsItem *it : selectedItems()) {
-        if (auto *w = qgraphicsitem_cast<QtWire *>(it))
+        if (auto *w = qgraphicsitem_cast<QtWire*>(it))
             wires << w;
-        else if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
+        else if (auto *c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
     }
-    qDeleteAll(wires);   // first, so components don't delete them twice
-    qDeleteAll(comps);   // deletes any remaining attached wires
+
+    // The scheduler holds raw pointers to queued components and nets. Throw
+    // the queues away BEFORE deleting anything they might point at.
+    p_scheduler_->clear();
+
+    qDeleteAll(wires); // first, so components don't delete them twice
+    qDeleteAll(comps); // deletes any remaining attached wires
+
+    // Loads that lost their driver must see the change: recompute everything.
+    requeueAll();
     simulate();
 }
 
 void CircuitScene::clearCircuit()
 {
-    QList<QtComponent *> comps;
-    for (QGraphicsItem *it : items())
-        if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
-            comps << c;
-    qDeleteAll(comps);
+    p_scheduler_->clear();
+    const QList<QtComponent *> comps = components();
+    qDeleteAll(comps);   // each one deletes its own wires
 }
 
-// Iterative propagation until the circuit settles (bounded, so
-// oscillating feedback loops can't hang the UI).
+// Runs the simulator until the circuit settles (bounded by settle(), so
+// oscillating feedback loops can't hang the UI), then pushes the resulting
+// net values back onto the pins so leads and wires change colour.
 void CircuitScene::simulate()
 {
     settle();
-    /*QList<QtComponent *> comps;
-    QList<QtWire *> wires;
-    for (QGraphicsItem *it : items()) {
-        if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
-            comps << c;
-        else if (auto *w = qgraphicsitem_cast<QtWire *>(it))
-            wires << w;
-    }
-
-    for (int iter = 0; iter < 100; ++iter) {
-        bool changed = false;
-        for (QtComponent *c : comps) {
-            for (QtPin *in : c->inputs()) {
-                const bool v = !in->wires().isEmpty() && in->wires().first()->from()->state();
-                if (in->state() != v) { in->setValue(v); changed = true; }
-            }
-        }
-        for (QtComponent *c : comps) {
-            QList<bool> before;
-            for (QtPin *o : c->outputs()) before << o->state();
-            c->evaluate();
-            for (int i = 0; i < c->outputs().size(); ++i)
-                if (c->outputs()[i]->value() != before[i]) changed = true;
-        }
-        if (!changed)
-            break;
-    }
-
-    for (QtWire *w : wires)
-        w->update();*/
+    for (QtComponent *c : components())
+        c->syncPins();
+    update();
 }
 
 
@@ -143,6 +156,7 @@ void CircuitScene::setTarget(QtPin *p)
     if (target) target->setHighlighted(true);
 }
 
+
 void CircuitScene::updatePreview(const QPointF &scenePos)
 {
     QtPin* hit = pinAt(scenePos);
@@ -190,14 +204,15 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     if (dragPin) {
-        QtPin *target = target;
+        QtPin *from = dragPin;
+        QtPin *to = target; // valid pin under the cursor, or nullptr
         setTarget(nullptr);
-        dragPin->setHighlighted(false);
+        from->setHighlighted(false);
         delete wirePreview;
         wirePreview = nullptr;
-        //if (target)
-            //connectComponents(dragPin, target);
         dragPin = nullptr;
+        if (to)
+            connectPins(from, to);
         e->accept();
         return;
     }

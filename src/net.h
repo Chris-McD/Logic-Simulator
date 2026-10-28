@@ -22,6 +22,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <algorithm>
 
 #include "component.h"
 #include "utils.h"
@@ -172,6 +173,13 @@ public:
      * Adds to the output vector of the net.
      ************************************************************************/
     void add_load(Component* c) { p_outputs_.push_back(c); }
+
+    void remove_load(Component* c) 
+    {
+        auto it = std::find(p_outputs_.begin(), p_outputs_.end(), c);
+        if (it != p_outputs_.end())
+            p_outputs_.erase(it);
+    }
 
 protected:
     /************************************************************************

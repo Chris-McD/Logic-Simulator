@@ -28,7 +28,6 @@ private slots:
     void newFile();
     void open();
     void save();
-    void print();
     void undo();
     void redo();
     void about();
@@ -51,7 +50,6 @@ private:
     QAction *newAct;
     QAction *openAct;
     QAction *saveAct;
-    QAction *printAct;
     QAction *exitAct;
     QAction *undoAct;
     QAction *redoAct;

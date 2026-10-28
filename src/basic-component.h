@@ -95,7 +95,7 @@ public:
      * An input switch commits its nets right away so the new value is
      * seen in the next pass; anything else is queued to re-evaluate.
      *************************************************************************/
-    void set(State state)
+    void set(State state) override
     {
         state_ = state;
         ++curr_generation_;
@@ -145,7 +145,6 @@ public:
         drive_all(s);
         driven_ = s;
     }
-    
 private:
     bool is_input_switch() const
     {
