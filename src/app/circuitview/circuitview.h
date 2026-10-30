@@ -1,6 +1,8 @@
 // File: circuitvew.h
 #pragma once
 #include <QGraphicsView>
+#include <QGraphicsItem>
+#include <QContextMenuEvent>
 
 // Canvas view: wheel to zoom (around the cursor), middle-drag to pan,
 // left-drag on empty space for rubber-band selection.
@@ -18,6 +20,7 @@ public slots:
 
 protected:
     void wheelEvent(QWheelEvent *e) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
     void mousePressEvent(QMouseEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
     void mouseReleaseEvent(QMouseEvent *e) override;

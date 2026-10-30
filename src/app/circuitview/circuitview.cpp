@@ -1,9 +1,14 @@
 // File: circuitview.cpp
 #include "circuitview.h"
 
+#include <QMenu>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QWheelEvent>
 #include <QScrollBar>
 #include <QtMath>
+
+#include "../qtwrappers/qtwrappers.h"
 
 
 CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
@@ -48,6 +53,41 @@ void CircuitView::wheelEvent(QWheelEvent *e)
 {
     zoomBy(qPow(1.0015, e->angleDelta().y()));
     e->accept();
+}
+
+void CircuitView::contextMenuEvent(QContextMenuEvent *event)
+{
+    // Only components can be renamed (a component owns the label), and
+    // blank space under the cursor gets no options.
+    QGraphicsItem *item = itemAt(event->pos());
+    if (!item)
+        return;
+
+    QtComponent *comp = nullptr;
+    if (auto *c = qgraphicsitem_cast<QtComponent *>(item))
+        comp = c;
+
+    QString labelValue, newLabel;
+    if (comp) {
+        labelValue = QString::fromStdString(comp->label());
+    }
+
+    QMenu menu(this);
+    if (comp) {
+        auto *rename = menu.addAction(tr("Rename"));
+        connect(rename, &QAction::triggered, this, [this, comp, labelValue, &newLabel] {
+            bool ok = false;
+            newLabel = QInputDialog::getText(this, tr("Rename component"),
+                                             tr("New label:"),
+                                             QLineEdit::Normal, labelValue, &ok);
+            if (!ok || newLabel.isEmpty())
+                return;
+            comp->setLabel(newLabel);
+            comp->update();
+            scene()->update();
+        });
+    }
+    menu.exec(event->globalPos());
 }
 
 void CircuitView::mousePressEvent(QMouseEvent *e)

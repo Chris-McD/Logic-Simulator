@@ -82,6 +82,13 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
 }
 
 
+void QtComponent::setLabel(const QString &label)
+{
+    label_ = label.toStdString();
+    update();
+}
+
+
 QtComponent::~QtComponent()
 {
     // Wires detach themselves from both pins in their destructor (which also

@@ -34,6 +34,9 @@ public:
     QRectF boundingRect() const override;
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 
+    // Changes the component's label (drawn as the label).
+    void setLabel(const QString &label);
+
     QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
     const QList<QtPin *> &inputPins() const  { return in_pins_; }
     const QList<QtPin *> &outputPins() const { return out_pins_; }
