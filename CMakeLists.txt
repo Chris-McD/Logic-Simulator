@@ -20,8 +20,15 @@ qt_add_executable(main
 )
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
+<<<<<<< Updated upstream
 target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
 target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+=======
+qt_add_executable(main ${SOURCES} src/save.cpp)
+
+target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+
+>>>>>>> Stashed changes
 
 add_executable(tests src/tests.cpp)
 
