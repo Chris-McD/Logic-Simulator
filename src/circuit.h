@@ -160,9 +160,9 @@ class Circuit : public Component
     }
 
     /************************************************************************
-     * @brief Adds a named input pin to this circuit
-     * @param[in] label Unique name of the pin, also used as its net label
-     * @param[in] state Starting state of the pin, defaults to State::U
+     * @brief Adds a named input switch to this circuit
+     * @param[in] label Unique name of the switch, also used as its net label
+     * @param[in] state Starting state of the switch, defaults to State::U
      * @return Pointer to the new input pin
      *
      * @details
@@ -354,7 +354,6 @@ class Circuit : public Component
      * Throws std::out_of_range if i is past the end of the output vector.
      ************************************************************************/
     Net *port_out(std::size_t i) const { return as_net(p_outputs_.at(i)); }
-
   private:
     /************************************************************************
      * @brief Takes ownership of a new component

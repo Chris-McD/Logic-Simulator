@@ -11,13 +11,12 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 
 qt_standard_project_setup()
 
-qt_add_executable(main
-    src/app/main.cpp
-    src/app/qtwrappers.cpp
-    src/app/mainwindow/mainwindow.cpp
-    src/app/circuitview/circuitview.cpp
-    src/app/circuitscene/circuitscene.cpp
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
 )
+
+qt_add_executable(main ${SOURCES})
+
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
 target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
@@ -39,12 +38,12 @@ add_custom_target(build_all)
 add_dependencies(build_all tests main)
 
 # run the program after build
-add_custom_command(
-TARGET tests POST_BUILD
-COMMAND "$<TARGET_FILE:tests>"
-)
+#add_custom_command(
+#TARGET tests POST_BUILD
+#COMMAND "$<TARGET_FILE:tests>"
+#)
 
-add_custom_command(
-TARGET main POST_BUILD
-COMMAND "$<TARGET_FILE:main>"
-)
+#add_custom_command(
+#TARGET main POST_BUILD
+#COMMAND "$<TARGET_FILE:main>"
+#)

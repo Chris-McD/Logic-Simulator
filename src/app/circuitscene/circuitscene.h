@@ -2,9 +2,8 @@
 // Documented mostly 10-21-26
 #pragma once
 #include <QGraphicsScene>
-#include "../qtwrappers.h"
+#include "../qtwrappers/qtwrappers.h"
 #include "../../circuit.h"
-#include "../theme.h"
 
 #include <QGraphicsPathItem>
 #include <QGraphicsSceneMouseEvent>
@@ -19,15 +18,32 @@ class CircuitScene : public QGraphicsScene, public Circuit
     Q_OBJECT
 public:
     explicit CircuitScene(std::string label, QObject *parent = nullptr);
+    ~CircuitScene() override;
 
+    /*
+     * @brief Places a component in the scene and in the simulation.
+     * @param[in] c Component, the scene takes ownership
+     * @param[in] pos Where to put it (snapped to the grid)
+     */
     void addComponent(QtComponent *c, const QPointF &pos);
-    bool connectComponents(QtComponent *a, QtComponent *b);
+
+    /*
+     * @brief Wires an output pin to an input pin (either order).
+     * @return false if the pins can't be connected (same direction, same
+     *         component, null). An input already wired is re-wired.
+     */
+    bool connectPins(QtPin *a, QtPin *b);
+
+    /* @brief Deletes the selected wires and components. */
     void deleteSelected();
+
+    /* @brief Deletes everything. */
     void clearCircuit();
 
-public slots:
-    void simulate();
+    /* @brief Every QtComponent in the scene (not their pins or wires). */
+    QList<QtComponent *> components() const;
 
+    void simulate();
 protected:
     /*
     * @brief Draws the background for the CircuitScene
@@ -53,6 +69,9 @@ private:
     */
     void updatePreview(const QPointF &scenePos);
     void setTarget(QtPin *p);
+
+    /* @brief Queues every component and net so the whole circuit is recomputed. */
+    void requeueAll();
 
     QtPin *dragPin = nullptr; // pin where the wire drag started
     QtPin *target = nullptr; // valid pin under cursor while dragging

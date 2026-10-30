@@ -11,7 +11,7 @@ MainWindow::MainWindow()
     //QWidget *topFiller = new QWidget;
     //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    circuitscene = new CircuitScene("main");
+    circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
     buildToolbar();
@@ -58,11 +58,6 @@ void MainWindow::save()
     return;
 }
 
-void MainWindow::print()
-{
-    return;
-}
-
 void MainWindow::undo()
 {
     return;
@@ -105,12 +100,6 @@ void MainWindow::createActions()
     saveAct->setStatusTip(tr("Save the document to disk"));
     connect(saveAct, &QAction::triggered, this, &MainWindow::save);
 
-    printAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentPrint),
-                           tr("&Print..."), this);
-    printAct->setShortcuts(QKeySequence::Print);
-    printAct->setStatusTip(tr("Print the document"));
-    connect(printAct, &QAction::triggered, this, &MainWindow::print);
-
     exitAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ApplicationExit),
                           tr("E&xit"), this);
     exitAct->setShortcuts(QKeySequence::Quit);
@@ -146,7 +135,6 @@ void MainWindow::createMenus()
     fileMenu->addAction(newAct);
     fileMenu->addAction(openAct);
     fileMenu->addAction(saveAct);
-    fileMenu->addAction(printAct);
     fileMenu->addSeparator();
     fileMenu->addAction(exitAct);
 
@@ -194,17 +182,19 @@ void MainWindow::buildToolbar()
     };
 
     addTool(QStringLiteral("Input"), [this] {
-        return new InputSwitch(std::string(1, 'A' + (inputCount % 26)));
+        return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
     });
     addTool(QStringLiteral("Output"), [this] {
-        return new OutputLed("Q" + std::to_string(outputCount));
+        return new QtLed("Q" + std::to_string(outputCount));
     });
-
+    
     tb->addSeparator();
     addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
     addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
     addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
     addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
+    addTool(QStringLiteral("NAND"), [] { return new QtComponent(BasicComponents::NAND); });
+    addTool(QStringLiteral("NOR"), [] { return new QtComponent(BasicComponents::NOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -235,8 +225,8 @@ void MainWindow::buildToolbar()
 // repeated clicks don't stack items exactly on top of each other.
 void MainWindow::place(QtComponent *c)
 {
-    if (dynamic_cast<InputSwitch *>(c)) ++inputCount;
-    if (dynamic_cast<OutputLed *>(c))   ++outputCount;
+    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
+    if (dynamic_cast<QtLed *>(c))   ++outputCount;
 
     const QPointF centre = circuitview->mapToScene(circuitview->viewport()->rect().center());
     const QPointF offset(20 * (placeCount % 6), 20 * (placeCount % 6));
@@ -251,35 +241,38 @@ void MainWindow::place(QtComponent *c)
 // A small starter circuit that uses every gate type.
 void MainWindow::buildDemo()
 {
-    auto *a = new InputSwitch("A");
-    auto *b = new InputSwitch("B");
-    circuitscene->addComponent(a, {0, 0});
+    auto *a = new QtSwitch("A");
+    auto *b = new QtSwitch("B");
+    circuitscene->addComponent(a, {-20, 0});
     circuitscene->addComponent(b, {0, 100});
     inputCount = 2;
 
     struct Row { BasicComponents kind; std::string label; double y; };
 
     const Row rows[] = {
-        {BasicComponents::XOR, "A ⊕ B", -80},
-        {BasicComponents::AND, "A · B",  20},
-        {BasicComponents::OR,  "A + B", 120},
-        {BasicComponents::NOT, "¬A",    220},
+        {BasicComponents::XOR, "A ⊕ B", -180},
+        {BasicComponents::NAND,  "¬(A ∧ B)", -80},
+        {BasicComponents::AND, "A ∧ B",  20},
+        {BasicComponents::OR,  "A ∨ B", 120},
+        {BasicComponents::NOR, "¬(A ∨ B)", 220},
+        {BasicComponents::NOT, "¬A", 320},
     };
 
     for (const Row &r : rows) {
         auto *g = new QtComponent(r.kind);
-        auto *led = new OutputLed(r.label);
+        auto *led = new QtLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
-        circuitscene->connectComponents(a, g);
+        circuitscene->connectPins(a->outputPin(0), g->inputPin(0));
 
-        if (g->inputs().size() > 1)
-            circuitscene->connectComponents(b, g);
+        if (g->inputPins().size() > 1)
+            circuitscene->connectPins(b->outputPin(0), g->inputPin(1));
 
-        circuitscene->connectComponents(g, led);
+        circuitscene->connectPins(g->outputPin(0), led->inputPin(0));
     }
     outputCount = 2;
 
-    a->set_state(State::ON);
+    a->set(State::ON);            // drives A's net (set_state would not)
+    circuitscene->simulate();
 }
