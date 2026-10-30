@@ -25,6 +25,10 @@ target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIB
 qt_add_executable(main ${SOURCES} src/save.cpp)
 
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 
 add_executable(tests src/tests.cpp)
 
