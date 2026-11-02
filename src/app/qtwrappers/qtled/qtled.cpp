@@ -1,13 +1,36 @@
+/****************************************************************************
+ *
+ * @file qtled.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtLed class implementation of the GUI.
+ * Renders the LED output: draws the input lead and the LED body coloured by
+ * the input net's state, plus a label, and the LED text.
+ *
+ ****************************************************************************/
 // File: qtled.cpp
 #include "qtled.h"
 
-
+/*****************************************************************************
+ * @brief QtLed constructor, initializes the component with the label
+ * @param[in] label Label for the LED
+ *****************************************************************************/
 QtLed::QtLed(std::string label)
     : QtComponent(BasicComponents::LED, label)
 {
     setToolTip(QStringLiteral("Output"));
+
+    addInput({10, 20});
 }
 
+/*****************************************************************************
+ * @brief QtLed paint, draws the LED with its input state
+ * @param[in] p Painter
+ * @param[in] opt QStyleOptionGraphicsItem
+ * @param[in] parent QWidget
+ *****************************************************************************/
 void QtLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);

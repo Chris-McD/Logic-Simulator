@@ -1,8 +1,28 @@
+/****************************************************************************
+ *
+ * @file mainwindow.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the MainWindow class implementation of the GUI.
+ * Creates the central widget and scene/view, builds the toolbar, menus, and
+ * actions, starts a demo circuit, and sets the window title and size.
+ *
+ ****************************************************************************/
 // File: mainwindow.cpp
 #include <QtWidgets>
 
 #include "mainwindow.h"
 
+
+/*****************************************************************************
+ * @brief MainWindow constructor, initializes the window with the scene and
+ *        view
+ * @details
+ * Creates the central widget, the CircuitScene and CircuitView, builds the
+ * toolbar and menus, starts a demo circuit, and fits the view.
+ *****************************************************************************/
 MainWindow::MainWindow()
 {
     QWidget *centralWidget = new QWidget;
@@ -32,6 +52,10 @@ MainWindow::MainWindow()
     resize(480, 320);
 }
 
+/*****************************************************************************
+ * @brief MainWindow contextMenuEvent shows an empty menu
+ * @param[in] event The context menu event
+ *****************************************************************************/
 #ifndef QT_NO_CONTEXTMENU
 void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 {
@@ -43,31 +67,51 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 }
 #endif
 
+/*****************************************************************************
+ * @brief MainWindow newFile handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::newFile()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow open handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::open()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow save handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::save()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow undo handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::undo()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow redo handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::redo()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow about handler, shows the application About box
+ * @details
+ * Shows the About box with a message about the menu example.
+ *****************************************************************************/
 void MainWindow::about()
 {
     QMessageBox::about(this, tr("About Menu"),
@@ -75,6 +119,9 @@ void MainWindow::about()
                "menu-bar menus and context menus."));
 }
 
+/*****************************************************************************
+ * @brief MainWindow aboutQt handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::aboutQt()
 {
     return;

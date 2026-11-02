@@ -1,16 +1,40 @@
+/****************************************************************************
+ *
+ * @file circuitscene.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the CircuitScene class implementation of the GUI.
+ * Draws the grid background, handles drag-to-wire and pin connections,
+ * deletion, and propagates the simulation through the gates.
+ *
+ ****************************************************************************/
 // File: circuitscene.cpp
 #include "circuitscene.h"
 
 #include <cmath>
 
 
-CircuitScene::CircuitScene(std::string label, QObject *parent) 
+/*****************************************************************************
+ * @brief CircuitScene constructor, creates the scene with a label
+ * @param[in] label Label for the scene/circuit
+ * @param[in] parent Parent object for the scene
+ *****************************************************************************/
+CircuitScene::CircuitScene(std::string label, QObject *parent)
     : QGraphicsScene(parent), Circuit(label)
 {
     setSceneRect(-2000, -2000, 4000, 4000);
     setBackgroundBrush(Theme::Background);
 }
 
+/*****************************************************************************
+ * @brief CircuitScene destructor, clears the circuit before cleanup
+ * @details
+ * Runs clearCircuit() so the scheduler and nets are gone before the base
+ * Circuit is destroyed (this destructor runs before the Circuit base is
+ * destroyed).
+ *****************************************************************************/
 CircuitScene::~CircuitScene()
 {
     // Delete the items while the scheduler and nets still exist (this
@@ -18,6 +42,10 @@ CircuitScene::~CircuitScene()
     clearCircuit();
 }
 
+/*****************************************************************************
+ * @brief CircuitScene components() returns every QtComponent in the scene
+ * @return List of QtComponent in the scene, excluding pins and wires
+ *****************************************************************************/
 QList<QtComponent *> CircuitScene::components() const
 {
     QList<QtComponent *> comps;
@@ -27,12 +55,22 @@ QList<QtComponent *> CircuitScene::components() const
     return comps;
 }
 
+/*****************************************************************************
+ * @brief CircuitScene requeueAll queues every component and net so the
+ *        whole circuit is recomputed
+ *****************************************************************************/
 void CircuitScene::requeueAll()
 {
     for (QtComponent *c : components())
         c->queueAll(p_scheduler_);
 }
 
+/*****************************************************************************
+ * @brief CircuitScene addComponent places a component in the scene and in
+ *        the simulation
+ * @param[in] c Component, the scene takes ownership
+ * @param[in] pos Where to put it (snapped to the grid)
+ *****************************************************************************/
 void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
 {
     addItem(c);
@@ -44,6 +82,14 @@ void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
     simulate();
 }
 
+/*****************************************************************************
+ * @brief CircuitScene connectPins wires an output pin to an input pin (either
+ *        order)
+ * @param[in] a First pin
+ * @param[in] b Second pin
+ * @return false if the pins can't be connected (same direction, same
+ *         component, null). An input already wired is re-wired.
+ *****************************************************************************/
 bool CircuitScene::connectPins(QtPin *a, QtPin *b)
 {
     if (!a || !a->canConnectTo(b))
@@ -67,6 +113,10 @@ bool CircuitScene::connectPins(QtPin *a, QtPin *b)
     return true;
 }
 
+/*****************************************************************************
+ * @brief CircuitScene deleteSelected deletes the selected wires and
+ *        components
+ *****************************************************************************/
 void CircuitScene::deleteSelected()
 {
     QList<QtWire *> wires;
@@ -90,6 +140,9 @@ void CircuitScene::deleteSelected()
     simulate();
 }
 
+/*****************************************************************************
+ * @brief CircuitScene clearCircuit deletes everything
+ *****************************************************************************/
 void CircuitScene::clearCircuit()
 {
     p_scheduler_->clear();
@@ -97,9 +150,14 @@ void CircuitScene::clearCircuit()
     qDeleteAll(comps);   // each one deletes its own wires
 }
 
-// Runs the simulator until the circuit settles (bounded by settle(), so
-// oscillating feedback loops can't hang the UI), then pushes the resulting
-// net values back onto the pins so leads and wires change colour.
+/*****************************************************************************
+ * @brief CircuitScene simulate runs the simulator until the circuit settles,
+ *        then syncs pins so leads and wires change colour
+ * @details
+ * Calls settle() on the circuit (bounded by settle(), so oscillating
+ * feedback loops can't hang the UI), then copies the committed net values
+ * back onto the pins so leads and wires change colour, then repaints.
+ *****************************************************************************/
 void CircuitScene::simulate()
 {
     settle();
@@ -109,6 +167,11 @@ void CircuitScene::simulate()
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene drawBackground draws the background for the scene
+ * @param[in] p Painter
+ * @param[in] rect Rect
+ *****************************************************************************/
 void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
 {
     p->fillRect(rect, Theme::Background);
@@ -118,7 +181,7 @@ void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
     const double top  = std::floor(rect.top()  / gridSize) * gridSize;
 
     QVector<QPointF> minorPoints, majorPoints;
-    
+
     // iterate through & add the points
     for (double x = left; x < rect.right(); x += gridSize)
     {
@@ -138,6 +201,11 @@ void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene pinAt fetches the pin at the given scene position
+ * @param[in] scenePos Clicked position
+ * @return The pin at the position scenePos or nullptr.
+ *****************************************************************************/
 QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 {
     for (QGraphicsItem *it : items(scenePos))
@@ -147,6 +215,10 @@ QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene setTarget sets the currently highlighted pin
+ * @param[in] p Target pin
+ *****************************************************************************/
 void CircuitScene::setTarget(QtPin *p)
 {
     if (target == p)
@@ -157,6 +229,11 @@ void CircuitScene::setTarget(QtPin *p)
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene updatePreview updates the preview of where a wire will
+ *        go
+ * @param[in] scenePos Mouse position
+ *****************************************************************************/
 void CircuitScene::updatePreview(const QPointF &scenePos)
 {
     QtPin* hit = pinAt(scenePos);
@@ -170,6 +247,11 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene mousePressEvent handles a left-button press on a pin
+ *         to start wire dragging, otherwise falls back to scene handling
+ * @param[in] e The mouse press event
+ *****************************************************************************/
 void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
     if (e->button() == Qt::LeftButton) {
@@ -190,6 +272,11 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene mouseMoveEvent updates the wire preview while dragging,
+ *         otherwise falls back to scene move handling
+ * @param[in] e The mouse move event
+ *****************************************************************************/
 void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 {
     if (dragPin) {
@@ -201,6 +288,11 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 }
 
 
+/*****************************************************************************
+ * @brief CircuitScene mouseReleaseEvent releases a wire drag and connects the
+ *         pins, otherwise falls back to scene release handling
+ * @param[in] e The mouse release event
+ *****************************************************************************/
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     if (dragPin) {
