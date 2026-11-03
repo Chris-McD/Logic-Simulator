@@ -92,22 +92,6 @@ void MainWindow::save()
 }
 
 /*****************************************************************************
- * @brief MainWindow undo handler, currently a no-op
- *****************************************************************************/
-void MainWindow::undo()
-{
-    return;
-}
-
-/*****************************************************************************
- * @brief MainWindow redo handler, currently a no-op
- *****************************************************************************/
-void MainWindow::redo()
-{
-    return;
-}
-
-/*****************************************************************************
  * @brief MainWindow about handler, shows the application About box
  * @details
  * Shows the About box with a message about the menu example.
@@ -153,17 +137,13 @@ void MainWindow::createActions()
     exitAct->setStatusTip(tr("Exit the application"));
     connect(exitAct, &QAction::triggered, this, &QWidget::close);
 
-    undoAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditUndo),
-                          tr("&Undo"), this);
+    undoAct = circuitscene->undoStack()->createUndoAction(this, tr("&Undo"));
     undoAct->setShortcuts(QKeySequence::Undo);
     undoAct->setStatusTip(tr("Undo the last operation"));
-    connect(undoAct, &QAction::triggered, this, &MainWindow::undo);
 
-    redoAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditRedo),
-                          tr("&Redo"), this);
+    redoAct = circuitscene->undoStack()->createRedoAction(this, tr("&Redo"));
     redoAct->setShortcuts(QKeySequence::Redo);
     redoAct->setStatusTip(tr("Redo the last operation"));
-    connect(redoAct, &QAction::triggered, this, &MainWindow::redo);
 
     aboutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
                            tr("&About"), this);
@@ -268,15 +248,7 @@ void MainWindow::buildToolbar()
     zout->setShortcut(QKeySequence(Qt::Key_Minus));
     connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
 
-    auto* undo = new QAction(this);
-    undo->setShortcut(QKeySequence::Undo);
-    //connect(undo, &QAction::triggered);
-
-    auto* redo = new QAction(this);
-    redo->setShortcut(QKeySequence::Undo);
-    //connect(redo, &QAction::triggered, 0, 0);
-
-    addActions({zin, zout, undo, redo});
+    addActions({zin, zout, undoAct, redoAct});
 }
 
 

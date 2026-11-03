@@ -16,6 +16,7 @@
 #include <QGraphicsView>
 #include <QGraphicsItem>
 #include <QContextMenuEvent>
+#include "../circuitscene/circuitscene.h"
 
 /*****************************************************************************
  * @brief CircuitView Class. Canvas view that renders the circuit scene.
@@ -27,7 +28,7 @@ class CircuitView : public QGraphicsView
 {
     Q_OBJECT
 public:
-    explicit CircuitView(QGraphicsScene *scene, QWidget *parent = nullptr);
+    explicit CircuitView(CircuitScene *scene, QWidget *parent = nullptr);
 
 public slots:
     /*************************************************************************
@@ -77,7 +78,8 @@ private:
      * @brief Scales the view transform by a fixed factor, clamped to a range
      ***********************************************************************/
     void zoomBy(double factor);
-    bool m_panning = false;
-    QPoint m_lastPan;
+    CircuitScene *circuitscene;
+    bool panning = false;
+    QPoint lastPan;
 };
 

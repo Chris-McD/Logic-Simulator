@@ -28,8 +28,8 @@
  * @param[in] scene The scene to display, passed as a QGraphicsView
  * @param[in] parent Parent widget for this view
  *****************************************************************************/
-CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent)
+CircuitView::CircuitView(CircuitScene *scene, QWidget *parent)
+    : QGraphicsView(scene, parent), circuitscene(scene)
 {
     setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing
                    | QPainter::SmoothPixmapTransform);
@@ -136,7 +136,8 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
     }
 
     QMenu menu(this);
-    if (comp) {
+    if (comp) 
+    {
         auto *rename = menu.addAction(tr("Rename"));
         connect(rename, &QAction::triggered, this, [this, comp, labelValue, &newLabel] {
             bool ok = false;
@@ -145,9 +146,8 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
                                              QLineEdit::Normal, labelValue, &ok);
             if (!ok || newLabel.isEmpty())
                 return;
-            comp->setLabel(newLabel);
-            comp->update();
-            scene()->update();
+
+            circuitscene->renameLabel(comp, newLabel);
         });
     }
     menu.exec(event->globalPos());
@@ -161,8 +161,8 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
 void CircuitView::mousePressEvent(QMouseEvent *e)
 {
     if (e->button() == Qt::MiddleButton) {
-        m_panning = true;
-        m_lastPan = e->position().toPoint();
+        panning = true;
+        lastPan = e->position().toPoint();
         setCursor(Qt::ClosedHandCursor);
         e->accept();
         return;
@@ -177,9 +177,9 @@ void CircuitView::mousePressEvent(QMouseEvent *e)
  *****************************************************************************/
 void CircuitView::mouseMoveEvent(QMouseEvent *e)
 {
-    if (m_panning) {
-        const QPoint d = e->position().toPoint() - m_lastPan;
-        m_lastPan = e->position().toPoint();
+    if (panning) {
+        const QPoint d = e->position().toPoint() - lastPan;
+        lastPan = e->position().toPoint();
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - d.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - d.y());
         e->accept();
@@ -195,8 +195,8 @@ void CircuitView::mouseMoveEvent(QMouseEvent *e)
  *****************************************************************************/
 void CircuitView::mouseReleaseEvent(QMouseEvent *e)
 {
-    if (m_panning && e->button() == Qt::MiddleButton) {
-        m_panning = false;
+    if (panning && e->button() == Qt::MiddleButton) {
+        panning = false;
         unsetCursor();
         e->accept();
         return;

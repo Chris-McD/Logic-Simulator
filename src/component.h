@@ -130,9 +130,8 @@ public:
      * Same as state(), kept as an alternate name.
      ************************************************************************/
     State get_state() const          { return state_; }
-    void set_state(State s)                { state_ = s; }
-
 protected:
+    void set_state(State s)                { state_ = s; }
     /************************************************************************
      * @brief Logical NOT with U propagation
      * @param[in] a Input state

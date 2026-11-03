@@ -7,11 +7,13 @@
  * @details
  * Defines the CircuitScene class implementation of the GUI.
  * Draws the grid background, handles drag-to-wire and pin connections,
- * deletion, and propagates the simulation through the gates.
+ * deletion, and propagates the simulation through the gates. Every edit
+ * of the circuit goes through an undo stack.
  *
  ****************************************************************************/
 // File: circuitscene.cpp
 #include "circuitscene.h"
+#include "undocommands.h"
 
 #include <cmath>
 
@@ -26,12 +28,13 @@ CircuitScene::CircuitScene(std::string label, QObject *parent)
 {
     setSceneRect(-2000, -2000, 4000, 4000);
     setBackgroundBrush(Theme::Background);
+
 }
 
 /*****************************************************************************
  * @brief CircuitScene destructor, clears the circuit before cleanup
  * @details
- * Runs clearCircuit() so the scheduler and nets are gone before the base
+ * Runs resetCircuit() so the scheduler and nets are gone before the base
  * Circuit is destroyed (this destructor runs before the Circuit base is
  * destroyed).
  *****************************************************************************/
@@ -39,7 +42,7 @@ CircuitScene::~CircuitScene()
 {
     // Delete the items while the scheduler and nets still exist (this
     // destructor runs before the Circuit base is destroyed).
-    clearCircuit();
+    resetCircuit();
 }
 
 /*****************************************************************************
@@ -65,26 +68,27 @@ void CircuitScene::requeueAll()
         c->queueAll(p_scheduler_);
 }
 
+
+// ===========================================================================
+// Undoable edits (UI level)
+// ===========================================================================
+
 /*****************************************************************************
  * @brief CircuitScene addComponent places a component in the scene and in
- *        the simulation
+ *        the simulation (undoable)
  * @param[in] c Component, the scene takes ownership
  * @param[in] pos Where to put it (snapped to the grid)
  *****************************************************************************/
 void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
 {
-    addItem(c);
-    c->setPos(pos); // snapped by QtComponent::itemChange
-
-    // Join the scene's scheduler and queue the first evaluation.
-    c->attachScheduler(p_scheduler_);
-    c->queueAll(p_scheduler_);
-    simulate();
+    if (!c)
+        return;
+    undoStk.push(new AddComponentCommand(this, c, pos));
 }
 
 /*****************************************************************************
  * @brief CircuitScene connectPins wires an output pin to an input pin (either
- *        order)
+ *        order), undoable
  * @param[in] a First pin
  * @param[in] b Second pin
  * @return false if the pins can't be connected (same direction, same
@@ -98,56 +102,246 @@ bool CircuitScene::connectPins(QtPin *a, QtPin *b)
     QtPin *out = a->direction() == QtPin::Output ? a : b;
     QtPin *in  = a->direction() == QtPin::Input  ? a : b;
 
-    // An input can only be driven by one wire: replace any existing one.
+    // An input can only be driven by one wire. Remember who drove it so
+    // undo can put that wire back.
+    QtPin *replacedOut = nullptr;
     const QList<QtWire*> old = in->wires();
-    qDeleteAll(old);
+    if (!old.isEmpty())
+        replacedOut = old.first()->to();
 
-    // The QtWire constructor registers itself with both pins, and the input
-    // pin then points its component at the output pin's Net.
-    addItem(new QtWire(out, in));
+    if (replacedOut == out)
+        return true; // already wired exactly like this, nothing to undo
 
-    // The net did not change value, so nothing would wake the load up on
-    // its own. Queue it by hand.
-    p_scheduler_->schedule_eval(in->owner());
-    simulate();
+    undoStk.push(new ConnectCommand(this, out, in, replacedOut));
     return true;
 }
 
 /*****************************************************************************
  * @brief CircuitScene deleteSelected deletes the selected wires and
- *        components
+ *        components as a single undo step
  *****************************************************************************/
 void CircuitScene::deleteSelected()
 {
-    QList<QtWire *> wires;
-    QList<QtComponent *> comps;
-    for (QGraphicsItem *it : selectedItems()) {
+    // Collect first: the commands delete the items we are looking at.
+    // Wires are remembered by their pins, never by pointer.
+    QList<WireEnds> wires;
+    QList<QtComponent*> comps;
+
+    for (QGraphicsItem *it : selectedItems())
+    {
         if (auto *w = qgraphicsitem_cast<QtWire*>(it))
-            wires << w;
+            wires << WireEnds{ w->from(), w->to() };
         else if (auto *c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
+    }
+
+    if (wires.isEmpty() && comps.isEmpty())
+        return;
+
+    undoStk.beginMacro(tr("Delete selection"));
+
+    // Components first: each one takes its own wires with it.
+    for (QtComponent *c : comps)
+        undoStk.push(new RemoveComponentCommand(this, c));
+
+    // Then the selected wires that are still there (the ones attached to a
+    // removed component are already gone).
+    for (const WireEnds &e : wires)
+        if (findWire(e.out, e.in))
+            undoStk.push(new DisconnectCommand(this, e.out, e.in));
+
+    undoStk.endMacro();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene clearCircuit deletes everything as a single undo step
+ *****************************************************************************/
+void CircuitScene::clearCircuit()
+{
+    const QList<QtComponent *> comps = components();
+    if (comps.isEmpty())
+        return;
+
+    undoStk.beginMacro(tr("Clear circuit"));
+    for (QtComponent *c : comps)
+        undoStk.push(new RemoveComponentCommand(this, c));
+    undoStk.endMacro();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene toggleSwitch flips a switch, undoable
+ * @param[in] sw The switch component
+ *****************************************************************************/
+void CircuitScene::toggleSwitch(QtSwitch *sw)
+{
+    if (!sw)
+        return;
+    const State before = sw->get_state();
+    undoStk.push(new ToggleSwitchCommand(this, sw, before));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene renameLabel renames a component label, undoable
+ * @param[in] c Component
+ * @param[in] text New label
+ *****************************************************************************/
+void CircuitScene::renameLabel(QtComponent *c, const QString &text)
+{
+    if (!c)
+        return;
+    const QString before = QString::fromStdString(c->label());
+    if (before == text)
+        return;
+    undoStk.push(new RenameLabelCommand(this, c, before, text));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene resetCircuit deletes everything with no undo and
+ *        wipes the undo history
+ * @details
+ * For "new circuit", "load file" and the destructor. The history has to go
+ * too: its commands point at objects that are about to disappear.
+ *****************************************************************************/
+void CircuitScene::resetCircuit()
+{
+    p_scheduler_->clear();
+    undoStk.clear();                 // deletes components held by commands
+    const QList<QtComponent *> comps = components();
+    qDeleteAll(comps);               // each one deletes its own wires
+}
+
+
+// ===========================================================================
+// Raw operations (called by the undo commands)
+// ===========================================================================
+
+/*****************************************************************************
+ * @brief CircuitScene doAddComponent places a component in the scene and in
+ *        the simulation
+ * @param[in] c Component, the scene takes ownership
+ * @param[in] pos Where to put it (snapped to the grid)
+ *****************************************************************************/
+void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
+{
+    addItem(c);
+    c->setPos(pos); // snapped by QtComponent::itemChange
+
+    // Join the scene's scheduler and queue the first evaluation.
+    c->attachScheduler(p_scheduler_);
+    c->queueAll(p_scheduler_);
+    simulate();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doRemoveComponent takes a component out of the scene
+ *        without deleting it
+ * @param[in] c Component. Ownership passes to the caller (the undo command).
+ * @return The wires that were attached to it, so they can be recreated
+ *****************************************************************************/
+QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
+{
+    // Record and collect the wires on all of the component's pins. A wire
+    // joins two different components, so it shows up only once here.
+    QList<WireEnds> ends;
+    QList<QtWire*> wires;
+
+    for(QtPin* p : c->pins())
+    {
+        for (QtWire *w : p->wires())
+        {
+            wires << w;
+            ends << WireEnds{ w->from(), w->to() };
+        }
     }
 
     // The scheduler holds raw pointers to queued components and nets. Throw
     // the queues away BEFORE deleting anything they might point at.
     p_scheduler_->clear();
 
-    qDeleteAll(wires); // first, so components don't delete them twice
-    qDeleteAll(comps); // deletes any remaining attached wires
+    qDeleteAll(wires);  // unlinks the nets of the loads
+    removeItem(c);      // the pins go with it; the component stays alive
 
     // Loads that lost their driver must see the change: recompute everything.
+    requeueAll();
+    simulate();
+    return ends;
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doConnect creates a wire out -> in
+ * @param[in] from Output pin
+ * @param[in] to Input pin; any wire already on it is replaced
+ *****************************************************************************/
+void CircuitScene::doConnect(QtPin *from, QtPin *to)
+{
+    // An input can only be driven by one wire: replace any existing one.
+    const QList<QtWire*> old = to->wires();
+    qDeleteAll(old);
+
+    // The QtWire constructor registers itself with both pins, and the input
+    // pin then points its component at the output pin's Net.
+    addItem(new QtWire(from, to));
+
+    // The net did not change value, so nothing would wake the load up on
+    // its own. Queue it by hand.
+    p_scheduler_->schedule_eval(to->owner());
+    simulate();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doDisconnect deletes the wire out -> in if it exists
+ * @param[in] from Output pin
+ * @param[in] to Input pin
+ *****************************************************************************/
+void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
+{
+    QtWire *w = findWire(from, to);
+    if (!w)
+        return;
+
+    p_scheduler_->clear();
+    delete w;
+
+    // The load lost its driver: recompute everything.
     requeueAll();
     simulate();
 }
 
 /*****************************************************************************
- * @brief CircuitScene clearCircuit deletes everything
+ * @brief Sets a switch state and re-runs the
+ *        simulation
+ * @param[in] sw The switch component
+ * @param[in] on New state
  *****************************************************************************/
-void CircuitScene::clearCircuit()
+void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 {
-    p_scheduler_->clear();
-    const QList<QtComponent *> comps = components();
-    qDeleteAll(comps);   // each one deletes its own wires
+    sw->set(on);
+    sw->queueAll(p_scheduler_);
+    simulate();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doSetLabel sets a component label
+ * @param[in] c Component
+ * @param[in] text New label
+ *****************************************************************************/
+void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
+{
+    c->setLabel(text);
+}
+
+/*****************************************************************************
+ * @brief CircuitScene findWire finds the wire joining two pins
+ * @param[in] from Output pin
+ * @param[in] to Input pin
+ * @return The wire or nullptr
+ *****************************************************************************/
+QtWire* CircuitScene::findWire(QtPin *from, QtPin *to) const
+{
+    for (QtWire *w : from->wires())
+        if (w->to() == to)
+            return w;
+    return nullptr;
 }
 
 /*****************************************************************************
@@ -241,6 +435,7 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
 
     const QPointF start = dragPin->scenePos();
     const QPointF end = target ? target->scenePos() : scenePos;
+
     wirePreview->setPath(dragPin->direction() == QtPin::Output
                            ? QtWire::route(start, end)
                            : QtWire::route(end, start));
@@ -310,4 +505,3 @@ void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
     }
     QGraphicsScene::mouseReleaseEvent(e);
 }
-

@@ -12,6 +12,7 @@
  ****************************************************************************/
 // File: qtswitch.cpp
 #include "qtswitch.h"
+#include "../../circuitscene/circuitscene.h"
 
 /*****************************************************************************
  * @brief QtSwitch constructor, initializes the component with the label
@@ -87,8 +88,7 @@ void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
     if (e->button() == Qt::LeftButton && scenePos() == pressPos_
         && bodyRect().contains(e->pos()))
     {
-        // set() (not set_state) so the new value is driven onto the net
-        set(get_state() == State::ON ? State::OFF : State::ON);
-        requestSimulate();
+        if (auto *cs = qobject_cast<CircuitScene*>(scene()))
+            cs->toggleSwitch(this);
     }
 }

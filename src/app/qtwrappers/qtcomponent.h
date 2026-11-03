@@ -146,13 +146,7 @@ protected:
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
 
-    // Asks the owning CircuitScene to settle the circuit and refresh the pins.
-    /*************************************************************************
-     * @brief Asks the owning CircuitScene to settle the circuit and refresh
-     *        the pins
-     *************************************************************************/
-    void requestSimulate();
-    
+        
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
     // Shared drawing helpers

@@ -7,7 +7,8 @@
  * @details
  * Defines the CircuitScene class of the GUI.
  * Owns the circuit: draws the grid, handles drag-to-wire, deletion, and
- * propagates the simulation through the gates.
+ * propagates the simulation through the gates. Every edit of the circuit
+ * goes through an undo stack.
  *
  ****************************************************************************/
 // File: circuitscene.h
@@ -18,9 +19,22 @@
 
 #include <QGraphicsPathItem>
 #include <QGraphicsSceneMouseEvent>
+#include <QList>
 #include <QPainter>
+#include <QString>
+#include <QUndoStack>
 
 class QGraphicsPathItem;
+
+/*****************************************************************************
+ * @brief The two pins a wire joins. Wires are identified by their pins
+ *        because wire objects are destroyed and recreated by undo/redo.
+ *****************************************************************************/
+struct WireEnds
+{
+    QtPin *out = nullptr;
+    QtPin *in  = nullptr;
+};
 
 /*****************************************************************************
  * @brief CircuitScene Class. Graphic scene that owns the circuit and its
@@ -30,6 +44,11 @@ class QGraphicsPathItem;
  * graphics item container and a full simulator. Draws the grid background,
  * handles drag-to-wire and pin connections, deletion, and propagation of
  * the simulation through the gates.
+ *
+ * Undo/redo: the "user level" methods (addComponent, connectPins,
+ * deleteSelected, clearCircuit, toggleSwitch, renameLabel) push a command
+ * on the undo stack. The do* methods are the raw operations those commands
+ * call; do not call them from UI code.
  *****************************************************************************/
 class CircuitScene : public QGraphicsScene, public Circuit
 {
@@ -44,20 +63,28 @@ public:
     /*************************************************************************
      * @brief CircuitScene destructor, clears the circuit before cleanup
      * @details
-     * Runs clearCircuit() so the scheduler and nets are gone before the
+     * Runs resetCircuit() so the scheduler and nets are gone before the
      * base Circuit is destroyed.
      *************************************************************************/
     ~CircuitScene() override;
 
     /*************************************************************************
-     * @brief Places a component in the scene and in the simulation
+     * @brief The undo stack, for creating the Undo/Redo actions and a
+     *        QUndoView. Use createUndoAction()/createRedoAction() on it.
+     *************************************************************************/
+    QUndoStack *undoStack() { return &undoStk; }
+
+    // ----- Undoable edits (call these from the UI) -------------------------
+
+    /*************************************************************************
+     * @brief Places a component in the scene and in the simulation (undoable)
      * @param[in] c Component, the scene takes ownership
      * @param[in] pos Where to put it (snapped to the grid)
      *************************************************************************/
     void addComponent(QtComponent *c, const QPointF &pos);
 
     /*************************************************************************
-     * @brief Wires an output pin to an input pin (either order)
+     * @brief Wires an output pin to an input pin, either order (undoable)
      * @param[in] a First pin
      * @param[in] b Second pin
      * @return false if the pins can't be connected (same direction, same
@@ -66,14 +93,35 @@ public:
     bool connectPins(QtPin *a, QtPin *b);
 
     /*************************************************************************
-     * @brief Deletes the selected wires and components
+     * @brief Deletes the selected wires and components (one undo step)
      *************************************************************************/
     void deleteSelected();
 
     /*************************************************************************
-     * @brief Deletes everything
+     * @brief Deletes everything (one undo step)
      *************************************************************************/
     void clearCircuit();
+
+    /*************************************************************************
+     * @brief Flips a switch (undoable). Call this from the switch's click
+     *        handler instead of changing the state directly.
+     * @param[in] sw The switch component
+     *************************************************************************/
+    void toggleSwitch(QtSwitch *sw);
+
+    /*************************************************************************
+     * @brief Renames a component label (undoable). Call this once when the
+     *        edit is finished, not on every keystroke.
+     * @param[in] c Component
+     * @param[in] text New label
+     *************************************************************************/
+    void renameLabel(QtComponent *c, const QString &text);
+
+    /*************************************************************************
+     * @brief Deletes everything WITHOUT undo and wipes the undo history.
+     *        Use for "new circuit" / "load file" and in the destructor.
+     *************************************************************************/
+    void resetCircuit();
 
     /*************************************************************************
      * @brief Every QtComponent in the scene (not their pins or wires)
@@ -87,6 +135,41 @@ public:
      * onto the pins (so wires change colour), and repaints.
      *************************************************************************/
     void simulate();
+
+    // ----- Raw operations, called by the undo commands only ----------------
+
+    /*************************************************************************
+     * @brief Puts a component in the scene and the simulation
+     *************************************************************************/
+    void doAddComponent(QtComponent *c, const QPointF &pos);
+
+    /*************************************************************************
+     * @brief Takes a component out of the scene WITHOUT deleting it. Its
+     *        wires are deleted first.
+     * @return The wires that were attached, so they can be recreated
+     *************************************************************************/
+    QList<WireEnds> doRemoveComponent(QtComponent *c);
+
+    /*************************************************************************
+     * @brief Creates a wire out -> in, replacing any wire already on in
+     *************************************************************************/
+    void doConnect(QtPin *out, QtPin *in);
+
+    /*************************************************************************
+     * @brief Deletes the wire out -> in if it exists
+     *************************************************************************/
+    void doDisconnect(QtPin *out, QtPin *in);
+
+    /*************************************************************************
+     * @brief Sets a switch state and re-runs the simulation
+     *************************************************************************/
+    void doToggleSwitch(QtSwitch *sw, State on);
+
+    /*************************************************************************
+     * @brief Sets a component label
+     *************************************************************************/
+    void doSetLabel(QtComponent *c, const QString &text);
+
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene
@@ -106,6 +189,12 @@ private:
     QtPin* pinAt(const QPointF &scenePos) const;
 
     /*************************************************************************
+     * @brief Finds the wire joining two pins
+     * @return The wire or nullptr
+     *************************************************************************/
+    QtWire* findWire(QtPin *out, QtPin *in) const;
+
+    /*************************************************************************
      * @brief Updates the preview of where a wire will go
      * @param[in] scenePos Mouse position
      *************************************************************************/
@@ -121,4 +210,5 @@ private:
     QtPin *dragPin = nullptr; // pin where the wire drag started
     QtPin *target = nullptr; // valid pin under cursor while dragging
     QGraphicsPathItem *wirePreview = nullptr;
+    QUndoStack undoStk;
 };

@@ -183,13 +183,6 @@ void QtComponent::syncPins()
 }
 
 
-void QtComponent::requestSimulate()
-{
-    if (auto *cs = qobject_cast<CircuitScene *>(scene()))
-        cs->simulate();
-}
-
-
 QtPin *QtComponent::addInput(const QPointF &pos)
 {
     auto *p = new QtPin(QtPin::Input, this, pos, int(in_pins_.size()));
