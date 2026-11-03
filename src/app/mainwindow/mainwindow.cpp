@@ -260,11 +260,23 @@ void MainWindow::buildToolbar()
 
     auto *zin = new QAction(this);
     zin->setShortcut(QKeySequence::ZoomIn);
+    zin->setShortcut(QKeySequence(Qt::Key_Equal));
     connect(zin, &QAction::triggered, circuitview, &CircuitView::zoomIn);
+
     auto *zout = new QAction(this);
     zout->setShortcut(QKeySequence::ZoomOut);
+    zout->setShortcut(QKeySequence(Qt::Key_Minus));
     connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
-    addActions({zin, zout});
+
+    auto* undo = new QAction(this);
+    undo->setShortcut(QKeySequence::Undo);
+    //connect(undo, &QAction::triggered);
+
+    auto* redo = new QAction(this);
+    redo->setShortcut(QKeySequence::Undo);
+    //connect(redo, &QAction::triggered, 0, 0);
+
+    addActions({zin, zout, undo, redo});
 }
 
 

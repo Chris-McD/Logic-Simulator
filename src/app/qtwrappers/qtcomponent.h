@@ -43,9 +43,6 @@ class QtPin;
  * placed in the scene keeps its simulator behavior (inputs, outputs, nets,
  * scheduler) while being drawn, selected, and draggable as a Qt item.
  * 
- * I (Ninjune) decided to split into subclasses qtgate, qtswitch, qtled b/c
- * each have different behavior (clicking on, bounding rect, i/o pins)and it 
- * made more sense to split than to switch(kind) in each of those methods.
  *****************************************************************************/
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
@@ -204,6 +201,6 @@ private:
     static std::vector<Component*> makeOutputNets(BasicComponents kind,
                                                    const std::string &label);
 
-    std::vector<std::unique_ptr<Net>> out_nets_;  ///< one per output pin, driven by this component
-    Net *floating_ = nullptr;                    ///< shared net all unwired input pins point at (stays U until wired; wired pins repoint to their source net); owned and deleted by this component
+    std::vector<std::unique_ptr<Net>> out_nets_; // one per output pin, driven by this component
+    Net *floating_ = nullptr; // shared net all unwired input pins point at 
 };

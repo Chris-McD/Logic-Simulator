@@ -137,11 +137,7 @@ void QtComponent::set(State s)
 
 void QtComponent::evaluate()
 {
-    if (kind() == BasicComponents::LED)
-        // BasicComponent has no LED rule, an LED just shows its input net
-        state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
-    else
-        BasicComponent::evaluate();
+    BasicComponent::evaluate();
     update();
 }
 

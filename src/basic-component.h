@@ -123,6 +123,8 @@ public:
             if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
             drive_all(state_);
         }
+        else if (kind_ == BasicComponents::LED)
+            state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
         else
         {
             state_ = compute();
@@ -193,7 +195,6 @@ private:
                 
             case BasicComponents::BUFFER:
                 return r;
-
             case BasicComponents::CONTROLLED_BUFFER:
             case BasicComponents::CONTROLLED_INVERTER:
             {

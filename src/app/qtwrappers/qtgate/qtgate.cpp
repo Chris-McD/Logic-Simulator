@@ -21,8 +21,6 @@ QtGate::QtGate(BasicComponents kind, std::string label)
 
     // ensure kind is a gate
     Q_ASSERT(kind > BasicComponents::SWITCH);
-
-
 }
 
 
