@@ -1,10 +1,26 @@
+/****************************************************************************
+ *
+ * @file theme.h
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the theme constants and helpers of the GUI.
+ * Central place for every colour and size used by the renderer.
+ *
+ ****************************************************************************/
 // File: theme.h
 #pragma once
 #include <QColor>
 #include <QString>
 #include "../utils.h"
 
-// Central place for every colour and size used by the renderer.
+/*****************************************************************************
+ * @brief Theme namespace, central place for GUI rendering constants.
+ * @details
+ * Holds every colour and size used by the GUI renderer, plus helpers that
+ * map a State to a colour and text.
+ *****************************************************************************/
 namespace Theme {
 inline const QColor Background {0x1e, 0x1f, 0x24};
 inline const QColor GridDot    {0x3a, 0x3d, 0x46};

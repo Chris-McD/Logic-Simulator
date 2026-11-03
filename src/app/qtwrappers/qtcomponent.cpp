@@ -1,3 +1,15 @@
+/****************************************************************************
+ *
+ * @file qtcomponent.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtComponent class implementation of the GUI.
+ * Implements the component drawing, pin creation, net lookup, wire-change
+ * handling, and simulation hook methods used by the scene and pins.
+ *
+ ****************************************************************************/
 // File: qtcomponent.cpp
 #include "qtwrappers.h"
 #include "../circuitscene/circuitscene.h"
@@ -21,14 +33,14 @@ std::vector<Component *> QtComponent::makeOutputNets(BasicComponents kind,
     return nets;
 }
 
-
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
-: BasicComponent(kind, {}, makeOutputNets(kind, label), label)
+    : BasicComponent(kind, {}, makeOutputNets(kind, label), label)
 {
+
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
-
+    
     switch(kind)
     {
         case BasicComponents::LED:
@@ -64,8 +76,7 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     // BasicComponent registered us as a driver of the nets from
     // makeOutputNets(); we are now the owner of those nets.
     for (Component *c : p_outputs_)
-    out_nets_.emplace_back(static_cast<Net *>(c));
-    Q_ASSERT(out_nets_.size() == std::size_t(out_pins_.size()));
+        out_nets_.emplace_back(static_cast<Net*>(c));
 
     // A single shared net for all unwired input pins: it stays U until a
     // pin is wired, at which point inputWiresChanged() repoints that pin
@@ -74,11 +85,11 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     // owns it (deletes it in its destructor, like out_nets_).
     floating_ = new Net(label_ + ".in");
     floating_->add_load(this);
+
     for (int i = 0; i < in_pins_.size(); ++i)
         p_inputs_.push_back(floating_);
 
-    // TODO:
-    //setToolTip(kindName(kind) + QStringLiteral(" gate"));
+    setToolTip(QString::fromStdString(label_));
 }
 
 
@@ -126,11 +137,7 @@ void QtComponent::set(State s)
 
 void QtComponent::evaluate()
 {
-    if (kind() == BasicComponents::LED)
-        // BasicComponent has no LED rule, an LED just shows its input net
-        state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
-    else
-        BasicComponent::evaluate();
+    BasicComponent::evaluate();
     update();
 }
 
@@ -173,27 +180,6 @@ void QtComponent::syncPins()
         in_pins_[i]->setValue(p_inputs_[std::size_t(i)]->get_state());
     for (int i = 0; i < out_pins_.size(); ++i)
         out_pins_[i]->setValue(p_outputs_[std::size_t(i)]->get_state());
-}
-
-
-void QtComponent::requestSimulate()
-{
-    if (auto *cs = qobject_cast<CircuitScene *>(scene()))
-        cs->simulate();
-}
-
-
-QRectF QtComponent::boundingRect() const
-{
-    // TODO: Add bounding boxes for each kind
-    switch(kind())
-    {
-        default:
-            return {-8, -8, 96, 56};
-        case BasicComponents::LED:
-        case BasicComponents::SWITCH:
-            return {-8, -22, 76, 70};
-    }
 }
 
 
@@ -261,105 +247,6 @@ void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
 }
 
 // Body outlines, all inside x ∈ [10, 65], y ∈ [0, 40]
-QPainterPath QtComponent::bodyPath() const
-{
-    QPainterPath path;
-    // TOOD: other kinds
 
-    switch (kind()) {
-        case BasicComponents::NOT:
-            path.moveTo(15, 0);
-            path.lineTo(55, 20);
-            path.lineTo(15, 40);
-            path.closeSubpath();
-            break;
-        case BasicComponents::NAND:
-        case BasicComponents::AND:
-            path.moveTo(15, 0);
-            path.lineTo(40, 0);
-            path.arcTo(QRectF(20, 0, 40, 40), 90, -180);
-            path.lineTo(15, 40);
-            path.closeSubpath();
-            break;
-        case BasicComponents::NOR:
-        case BasicComponents::OR:
-            path.moveTo(15, 0);
-            path.quadTo(45, 0, 65, 20);
-            path.quadTo(45, 40, 15, 40);
-            path.quadTo(27, 20, 15, 0);
-            break;
-        case BasicComponents::XOR:
-            path.moveTo(20, 0);
-            path.quadTo(47, 0, 65, 20);
-            path.quadTo(47, 40, 20, 40);
-            path.quadTo(32, 20, 20, 0);
-            break;
-        default:   // TODO: other kinds
-            break;
-    }
-    return path;
-}
 
-// Where input leads meet the curved back of the gate (at y = 10 / 30)
-double QtComponent::inputLeadEnd() const
-{
-    switch (kind()) {
-        case BasicComponents::NOR:  return 19.5;
-        case BasicComponents::OR:  return 19.5;
-        case BasicComponents::XOR: return 17.5;
-        default:  return 15.0;
-    }
-}
 
-double QtComponent::outputLeadStart() const
-{
-    switch (kind()) {
-        case BasicComponents::NAND: return 63.0;
-        case BasicComponents::NOT: return 63.0;   // after the inversion bubble
-        case BasicComponents::AND: return 60.0;
-        default:  return 65.0;
-    }
-}
-
-void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
-{
-    p->setRenderHint(QPainter::Antialiasing);
-
-    drawSelection(p, QRectF(-4, -6, 88, 52));
-
-    for (QtPin *in : in_pins_)
-    drawLead(p, in->pos(), QPointF(inputLeadEnd(), in->pos().y()), in->state());
-
-    QtPin *out = out_pins_.first();
-    drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->state());
-
-    QPen body(Theme::Outline, Theme::BodyPen);
-    body.setJoinStyle(Qt::RoundJoin);
-    p->setPen(body);
-    p->setBrush(Theme::stateColor(get_state()));
-    p->drawPath(bodyPath());
-
-    if (kind() == BasicComponents::XOR) { // extra input curve
-        QPainterPath extra;
-        extra.moveTo(13, 0);
-        extra.quadTo(25, 20, 13, 40);
-        p->setBrush(Qt::NoBrush);
-        p->drawPath(extra);
-    }
-    p->setBrush(Theme::Body);
-    switch(kind())
-    {
-        case BasicComponents::NAND:
-            p->drawEllipse(QPointF(65, 20), 4, 4);
-            break;
-        case BasicComponents::NOR:
-            p->drawEllipse(QPointF(68, 20), 4, 4);
-            break;
-        case BasicComponents::NOT:
-            p->drawEllipse(QPointF(59, 20), 4, 4);
-            break;
-        default:
-            break;
-    }
-    // TODO draw rest of gates
-}

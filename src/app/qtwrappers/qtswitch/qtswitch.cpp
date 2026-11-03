@@ -1,14 +1,36 @@
+/****************************************************************************
+ *
+ * @file qtswitch.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtSwitch class implementation of the GUI.
+ * Renders the input switch body and label, and handles click-to-toggle
+ * handling that drives the new state onto the net and refreshes the scene.
+ *
+ ****************************************************************************/
 // File: qtswitch.cpp
 #include "qtswitch.h"
+#include "../../circuitscene/circuitscene.h"
 
-
+/*****************************************************************************
+ * @brief QtSwitch constructor, initializes the component with the label
+ * @param[in] label Label for the switch
+ *****************************************************************************/
 QtSwitch::QtSwitch(std::string label)
     : QtComponent(BasicComponents::SWITCH, label)
 {
-    setToolTip(QStringLiteral("Input — click to toggle"));
+    setToolTip(QStringLiteral("Switch — click to toggle"));
     setCursor(Qt::PointingHandCursor);
 }
 
+/*****************************************************************************
+ * @brief QtSwitch paint, draws the switch body, label, and indicator
+ * @param[in] p Painter
+ * @param[in] opt QStyleOptionGraphicsItem
+ * @param[in] parent QWidget
+ *****************************************************************************/
 void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
@@ -42,12 +64,23 @@ void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     p->drawText(inner, Qt::AlignCenter, Theme::stateText(get_state()));
 }
 
+/*****************************************************************************
+ * @brief QtSwitch mouse press, records the press position
+ * @param[in] e The mouse press event
+ *****************************************************************************/
 void QtSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
     pressPos_ = scenePos();
     QtComponent::mousePressEvent(e);
 }
 
+/*****************************************************************************
+ * @brief QtSwitch mouse release, toggles the switch if it was a click
+ * @param[in] e The mouse release event
+ * @details
+ * A click (not a drag) on the body toggles the switch. set() (not
+ * set_state) is called so the new value is driven onto the net.
+ *****************************************************************************/
 void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
     QtComponent::mouseReleaseEvent(e);
@@ -55,8 +88,7 @@ void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
     if (e->button() == Qt::LeftButton && scenePos() == pressPos_
         && bodyRect().contains(e->pos()))
     {
-        // set() (not set_state) so the new value is driven onto the net
-        set(get_state() == State::ON ? State::OFF : State::ON);
-        requestSimulate();
+        if (auto *cs = qobject_cast<CircuitScene*>(scene()))
+            cs->toggleSwitch(this);
     }
 }

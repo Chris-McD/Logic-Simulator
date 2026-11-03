@@ -1,3 +1,17 @@
+/****************************************************************************
+ *
+ * @file qtcomponent.h
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtComponent class of the GUI.
+ * Combines a QGraphicsItem with the simulator's BasicComponent so a component
+ * can be drawn and dragged in the scene while still participating in the
+ * simulation. Each kind of component gets its input/output pins and nets,
+ * and the class owns the simulation hooks the scene uses.
+ *
+ ****************************************************************************/
 // File: qtcomponent.h
 #pragma once
 
@@ -20,21 +34,38 @@
 class QtWire;
 class CircuitScene;
 class QtPin;
+
+/*****************************************************************************
+ * @brief QtComponent Class. A QGraphicsItem that is also a simulator
+ *        component.
+ * @details
+ * Merges the drawing side of the GUI with the simulator side, so a gate
+ * placed in the scene keeps its simulator behavior (inputs, outputs, nets,
+ * scheduler) while being drawn, selected, and draggable as a Qt item.
+ * 
+ *****************************************************************************/
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
     // Needed by qgraphicsitem_cast<QtComponent *>. Without its own value the
     // cast matches EVERY item (pins and wires too).
     enum { Type = UserType + 2 };
-
-    QtComponent(BasicComponents kind, std::string label = "");
+    
+    /*************************************************************************
+     * @brief QtComponent destructor, cleans up wires and the shared net
+     * @details
+     * Deletes the wires attached to the pins (copying first, since the
+     * pins are already being torn down) and releases the shared floating net.
+     *************************************************************************/
     ~QtComponent() override;
 
     int type() const override { return Type; }
-    QRectF boundingRect() const override;
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 
     // Changes the component's label (drawn as the label).
+    /*************************************************************************
+     * @brief Changes the component's label (drawn as the label)
+     * @param[in] label New label
+     *************************************************************************/
     void setLabel(const QString &label);
 
     QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
@@ -46,34 +77,76 @@ public:
     /* Simulator hooks ---------------------------------------------------- */
 
     // Joins the scheduler of the circuit this component was placed in.
+    /*************************************************************************
+     * @brief Joins the scheduler of the circuit this component was placed in
+     * @param[in] s The scheduler to join
+     *************************************************************************/
     void attachScheduler(Scheduler *s) { p_scheduler_ = s; }
 
     // Queues this component and its output nets so the next pass recomputes them.
+    /*************************************************************************
+     * @brief Queues this component and its output nets so the next pass
+     *        recomputes them
+     * @param[in] s The scheduler to queue with
+     *************************************************************************/
     void queueAll(Scheduler *s);
 
     // Forces a state (input switches). Safe to call before attachScheduler().
+    /*************************************************************************
+     * @brief Forces a state (input switches)
+     * @param[in] s The state to force
+     * @details
+     * Calls BasicComponent::set() to drive and commit the output nets, or
+     * just sets the state if no scheduler is attached yet.
+     *************************************************************************/
     void set(State s) override;
 
     // BasicComponent::evaluate() plus LED handling and a repaint.
+    /*************************************************************************
+     * @brief BasicComponent::evaluate() plus LED handling and a repaint
+     *************************************************************************/
     void evaluate() override;
 
     // The net currently seen by a pin of this component.
+    /*************************************************************************
+     * @brief The net currently seen by a pin of this component
+     * @param[in] pin The pin to look up
+     * @return The net this pin reads or drives
+     *************************************************************************/
     Net *netOf(const QtPin *pin) const;
 
     // Called by QtPin when a wire is added to / removed from one of its INPUT
     // pins. Re-points the simulator input at the right net.
+    /*************************************************************************
+     * @brief Called by QtPin when a wire is added/removed from an input pin
+     * @param[in] pin The input pin whose wire changed
+     * @details
+     * Re-points the simulator input at the right net (first wire's source
+     * net, or the shared floating net) so the component sees the wire's
+     * net.
+     *************************************************************************/
     void inputWiresChanged(QtPin *pin);
 
     // Copies the committed net values onto the pins so leads/wires recolour.
+    /*************************************************************************
+     * @brief Copies the committed net values onto the pins so leads/wires
+     *        recolour
+     *************************************************************************/
     void syncPins();
-
 protected:
-    // Asks the owning CircuitScene to settle the circuit and refresh the pins.
-    void requestSimulate();
+    // Make sure, in all descendencts, this is called
+    /*************************************************************************
+     * @brief QtComponent constructor, initializes the component and pins
+     * @param[in] kind Which basic component this is (not, and, or, etc)
+     * @param[in] label Name of this component
+     * @details
+     * Builds the output nets before the BasicComponent constructor runs,
+     * then adds the input/output pins for the kind. Registers as a driver
+     * of the output nets and as a load of the shared floating net.
+     *************************************************************************/
+    explicit QtComponent(BasicComponents kind, std::string label = "");
 
-    QtPin* addInput(const QPointF &pos);
-    QtPin* addOutput(const QPointF &pos);
-
+        
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
     // Shared drawing helpers
@@ -93,20 +166,35 @@ protected:
     void drawSelection(QPainter *p, const QRectF &r) const;
     void drawLabel(QPainter *p, const QRectF &r) const;
 
-    QPainterPath bodyPath() const;
-    double inputLeadEnd() const;
-    double outputLeadStart() const;
-
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
-
 private:
+    /*************************************************************************
+     * @brief Adds an input pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addInput(const QPointF &pos);
+
+    /*************************************************************************
+     * @brief Adds an output pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addOutput(const QPointF &pos);
+
     // Nets are built BEFORE BasicComponent's constructor runs because it
     // registers this component as a driver of them there, and the slot index
     // it keeps (out_slots_) is private and can't be added to afterwards.
-    static std::vector<Component *> makeOutputNets(BasicComponents kind,
+    /*************************************************************************
+     * @brief Builds the output nets for a component of the given kind
+     * @param[in] kind Which basic component this is
+     * @param[in] label Name of this component
+     * @return The output nets (one per output pin, or none for LED)
+     *************************************************************************/
+    static std::vector<Component*> makeOutputNets(BasicComponents kind,
                                                    const std::string &label);
 
-    std::vector<std::unique_ptr<Net>> out_nets_;  ///< one per output pin, driven by this component
-    Net *floating_ = nullptr;                    ///< shared net all unwired input pins point at (stays U until wired; wired pins repoint to their source net); owned and deleted by this component
+    std::vector<std::unique_ptr<Net>> out_nets_; // one per output pin, driven by this component
+    Net *floating_ = nullptr; // shared net all unwired input pins point at 
 };

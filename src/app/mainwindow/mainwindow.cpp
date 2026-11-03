@@ -1,8 +1,28 @@
+/****************************************************************************
+ *
+ * @file mainwindow.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the MainWindow class implementation of the GUI.
+ * Creates the central widget and scene/view, builds the toolbar, menus, and
+ * actions, starts a demo circuit, and sets the window title and size.
+ *
+ ****************************************************************************/
 // File: mainwindow.cpp
 #include <QtWidgets>
 
 #include "mainwindow.h"
 
+
+/*****************************************************************************
+ * @brief MainWindow constructor, initializes the window with the scene and
+ *        view
+ * @details
+ * Creates the central widget, the CircuitScene and CircuitView, builds the
+ * toolbar and menus, starts a demo circuit, and fits the view.
+ *****************************************************************************/
 MainWindow::MainWindow()
 {
     QWidget *centralWidget = new QWidget;
@@ -32,6 +52,10 @@ MainWindow::MainWindow()
     resize(480, 320);
 }
 
+/*****************************************************************************
+ * @brief MainWindow contextMenuEvent shows an empty menu
+ * @param[in] event The context menu event
+ *****************************************************************************/
 #ifndef QT_NO_CONTEXTMENU
 void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 {
@@ -43,31 +67,35 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 }
 #endif
 
+/*****************************************************************************
+ * @brief MainWindow newFile handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::newFile()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow open handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::open()
 {
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow save handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::save()
 {
     return;
 }
 
-void MainWindow::undo()
-{
-    return;
-}
-
-void MainWindow::redo()
-{
-    return;
-}
-
+/*****************************************************************************
+ * @brief MainWindow about handler, shows the application About box
+ * @details
+ * Shows the About box with a message about the menu example.
+ *****************************************************************************/
 void MainWindow::about()
 {
     QMessageBox::about(this, tr("About Menu"),
@@ -75,6 +103,9 @@ void MainWindow::about()
                "menu-bar menus and context menus."));
 }
 
+/*****************************************************************************
+ * @brief MainWindow aboutQt handler, currently a no-op
+ *****************************************************************************/
 void MainWindow::aboutQt()
 {
     return;
@@ -106,17 +137,13 @@ void MainWindow::createActions()
     exitAct->setStatusTip(tr("Exit the application"));
     connect(exitAct, &QAction::triggered, this, &QWidget::close);
 
-    undoAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditUndo),
-                          tr("&Undo"), this);
+    undoAct = circuitscene->undoStack()->createUndoAction(this, tr("&Undo"));
     undoAct->setShortcuts(QKeySequence::Undo);
     undoAct->setStatusTip(tr("Undo the last operation"));
-    connect(undoAct, &QAction::triggered, this, &MainWindow::undo);
 
-    redoAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditRedo),
-                          tr("&Redo"), this);
+    redoAct = circuitscene->undoStack()->createRedoAction(this, tr("&Redo"));
     redoAct->setShortcuts(QKeySequence::Redo);
     redoAct->setStatusTip(tr("Redo the last operation"));
-    connect(redoAct, &QAction::triggered, this, &MainWindow::redo);
 
     aboutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
                            tr("&About"), this);
@@ -189,12 +216,12 @@ void MainWindow::buildToolbar()
     });
     
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
-    addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
-    addTool(QStringLiteral("NAND"), [] { return new QtComponent(BasicComponents::NAND); });
-    addTool(QStringLiteral("NOR"), [] { return new QtComponent(BasicComponents::NOR); });
+    addTool(QStringLiteral("NOT"), [] { return new QtGate(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"), [] { return new QtGate(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),  [] { return new QtGate(BasicComponents::OR);  });
+    addTool(QStringLiteral("XOR"), [] { return new QtGate(BasicComponents::XOR); });
+    addTool(QStringLiteral("NAND"), [] { return new QtGate(BasicComponents::NAND); });
+    addTool(QStringLiteral("NOR"), [] { return new QtGate(BasicComponents::NOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -213,11 +240,15 @@ void MainWindow::buildToolbar()
 
     auto *zin = new QAction(this);
     zin->setShortcut(QKeySequence::ZoomIn);
+    zin->setShortcut(QKeySequence(Qt::Key_Equal));
     connect(zin, &QAction::triggered, circuitview, &CircuitView::zoomIn);
+
     auto *zout = new QAction(this);
     zout->setShortcut(QKeySequence::ZoomOut);
+    zout->setShortcut(QKeySequence(Qt::Key_Minus));
     connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
-    addActions({zin, zout});
+
+    addActions({zin, zout, undoAct, redoAct});
 }
 
 
@@ -259,7 +290,7 @@ void MainWindow::buildDemo()
     };
 
     for (const Row &r : rows) {
-        auto *g = new QtComponent(r.kind);
+        auto *g = new QtGate(r.kind);
         auto *led = new QtLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});

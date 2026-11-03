@@ -21,7 +21,7 @@ target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 
 # google ASAN
 target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
-target_link_options(main PRIVATE -fsanitize=address)
+target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
 
 add_executable(tests src/tests.cpp)
 

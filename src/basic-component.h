@@ -64,7 +64,8 @@ public:
         : Component(std::move(in), std::move(out),
                     std::move(label), state), kind_(kind)
     {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_inputs_)
+            as_net(c)->add_load(this);
         for (Component *c : p_outputs_)
             out_slots_.push_back(as_net(c)->add_driver(this));
     }
@@ -122,6 +123,8 @@ public:
             if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
             drive_all(state_);
         }
+        else if (kind_ == BasicComponents::LED)
+            state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
         else
         {
             state_ = compute();
@@ -192,7 +195,6 @@ private:
                 
             case BasicComponents::BUFFER:
                 return r;
-
             case BasicComponents::CONTROLLED_BUFFER:
             case BasicComponents::CONTROLLED_INVERTER:
             {

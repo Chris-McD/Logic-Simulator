@@ -1,3 +1,15 @@
+/****************************************************************************
+ *
+ * @file circuitview.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the CircuitView class implementation of the GUI.
+ * Renders the circuit scene's items, handles zoom/pan/wheel events, and
+ * builds the context-menu rename action.
+ *
+ ****************************************************************************/
 // File: circuitview.cpp
 #include "circuitview.h"
 
@@ -11,8 +23,13 @@
 #include "../qtwrappers/qtwrappers.h"
 
 
-CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
-    : QGraphicsView(scene, parent)
+/*****************************************************************************
+ * @brief CircuitView constructor, initializes the view with scene and parent
+ * @param[in] scene The scene to display, passed as a QGraphicsView
+ * @param[in] parent Parent widget for this view
+ *****************************************************************************/
+CircuitView::CircuitView(CircuitScene *scene, QWidget *parent)
+    : QGraphicsView(scene, parent), circuitscene(scene)
 {
     setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing
                    | QPainter::SmoothPixmapTransform);
@@ -25,6 +42,13 @@ CircuitView::CircuitView(QGraphicsScene *scene, QWidget *parent)
 }
 
 
+/*****************************************************************************
+ * @brief Scales the view transform by a fixed factor, clamped to a range
+ * @param[in] factor Factor to multiply the current transform by
+ * @details
+ * The current m11 of the transform is scaled by factor, then re-scaled so
+ * the new scale fits within [0.25, 4.0].
+ *****************************************************************************/
 void CircuitView::zoomBy(double factor)
 {
     const double current = transform().m11();
@@ -32,11 +56,36 @@ void CircuitView::zoomBy(double factor)
     scale(next / current, next / current);
 }
 
-void CircuitView::zoomIn()    { zoomBy(1.2); }
-void CircuitView::zoomOut()   { zoomBy(1 / 1.2); }
-void CircuitView::resetZoom() { resetTransform(); }
+/*****************************************************************************
+ * @brief Zooms the view in about the cursor by a fixed factor
+ *****************************************************************************/
+void CircuitView::zoomIn()
+{
+    zoomBy(1.2);
+}
 
+/*****************************************************************************
+ * @brief Zooms the view out about the cursor by a fixed factor
+ *****************************************************************************/
+void CircuitView::zoomOut()
+{
+    zoomBy(1 / 1.2);
+}
 
+/*****************************************************************************
+ * @brief Restores the view to its previous zoom/transform state
+ *****************************************************************************/
+void CircuitView::resetZoom()
+{
+    resetTransform();
+}
+
+/*****************************************************************************
+ * @brief Fits the whole scene into the view, keeping aspect ratio
+ * @details
+ * Pans the view so the scene's bounding rect is centered, then shrinks the
+ * transform if it is larger than 2x so it fits more tightly.
+ *****************************************************************************/
 void CircuitView::fitCircuit()
 {
     QRectF r = scene()->itemsBoundingRect();
@@ -49,12 +98,26 @@ void CircuitView::fitCircuit()
     }
 }
 
+/*****************************************************************************
+ * @brief Wheel event handler: zoom by a factor derived from angleDelta
+ * @param[in] e The wheel event
+ * @details
+ * Accepts the event and applies zoomBy based on the vertical angle delta.
+ *****************************************************************************/
 void CircuitView::wheelEvent(QWheelEvent *e)
 {
     zoomBy(qPow(1.0015, e->angleDelta().y()));
     e->accept();
 }
 
+/*****************************************************************************
+ * @brief Context menu handler: rename the component under the cursor, if any
+ * @param[in] event The context menu event
+ * @details
+ * Only the component under the cursor can be renamed. If there is no item
+ * under the cursor, the event is ignored. A Rename action opens an input
+ * dialog to get a new label, which updates the component.
+ *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent *event)
 {
     // Only components can be renamed (a component owns the label), and
@@ -73,7 +136,8 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
     }
 
     QMenu menu(this);
-    if (comp) {
+    if (comp) 
+    {
         auto *rename = menu.addAction(tr("Rename"));
         connect(rename, &QAction::triggered, this, [this, comp, labelValue, &newLabel] {
             bool ok = false;
@@ -82,19 +146,23 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
                                              QLineEdit::Normal, labelValue, &ok);
             if (!ok || newLabel.isEmpty())
                 return;
-            comp->setLabel(newLabel);
-            comp->update();
-            scene()->update();
+
+            circuitscene->renameLabel(comp, newLabel);
         });
     }
     menu.exec(event->globalPos());
 }
 
+/*****************************************************************************
+ * @brief Mouse press event handler: start panning with middle button, else
+ *         fall back to the view's own press handling
+ * @param[in] e The mouse press event
+ *****************************************************************************/
 void CircuitView::mousePressEvent(QMouseEvent *e)
 {
     if (e->button() == Qt::MiddleButton) {
-        m_panning = true;
-        m_lastPan = e->position().toPoint();
+        panning = true;
+        lastPan = e->position().toPoint();
         setCursor(Qt::ClosedHandCursor);
         e->accept();
         return;
@@ -102,11 +170,16 @@ void CircuitView::mousePressEvent(QMouseEvent *e)
     QGraphicsView::mousePressEvent(e);
 }
 
+/*****************************************************************************
+ * @brief Mouse move event handler: pan with middle button held, else fall
+ *         back to the view's own move handling
+ * @param[in] e The mouse move event
+ *****************************************************************************/
 void CircuitView::mouseMoveEvent(QMouseEvent *e)
 {
-    if (m_panning) {
-        const QPoint d = e->position().toPoint() - m_lastPan;
-        m_lastPan = e->position().toPoint();
+    if (panning) {
+        const QPoint d = e->position().toPoint() - lastPan;
+        lastPan = e->position().toPoint();
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - d.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - d.y());
         e->accept();
@@ -115,10 +188,15 @@ void CircuitView::mouseMoveEvent(QMouseEvent *e)
     QGraphicsView::mouseMoveEvent(e);
 }
 
+/*****************************************************************************
+ * @brief Mouse release event handler: stop panning if middle button pressed,
+ *         else fall back to the view's own release handling
+ * @param[in] e The mouse release event
+ *****************************************************************************/
 void CircuitView::mouseReleaseEvent(QMouseEvent *e)
 {
-    if (m_panning && e->button() == Qt::MiddleButton) {
-        m_panning = false;
+    if (panning && e->button() == Qt::MiddleButton) {
+        panning = false;
         unsetCursor();
         e->accept();
         return;

@@ -1,7 +1,27 @@
+/****************************************************************************
+ *
+ * @file qtwire.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtWire class implementation of the GUI.
+ * Creates the wire attached to both pins, routes it with Manhattan routing,
+ * and paints it coloured by the source pin's state, plus junction dots for
+ * multiple wires sharing a trunk.
+ *
+ ****************************************************************************/
 // File: qtwire.cpp
 #include "qtwire.h"
 
-
+/*****************************************************************************
+ * @brief QtWire constructor, wires the wire to both pins
+ * @param[in] from Output pin the wire starts from
+ * @param[in] to Input pin the wire ends at
+ * @details
+ * Sets the wire's transparent transparent pen, attaches it to both pins,
+ * and updates its path.
+ *****************************************************************************/
 QtWire::QtWire(QtPin *from, QtPin *to) : from_(from), to_(to)
 {
     setFlag(ItemIsSelectable);
@@ -13,6 +33,11 @@ QtWire::QtWire(QtPin *from, QtPin *to) : from_(from), to_(to)
     updatePath();
 }
 
+/*****************************************************************************
+ * @brief QtWire destructor, detaches the wire from both pins
+ * @details
+ * Removes the wire from both pins so the pins are left unconnected.
+ *****************************************************************************/
 QtWire::~QtWire()
 {
     from_->removeWire(this);
@@ -24,12 +49,12 @@ static double snap(double v)
     return std::round(v / Theme::GridSize) * Theme::GridSize;
 }
 
-/************************************************************************
- * @brief Routes wires between 2 points.
+/*****************************************************************************
+ * @brief QtWire route routes the wire between two points with Manhattan routing
  * @param[in] a Point a
  * @param[in] b Point b
- * @return Path
- ************************************************************************/
+ * @return The routed path
+ *****************************************************************************/
 QPainterPath QtWire::route(const QPointF &a, const QPointF &b)
 {
     QPainterPath path(a);
@@ -52,6 +77,9 @@ QPainterPath QtWire::route(const QPointF &a, const QPointF &b)
     return path;
 }
 
+/*****************************************************************************
+ * @brief QtWire updatePath updates the wire's path from its pins' positions
+ *****************************************************************************/
 void QtWire::updatePath()
 {
     setPath(route(from_->scenePos(), to_->scenePos()));
@@ -59,6 +87,10 @@ void QtWire::updatePath()
         sibling->update();
 }
 
+/*****************************************************************************
+ * @brief QtWire shape returns the wire's shape (routed path, thickened)
+ * @return The wire's shape
+ *****************************************************************************/
 QPainterPath QtWire::shape() const
 {
     QPainterPathStroker s;
@@ -66,6 +98,15 @@ QPainterPath QtWire::shape() const
     return s.createStroke(path());
 }
 
+/*****************************************************************************
+ * @brief QtWire paint draws the wire with the source pin's state
+ * @param[in] p Painter
+ * @param[in] opt QStyleOptionGraphicsItem
+ * @param[in] parent QWidget
+ * @details
+ * Draws the selected wire's halo, then the wire body coloured by the source
+ * pin's state. Also draws junction dots for multiple wires sharing a trunk.
+ *****************************************************************************/
 void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {
     p->setRenderHint(QPainter::Antialiasing);
