@@ -31,8 +31,6 @@ public:
      *************************************************************************/
     explicit QtLed(std::string label);
 
-
-    // TODO bounding rect for subclasses of qtcomponent
     QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
 
     /*************************************************************************

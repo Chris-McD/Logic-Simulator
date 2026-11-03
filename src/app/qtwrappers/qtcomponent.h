@@ -42,6 +42,10 @@ class QtPin;
  * Merges the drawing side of the GUI with the simulator side, so a gate
  * placed in the scene keeps its simulator behavior (inputs, outputs, nets,
  * scheduler) while being drawn, selected, and draggable as a Qt item.
+ * 
+ * I (Ninjune) decided to split into subclasses qtgate, qtswitch, qtled b/c
+ * each have different behavior (clicking on, bounding rect, i/o pins)and it 
+ * made more sense to split than to switch(kind) in each of those methods.
  *****************************************************************************/
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
@@ -151,20 +155,7 @@ protected:
      *        the pins
      *************************************************************************/
     void requestSimulate();
-
-    /*************************************************************************
-     * @brief Adds an input pin at the given position
-     * @param[in] pos Position of the pin
-     * @return Pointer to the new pin
-     *************************************************************************/
-    QtPin* addInput(const QPointF &pos);
-    /*************************************************************************
-     * @brief Adds an output pin at the given position
-     * @param[in] pos Position of the pin
-     * @return Pointer to the new pin
-     *************************************************************************/
-    QtPin* addOutput(const QPointF &pos);
-
+    
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
     // Shared drawing helpers
@@ -187,6 +178,20 @@ protected:
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
 private:
+    /*************************************************************************
+     * @brief Adds an input pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addInput(const QPointF &pos);
+
+    /*************************************************************************
+     * @brief Adds an output pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addOutput(const QPointF &pos);
+
     // Nets are built BEFORE BasicComponent's constructor runs because it
     // registers this component as a driver of them there, and the slot index
     // it keeps (out_slots_) is private and can't be added to afterwards.

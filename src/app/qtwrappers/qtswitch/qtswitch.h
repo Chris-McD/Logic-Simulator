@@ -29,6 +29,7 @@ public:
      * @param[in] label Label for the switch
      *************************************************************************/
     explicit QtSwitch(std::string label);
+
     /*************************************************************************
      * @brief QtSwitch paint, draws the switch body, label, and indicator
      * @param[in] p Painter
@@ -36,6 +37,8 @@ public:
      * @param[in] parent QWidget
      *************************************************************************/
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+
+    QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
 protected:
     /*************************************************************************
      * @brief QtSwitch mouse press, records the press position

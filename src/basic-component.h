@@ -64,7 +64,8 @@ public:
         : Component(std::move(in), std::move(out),
                     std::move(label), state), kind_(kind)
     {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_inputs_)
+            as_net(c)->add_load(this);
         for (Component *c : p_outputs_)
             out_slots_.push_back(as_net(c)->add_driver(this));
     }

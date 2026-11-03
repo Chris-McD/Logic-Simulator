@@ -236,12 +236,12 @@ void MainWindow::buildToolbar()
     });
     
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return new QtComponent(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"), [] { return new QtComponent(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),  [] { return new QtComponent(BasicComponents::OR);  });
-    addTool(QStringLiteral("XOR"), [] { return new QtComponent(BasicComponents::XOR); });
-    addTool(QStringLiteral("NAND"), [] { return new QtComponent(BasicComponents::NAND); });
-    addTool(QStringLiteral("NOR"), [] { return new QtComponent(BasicComponents::NOR); });
+    addTool(QStringLiteral("NOT"), [] { return new QtGate(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"), [] { return new QtGate(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),  [] { return new QtGate(BasicComponents::OR);  });
+    addTool(QStringLiteral("XOR"), [] { return new QtGate(BasicComponents::XOR); });
+    addTool(QStringLiteral("NAND"), [] { return new QtGate(BasicComponents::NAND); });
+    addTool(QStringLiteral("NOR"), [] { return new QtGate(BasicComponents::NOR); });
     tb->addSeparator();
 
     QAction *del = tb->addAction(QStringLiteral("Delete"));
@@ -306,7 +306,7 @@ void MainWindow::buildDemo()
     };
 
     for (const Row &r : rows) {
-        auto *g = new QtComponent(r.kind);
+        auto *g = new QtGate(r.kind);
         auto *led = new QtLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});

@@ -17,36 +17,14 @@
 QtGate::QtGate(BasicComponents kind, std::string label)
     : QtComponent(kind, label)
 {
+    setToolTip(QStringLiteral("Gate"));
+
     // ensure kind is a gate
     Q_ASSERT(kind > BasicComponents::SWITCH);
 
-    switch(kind)
-    {
-        case BasicComponents::NOT:
-        case BasicComponents::BUFFER:
-            addInput({0, 20});
-            break;
-        case BasicComponents::CONTROLLED_BUFFER:
-        case BasicComponents::AND:
-        case BasicComponents::NAND:
-        case BasicComponents::OR:
-        case BasicComponents::XOR:
-        case BasicComponents::NOR:
-        case BasicComponents::XNOR:
-        case BasicComponents::CONTROLLED_INVERTER:
-            addInput({0, 10});
-            addInput({0, 30});
-            break;
-        case BasicComponents::EVEN_PARITY:
-        case BasicComponents::ODD_PARITY:
-            //TODO: parity gates
-            break;
-        default:
-            throw std::runtime_error("QtGate created with kind that is not a gate!");
-    }
 
-    addOutput({80, 20});
 }
+
 
 void QtGate::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 {

@@ -33,7 +33,6 @@ std::vector<Component *> QtComponent::makeOutputNets(BasicComponents kind,
     return nets;
 }
 
-
 QtComponent::QtComponent(BasicComponents kind, std::string label) 
     : BasicComponent(kind, {}, makeOutputNets(kind, label), label)
 {
@@ -41,12 +40,43 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+    
+    switch(kind)
+    {
+        case BasicComponents::LED:
+            addInput({10, 20});
+            break;
+        case BasicComponents::NOT:
+        case BasicComponents::BUFFER:
+            addInput({0, 20});
+            break;
+        case BasicComponents::CONTROLLED_BUFFER:
+        case BasicComponents::AND:
+        case BasicComponents::NAND:
+        case BasicComponents::OR:
+        case BasicComponents::XOR:
+        case BasicComponents::NOR:
+        case BasicComponents::XNOR:
+        case BasicComponents::CONTROLLED_INVERTER:
+            addInput({0, 10});
+            addInput({0, 30});
+            break;
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:
+        case BasicComponents::SWITCH:
+            //TODO: parity gates
+            break;
+    }
+
+    if(kind == BasicComponents::SWITCH)
+        addOutput({60, 20});
+    else if(kind != BasicComponents::LED)
+        addOutput({80, 20});
 
     // BasicComponent registered us as a driver of the nets from
     // makeOutputNets(); we are now the owner of those nets.
     for (Component *c : p_outputs_)
-    out_nets_.emplace_back(static_cast<Net *>(c));
-    Q_ASSERT(out_nets_.size() == std::size_t(out_pins_.size()));
+        out_nets_.emplace_back(static_cast<Net*>(c));
 
     // A single shared net for all unwired input pins: it stays U until a
     // pin is wired, at which point inputWiresChanged() repoints that pin
@@ -55,10 +85,10 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     // owns it (deletes it in its destructor, like out_nets_).
     floating_ = new Net(label_ + ".in");
     floating_->add_load(this);
+
     for (int i = 0; i < in_pins_.size(); ++i)
         p_inputs_.push_back(floating_);
 
-    // TODO:
     setToolTip(QString::fromStdString(label_));
 }
 

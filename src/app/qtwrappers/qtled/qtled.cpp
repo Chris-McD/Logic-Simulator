@@ -20,9 +20,8 @@
 QtLed::QtLed(std::string label)
     : QtComponent(BasicComponents::LED, label)
 {
-    setToolTip(QStringLiteral("Output"));
+    setToolTip(QStringLiteral("LED"));
 
-    addInput({10, 20});
 }
 
 /*****************************************************************************

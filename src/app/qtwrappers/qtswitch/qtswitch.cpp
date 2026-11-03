@@ -20,10 +20,8 @@
 QtSwitch::QtSwitch(std::string label)
     : QtComponent(BasicComponents::SWITCH, label)
 {
-    setToolTip(QStringLiteral("Input — click to toggle"));
+    setToolTip(QStringLiteral("Switch — click to toggle"));
     setCursor(Qt::PointingHandCursor);
-
-    addOutput({60, 20});
 }
 
 /*****************************************************************************
