@@ -146,6 +146,8 @@ protected:
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
 
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
         
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
 
@@ -197,4 +199,6 @@ private:
 
     std::vector<std::unique_ptr<Net>> out_nets_; // one per output pin, driven by this component
     Net *floating_ = nullptr; // shared net all unwired input pins point at 
+
+    QPointF dragBefore;
 };

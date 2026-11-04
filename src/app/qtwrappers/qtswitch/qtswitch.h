@@ -45,6 +45,7 @@ protected:
      * @param[in] e The mouse press event
      *************************************************************************/
     void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
+
     /*************************************************************************
      * @brief QtSwitch mouse release, toggles the switch if it was a click
      * @param[in] e The mouse release event

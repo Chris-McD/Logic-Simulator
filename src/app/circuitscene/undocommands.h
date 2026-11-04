@@ -138,3 +138,21 @@ private:
     QString before;
     QString after;
 };
+
+/*****************************************************************************
+ * @brief Drags a QtComponent from one position to another.
+ *****************************************************************************/
+class DragCommand : public QUndoCommand
+{
+public:
+    DragCommand(CircuitScene *scene, QtComponent *comp,
+                       const QPointF &before, const QPointF &after);
+
+    void undo() override;
+    void redo() override;
+private:
+    CircuitScene *scene;
+    QtComponent *comp;
+    QPointF before;
+    QPointF after;
+};

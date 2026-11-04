@@ -177,11 +177,14 @@ void CircuitView::mousePressEvent(QMouseEvent *e)
  *****************************************************************************/
 void CircuitView::mouseMoveEvent(QMouseEvent *e)
 {
-    if (panning) {
+    if (panning) 
+    {
         const QPoint d = e->position().toPoint() - lastPan;
         lastPan = e->position().toPoint();
+
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - d.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - d.y());
+
         e->accept();
         return;
     }

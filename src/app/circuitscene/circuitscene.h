@@ -117,6 +117,8 @@ public:
      *************************************************************************/
     void renameLabel(QtComponent *c, const QString &text);
 
+    void dragComponent(QtComponent *c, QPointF before);
+
     /*************************************************************************
      * @brief Deletes everything WITHOUT undo and wipes the undo history.
      *        Use for "new circuit" / "load file" and in the destructor.
@@ -170,6 +172,7 @@ public:
      *************************************************************************/
     void doSetLabel(QtComponent *c, const QString &text);
 
+    void doDragComponent(QtComponent *c, const QPointF& point);
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene

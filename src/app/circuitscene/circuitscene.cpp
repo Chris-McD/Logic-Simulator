@@ -195,6 +195,15 @@ void CircuitScene::renameLabel(QtComponent *c, const QString &text)
     undoStk.push(new RenameLabelCommand(this, c, before, text));
 }
 
+void CircuitScene::dragComponent(QtComponent *c, QPointF before)
+{
+    if (!c)
+        return;
+    if (before == c->pos())
+        return;
+    undoStk.push(new DragCommand(this, c, before, c->pos()));
+}
+
 /*****************************************************************************
  * @brief CircuitScene resetCircuit deletes everything with no undo and
  *        wipes the undo history
@@ -330,6 +339,12 @@ void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
     c->setLabel(text);
 }
 
+void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
+{
+    c->setPos(point);
+    c->update();
+}
+
 /*****************************************************************************
  * @brief CircuitScene findWire finds the wire joining two pins
  * @param[in] from Output pin
@@ -449,16 +464,21 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
  *****************************************************************************/
 void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
 {
-    if (e->button() == Qt::LeftButton) {
-        if (QtPin *p = pinAt(e->scenePos())) {
+    if (e->button() == Qt::LeftButton) 
+    {
+        if (QtPin *p = pinAt(e->scenePos())) 
+        {
             dragPin = p;
             dragPin->setHighlighted(true);
             wirePreview = new QGraphicsPathItem;
             QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin);
+
             wirePreview->setPen(pen);
             wirePreview->setZValue(10);
+
             addItem(wirePreview);
             updatePreview(e->scenePos());
+
             e->accept();
             return;
         }
@@ -474,7 +494,8 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
  *****************************************************************************/
 void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
 {
-    if (dragPin) {
+    if (dragPin) 
+    {
         updatePreview(e->scenePos());
         e->accept();
         return;
@@ -490,9 +511,11 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
  *****************************************************************************/
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
 {
-    if (dragPin) {
+    if (dragPin)
+    {
         QtPin *from = dragPin;
         QtPin *to = target; // valid pin under the cursor, or nullptr
+
         setTarget(nullptr);
         from->setHighlighted(false);
         delete wirePreview;

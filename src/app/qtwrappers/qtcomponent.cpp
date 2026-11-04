@@ -40,7 +40,7 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
-    
+
     switch(kind)
     {
         case BasicComponents::LED:
@@ -246,7 +246,16 @@ void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
     p->drawText(r, Qt::AlignCenter, QString::fromStdString(label_));
 }
 
-// Body outlines, all inside x ∈ [10, 65], y ∈ [0, 40]
+void QtComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)
+{
+    dragBefore = scenePos();
+    QGraphicsItem::mousePressEvent(event);
+}
 
 
-
+void QtComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
+{
+    if (auto *cs = qobject_cast<CircuitScene*>(scene()))
+        cs->dragComponent(this, dragBefore);
+    QGraphicsItem::mouseReleaseEvent(event);
+}

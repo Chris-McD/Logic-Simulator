@@ -157,3 +157,26 @@ void RenameLabelCommand::undo()
 {
     scene->doSetLabel(comp, before);
 }
+
+// ---------------------------------------------------------------------------
+// DragCommand
+// save the before position on mousepress, call the dragcommand on mouserelease 
+// w/ the after command & redo should do nothing
+// ---------------------------------------------------------------------------
+DragCommand::DragCommand(CircuitScene *scene, QtComponent *comp,
+                                       const QPointF &before,
+                                       const QPointF &after)
+    : scene(scene), comp(comp), before(before), after(after)
+{
+    setText(QObject::tr("Drag Component"));
+}
+
+void DragCommand::redo()
+{
+    scene->doDragComponent(comp, after);
+}
+
+void DragCommand::undo()
+{
+    scene->doDragComponent(comp, before);
+}
