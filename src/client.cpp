@@ -16,7 +16,8 @@
 CircuitSyncClient::CircuitSyncClient(QObject *parent)
     : QObject(parent)
 {
-    connect(&m_socket, &QWebSocket::connected, this, [this] {
+    connect(&m_socket, &QWebSocket::connected, this, [this] 
+    {
         m_connectTimer.stop();
         emit sessionJoined();
     });
@@ -26,7 +27,8 @@ CircuitSyncClient::CircuitSyncClient(QObject *parent)
             [this](const QString &message) { emit circuitReceived(message.toUtf8()); });
 
     connect(&m_socket, &QWebSocket::errorOccurred, this,
-            [this](QAbstractSocket::SocketError) {
+            [this](QAbstractSocket::SocketError) 
+            {
                 m_connectTimer.stop();
                 emit sessionError(m_socket.errorString());
             });
@@ -35,7 +37,8 @@ CircuitSyncClient::CircuitSyncClient(QObject *parent)
     // give up after a while instead of waiting silently forever
     m_connectTimer.setSingleShot(true);
     m_connectTimer.setInterval(kConnectTimeoutMs);
-    connect(&m_connectTimer, &QTimer::timeout, this, [this] {
+    connect(&m_connectTimer, &QTimer::timeout, this, [this] 
+    {
         m_socket.abort();
         emit sessionError(tr("No answer from the host after %1 seconds")
                               .arg(kConnectTimeoutMs / 1000));

@@ -49,7 +49,9 @@ const std::pair<BasicComponents, const char *> kKindNames[] = {
 QString kindToString(BasicComponents kind)
 {
     for (const auto &[k, name] : kKindNames)
-        if (k == kind) return QString::fromLatin1(name);
+    {
+        if (k == kind) { return QString::fromLatin1(name); }
+    }
     return QStringLiteral("INVALID");
 }
 
@@ -57,7 +59,9 @@ QString kindToString(BasicComponents kind)
 std::optional<BasicComponents> kindFromString(const QString &s)
 {
     for (const auto &[k, name] : kKindNames)
-        if (s == QLatin1String(name)) return k;
+    {
+        if (s == QLatin1String(name)) { return k; }
+    }
     return std::nullopt;
 }
 
@@ -66,7 +70,8 @@ std::optional<BasicComponents> kindFromString(const QString &s)
  ****************************************************************************/
 QJsonObject pinRef(const QHash<const QtComponent *, int> &index, const QtPin *pin)
 {
-    return QJsonObject{
+    return QJsonObject
+    {
         {"comp", index.value(pin->owner(), -1)},
         {"pin", pin->index()},
     };
@@ -101,7 +106,9 @@ QByteArray circuitToJson(const CircuitScene &scene)
         entry["label"] = QString::fromStdString(c->label());
         entry["pos"] = QJsonArray{c->pos().x(), c->pos().y()};
         if (c->kind() == BasicComponents::SWITCH)
+        {
             entry["on"] = c->get_state() == State::ON;
+        }
 
         components.append(entry);
     }
@@ -111,12 +118,20 @@ QByteArray circuitToJson(const CircuitScene &scene)
     // output pins writes each wire once
     QJsonArray wires;
     for (const QtComponent *c : comps)
+    {
         for (const QtPin *out : c->outputPins())
+        {
             for (const QtWire *w : out->wires())
-                wires.append(QJsonObject{
+            {
+                wires.append(QJsonObject
+                {
                     {"from", pinRef(index, w->from())},
                     {"to", pinRef(index, w->to())},
                 });
+            }
+        }
+    }
+
     file["wires"] = wires;
 
     return QJsonDocument(file).toJson(QJsonDocument::Indented);
@@ -126,8 +141,9 @@ bool saveCircuit(const CircuitScene &scene, const std::string &path)
 {
     QFile out(QString::fromStdString(path));
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
         return false;
-
+    }
     out.write(circuitToJson(scene));
     return true;
 }
@@ -137,12 +153,14 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject())
+    {
         return false;
-
+    }
     const QJsonObject file = doc.object();
     if (file["format"].toString() != QLatin1String(kCircuitFormat))
+    {
         return false;
-
+    }
     // Loading a file is not an undoable edit: wipe the circuit and the undo
     // history, then rebuild with the raw do*() operations so nothing is
     // pushed onto the undo stack.
@@ -167,15 +185,18 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
         }
 
         QtComponent *c;
-        if (*kind == BasicComponents::SWITCH)   c = new QtSwitch(label);
-        else if (*kind == BasicComponents::LED) c = new QtLed(label);
-        else                                    c = new QtGate(*kind, label);
+        if (*kind == BasicComponents::SWITCH)   { c = new QtSwitch(label);      }
+        else if (*kind == BasicComponents::LED) { c = new QtLed(label);         }
+        else                                    { c = new QtGate(*kind, label); }
 
         scene.doAddComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()));
         if (entry["on"].toBool())
+        {
             if (auto *sw = dynamic_cast<QtSwitch *>(c))
+            {
                 scene.doToggleSwitch(sw, State::ON);
-
+            }
+        }
         built.append(c);
     }
 
@@ -188,13 +209,12 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
         const QtComponent *a = built.value(from["comp"].toInt(-1));
         const QtComponent *b = built.value(to["comp"].toInt(-1));
         if (!a || !b)
+        {
             continue;
-
+        }
         QtPin *out = a->outputPin(from["pin"].toInt());
         QtPin *inp = b->inputPin(to["pin"].toInt());
-        if (!out || !inp)
-            continue;
-
+        if (!out || !inp) { continue; }
         scene.doConnect(out, inp);
     }
 
@@ -205,8 +225,7 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
 bool loadCircuit(CircuitScene &scene, const std::string &path)
 {
     QFile in(QString::fromStdString(path));
-    if (!in.open(QIODevice::ReadOnly))
-        return false;
+    if (!in.open(QIODevice::ReadOnly)) { return false; }
 
     return circuitFromJson(scene, in.readAll());
 }

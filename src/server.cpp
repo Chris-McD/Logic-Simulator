@@ -44,8 +44,7 @@ CircuitSyncServer::~CircuitSyncServer()
 void CircuitSyncServer::onCollaboratorJoined()
 {
     QWebSocket *collaborator = m_server->nextPendingConnection();
-    if (!collaborator)
-        return;
+    if (!collaborator) { return; }
 
     qDebug() << "Collaborator joined:" << collaborator->peerAddress().toString();
 
@@ -56,15 +55,13 @@ void CircuitSyncServer::onCollaboratorJoined()
     m_collaborators.append(collaborator);
 
     // Bring the new collaborator up to date with the shared circuit
-    if (!m_currentCircuit.isEmpty())
-        collaborator->sendTextMessage(m_currentCircuit);
+    if (!m_currentCircuit.isEmpty()) { collaborator->sendTextMessage(m_currentCircuit); }
 }
 
 void CircuitSyncServer::onCircuitReceived(const QString &circuitJson)
 {
     QWebSocket *author = qobject_cast<QWebSocket *>(sender());
-    if (!author)
-        return;
+    if (!author) { return; }
 
     if (!isValidCircuit(circuitJson))
     {
@@ -76,8 +73,12 @@ void CircuitSyncServer::onCircuitReceived(const QString &circuitJson)
 
     // Relay to everyone except the author, who already has this circuit
     for (QWebSocket *collaborator : std::as_const(m_collaborators))
+    {
         if (collaborator != author)
+        {
             collaborator->sendTextMessage(circuitJson);
+        }
+    }
 }
 
 void CircuitSyncServer::onBinaryReceived(const QByteArray &data)
@@ -88,8 +89,7 @@ void CircuitSyncServer::onBinaryReceived(const QByteArray &data)
 void CircuitSyncServer::onCollaboratorLeft()
 {
     QWebSocket *collaborator = qobject_cast<QWebSocket *>(sender());
-    if (!collaborator)
-        return;
+    if (!collaborator) { return; }
 
     qDebug() << "Collaborator left:" << collaborator->peerAddress().toString();
     m_collaborators.removeAll(collaborator);
