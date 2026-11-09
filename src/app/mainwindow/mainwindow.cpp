@@ -14,6 +14,7 @@
 #include <QtWidgets>
 
 #include "mainwindow.h"
+#include "../../save.h"
 
 
 /*****************************************************************************
@@ -34,6 +35,7 @@ MainWindow::MainWindow()
     circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
+    createActions();   // before buildToolbar(), which uses openAct/saveAct/undoAct/redoAct
     buildToolbar();
 
     QVBoxLayout *layout = new QVBoxLayout;
@@ -41,7 +43,6 @@ MainWindow::MainWindow()
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
 
-    createActions();
     createMenus();
 
     buildDemo();
@@ -76,19 +77,45 @@ void MainWindow::newFile()
 }
 
 /*****************************************************************************
- * @brief MainWindow open handler, currently a no-op
+ * @brief MainWindow open handler, loads a circuit from a JSON file
+ * @details
+ * Asks for a file, replaces the scene with its circuit, and resets the
+ * switch/LED counters so new names don't collide with the loaded ones.
  *****************************************************************************/
 void MainWindow::open()
 {
-    return;
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Open Circuit"), {}, tr("Logic circuit (*.json)"));
+    if (path.isEmpty()) return;   // cancelled
+
+    if (!loadCircuit(*circuitscene, path.toStdString()))
+    {
+        QMessageBox::warning(this, tr("Open"), tr("Could not read %1").arg(path));
+        return;
+    }
+
+    // Keep new switch/LED names from colliding with the loaded ones
+    inputCount = outputCount = placeCount = 0;
+    for (QtComponent *c : circuitscene->components())
+    {
+        if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
+        if (dynamic_cast<QtLed *>(c))   ++outputCount;
+    }
+
+    circuitview->fitCircuit();
 }
 
 /*****************************************************************************
- * @brief MainWindow save handler, currently a no-op
+ * @brief MainWindow save handler, writes the circuit to a JSON file
  *****************************************************************************/
 void MainWindow::save()
 {
-    return;
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Save Circuit"), {}, tr("Logic circuit (*.json)"));
+    if (path.isEmpty()) return;   // cancelled
+
+    if (!saveCircuit(*circuitscene, path.toStdString()))
+        QMessageBox::warning(this, tr("Save"), tr("Could not write %1").arg(path));
 }
 
 /*****************************************************************************
@@ -201,6 +228,10 @@ void MainWindow::buildToolbar()
     tb->setMovable(false);
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+
+    tb->addAction(openAct);
+    tb->addAction(saveAct);
+    tb->addSeparator();
 
     auto addTool = [&](const QString &text, std::function<QtComponent *()> make) {
         QAction *a = tb->addAction(iconFor(make()), text);
