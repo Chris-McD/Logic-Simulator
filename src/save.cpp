@@ -5,7 +5,8 @@
  * @date 2026-10-28
  *
  * @details
- * Implements saveCircuit() and loadCircuit(). See save.h for the format.
+ * Implements circuitToJson()/circuitFromJson() and the saveCircuit()/
+ * loadCircuit() file wrappers. See save.h for the format.
  *
  ****************************************************************************/
 #include "save.h"
@@ -73,7 +74,7 @@ QJsonObject pinRef(const QHash<const QtComponent *, int> &index, const QtPin *pi
 
 } // namespace
 
-bool saveCircuit(const CircuitScene &scene, const std::string &path)
+QByteArray circuitToJson(const CircuitScene &scene)
 {
     QJsonObject file;
 
@@ -118,24 +119,23 @@ bool saveCircuit(const CircuitScene &scene, const std::string &path)
                 });
     file["wires"] = wires;
 
-    // write the file
+    return QJsonDocument(file).toJson(QJsonDocument::Indented);
+}
+
+bool saveCircuit(const CircuitScene &scene, const std::string &path)
+{
     QFile out(QString::fromStdString(path));
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
 
-    out.write(QJsonDocument(file).toJson(QJsonDocument::Indented));
+    out.write(circuitToJson(scene));
     return true;
 }
 
-bool loadCircuit(CircuitScene &scene, const std::string &path)
+bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
 {
-    // read the file
-    QFile in(QString::fromStdString(path));
-    if (!in.open(QIODevice::ReadOnly))
-        return false;
-
     QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(in.readAll(), &err);
+    const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject())
         return false;
 
@@ -200,4 +200,13 @@ bool loadCircuit(CircuitScene &scene, const std::string &path)
 
     scene.simulate();
     return true;
+}
+
+bool loadCircuit(CircuitScene &scene, const std::string &path)
+{
+    QFile in(QString::fromStdString(path));
+    if (!in.open(QIODevice::ReadOnly))
+        return false;
+
+    return circuitFromJson(scene, in.readAll());
 }

@@ -31,6 +31,16 @@ public:
     explicit CircuitSyncServer(quint16 port, QObject *parent = nullptr);
     ~CircuitSyncServer();
 
+    /****************************************************************************
+     * @brief true if the server started, false if e.g. the port was taken
+     ****************************************************************************/
+    bool isListening() const { return m_server->isListening(); }
+
+    /****************************************************************************
+     * @brief Why the server failed to start
+     ****************************************************************************/
+    QString errorString() const { return m_server->errorString(); }
+
 private slots:
     /****************************************************************************
      * @brief Registers a new collaborator and sends them the current circuit

@@ -22,7 +22,11 @@ class QAction;
 class QActionGroup;
 class QLabel;
 class QMenu;
+class QTimer;
 QT_END_NAMESPACE
+
+class CircuitSyncClient;
+class CircuitSyncServer;
 
 /*****************************************************************************
  * @brief MainWindow Class. Top-level window of the GUI.
@@ -67,7 +71,61 @@ private slots:
      * @brief About Qt action handler, currently a no-op
      *************************************************************************/
     void aboutQt();
+
+    // ----- Collaboration ---------------------------------------------------
+
+    /*************************************************************************
+     * @brief Opens the collaboration window, then hosts or joins a session
+     *************************************************************************/
+    void startSession();
+    /*************************************************************************
+     * @brief Leaves the session; also stops the server if hosting
+     *************************************************************************/
+    void leaveSession();
+    /*************************************************************************
+     * @brief Connected: the host shares its circuit so joiners start from it
+     *************************************************************************/
+    void onSessionJoined();
+    /*************************************************************************
+     * @brief Disconnected: tidies up and resets the UI
+     *************************************************************************/
+    void onSessionLeft();
+    /*************************************************************************
+     * @brief Shows a connection error and ends the session
+     * @param[in] message Error text from the socket
+     *************************************************************************/
+    void onSessionError(const QString &message);
+    /*************************************************************************
+     * @brief Replaces the local circuit with one from another collaborator
+     * @param[in] circuitJson Circuit in the save.cpp JSON format
+     *************************************************************************/
+    void onCircuitReceived(const QByteArray &circuitJson);
+    /*************************************************************************
+     * @brief Sends the local circuit to the session (debounce timer timeout)
+     *************************************************************************/
+    void broadcastCircuit();
 private:
+    /*************************************************************************
+     * @brief Called on every local edit, sends the circuit shortly after so
+     *        a burst of edits goes out as one message
+     *************************************************************************/
+    void scheduleCircuitBroadcast();
+    /*************************************************************************
+     * @brief Applies pendingRemoteCircuit, waiting until no mouse button is
+     *        held so a drag in progress isn't deleted out from under the user
+     *************************************************************************/
+    void applyPendingRemoteCircuit();
+    /*************************************************************************
+     * @brief Shows the session state in the status bar and enables the
+     *        matching Collaborate menu actions
+     *************************************************************************/
+    void updateSessionUi(const QString &status);
+    /*************************************************************************
+     * @brief Resets the switch/LED counters from the components in the scene
+     *        so new names don't collide with loaded or received ones
+     *************************************************************************/
+    void recountLabels();
+
     /*************************************************************************
      * @brief Renders a component's own paint() into a pixmap for the toolbar
      *        icon
@@ -102,6 +160,7 @@ private:
     QMenu *fileMenu;
     QMenu *editMenu;
     QMenu *helpMenu;
+    QMenu *collabMenu;
     QActionGroup *alignmentGroup;
     QAction *newAct;
     QAction *openAct;
@@ -111,6 +170,15 @@ private:
     QAction *redoAct;
     QAction *aboutAct;
     QAction *aboutQtAct;
+    QAction *startSessionAct;
+    QAction *leaveSessionAct;
+
+    CircuitSyncClient *syncClient = nullptr;
+    CircuitSyncServer *syncServer = nullptr;   // only while hosting
+    QTimer *broadcastTimer = nullptr;
+    QString sessionAddress;                    // "host:port", for the status bar
+    QByteArray pendingRemoteCircuit;
+    bool applyingRemoteCircuit = false;        // stops received circuits being re-sent
 
     int inputCount = 0;
     int outputCount = 0;

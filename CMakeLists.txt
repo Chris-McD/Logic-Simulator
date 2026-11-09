@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Catch2 3 REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets WebSockets)
 
 qt_standard_project_setup()
 
@@ -15,9 +15,9 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
 )
 
-qt_add_executable(main ${SOURCES})
+qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp)
 
-target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
 
 # google ASAN
 target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
