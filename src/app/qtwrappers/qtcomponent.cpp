@@ -92,6 +92,22 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     setToolTip(QString::fromStdString(label_));
 }
 
+QtComponent::QtComponent(Circuit *sub, std::string label,
+                        std::vector<QPointF> in_pos,
+                        std::vector<QPointF> out_pos)
+    : BasicComponent(BasicComponents::LED, {}, {}, label)
+{
+
+    setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+
+    for(const QPointF& pos : in_pos)
+        addInput(pos);
+    for(const QPointF& pos : out_pos)
+        addOutput(pos);
+
+    setToolTip(QString::fromStdString(label_));
+}
+
 
 void QtComponent::setLabel(const QString &label)
 {
@@ -239,8 +255,10 @@ void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
     if (label_ == "")
         return;
     QFont f = p->font();
+
     f.setPointSizeF(9);
     f.setBold(true);
+
     p->setFont(f);
     p->setPen(Theme::Text);
     p->drawText(r, Qt::AlignCenter, QString::fromStdString(label_));

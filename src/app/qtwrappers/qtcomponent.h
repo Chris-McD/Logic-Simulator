@@ -91,7 +91,6 @@ public:
      *************************************************************************/
     void queueAll(Scheduler *s);
 
-    // Forces a state (input switches). Safe to call before attachScheduler().
     /*************************************************************************
      * @brief Forces a state (input switches)
      * @param[in] s The state to force
@@ -101,13 +100,11 @@ public:
      *************************************************************************/
     void set(State s) override;
 
-    // BasicComponent::evaluate() plus LED handling and a repaint.
     /*************************************************************************
      * @brief BasicComponent::evaluate() plus LED handling and a repaint
      *************************************************************************/
     void evaluate() override;
 
-    // The net currently seen by a pin of this component.
     /*************************************************************************
      * @brief The net currently seen by a pin of this component
      * @param[in] pin The pin to look up
@@ -115,8 +112,6 @@ public:
      *************************************************************************/
     Net *netOf(const QtPin *pin) const;
 
-    // Called by QtPin when a wire is added to / removed from one of its INPUT
-    // pins. Re-points the simulator input at the right net.
     /*************************************************************************
      * @brief Called by QtPin when a wire is added/removed from an input pin
      * @param[in] pin The input pin whose wire changed
@@ -127,7 +122,6 @@ public:
      *************************************************************************/
     void inputWiresChanged(QtPin *pin);
 
-    // Copies the committed net values onto the pins so leads/wires recolour.
     /*************************************************************************
      * @brief Copies the committed net values onto the pins so leads/wires
      *        recolour
@@ -145,6 +139,10 @@ protected:
      * of the output nets and as a load of the shared floating net.
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
+    // for circuits only
+    explicit QtComponent(Circuit *sub, std::string label,
+                        std::vector<QPointF> in_pos,
+                        std::vector<QPointF> out_pos);
 
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
