@@ -25,6 +25,7 @@ class QMenu;
 class QTimer;
 QT_END_NAMESPACE
 
+class CircuitSync;
 class CircuitSyncClient;
 class CircuitSyncServer;
 
@@ -95,26 +96,7 @@ private slots:
      * @param[in] message Error text from the socket
      *************************************************************************/
     void onSessionError(const QString &message);
-    /*************************************************************************
-     * @brief Replaces the local circuit with one from another collaborator
-     * @param[in] circuitJson Circuit in the save.cpp JSON format
-     *************************************************************************/
-    void onCircuitReceived(const QByteArray &circuitJson);
-    /*************************************************************************
-     * @brief Sends the local circuit to the session (debounce timer timeout)
-     *************************************************************************/
-    void broadcastCircuit();
 private:
-    /*************************************************************************
-     * @brief Called on every local edit, sends the circuit shortly after so
-     *        a burst of edits goes out as one message
-     *************************************************************************/
-    void scheduleCircuitBroadcast();
-    /*************************************************************************
-     * @brief Applies pendingRemoteCircuit, waiting until no mouse button is
-     *        held so a drag in progress isn't deleted out from under the user
-     *************************************************************************/
-    void applyPendingRemoteCircuit();
     /*************************************************************************
      * @brief Shows the session state in the status bar and enables the
      *        matching Collaborate menu actions
@@ -175,10 +157,8 @@ private:
 
     CircuitSyncClient *syncClient = nullptr;
     CircuitSyncServer *syncServer = nullptr;   // only while hosting
-    QTimer *broadcastTimer = nullptr;
+    CircuitSync *circuitSync = nullptr;        // sends/applies individual edits
     QString sessionAddress;                    // "host:port", for the status bar
-    QByteArray pendingRemoteCircuit;
-    bool applyingRemoteCircuit = false;        // stops received circuits being re-sent
 
     int inputCount = 0;
     int outputCount = 0;

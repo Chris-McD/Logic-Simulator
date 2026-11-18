@@ -10,7 +10,7 @@
  * saved as (component index, pin index) pairs, where the component index
  * is that component's position in the "components" array of the file.
  * Uses Qt's JSON classes (QJsonDocument), so no extra library is needed.
- * The same JSON is sent over the network when collaborating (server.h).
+ * Files only: collaboration sends individual edits instead (protocol.h).
  *
  ****************************************************************************/
 #pragma once

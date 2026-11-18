@@ -68,6 +68,13 @@ public:
      *************************************************************************/
     void setLabel(const QString &label);
 
+    /*************************************************************************
+     * @brief Id that names this component on every collaborator's machine.
+     *        0 until the scene assigns one; kept across undo/redo.
+     *************************************************************************/
+    quint64 netId() const { return netId_; }
+    void setNetId(quint64 id) { netId_ = id; }
+
     QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
     const QList<QtPin *> &inputPins() const  { return in_pins_; }
     const QList<QtPin *> &outputPins() const { return out_pins_; }
@@ -201,4 +208,5 @@ private:
     Net *floating_ = nullptr; // shared net all unwired input pins point at 
 
     QPointF dragBefore;
+    quint64 netId_ = 0;
 };

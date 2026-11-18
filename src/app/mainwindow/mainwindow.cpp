@@ -17,6 +17,7 @@
 #include <utility>
 
 #include "mainwindow.h"
+#include "../circuitsync/circuitsync.h"
 #include "../collabdialog/collabdialog.h"
 #include "../../client.h"
 #include "../../save.h"
@@ -51,20 +52,15 @@ MainWindow::MainWindow()
 
     createMenus();
 
-    // Collaboration: every local edit goes through the undo stack (including
-    // undo/redo itself), so its index changing means "the circuit changed".
+    // Collaboration: CircuitSync sends each edit of the scene as it happens
+    // and applies the edits of the other collaborators
     syncClient = new CircuitSyncClient(this);
     connect(syncClient, &CircuitSyncClient::sessionJoined, this, &MainWindow::onSessionJoined);
     connect(syncClient, &CircuitSyncClient::sessionLeft, this, &MainWindow::onSessionLeft);
     connect(syncClient, &CircuitSyncClient::sessionError, this, &MainWindow::onSessionError);
-    connect(syncClient, &CircuitSyncClient::circuitReceived, this, &MainWindow::onCircuitReceived);
 
-    broadcastTimer = new QTimer(this);
-    broadcastTimer->setSingleShot(true);
-    broadcastTimer->setInterval(100);
-    connect(broadcastTimer, &QTimer::timeout, this, &MainWindow::broadcastCircuit);
-    connect(circuitscene->undoStack(), &QUndoStack::indexChanged,
-            this, &MainWindow::scheduleCircuitBroadcast);
+    circuitSync = new CircuitSync(circuitscene, syncClient, this);
+    connect(circuitSync, &CircuitSync::remoteEditsApplied, this, &MainWindow::recountLabels);
 
     updateSessionUi(tr("Not in a session"));
 
@@ -119,9 +115,7 @@ void MainWindow::open()
 
     recountLabels();
     circuitview->fitCircuit();
-
-    // Loading isn't an undoable edit, so share it explicitly
-    scheduleCircuitBroadcast();
+    // In a session, CircuitSync has already queued the loaded circuit
 }
 
 /*****************************************************************************
@@ -459,7 +453,7 @@ void MainWindow::onSessionJoined()
     if (syncServer)
     {
         updateSessionUi(tr("Hosting at %1").arg(sessionAddress));
-        broadcastCircuit();
+        circuitSync->shareCircuit();
     }
     else
     {
@@ -473,8 +467,7 @@ void MainWindow::onSessionJoined()
  *****************************************************************************/
 void MainWindow::onSessionLeft()
 {
-    broadcastTimer->stop();
-    pendingRemoteCircuit.clear();
+    circuitSync->reset();
 
     if (syncServer)
     {
@@ -494,72 +487,6 @@ void MainWindow::onSessionError(const QString &message)
     QMessageBox::warning(this, tr("Collaboration"),
                          tr("Connection to %1 lost or failed: %2").arg(sessionAddress, message));
     leaveSession();
-}
-
-/*****************************************************************************
- * @brief MainWindow onCircuitReceived queues a circuit from another
- *        collaborator to replace the local one
- * @param[in] circuitJson Circuit in the save.cpp JSON format
- *****************************************************************************/
-void MainWindow::onCircuitReceived(const QByteArray &circuitJson)
-{
-    pendingRemoteCircuit = circuitJson;   // only the newest one matters
-    applyPendingRemoteCircuit();
-}
-
-/*****************************************************************************
- * @brief MainWindow applyPendingRemoteCircuit rebuilds the scene from the
- *        newest received circuit
- * @details
- * Rebuilding deletes every component, so it waits while a mouse button is
- * held: a component or wire being dragged would otherwise be deleted mid-drag.
- *****************************************************************************/
-void MainWindow::applyPendingRemoteCircuit()
-{
-    if (pendingRemoteCircuit.isEmpty())
-        return;
-
-    if (QGuiApplication::mouseButtons() != Qt::NoButton)
-    {
-        QTimer::singleShot(50, this, &MainWindow::applyPendingRemoteCircuit);
-        return;
-    }
-
-    const QByteArray circuitJson = std::exchange(pendingRemoteCircuit, {});
-
-    // Loading wipes the undo stack, which fires indexChanged. Without the
-    // flag that would send the circuit straight back to the session.
-    applyingRemoteCircuit = true;
-    broadcastTimer->stop();
-    const bool ok = circuitFromJson(*circuitscene, circuitJson);
-    applyingRemoteCircuit = false;
-
-    if (!ok)
-    {
-        qWarning() << "Ignored an invalid circuit from the session";
-        return;
-    }
-
-    recountLabels();
-}
-
-/*****************************************************************************
- * @brief MainWindow scheduleCircuitBroadcast (re)starts the send timer after
- *        a local edit
- *****************************************************************************/
-void MainWindow::scheduleCircuitBroadcast()
-{
-    if (applyingRemoteCircuit || !syncClient->inSession())
-        return;
-    broadcastTimer->start();
-}
-
-/*****************************************************************************
- * @brief MainWindow broadcastCircuit sends the whole local circuit
- *****************************************************************************/
-void MainWindow::broadcastCircuit()
-{
-    syncClient->sendCircuit(circuitToJson(*circuitscene));
 }
 
 /*****************************************************************************

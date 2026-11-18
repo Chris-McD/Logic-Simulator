@@ -15,7 +15,7 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
 )
 
-qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp)
+qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp src/protocol.cpp)
 
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
 

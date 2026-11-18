@@ -6,18 +6,26 @@
  *
  * @details
  * Implements Websockets into Logic Simulator to allow users to collaborate in real time.
- * Every collaborator sends the full circuit (the same JSON that save.cpp
- * writes) after each edit. The server keeps the newest circuit, relays it to
- * every other collaborator, and sends it to anyone who joins later.
+ * Collaborators send their edits as small binary ops (protocol.h), not the
+ * whole circuit. The server:
+ *  - puts every op in one global order and relays it to the other
+ *    collaborators, so everyone applies the same ops in the same order;
+ *  - acknowledges each batch to its author, which is how the author's
+ *    conflict handling knows its edits have been ordered (circuitsync.h);
+ *  - keeps its own copy of the circuit (just ids, kinds, positions, labels
+ *    and wires, no simulation) so it can send a snapshot to anyone who joins.
  *
  * *****************************/
 
 #pragma once
 
-#include <QObject>
-#include <QWebSocketServer>
-#include <QWebSocket>
+#include <QHash>
 #include <QList>
+#include <QObject>
+#include <QWebSocket>
+#include <QWebSocketServer>
+
+#include "protocol.h"
 
 class CircuitSyncServer : public QObject
 {
@@ -48,16 +56,10 @@ private slots:
     void onCollaboratorJoined();
 
     /****************************************************************************
-     * @brief Stores a circuit sent by a collaborator and relays it to the others
-     * @param[in] circuitJson Circuit in the save.cpp JSON format
+     * @brief Applies a batch of ops, acks it, and relays it to the others
+     * @param[in] data A protocol.h message
      ****************************************************************************/
-    void onCircuitReceived(const QString &circuitJson);
-
-    /****************************************************************************
-     * @brief Ignores binary messages, circuits are sent as JSON text
-     * @param[in] data The binary message
-     ****************************************************************************/
-    void onBinaryReceived(const QByteArray &data);
+    void onMessageReceived(const QByteArray &data);
 
     /****************************************************************************
      * @brief Removes a collaborator who disconnected
@@ -65,14 +67,30 @@ private slots:
     void onCollaboratorLeft();
 
 private:
+    /// (component id, pin index)
+    using Pin = QPair<quint64, quint8>;
+
     /****************************************************************************
-     * @brief Checks that a message is a circuit in the save.cpp JSON format
-     * @param[in] circuitJson The message to check
-     * @return true if it parses and has the circuit format tag
+     * @brief Applies one op to the server's copy of the circuit
+     * @return false if it does nothing (e.g. it names a deleted component).
+     *         Collaborators would ignore it too, so it is not relayed.
      ****************************************************************************/
-    static bool isValidCircuit(const QString &circuitJson);
+    bool apply(const proto::Op &op);
+
+    void send(QWebSocket *to, const QByteArray &bytes);
+
+    /****************************************************************************
+     * @brief The whole circuit as ops: Reset, then Add/Connect for everything
+     ****************************************************************************/
+    QList<proto::Op> snapshot() const;
 
     QWebSocketServer *m_server;
     QList<QWebSocket *> m_collaborators;
-    QString m_currentCircuit; // newest circuit JSON, sent to new collaborators
+
+    // The shared circuit. Each component is stored as the Add op that would
+    // recreate it, kept up to date by Move/SetLabel/SetSwitch.
+    QHash<quint64, proto::Op> m_components;
+    QList<quint64> m_order;            // ids, oldest first
+    QHash<Pin, Pin> m_wires;           // input pin -> output pin driving it
+    bool m_hasCircuit = false;         // false until the host shares its circuit
 };

@@ -18,6 +18,7 @@
 #include "../../circuit.h"
 
 #include <QGraphicsPathItem>
+#include <QHash>
 #include <QGraphicsSceneMouseEvent>
 #include <QList>
 #include <QPainter>
@@ -131,6 +132,11 @@ public:
     QList<QtComponent *> components() const;
 
     /*************************************************************************
+     * @brief The component in the scene with this netId(), or nullptr
+     *************************************************************************/
+    QtComponent *componentById(quint64 id) const { return byId.value(id); }
+
+    /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
      * @details
      * Calls settle() on the circuit, copies the committed net values back
@@ -173,6 +179,20 @@ public:
     void doSetLabel(QtComponent *c, const QString &text);
 
     void doDragComponent(QtComponent *c, const QPointF& point);
+
+signals:
+    // Emitted by the raw operations above, so they fire for edits, undo,
+    // redo, file loads and remote edits alike. Collaboration (circuitsync.h)
+    // turns them into network ops.
+    void componentAdded(QtComponent *c);
+    void componentRemoved(quint64 id);
+    void wireConnected(QtPin *out, QtPin *in);
+    void wireDisconnected(QtPin *out, QtPin *in);
+    void componentMoved(QtComponent *c);
+    void labelChanged(QtComponent *c);
+    void switchChanged(QtSwitch *sw);
+    void circuitReset();
+
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene
@@ -214,4 +234,6 @@ private:
     QtPin *target = nullptr; // valid pin under cursor while dragging
     QGraphicsPathItem *wirePreview = nullptr;
     QUndoStack undoStk;
+    QHash<quint64, QtComponent *> byId; // components in the scene by netId()
+    quint64 nextId = 0;                 // low half of the next new netId()
 };

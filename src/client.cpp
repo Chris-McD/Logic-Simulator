@@ -13,18 +13,24 @@
 
 #include <QDebug>
 
+#include "protocol.h"
+
 CircuitSyncClient::CircuitSyncClient(QObject *parent)
     : QObject(parent)
 {
-    connect(&m_socket, &QWebSocket::connected, this, [this] 
+    connect(&m_socket, &QWebSocket::connected, this, [this]
     {
         m_connectTimer.stop();
         emit sessionJoined();
     });
     connect(&m_socket, &QWebSocket::disconnected, this, &CircuitSyncClient::sessionLeft);
 
-    connect(&m_socket, &QWebSocket::textMessageReceived, this,
-            [this](const QString &message) { emit circuitReceived(message.toUtf8()); });
+    m_socket.setMaxAllowedIncomingMessageSize(proto::kMaxMessageBytes);
+    connect(&m_socket, &QWebSocket::binaryMessageReceived, this, [this](const QByteArray &message)
+    {
+        proto::logWire("client <-", m_socket.peerAddress().toString(), message);
+        emit messageReceived(message);
+    });
 
     connect(&m_socket, &QWebSocket::errorOccurred, this,
             [this](QAbstractSocket::SocketError) 
@@ -75,8 +81,10 @@ bool CircuitSyncClient::inSession() const
     return m_socket.state() == QAbstractSocket::ConnectedState;
 }
 
-void CircuitSyncClient::sendCircuit(const QByteArray &circuitJson)
+void CircuitSyncClient::sendMessage(const QByteArray &message)
 {
-    if (inSession())
-        m_socket.sendTextMessage(QString::fromUtf8(circuitJson));
+    if (!inSession()) { return; }
+
+    proto::logWire("client ->", m_socket.peerAddress().toString(), message);
+    m_socket.sendBinaryMessage(message);
 }

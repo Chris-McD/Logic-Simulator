@@ -17,6 +17,9 @@
 
 #include <cmath>
 
+#include <QRandomGenerator>
+#include <QSignalBlocker>
+
 
 /*****************************************************************************
  * @brief CircuitScene constructor, creates the scene with a label
@@ -41,7 +44,9 @@ CircuitScene::CircuitScene(std::string label, QObject *parent)
 CircuitScene::~CircuitScene()
 {
     // Delete the items while the scheduler and nets still exist (this
-    // destructor runs before the Circuit base is destroyed).
+    // destructor runs before the Circuit base is destroyed). Nobody needs
+    // to hear about the edits of a scene that is going away.
+    const QSignalBlocker quiet(this);
     resetCircuit();
 }
 
@@ -216,7 +221,9 @@ void CircuitScene::resetCircuit()
     p_scheduler_->clear();
     undoStk.clear();                 // deletes components held by commands
     const QList<QtComponent *> comps = components();
+    byId.clear();
     qDeleteAll(comps);               // each one deletes its own wires
+    emit circuitReset();
 }
 
 
@@ -232,6 +239,16 @@ void CircuitScene::resetCircuit()
  *****************************************************************************/
 void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
 {
+    // New components get an id no other collaborator will pick: a random
+    // number per run in the high half, a counter in the low half
+    if (c->netId() == 0)
+    {
+        static const quint64 runPrefix =
+            quint64(QRandomGenerator::global()->generate() | 1u) << 32;
+        c->setNetId(runPrefix | ++nextId);
+    }
+    byId.insert(c->netId(), c);
+
     addItem(c);
     c->setPos(pos); // snapped by QtComponent::itemChange
 
@@ -239,6 +256,7 @@ void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
     c->attachScheduler(p_scheduler_);
     c->queueAll(p_scheduler_);
     simulate();
+    emit componentAdded(c);
 }
 
 /*****************************************************************************
@@ -271,8 +289,10 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
     removeItem(c);      // the pins go with it; the component stays alive
 
     // Loads that lost their driver must see the change: recompute everything.
+    byId.remove(c->netId());
     requeueAll();
     simulate();
+    emit componentRemoved(c->netId());
     return ends;
 }
 
@@ -295,6 +315,7 @@ void CircuitScene::doConnect(QtPin *from, QtPin *to)
     // its own. Queue it by hand.
     p_scheduler_->schedule_eval(to->owner());
     simulate();
+    emit wireConnected(from, to);
 }
 
 /*****************************************************************************
@@ -314,6 +335,7 @@ void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
     // The load lost its driver: recompute everything.
     requeueAll();
     simulate();
+    emit wireDisconnected(from, to);
 }
 
 /*****************************************************************************
@@ -327,6 +349,7 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
     sw->set(on);
     sw->queueAll(p_scheduler_);
     simulate();
+    emit switchChanged(sw);
 }
 
 /*****************************************************************************
@@ -337,12 +360,14 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
 {
     c->setLabel(text);
+    emit labelChanged(c);
 }
 
 void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
 {
     c->setPos(point);
     c->update();
+    emit componentMoved(c);
 }
 
 /*****************************************************************************

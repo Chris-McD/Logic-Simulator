@@ -6,9 +6,9 @@
  *
  * @details
  * The collaborator's side of a shared session. Connects to a
- * CircuitSyncServer (server.h), sends the local circuit after each edit and
- * reports circuits sent by other collaborators. It only moves JSON; the
- * MainWindow decides when to send and how to apply what arrives.
+ * CircuitSyncServer (server.h) and moves binary protocol.h messages in
+ * both directions. It doesn't look inside them; CircuitSync (circuitsync.h)
+ * decides what to send and how to apply what arrives.
  *
  * *****************************/
 
@@ -43,10 +43,10 @@ public:
     bool inSession() const;
 
     /****************************************************************************
-     * @brief Sends the local circuit to the other collaborators
-     * @param[in] circuitJson Circuit from circuitToJson()
+     * @brief Sends a message to the server, if connected
+     * @param[in] message From proto::encode()
      ****************************************************************************/
-    void sendCircuit(const QByteArray &circuitJson);
+    void sendMessage(const QByteArray &message);
 
 signals:
     /****************************************************************************
@@ -65,10 +65,10 @@ signals:
     void sessionError(const QString &message);
 
     /****************************************************************************
-     * @brief Another collaborator changed the circuit
-     * @param[in] circuitJson Circuit for circuitFromJson()
+     * @brief The server sent a message
+     * @param[in] message For proto::decode()
      ****************************************************************************/
-    void circuitReceived(const QByteArray &circuitJson);
+    void messageReceived(const QByteArray &message);
 
 private:
     /****************************************************************************
