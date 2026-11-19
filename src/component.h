@@ -206,7 +206,7 @@ protected:
     State state_;                        ///< current state of this component
 
     Scheduler *p_scheduler_     = nullptr; ///< circuits scheduler
-    time_t evaluation_marker_ = -1;      ///< position in queue
+    sim_time_t evaluation_marker_ = -1;      ///< position in queue
 
     friend class Scheduler;
     friend class Circuit;

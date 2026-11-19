@@ -251,7 +251,7 @@ private:
             return;
         }
         if (s == projected_) return;
-        time_t due = p_scheduler_->now() + static_cast<time_t>(delay_) - 1;
+        sim_time_t due = p_scheduler_->now() + static_cast<sim_time_t>(delay_) - 1;
 
         if (model_ == DelayModel::TRANSPORT)
         {

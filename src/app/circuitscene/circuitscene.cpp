@@ -18,6 +18,9 @@
 #include <QGuiApplication>
 #include <cmath>
 
+#include <QRandomGenerator>
+#include <QSignalBlocker>
+
 
 /*****************************************************************************
  * @brief CircuitScene constructor, creates the scene with a label
@@ -42,7 +45,9 @@ CircuitScene::CircuitScene(std::string label, QObject *parent)
 CircuitScene::~CircuitScene()
 {
     // Delete the items while the scheduler and nets still exist (this
-    // destructor runs before the Circuit base is destroyed).
+    // destructor runs before the Circuit base is destroyed). Nobody needs
+    // to hear about the edits of a scene that is going away.
+    const QSignalBlocker quiet(this);
     resetCircuit();
 }
 
@@ -272,7 +277,9 @@ void CircuitScene::resetCircuit()
     p_scheduler_->clear();
     undoStk.clear();                 // deletes components held by commands
     const QList<QtComponent *> comps = components();
+    byId.clear();
     qDeleteAll(comps);               // each one deletes its own wires
+    emit circuitReset();
 }
 
 
@@ -288,13 +295,28 @@ void CircuitScene::resetCircuit()
  *****************************************************************************/
 void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
 {
+    // New components get an id no other collaborator will pick: a random
+    // number per run in the high half, a counter in the low half
+    if (c->netId() == 0)
+    {
+        static const quint64 runPrefix =
+            quint64(QRandomGenerator::global()->generate() | 1u) << 32;
+        c->setNetId(runPrefix | ++nextId);
+    }
+    byId.insert(c->netId(), c);
+
     addItem(c);
     c->setPos(pos); // snapped by QtComponent::itemChange
 
     // Join the scene's scheduler and queue the first evaluation.
     c->attachScheduler(p_scheduler_);
     c->queueAll(p_scheduler_);
+<<<<<<< HEAD
     afterEdit();
+=======
+    simulate();
+    emit componentAdded(c);
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -327,8 +349,14 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
     removeItem(c);      // the pins go with it; the component stays alive
 
     // Loads that lost their driver must see the change: recompute everything.
+    byId.remove(c->netId());
     requeueAll();
+<<<<<<< HEAD
     afterEdit();
+=======
+    simulate();
+    emit componentRemoved(c->netId());
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     return ends;
 }
 
@@ -350,7 +378,12 @@ void CircuitScene::doConnect(QtPin *from, QtPin *to)
     // The net did not change value, so nothing would wake the load up on
     // its own. Queue it by hand.
     p_scheduler_->schedule_eval(to->owner());
+<<<<<<< HEAD
     afterEdit();
+=======
+    simulate();
+    emit wireConnected(from, to);
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -369,7 +402,12 @@ void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
 
     // The load lost its driver: recompute everything.
     requeueAll();
+<<<<<<< HEAD
     afterEdit();
+=======
+    simulate();
+    emit wireDisconnected(from, to);
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -382,7 +420,12 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 {
     sw->set(on);
     sw->queueAll(p_scheduler_);
+<<<<<<< HEAD
     afterEdit();
+=======
+    simulate();
+    emit switchChanged(sw);
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -393,6 +436,7 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
 {
     c->setLabel(text);
+    emit labelChanged(c);
     emit componentChanged(c);
 }
 
@@ -400,6 +444,7 @@ void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
 {
     c->setPos(point);
     c->update();
+    emit componentMoved(c);
 }
 
 /*****************************************************************************

@@ -13,7 +13,15 @@
 // File: mainwindow.cpp
 #include <QtWidgets>
 
+#include <QNetworkInterface>
+#include <utility>
+
 #include "mainwindow.h"
+#include "../circuitsync/circuitsync.h"
+#include "../collabdialog/collabdialog.h"
+#include "../../client.h"
+#include "../../save.h"
+#include "../../server.h"
 
 
 /*****************************************************************************
@@ -34,7 +42,11 @@ MainWindow::MainWindow()
     circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
+<<<<<<< HEAD
     createActions();
+=======
+    createActions();   // before buildToolbar(), which uses openAct/saveAct/undoAct/redoAct
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     buildToolbar();
 
     QVBoxLayout *layout = new QVBoxLayout;
@@ -42,11 +54,29 @@ MainWindow::MainWindow()
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
 
+<<<<<<< HEAD
 
     createPropertiesDock();
     createMenus();
     createStatusBar();
     
+=======
+    createPropertiesDock();
+    createMenus();
+
+    // Collaboration: CircuitSync sends each edit of the scene as it happens
+    // and applies the edits of the other collaborators
+    syncClient = new CircuitSyncClient(this);
+    connect(syncClient, &CircuitSyncClient::sessionJoined, this, &MainWindow::onSessionJoined);
+    connect(syncClient, &CircuitSyncClient::sessionLeft, this, &MainWindow::onSessionLeft);
+    connect(syncClient, &CircuitSyncClient::sessionError, this, &MainWindow::onSessionError);
+
+    circuitSync = new CircuitSync(circuitscene, syncClient, this);
+    connect(circuitSync, &CircuitSync::remoteEditsApplied, this, &MainWindow::recountLabels);
+
+    updateSessionUi(tr("Not in a session"));
+
+>>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     buildDemo();
     QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
 
@@ -79,19 +109,55 @@ void MainWindow::newFile()
 }
 
 /*****************************************************************************
- * @brief MainWindow open handler, currently a no-op
+ * @brief MainWindow open handler, loads a circuit from a JSON file
+ * @details
+ * Asks for a file, replaces the scene with its circuit, and resets the
+ * switch/LED counters so new names don't collide with the loaded ones.
  *****************************************************************************/
 void MainWindow::open()
 {
-    return;
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Open Circuit"), {}, tr("Logic circuit (*.json)"));
+    if (path.isEmpty()) return;   // cancelled
+
+    if (!loadCircuit(*circuitscene, path.toStdString()))
+    {
+        QMessageBox::warning(this, tr("Open"), tr("Could not read %1").arg(path));
+        return;
+    }
+
+    recountLabels();
+    circuitview->fitCircuit();
+    // In a session, CircuitSync has already queued the loaded circuit
 }
 
 /*****************************************************************************
- * @brief MainWindow save handler, currently a no-op
+ * @brief MainWindow recountLabels resets the switch/LED counters
+ * @details
+ * Keeps new switch/LED names from colliding with ones that came from a file
+ * or from another collaborator.
+ *****************************************************************************/
+void MainWindow::recountLabels()
+{
+    inputCount = outputCount = placeCount = 0;
+    for (QtComponent *c : circuitscene->components())
+    {
+        if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
+        if (dynamic_cast<QtLed *>(c))   ++outputCount;
+    }
+}
+
+/*****************************************************************************
+ * @brief MainWindow save handler, writes the circuit to a JSON file
  *****************************************************************************/
 void MainWindow::save()
 {
-    return;
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Save Circuit"), {}, tr("Logic circuit (*.json)"));
+    if (path.isEmpty()) return;   // cancelled
+
+    if (!saveCircuit(*circuitscene, path.toStdString()))
+        QMessageBox::warning(this, tr("Save"), tr("Could not write %1").arg(path));
 }
 
 /*****************************************************************************
@@ -189,6 +255,14 @@ void MainWindow::createActions()
     aboutAct->setStatusTip(tr("Show the application's About box"));
     connect(aboutAct, &QAction::triggered, this, &MainWindow::about);
 
+    startSessionAct = new QAction(tr("&Host or Join Session..."), this);
+    startSessionAct->setStatusTip(tr("Work on this circuit together with others"));
+    connect(startSessionAct, &QAction::triggered, this, &MainWindow::startSession);
+
+    leaveSessionAct = new QAction(tr("&Leave Session"), this);
+    leaveSessionAct->setStatusTip(tr("Stop sharing this circuit"));
+    connect(leaveSessionAct, &QAction::triggered, this, &MainWindow::confirmLeaveSession);
+
     aboutQtAct = new QAction(tr("About &Qt"), this);
     aboutQtAct->setStatusTip(tr("Show the Qt library's About box"));
     connect(aboutQtAct, &QAction::triggered, qApp, &QApplication::aboutQt);
@@ -208,6 +282,10 @@ void MainWindow::createMenus()
     editMenu = menuBar()->addMenu(tr("&Edit"));
     editMenu->addAction(undoAct);
     editMenu->addAction(redoAct);
+
+    collabMenu = menuBar()->addMenu(tr("&Collaborate"));
+    collabMenu->addAction(startSessionAct);
+    collabMenu->addAction(leaveSessionAct);
 
     viewMenu = menuBar()->addMenu(tr("&View"));
     viewMenu->addAction(propertiesDock->toggleViewAction());
@@ -345,6 +423,10 @@ void MainWindow::buildToolbar()
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
+    tb->addAction(openAct);
+    tb->addAction(saveAct);
+    tb->addSeparator();
+
     auto addTool = [&](const QString &text, std::function<QtComponent *()> make) {
         QAction *a = tb->addAction(iconFor(make()), text);
         a->setToolTip(QStringLiteral("Add %1").arg(text));
@@ -449,4 +531,148 @@ void MainWindow::buildDemo()
 
     a->set(State::ON);            // drives A's net (set_state would not)
     circuitscene->simulate();
+}
+
+
+// ===========================================================================
+// Collaboration
+// ===========================================================================
+
+/*****************************************************************************
+ * @brief MainWindow startSession shows the collaboration window and hosts or
+ *        joins
+ * @details
+ * The host runs a CircuitSyncServer and joins it like everyone else, so
+ * there is only one code path for sending and receiving circuits.
+ *****************************************************************************/
+void MainWindow::startSession()
+{
+    CollabDialog dialog(this);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    if (dialog.sessionRole() == CollabDialog::SessionRole::Host)
+    {
+        syncServer = new CircuitSyncServer(dialog.port(), this);
+        if (!syncServer->isListening())
+        {
+            QMessageBox::warning(this, tr("Host Session"),
+                                 tr("Could not host on port %1: %2")
+                                     .arg(dialog.port())
+                                     .arg(syncServer->errorString()));
+            delete syncServer;
+            syncServer = nullptr;
+            return;
+        }
+
+        // Show an address others on the network can type into "Join"
+        QString lanAddress = QStringLiteral("localhost");
+        for (const QHostAddress &a : QNetworkInterface::allAddresses())
+            if (a.protocol() == QAbstractSocket::IPv4Protocol && !a.isLoopback())
+            {
+                lanAddress = a.toString();
+                break;
+            }
+        sessionAddress = QStringLiteral("%1:%2").arg(lanAddress).arg(dialog.port());
+    }
+    else
+    {
+        sessionAddress = QStringLiteral("%1:%2").arg(dialog.hostAddress()).arg(dialog.port());
+    }
+
+    updateSessionUi(tr("Connecting to %1...").arg(sessionAddress));
+    startSessionAct->setEnabled(false);
+    leaveSessionAct->setEnabled(true);   // lets the user cancel a slow connect
+    syncClient->joinSession(dialog.hostAddress(), dialog.port());
+}
+
+/*****************************************************************************
+ * @brief MainWindow leaveSession disconnects, and stops the server if this
+ *        window is hosting (which ends the session for everyone)
+ *****************************************************************************/
+void MainWindow::leaveSession()
+{
+    syncClient->leaveSession();
+    onSessionLeft();   // safe to run twice; covers a connect that never finished
+}
+
+/*****************************************************************************
+ * @brief MainWindow confirmLeaveSession warns the host before ending a
+ *        session that other people are still connected to
+ *****************************************************************************/
+void MainWindow::confirmLeaveSession()
+{
+    if (syncServer)
+    {
+        // The host is connected to its own server, so don't count it
+        const int others = syncServer->connectionCount() - (syncClient->inSession() ? 1 : 0);
+        if (others > 0)
+        {
+            const auto answer = QMessageBox::question(
+                this, tr("End Session"),
+                tr("%n collaborator(s) still connected. Ending the session "
+                   "will disconnect them.\n\nEnd the session anyway?", "", others),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (answer != QMessageBox::Yes)
+                return;
+        }
+    }
+    leaveSession();
+}
+
+/*****************************************************************************
+ * @brief MainWindow onSessionJoined updates the UI; the host also shares its
+ *        circuit so collaborators who join start from it
+ *****************************************************************************/
+void MainWindow::onSessionJoined()
+{
+    if (syncServer)
+    {
+        updateSessionUi(tr("Hosting at %1").arg(sessionAddress));
+        circuitSync->shareCircuit();
+    }
+    else
+    {
+        updateSessionUi(tr("Joined session at %1").arg(sessionAddress));
+    }
+}
+
+/*****************************************************************************
+ * @brief MainWindow onSessionLeft stops the server (if hosting) and resets
+ *        the UI. Safe to call more than once.
+ *****************************************************************************/
+void MainWindow::onSessionLeft()
+{
+    circuitSync->reset();
+
+    if (syncServer)
+    {
+        syncServer->deleteLater();   // disconnects the other collaborators
+        syncServer = nullptr;
+    }
+
+    updateSessionUi(tr("Not in a session"));
+}
+
+/*****************************************************************************
+ * @brief MainWindow onSessionError tells the user and ends the session
+ * @param[in] message Error text from the socket
+ *****************************************************************************/
+void MainWindow::onSessionError(const QString &message)
+{
+    QMessageBox::warning(this, tr("Collaboration"),
+                         tr("Connection to %1 lost or failed: %2").arg(sessionAddress, message));
+    leaveSession();
+}
+
+/*****************************************************************************
+ * @brief MainWindow updateSessionUi shows the session state
+ * @param[in] status Text for the status bar
+ *****************************************************************************/
+void MainWindow::updateSessionUi(const QString &status)
+{
+    const bool active = syncClient->inSession() || syncServer;
+    startSessionAct->setEnabled(!active);
+    leaveSessionAct->setEnabled(active);
+    statusBar()->showMessage(status);
 }
