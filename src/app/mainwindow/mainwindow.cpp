@@ -212,7 +212,7 @@ void MainWindow::createActions()
 
     leaveSessionAct = new QAction(tr("&Leave Session"), this);
     leaveSessionAct->setStatusTip(tr("Stop sharing this circuit"));
-    connect(leaveSessionAct, &QAction::triggered, this, &MainWindow::leaveSession);
+    connect(leaveSessionAct, &QAction::triggered, this, &MainWindow::confirmLeaveSession);
 
     aboutQtAct = new QAction(tr("About &Qt"), this);
     aboutQtAct->setStatusTip(tr("Show the Qt library's About box"));
@@ -272,7 +272,6 @@ void MainWindow::buildToolbar()
 
     tb->addAction(openAct);
     tb->addAction(saveAct);
-    tb->addAction(startSessionAct);
     tb->addSeparator();
 
     auto addTool = [&](const QString &text, std::function<QtComponent *()> make) {
@@ -442,6 +441,30 @@ void MainWindow::leaveSession()
 {
     syncClient->leaveSession();
     onSessionLeft();   // safe to run twice; covers a connect that never finished
+}
+
+/*****************************************************************************
+ * @brief MainWindow confirmLeaveSession warns the host before ending a
+ *        session that other people are still connected to
+ *****************************************************************************/
+void MainWindow::confirmLeaveSession()
+{
+    if (syncServer)
+    {
+        // The host is connected to its own server, so don't count it
+        const int others = syncServer->connectionCount() - (syncClient->inSession() ? 1 : 0);
+        if (others > 0)
+        {
+            const auto answer = QMessageBox::question(
+                this, tr("End Session"),
+                tr("%n collaborator(s) still connected. Ending the session "
+                   "will disconnect them.\n\nEnd the session anyway?", "", others),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (answer != QMessageBox::Yes)
+                return;
+        }
+    }
+    leaveSession();
 }
 
 /*****************************************************************************

@@ -70,8 +70,7 @@ namespace
 QUrl parseAddress(const QString &typed)
 {
     const QString text = typed.trimmed();
-    if (text.isEmpty())
-        return {};
+    if (text.isEmpty()) return {};
     return QUrl(text.contains(QStringLiteral("://")) ? text
                                                      : QStringLiteral("ws://") + text);
 }
@@ -104,4 +103,4 @@ void CollabDialog::updateForRole()
 
     // can't join without an address that has a host in it
     startButton->setEnabled(!joining || !hostAddress().isEmpty());
-}
+} 

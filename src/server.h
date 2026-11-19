@@ -49,6 +49,11 @@ public:
      ****************************************************************************/
     QString errorString() const { return m_server->errorString(); }
 
+    /****************************************************************************
+     * @brief Number of connected sockets, including the host's own connection
+     ****************************************************************************/
+    int connectionCount() const { return m_collaborators.size(); }
+
 private slots:
     /****************************************************************************
      * @brief Registers a new collaborator and sends them the current circuit

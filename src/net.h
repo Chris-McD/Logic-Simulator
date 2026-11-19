@@ -76,7 +76,7 @@ public:
      * @details
      * Owning circuit marks as dirty so the conflict becomes resolved
      *************************************************************************/
-    void set(State state)
+    void set(State state) override
     {
         state_ = state;
         for (State &s : slots_) s = State::Z;

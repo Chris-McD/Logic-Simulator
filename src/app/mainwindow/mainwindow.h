@@ -84,6 +84,11 @@ private slots:
      *************************************************************************/
     void leaveSession();
     /*************************************************************************
+     * @brief Leave Session menu action: if hosting with others connected,
+     *        asks for confirmation before ending the session for everyone
+     *************************************************************************/
+    void confirmLeaveSession();
+    /*************************************************************************
      * @brief Connected: the host shares its circuit so joiners start from it
      *************************************************************************/
     void onSessionJoined();
