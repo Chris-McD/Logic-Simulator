@@ -15,11 +15,13 @@
 
 #include "../circuitview/circuitview.h"
 #include "../circuitscene/circuitscene.h"
+#include "../propertiespanel/propertiespanel.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
 class QAction;
 class QActionGroup;
+class QDockWidget;
 class QLabel;
 class QMenu;
 QT_END_NAMESPACE
@@ -95,12 +97,24 @@ private:
      * @brief Creates the file/edit/help menus
      *************************************************************************/
     void createMenus();
+    /*************************************************************************
+     * @brief Creates the dockable properties panel on the right
+     *************************************************************************/
+    void createPropertiesDock();
+    /*************************************************************************
+     * @brief Shows and raises the properties panel for a component
+     * @param[in] c Component to select and show
+     *************************************************************************/
+    void showProperties(QtComponent *c);
 
     CircuitView *circuitview;
     CircuitScene *circuitscene;
-
+    QDockWidget *propertiesDock;
+    PropertiesPanel *propertiesPanel;
+    
     QMenu *fileMenu;
     QMenu *editMenu;
+    QMenu *viewMenu;
     QMenu *helpMenu;
     QActionGroup *alignmentGroup;
     QAction *newAct;

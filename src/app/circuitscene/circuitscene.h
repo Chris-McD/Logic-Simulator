@@ -15,6 +15,7 @@
 #pragma once
 #include <QGraphicsScene>
 #include "../qtwrappers/qtwrappers.h"
+#include "../qtwrappers/facing.h"
 #include "../../circuit.h"
 
 #include <QGraphicsPathItem>
@@ -118,6 +119,29 @@ public:
     void renameLabel(QtComponent *c, const QString &text);
 
     void dragComponent(QtComponent *c, QPointF before);
+    /*************************************************************************
+     * @brief Turns a component to face a new direction (undoable)
+     * @param[in] c Component
+     * @param[in] f New facing
+     *************************************************************************/
+    void setFacing(QtComponent *c, Facing f);
+
+    /*************************************************************************
+     * @brief Changes how many inputs a component has (undoable)
+     * @param[in] c Component
+     * @param[in] n New input count, clamped to c's minInputs()..maxInputs()
+     * @details
+     * Wires on inputs that are removed are deleted, and come back on undo.
+     *************************************************************************/
+    void setInputCount(QtComponent *c, int n);
+
+    /*************************************************************************
+     * @brief Negates or un-negates one input of a component (undoable)
+     * @param[in] c Component
+     * @param[in] index Input index
+     * @param[in] negated true to invert the input
+     *************************************************************************/
+    void setInputNegated(QtComponent *c, int index, bool negated);
 
     /*************************************************************************
      * @brief Deletes everything WITHOUT undo and wipes the undo history.
@@ -173,6 +197,31 @@ public:
     void doSetLabel(QtComponent *c, const QString &text);
 
     void doDragComponent(QtComponent *c, const QPointF& point);
+    
+    /*************************************************************************
+     * @brief Sets a component's facing and re-routes its wires
+     *************************************************************************/
+    void doSetFacing(QtComponent *c, Facing f);
+
+    /*************************************************************************
+     * @brief Sets a component's input count. Wires on removed inputs are
+     *        deleted first.
+     * @return The wires that were deleted, so they can be recreated
+     *************************************************************************/
+    QList<WireEnds> doSetInputCount(QtComponent *c, int n);
+
+    /*************************************************************************
+     * @brief Sets whether one input is negated and re-runs the simulation
+     *************************************************************************/
+    void doSetInputNegated(QtComponent *c, int index, bool negated);
+
+signals:
+    /*************************************************************************
+     * @brief Emitted after any property of c changes (label, facing,
+     *        inputs, negation), whether by an edit, undo or redo
+     *************************************************************************/
+    void componentChanged(QtComponent *c);
+    
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene

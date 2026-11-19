@@ -42,6 +42,7 @@ MainWindow::MainWindow()
     centralWidget->setLayout(layout);
 
     createActions();
+    createPropertiesDock();
     createMenus();
 
     buildDemo();
@@ -49,7 +50,7 @@ MainWindow::MainWindow()
 
     setWindowTitle(tr("Menus"));
     setMinimumSize(160, 160);
-    resize(480, 320);
+    resize(900, 560);
 }
 
 /*****************************************************************************
@@ -169,9 +170,55 @@ void MainWindow::createMenus()
     editMenu->addAction(undoAct);
     editMenu->addAction(redoAct);
 
+    viewMenu = menuBar()->addMenu(tr("&View"));
+    viewMenu->addAction(propertiesDock->toggleViewAction());
+    
     helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->addAction(aboutAct);
     helpMenu->addAction(aboutQtAct);
+}
+
+/*****************************************************************************
+ * @brief MainWindow createPropertiesDock puts the properties panel in a
+ *        dock on the right
+ * @details
+ * The dock can be closed, floated or moved; View > Properties (Alt+Enter)
+ * brings it back. Right-click > Properties on a component opens it too.
+ *****************************************************************************/
+void MainWindow::createPropertiesDock()
+{
+    propertiesPanel = new PropertiesPanel(circuitscene);
+
+    propertiesDock = new QDockWidget(tr("Properties"), this);
+    propertiesDock->setObjectName(QStringLiteral("PropertiesDock"));
+    propertiesDock->setAllowedAreas(Qt::LeftDockWidgetArea
+                                    | Qt::RightDockWidgetArea);
+    propertiesDock->setWidget(propertiesPanel);
+    propertiesDock->setMinimumWidth(220);
+    addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
+
+    QAction *toggle = propertiesDock->toggleViewAction();
+    toggle->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Return));
+    toggle->setStatusTip(tr("Show or hide the properties panel"));
+
+    connect(circuitview, &CircuitView::propertiesRequested,
+            this, &MainWindow::showProperties);
+}
+
+/*****************************************************************************
+ * @brief MainWindow showProperties selects a component and opens the
+ *        properties panel on it, with the label ready to edit
+ * @param[in] c Component
+ *****************************************************************************/
+void MainWindow::showProperties(QtComponent *c)
+{
+    if (!c)
+        return;
+    circuitscene->clearSelection();
+    c->setSelected(true);
+    propertiesDock->show();
+    propertiesDock->raise();
+    propertiesPanel->focusLabel();
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.

@@ -180,3 +180,79 @@ void DragCommand::undo()
 {
     scene->doDragComponent(comp, before);
 }
+
+// ---------------------------------------------------------------------------
+// SetFacingCommand
+// ---------------------------------------------------------------------------
+SetFacingCommand::SetFacingCommand(CircuitScene *scene, QtComponent *comp,
+                                   Facing before, Facing after)
+    : scene(scene), comp(comp), before(before), after(after)
+{
+    setText(QObject::tr("Turn component to %1").arg(facingName(after)));
+}
+
+void SetFacingCommand::redo()
+{
+    scene->doSetFacing(comp, after);
+}
+
+void SetFacingCommand::undo()
+{
+    scene->doSetFacing(comp, before);
+}
+
+// ---------------------------------------------------------------------------
+// SetInputCountCommand
+// ---------------------------------------------------------------------------
+SetInputCountCommand::SetInputCountCommand(CircuitScene *scene,
+                                           QtComponent *comp,
+                                           int before, int after)
+    : scene(scene), comp(comp), before(before), after(after)
+{
+    setText(QObject::tr("Set inputs to %1").arg(after));
+}
+
+void SetInputCountCommand::redo()
+{
+    // Remember the negation of inputs about to go, so undo can restore it.
+    negated.clear();
+    for (int i = after; i < before; ++i)
+        negated << comp->isInputNegated(i);
+
+    wires = scene->doSetInputCount(comp, after);
+}
+
+void SetInputCountCommand::undo()
+{
+    // Inputs first, so the pins exist again, then their negation and wires.
+    // The far end of every wire still exists: commands are undone
+    // newest-first.
+    scene->doSetInputCount(comp, before);
+    for (int i = 0; i < negated.size(); ++i)
+        if (negated[i])
+            scene->doSetInputNegated(comp, after + i, true);
+    for (const WireEnds &e : wires)
+        scene->doConnect(e.out, e.in);
+}
+
+// ---------------------------------------------------------------------------
+// SetInputNegatedCommand
+// ---------------------------------------------------------------------------
+SetInputNegatedCommand::SetInputNegatedCommand(CircuitScene *scene,
+                                               QtComponent *comp,
+                                               int index, bool negated)
+    : scene(scene), comp(comp), index(index), negated(negated)
+{
+    setText(negated ? QObject::tr("Negate input %1").arg(index + 1)
+                    : QObject::tr("Un-negate input %1").arg(index + 1));
+}
+
+void SetInputNegatedCommand::redo()
+{
+    scene->doSetInputNegated(comp, index, negated);
+}
+
+void SetInputNegatedCommand::undo()
+{
+    scene->doSetInputNegated(comp, index, !negated);
+}

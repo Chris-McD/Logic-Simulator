@@ -149,6 +149,9 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
 
             circuitscene->renameLabel(comp, newLabel);
         });
+        auto *props = menu.addAction(tr("Properties..."));
+        connect(props, &QAction::triggered, this,
+                [this, comp] { emit propertiesRequested(comp); });
     }
     menu.exec(event->globalPos());
 }

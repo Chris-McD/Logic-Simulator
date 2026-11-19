@@ -107,7 +107,7 @@ bool CircuitScene::connectPins(QtPin *a, QtPin *b)
     QtPin *replacedOut = nullptr;
     const QList<QtWire*> old = in->wires();
     if (!old.isEmpty())
-        replacedOut = old.first()->to();
+        replacedOut = old.first()->from();
 
     if (replacedOut == out)
         return true; // already wired exactly like this, nothing to undo
@@ -202,6 +202,52 @@ void CircuitScene::dragComponent(QtComponent *c, QPointF before)
     if (before == c->pos())
         return;
     undoStk.push(new DragCommand(this, c, before, c->pos()));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setFacing turns a component, undoable
+ * @param[in] c Component
+ * @param[in] f New facing
+ *****************************************************************************/
+void CircuitScene::setFacing(QtComponent *c, Facing f)
+{
+    if (!c || c->facing() == f)
+        return;
+    undoStk.push(new SetFacingCommand(this, c, c->facing(), f));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setInputCount changes a component's input count,
+ *        undoable
+ * @param[in] c Component
+ * @param[in] n New count, clamped to the component's allowed range
+ *****************************************************************************/
+void CircuitScene::setInputCount(QtComponent *c, int n)
+{
+    if (!c)
+        return;
+    n = qBound(c->minInputs(), n, c->maxInputs());
+    const int before = int(c->inputPins().size());
+    if (n == before)
+        return;
+    undoStk.push(new SetInputCountCommand(this, c, before, n));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setInputNegated negates one input, undoable
+ * @param[in] c Component
+ * @param[in] index Input index
+ * @param[in] negated true to invert the input
+ *****************************************************************************/
+void CircuitScene::setInputNegated(QtComponent *c, int index, bool negated)
+{
+    if (!c || !c->canNegateInputs())
+        return;
+    if (index < 0 || index >= int(c->inputPins().size()))
+        return;
+    if (c->isInputNegated(index) == negated)
+        return;
+    undoStk.push(new SetInputNegatedCommand(this, c, index, negated));
 }
 
 /*****************************************************************************
@@ -337,12 +383,76 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
 {
     c->setLabel(text);
+    emit componentChanged(c);
 }
 
 void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
 {
     c->setPos(point);
     c->update();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doSetFacing turns a component
+ * @param[in] c Component
+ * @param[in] f New facing
+ * @details
+ * Only the drawing changes; the simulation is untouched. QtComponent
+ * re-routes the wires on its pins.
+ *****************************************************************************/
+void CircuitScene::doSetFacing(QtComponent *c, Facing f)
+{
+    c->setFacing(f);
+    c->update();
+    emit componentChanged(c);
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doSetInputCount changes how many inputs a component has
+ * @param[in] c Component
+ * @param[in] n New input count
+ * @return The wires that were on inputs n and above, now deleted
+ * @details
+ * Same pattern as doRemoveComponent: record the doomed wires, drop the
+ * scheduler queues (they hold raw pointers), delete the wires, change the
+ * component, then recompute everything.
+ *****************************************************************************/
+QList<WireEnds> CircuitScene::doSetInputCount(QtComponent *c, int n)
+{
+    QList<WireEnds> ends;
+    QList<QtWire *> doomed;
+
+    const auto ins = c->inputPins();
+    for (int i = n; i < int(ins.size()); ++i)
+        for (QtWire *w : ins[i]->wires())
+        {
+            doomed << w;
+            ends << WireEnds{ w->from(), w->to() };
+        }
+
+    p_scheduler_->clear();
+    qDeleteAll(doomed);   // unlinks the nets of the loads
+    c->setInputCount(n);  // pins beyond n are parked, not deleted
+
+    requeueAll();
+    simulate();
+    emit componentChanged(c);
+    return ends;
+}
+
+/*****************************************************************************
+ * @brief CircuitScene doSetInputNegated negates one input of a component
+ * @param[in] c Component
+ * @param[in] index Input index
+ * @param[in] negated true to invert the input
+ *****************************************************************************/
+void CircuitScene::doSetInputNegated(QtComponent *c, int index, bool negated)
+{
+    c->setInputNegated(index, negated);
+    c->queueAll(p_scheduler_);  // the nets did not change; wake c by hand
+    simulate();
+    c->update();                // draw or erase the bubble
+    emit componentChanged(c);
 }
 
 /*****************************************************************************
@@ -419,7 +529,7 @@ QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
 {
     for (QGraphicsItem *it : items(scenePos))
         if (auto *p = qgraphicsitem_cast<QtPin *>(it))
-            return p;
+            if (p->isVisible()) return p;
     return nullptr;
 }
 
