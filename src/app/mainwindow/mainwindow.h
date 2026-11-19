@@ -170,11 +170,11 @@ private:
     QDockWidget *propertiesDock = nullptr;
     PropertiesPanel *propertiesPanel = nullptr;
     
-<<<<<<< HEAD
     QMenu *fileMenu = nullptr;
     QMenu *editMenu = nullptr;
     QMenu *viewMenu = nullptr;
     QMenu *simMenu  = nullptr;
+    QMenu *collabMenu = nullptr;
     QMenu *helpMenu = nullptr;
     QActionGroup *alignmentGroup = nullptr;
     QAction *newAct  = nullptr;
@@ -190,29 +190,13 @@ private:
     QLabel *simStatusLabel = nullptr;
     QAction *aboutAct = nullptr;
     QAction *aboutQtAct = nullptr;
-=======
-    QMenu *fileMenu;
-    QMenu *editMenu;
-    QMenu *viewMenu;
-    QMenu *helpMenu;
-    QMenu *collabMenu;
-    QActionGroup *alignmentGroup;
-    QAction *newAct;
-    QAction *openAct;
-    QAction *saveAct;
-    QAction *exitAct;
-    QAction *undoAct;
-    QAction *redoAct;
-    QAction *aboutAct;
-    QAction *aboutQtAct;
-    QAction *startSessionAct;
-    QAction *leaveSessionAct;
+    QAction *startSessionAct = nullptr;
+    QAction *leaveSessionAct = nullptr;
 
     CircuitSyncClient *syncClient = nullptr;
     CircuitSyncServer *syncServer = nullptr;   // only while hosting
     CircuitSync *circuitSync = nullptr;        // sends/applies individual edits
     QString sessionAddress;                    // "host:port", for the status bar
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 
     int inputCount = 0;
     int outputCount = 0;

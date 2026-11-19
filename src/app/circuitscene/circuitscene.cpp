@@ -311,12 +311,8 @@ void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
     // Join the scene's scheduler and queue the first evaluation.
     c->attachScheduler(p_scheduler_);
     c->queueAll(p_scheduler_);
-<<<<<<< HEAD
     afterEdit();
-=======
-    simulate();
     emit componentAdded(c);
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -351,12 +347,8 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
     // Loads that lost their driver must see the change: recompute everything.
     byId.remove(c->netId());
     requeueAll();
-<<<<<<< HEAD
     afterEdit();
-=======
-    simulate();
     emit componentRemoved(c->netId());
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     return ends;
 }
 
@@ -378,12 +370,8 @@ void CircuitScene::doConnect(QtPin *from, QtPin *to)
     // The net did not change value, so nothing would wake the load up on
     // its own. Queue it by hand.
     p_scheduler_->schedule_eval(to->owner());
-<<<<<<< HEAD
     afterEdit();
-=======
-    simulate();
     emit wireConnected(from, to);
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -402,12 +390,8 @@ void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
 
     // The load lost its driver: recompute everything.
     requeueAll();
-<<<<<<< HEAD
     afterEdit();
-=======
-    simulate();
     emit wireDisconnected(from, to);
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************
@@ -420,12 +404,8 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 {
     sw->set(on);
     sw->queueAll(p_scheduler_);
-<<<<<<< HEAD
     afterEdit();
-=======
-    simulate();
     emit switchChanged(sw);
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
 }
 
 /*****************************************************************************

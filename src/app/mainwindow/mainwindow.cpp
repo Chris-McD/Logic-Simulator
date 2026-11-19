@@ -42,11 +42,7 @@ MainWindow::MainWindow()
     circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
-<<<<<<< HEAD
-    createActions();
-=======
     createActions();   // before buildToolbar(), which uses openAct/saveAct/undoAct/redoAct
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     buildToolbar();
 
     QVBoxLayout *layout = new QVBoxLayout;
@@ -54,15 +50,9 @@ MainWindow::MainWindow()
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
 
-<<<<<<< HEAD
-
     createPropertiesDock();
     createMenus();
     createStatusBar();
-    
-=======
-    createPropertiesDock();
-    createMenus();
 
     // Collaboration: CircuitSync sends each edit of the scene as it happens
     // and applies the edits of the other collaborators
@@ -76,7 +66,6 @@ MainWindow::MainWindow()
 
     updateSessionUi(tr("Not in a session"));
 
->>>>>>> 109416132bd924625c902dde4f16b41cd0ffe43f
     buildDemo();
     QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
 
