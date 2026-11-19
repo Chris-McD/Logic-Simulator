@@ -15,6 +15,7 @@
 #include "circuitscene.h"
 #include "undocommands.h"
 
+#include <QGuiApplication>
 #include <cmath>
 
 
@@ -122,6 +123,15 @@ bool CircuitScene::connectPins(QtPin *a, QtPin *b)
  *****************************************************************************/
 void CircuitScene::deleteSelected()
 {
+    deleteSelectedAs(tr("Delete selection"));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene deleteSelectedAs deletes the selection as one undo
+ *        step with the given text ("Delete selection", "Cut")
+ *****************************************************************************/
+void CircuitScene::deleteSelectedAs(const QString &undoText)
+{
     // Collect first: the commands delete the items we are looking at.
     // Wires are remembered by their pins, never by pointer.
     QList<WireEnds> wires;
@@ -138,7 +148,7 @@ void CircuitScene::deleteSelected()
     if (wires.isEmpty() && comps.isEmpty())
         return;
 
-    undoStk.beginMacro(tr("Delete selection"));
+    undoStk.beginMacro(undoText);
 
     // Components first: each one takes its own wires with it.
     for (QtComponent *c : comps)
@@ -284,7 +294,7 @@ void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
     // Join the scene's scheduler and queue the first evaluation.
     c->attachScheduler(p_scheduler_);
     c->queueAll(p_scheduler_);
-    simulate();
+    afterEdit();
 }
 
 /*****************************************************************************
@@ -318,7 +328,7 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
 
     // Loads that lost their driver must see the change: recompute everything.
     requeueAll();
-    simulate();
+    afterEdit();
     return ends;
 }
 
@@ -340,7 +350,7 @@ void CircuitScene::doConnect(QtPin *from, QtPin *to)
     // The net did not change value, so nothing would wake the load up on
     // its own. Queue it by hand.
     p_scheduler_->schedule_eval(to->owner());
-    simulate();
+    afterEdit();
 }
 
 /*****************************************************************************
@@ -359,7 +369,7 @@ void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
 
     // The load lost its driver: recompute everything.
     requeueAll();
-    simulate();
+    afterEdit();
 }
 
 /*****************************************************************************
@@ -372,7 +382,7 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
 {
     sw->set(on);
     sw->queueAll(p_scheduler_);
-    simulate();
+    afterEdit();
 }
 
 /*****************************************************************************
@@ -435,7 +445,7 @@ QList<WireEnds> CircuitScene::doSetInputCount(QtComponent *c, int n)
     c->setInputCount(n);  // pins beyond n are parked, not deleted
 
     requeueAll();
-    simulate();
+    afterEdit();
     emit componentChanged(c);
     return ends;
 }
@@ -450,7 +460,7 @@ void CircuitScene::doSetInputNegated(QtComponent *c, int index, bool negated)
 {
     c->setInputNegated(index, negated);
     c->queueAll(p_scheduler_);  // the nets did not change; wake c by hand
-    simulate();
+    afterEdit();
     c->update();                // draw or erase the bubble
     emit componentChanged(c);
 }
@@ -469,20 +479,111 @@ QtWire* CircuitScene::findWire(QtPin *from, QtPin *to) const
     return nullptr;
 }
 
+// ===========================================================================
+// Simulation control
+// ===========================================================================
+
 /*****************************************************************************
- * @brief CircuitScene simulate runs the simulator until the circuit settles,
- *        then syncs pins so leads and wires change colour
- * @details
- * Calls settle() on the circuit (bounded by settle(), so oscillating
- * feedback loops can't hang the UI), then copies the committed net values
- * back onto the pins so leads and wires change colour, then repaints.
+ * @brief CircuitScene afterEdit runs the simulation after an edit if AutoRun
+ *        is on; otherwise the edit's work stays queued for Run/Step
  *****************************************************************************/
-void CircuitScene::simulate()
+void CircuitScene::afterEdit()
 {
-    settle();
+    if (autoRun_)
+    {
+        simulate();
+        return;
+    }
+    simStatus_ = SimStatus::Pending;
+    refreshPins(); // show what changed at once (a switch's own net, say)
+}
+
+/*****************************************************************************
+ * @brief CircuitScene refreshPins copies net values onto the pins so leads
+ *        and wires change colour, repaints, and announces the new state
+ *****************************************************************************/
+void CircuitScene::refreshPins()
+{
     for (QtComponent *c : components())
         c->syncPins();
     update();
+    emit simulationChanged();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene simulate runs the simulator until the circuit settles,
+ *        then syncs pins so leads and wires change colour
+ * @return true if it settled, false if settle() hit its pass limit
+ * @details
+ * Bounded by settle(), so oscillating feedback loops can't hang the UI;
+ * running again continues for another round of passes.
+ *****************************************************************************/
+bool CircuitScene::simulate()
+{
+    const bool settled = settle();
+    simStatus_ = settled ? SimStatus::Settled : SimStatus::Unstable;
+    refreshPins();
+    return settled;
+}
+
+/*****************************************************************************
+ * @brief CircuitScene stepSimulation runs one pass, then syncs pins
+ * @return true if more work is waiting
+ *****************************************************************************/
+bool CircuitScene::stepSimulation()
+{
+    const bool more = step();
+    simStatus_ = more ? SimStatus::Pending : SimStatus::Settled;
+    refreshPins();
+    return more;
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setAutoRun turns AutoRun on or off
+ * @param[in] on true to simulate after every edit
+ *****************************************************************************/
+void CircuitScene::setAutoRun(bool on)
+{
+    if (autoRun_ == on)
+        return;
+    autoRun_ = on;
+    if (autoRun_)
+        simulate();               // catch up on anything queued
+    else
+        emit simulationChanged();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene resetSimulation puts every output, net and LED back
+ *        to U, keeping switch positions
+ * @details
+ * Mirrors Circuit::set(): each output net is forced to U and marked dirty,
+ * and each component is set() to U, which also cancels its pending delayed
+ * outputs and queues it to re-evaluate. Switches are then driven again
+ * with their own state so the circuit recomputes from them.
+ *****************************************************************************/
+void CircuitScene::resetSimulation()
+{
+    p_scheduler_->clear();
+
+    const QList<QtComponent *> comps = components();
+    for (QtComponent *c : comps)
+    {
+        if (c->kind() == BasicComponents::SWITCH)
+            continue;
+        c->set(State::U);
+        for (Component *n : c->outputs())
+        {
+            as_net(n)->set(State::U);
+            p_scheduler_->mark_dirty(as_net(n));
+        }
+    }
+    for (QtComponent *c : comps)
+        if (c->kind() == BasicComponents::SWITCH)
+            c->set(c->get_state()); // drive and commit its net again
+
+    requeueAll();
+    afterEdit();
 }
 
 

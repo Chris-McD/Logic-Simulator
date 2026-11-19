@@ -101,30 +101,49 @@ private:
      * @brief Creates the dockable properties panel on the right
      *************************************************************************/
     void createPropertiesDock();
+        /*************************************************************************
+     * @brief Creates the status bar with the simulation time and state
+     *************************************************************************/
+    void createStatusBar();
+    /*************************************************************************
+     * @brief Shows the scene's simulation time and state in the status bar
+     *************************************************************************/
+    void updateSimStatus();
+    /*************************************************************************
+     * @brief Enables Cut/Copy/Paste/Run to match the selection, clipboard
+     *        and AutoRun
+     *************************************************************************/
+    void updateActions();
     /*************************************************************************
      * @brief Shows and raises the properties panel for a component
      * @param[in] c Component to select and show
      *************************************************************************/
     void showProperties(QtComponent *c);
 
-    CircuitView *circuitview;
-    CircuitScene *circuitscene;
-    QDockWidget *propertiesDock;
-    PropertiesPanel *propertiesPanel;
+    CircuitView *circuitview = nullptr;
+    CircuitScene *circuitscene = nullptr;
+    QDockWidget *propertiesDock = nullptr;
+    PropertiesPanel *propertiesPanel = nullptr;
     
-    QMenu *fileMenu;
-    QMenu *editMenu;
-    QMenu *viewMenu;
-    QMenu *helpMenu;
-    QActionGroup *alignmentGroup;
-    QAction *newAct;
-    QAction *openAct;
-    QAction *saveAct;
-    QAction *exitAct;
-    QAction *undoAct;
-    QAction *redoAct;
-    QAction *aboutAct;
-    QAction *aboutQtAct;
+    QMenu *fileMenu = nullptr;
+    QMenu *editMenu = nullptr;
+    QMenu *viewMenu = nullptr;
+    QMenu *simMenu  = nullptr;
+    QMenu *helpMenu = nullptr;
+    QActionGroup *alignmentGroup = nullptr;
+    QAction *newAct  = nullptr;
+    QAction *openAct = nullptr;
+    QAction *saveAct = nullptr;
+    QAction *exitAct = nullptr;
+    QAction *undoAct = nullptr;
+    QAction *redoAct = nullptr;
+    QAction *autoRunAct = nullptr;
+    QAction *runAct = nullptr;
+    QAction *stepAct = nullptr;
+    QAction *resetSimAct = nullptr;
+    QLabel *simStatusLabel = nullptr;
+    QAction *aboutAct = nullptr;
+    QAction *aboutQtAct = nullptr;
 
     int inputCount = 0;
     int outputCount = 0;

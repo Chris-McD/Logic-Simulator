@@ -34,6 +34,7 @@ MainWindow::MainWindow()
     circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
+    createActions();
     buildToolbar();
 
     QVBoxLayout *layout = new QVBoxLayout;
@@ -41,10 +42,11 @@ MainWindow::MainWindow()
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
 
-    createActions();
+
     createPropertiesDock();
     createMenus();
-
+    createStatusBar();
+    
     buildDemo();
     QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
 
@@ -146,6 +148,42 @@ void MainWindow::createActions()
     redoAct->setShortcuts(QKeySequence::Redo);
     redoAct->setStatusTip(tr("Redo the last operation"));
 
+    // ----- Simulator --------------------------------------------------------
+    autoRunAct = new QAction(tr("&AutoRun"), this);
+    autoRunAct->setCheckable(true);
+    autoRunAct->setChecked(circuitscene->autoRun());
+    autoRunAct->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
+    autoRunAct->setStatusTip(tr("Simulate after every change. Turn off to "
+                                "run or step the simulation by hand"));
+    connect(autoRunAct, &QAction::toggled, this, [this](bool on) {
+        circuitscene->setAutoRun(on);
+        updateActions();
+    });
+
+    runAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart),
+                         tr("&Run Simulation"), this);
+    runAct->setShortcut(QKeySequence(Qt::Key_F5));
+    runAct->setStatusTip(tr("Run until the circuit settles"));
+    connect(runAct, &QAction::triggered, this,
+            [this] { circuitscene->simulate(); });
+
+    stepAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),
+                          tr("&Step Simulation"), this);
+    stepAct->setShortcut(QKeySequence(Qt::Key_F10));
+    stepAct->setStatusTip(tr("Run one simulation pass"));
+    connect(stepAct, &QAction::triggered, this,
+            [this] { circuitscene->stepSimulation(); });
+
+    resetSimAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
+                              tr("R&eset Simulation"), this);
+    resetSimAct->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    resetSimAct->setStatusTip(tr("Set every signal back to unknown (U); "
+                                 "switches keep their positions"));
+    connect(resetSimAct, &QAction::triggered,
+            circuitscene, &CircuitScene::resetSimulation);
+
+    updateActions();
+
     aboutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
                            tr("&About"), this);
     aboutAct->setStatusTip(tr("Show the application's About box"));
@@ -155,6 +193,7 @@ void MainWindow::createActions()
     aboutQtAct->setStatusTip(tr("Show the Qt library's About box"));
     connect(aboutQtAct, &QAction::triggered, qApp, &QApplication::aboutQt);
     connect(aboutQtAct, &QAction::triggered, this, &MainWindow::aboutQt);
+    
 }
 
 void MainWindow::createMenus()
@@ -172,7 +211,15 @@ void MainWindow::createMenus()
 
     viewMenu = menuBar()->addMenu(tr("&View"));
     viewMenu->addAction(propertiesDock->toggleViewAction());
-    
+
+    simMenu = menuBar()->addMenu(tr("&Simulator"));
+    simMenu->addAction(autoRunAct);
+    simMenu->addSeparator();
+    simMenu->addAction(runAct);
+    simMenu->addAction(stepAct);
+    simMenu->addSeparator();
+    simMenu->addAction(resetSimAct);
+
     helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->addAction(aboutAct);
     helpMenu->addAction(aboutQtAct);
@@ -219,6 +266,55 @@ void MainWindow::showProperties(QtComponent *c)
     propertiesDock->show();
     propertiesDock->raise();
     propertiesPanel->focusLabel();
+}
+
+/*****************************************************************************
+ * @brief MainWindow createStatusBar shows the simulation time and state
+ * @details
+ * Creating the status bar also makes the actions' status tips visible.
+ *****************************************************************************/
+void MainWindow::createStatusBar()
+{
+    simStatusLabel = new QLabel;
+    statusBar()->addPermanentWidget(simStatusLabel);
+    connect(circuitscene, &CircuitScene::simulationChanged,
+            this, &MainWindow::updateSimStatus);
+    updateSimStatus();
+}
+
+/*****************************************************************************
+ * @brief MainWindow updateSimStatus shows the scene's time and state
+ *****************************************************************************/
+void MainWindow::updateSimStatus()
+{
+    QString state;
+    switch (circuitscene->simStatus())
+    {
+        case CircuitScene::SimStatus::Settled:
+            state = tr("Stable");
+            break;
+        case CircuitScene::SimStatus::Pending:
+            state = tr("Changes pending: Step (F10) or Run (F5)");
+            break;
+        case CircuitScene::SimStatus::Unstable:
+            state = tr("Did not settle: oscillating?");
+            break;
+    }
+    simStatusLabel->setText(tr("%1  |  Time %2  |  %3")
+        .arg(circuitscene->autoRun() ? tr("AutoRun") : tr("Manual"))
+        .arg(circuitscene->time())
+        .arg(state));
+}
+
+/*****************************************************************************
+ * @brief MainWindow updateActions enables actions that can do something
+ * @details
+ * Cut/Copy need a selected component, Paste a circuit on the clipboard,
+ * and Run is only needed with AutoRun off.
+ *****************************************************************************/
+void MainWindow::updateActions()
+{
+    runAct->setEnabled(!circuitscene->autoRun());
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.
