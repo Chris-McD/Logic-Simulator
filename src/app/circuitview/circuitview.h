@@ -48,13 +48,21 @@ public slots:
      ***********************************************************************/
     void fitCircuit();
 
+signals:
+    /*************************************************************************
+     * @brief The user chose Properties from a component's context menu
+     * @param[in] c The component under the cursor
+     ***********************************************************************/
+    void propertiesRequested(QtComponent *c);
+
 protected:
     /*************************************************************************
      * @brief Wheel event: zoom the view by a factor of angleDelta
      ***********************************************************************/
     void wheelEvent(QWheelEvent *e) override;
     /*************************************************************************
-     * @brief Context menu: rename the component under the cursor, if any
+     * @brief Context menu: rename the component under the cursor, or open
+     *        its properties
      ***********************************************************************/
     void contextMenuEvent(QContextMenuEvent *event) override;
     /*************************************************************************

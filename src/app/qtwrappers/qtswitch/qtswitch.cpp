@@ -61,7 +61,7 @@ void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     f.setBold(true);
     p->setFont(f);
     p->setPen(Theme::Text);
-    p->drawText(inner, Qt::AlignCenter, Theme::stateText(get_state()));
+    drawUprightText(p, inner,Qt::AlignCenter, Theme::stateText(get_state()));
 }
 
 /*****************************************************************************

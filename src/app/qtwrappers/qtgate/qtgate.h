@@ -30,6 +30,12 @@ public:
     QRectF boundingRect() const override;
 private:
     QPainterPath bodyPath() const;
-    double inputLeadEnd() const;
+        /// x where an input lead at height y meets the back of the gate
+    double inputLeadEnd(double y) const;
+    /// x of the back of the gate at its top and bottom corners
+    double backX() const;
     double outputLeadStart() const;
+    /// Topmost / bottommost y of the body and input pins together
+    double inputTop() const;
+    double inputBottom() const;
 };

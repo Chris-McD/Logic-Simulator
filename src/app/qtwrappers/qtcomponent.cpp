@@ -58,11 +58,11 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
         case BasicComponents::NOR:
         case BasicComponents::XNOR:
         case BasicComponents::CONTROLLED_INVERTER:
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:
             addInput({0, 10});
             addInput({0, 30});
             break;
-        case BasicComponents::EVEN_PARITY:
-        case BasicComponents::ODD_PARITY:
         case BasicComponents::SWITCH:
             //TODO: parity gates
             break;
@@ -116,6 +116,138 @@ QtComponent::~QtComponent()
     delete floating_;
 }
 
+// ===========================================================================
+// Properties
+// ===========================================================================
+
+QString QtComponent::typeName() const
+{
+    switch (kind())
+    {
+        case BasicComponents::LED:                 return QStringLiteral("LED");
+        case BasicComponents::SWITCH:              return QStringLiteral("Switch");
+        case BasicComponents::NOT:                 return QStringLiteral("NOT");
+        case BasicComponents::BUFFER:              return QStringLiteral("Buffer");
+        case BasicComponents::CONTROLLED_BUFFER:   return QStringLiteral("Controlled buffer");
+        case BasicComponents::AND:                 return QStringLiteral("AND");
+        case BasicComponents::NAND:                return QStringLiteral("NAND");
+        case BasicComponents::OR:                  return QStringLiteral("OR");
+        case BasicComponents::XOR:                 return QStringLiteral("XOR");
+        case BasicComponents::NOR:                 return QStringLiteral("NOR");
+        case BasicComponents::XNOR:                return QStringLiteral("XNOR");
+        case BasicComponents::CONTROLLED_INVERTER: return QStringLiteral("Controlled inverter");
+        case BasicComponents::EVEN_PARITY:         return QStringLiteral("Even parity");
+        case BasicComponents::ODD_PARITY:          return QStringLiteral("Odd parity");
+    }
+    return QStringLiteral("Component");
+}
+
+int QtComponent::minInputs() const
+{
+    switch (kind())
+    {
+        case BasicComponents::SWITCH:              return 0;
+        case BasicComponents::LED:
+        case BasicComponents::NOT:
+        case BasicComponents::BUFFER:              return 1;
+        default:                                   return 2;
+    }
+}
+
+int QtComponent::maxInputs() const
+{
+    switch (kind())
+    {
+        // compute() folds any number of inputs for these
+        case BasicComponents::AND:
+        case BasicComponents::NAND:
+        case BasicComponents::OR:
+        case BasicComponents::NOR:
+        case BasicComponents::XOR:
+        case BasicComponents::XNOR:
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:          return 8;
+        default:                                   return minInputs();
+    }
+}
+
+bool QtComponent::canNegateInputs() const
+{
+    return kind() != BasicComponents::SWITCH && kind() != BasicComponents::LED;
+}
+
+void QtComponent::setInputNegated(int i, bool negated)
+{
+    set_input_negated(std::size_t(i), negated);
+    update();
+}
+
+void QtComponent::setInputCount(int n)
+{
+    n = qBound(minInputs(), n, maxInputs());
+    if (n == in_pins_.size())
+        return;
+
+    prepareGeometryChange(); // the body may grow or shrink with the pins
+
+    // Shrink: park the last pins. The scene already deleted their wires, so
+    // they read the floating net. Their negation is cleared so a later grow
+    // starts clean (SetInputCountCommand restores it on undo).
+    while (in_pins_.size() > n)
+    {
+        QtPin *pin = in_pins_.takeLast();
+        set_input_negated(std::size_t(pin->index()), false);
+        p_inputs_.pop_back();
+        pin->hide();
+        parked_in_pins_.append(pin);
+    }
+
+    // Grow: reuse parked pins (the most recently parked has the lowest
+    // index, which is the next one needed), else make new ones.
+    const double x = in_pins_.isEmpty() ? 0.0 : in_pins_.first()->pos().x();
+    while (in_pins_.size() < n)
+    {
+        QtPin *pin;
+        if (!parked_in_pins_.isEmpty())
+        {
+            pin = parked_in_pins_.takeLast();
+            pin->show();
+            in_pins_.append(pin);
+        }
+        else
+            pin = addInput({x, 0});
+        Q_ASSERT(pin->index() == in_pins_.size() - 1);
+        p_inputs_.push_back(floating_);
+    }
+
+    // Spread the pins 20 apart, centred on the middle of the body (y = 20),
+    // so every pin stays on the grid and the layout stays symmetric.
+    for (int i = 0; i < n; ++i)
+        in_pins_[i]->setPos(x, 20.0 + 20.0 * (i - (n - 1) / 2.0));
+
+    updateWires();
+    update();
+}
+
+void QtComponent::setFacing(Facing f)
+{
+    facing_ = f;
+    // Turn about the snapped centre: every pin offset from it is a
+    // multiple of the grid, so pins stay on grid points after the turn.
+    const QPointF c = boundingRect().center();
+    const double g = Theme::GridSize;
+    setTransformOriginPoint(std::round(c.x() / g) * g, std::round(c.y() / g) * g);
+    setRotation(rotationDegrees(f));
+    updateWires();
+    update();
+}
+
+void QtComponent::updateWires()
+{
+    for (QtPin *pin : pins())
+        for (QtWire *w : pin->wires())
+            w->updatePath();
+}
 
 void QtComponent::queueAll(Scheduler *s)
 {
@@ -205,12 +337,11 @@ QVariant QtComponent::itemChange(GraphicsItemChange change, const QVariant &valu
         const double g = Theme::GridSize;
         return QPointF(std::round(p.x() / g) * g, std::round(p.y() / g) * g);
     }
-
-    if (change == ItemPositionHasChanged) {
-        for (QtPin *pin : pins())
-        for (QtWire *w : pin->wires())
-        w->updatePath();
-    }
+    
+    if (change == ItemPositionHasChanged
+        || change == ItemRotationHasChanged
+        || change == ItemTransformOriginPointHasChanged)
+        updateWires();
 
     return QGraphicsItem::itemChange(change, value);
 }
@@ -243,7 +374,21 @@ void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
     f.setBold(true);
     p->setFont(f);
     p->setPen(Theme::Text);
-    p->drawText(r, Qt::AlignCenter, QString::fromStdString(label_));
+    drawUprightText(p, r, Qt::AlignCenter, QString::fromStdString(label_));
+}
+
+void QtComponent::drawUprightText(QPainter *p, const QRectF &r, int flags,
+                                  const QString &text) const
+{
+    // Undo the item's rotation around the box centre so text reads
+    // left-to-right whichever way the component faces.
+    p->save();
+    p->translate(r.center());
+    p->rotate(-rotation());
+    QRectF box(QPointF(0, 0), r.size());
+    box.moveCenter(QPointF(0, 0));
+    p->drawText(box, flags, text);
+    p->restore();
 }
 
 void QtComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)

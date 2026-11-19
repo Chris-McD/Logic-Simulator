@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "../theme.h"
+#include "facing.h"
 #include "../../basic-component.h"
 #include "../../net.h"
 #include "../../utils.h"
@@ -81,6 +82,59 @@ public:
     QtPin *inputPin(int i) const  { return in_pins_.value(i); }   // nullptr if out of range
     QtPin *outputPin(int i) const { return out_pins_.value(i); }
 
+        /*************************************************************************
+     * @brief Display name of this component's kind ("AND", "Switch", ...)
+     *************************************************************************/
+    QString typeName() const;
+
+    /*************************************************************************
+     * @brief Fewest / most inputs this kind can have
+     * @details
+     * Equal for kinds with a fixed count (NOT, LED, controlled buffers);
+     * both 0 for a switch.
+     *************************************************************************/
+    int minInputs() const;
+    int maxInputs() const;
+
+    /*************************************************************************
+     * @brief Changes how many input pins this component has
+     * @param[in] n New count, clamped to minInputs()..maxInputs()
+     * @details
+     * Call only through CircuitScene (it deletes the wires on removed
+     * inputs first). Removed pins are hidden and parked, never deleted,
+     * because undo commands keep QtPin pointers; growing reuses them, so
+     * undo gets back the same pin objects. Pins are spread 20 apart,
+     * centred on y = 20.
+     *************************************************************************/
+    void setInputCount(int n);
+
+    /*************************************************************************
+     * @brief Whether inputs of this kind can be negated (not a switch or LED)
+     *************************************************************************/
+    bool canNegateInputs() const;
+
+    /*************************************************************************
+     * @brief Whether input i is inverted before the gate sees it
+     *************************************************************************/
+    bool isInputNegated(int i) const { return input_negated(std::size_t(i)); }
+
+    /*************************************************************************
+     * @brief Inverts (or stops inverting) input i. The caller queues an
+     *        evaluation; CircuitScene::doSetInputNegated does.
+     *************************************************************************/
+    void setInputNegated(int i, bool negated);
+
+    /*************************************************************************
+     * @brief Which way this component's outputs point
+     *************************************************************************/
+    Facing facing() const { return facing_; }
+
+    /*************************************************************************
+     * @brief Turns the component about its centre and re-routes its wires
+     * @param[in] f New facing
+     *************************************************************************/
+    void setFacing(Facing f);
+    
     /* Simulator hooks ---------------------------------------------------- */
 
     // Joins the scheduler of the circuit this component was placed in.
@@ -174,6 +228,19 @@ protected:
      */
     void drawSelection(QPainter *p, const QRectF &r) const;
     void drawLabel(QPainter *p, const QRectF &r) const;
+    /*
+     * @brief Draws text in r that stays upright whatever the facing.
+     * @param[in] p Painter
+     * @param[in] r Box in item coordinates, as if facing East
+     * @param[in] flags Qt::Alignment flags
+     * @param[in] text Text to draw
+     */
+    void drawUprightText(QPainter *p, const QRectF &r, int flags,
+                         const QString &text) const;
+    /*
+     * @brief Re-routes every wire on this component's pins.
+     */
+    void updateWires();
 
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
@@ -209,4 +276,6 @@ private:
 
     QPointF dragBefore;
     quint64 netId_ = 0;
+    QList<QtPin *> parked_in_pins_; // /removed inputs
+    Facing facing_ = Facing::East;
 };
