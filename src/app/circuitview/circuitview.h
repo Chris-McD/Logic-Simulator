@@ -55,6 +55,13 @@ signals:
      ***********************************************************************/
     void propertiesRequested(QtComponent *c);
 
+    /***********************************************************************p**
+     * @brief A component was dragged from the library and dropped
+     * @param[in] kind Which component
+     * @param[in] scenePos Where it was dropped, in scene coordinates
+     ***********************************************************************/
+    void componentDropped(BasicComponents kind, const QPointF &scenePos);
+
 protected:
     /*************************************************************************
      * @brief Wheel event: zoom the view by a factor of angleDelta
@@ -80,6 +87,12 @@ protected:
      *         pressed, otherwise fall back to the view's own release
      ***********************************************************************/
     void mouseReleaseEvent(QMouseEvent *e) override;
+    /*************************************************************************
+     * @brief Drag handlers: accept components dragged from the library
+     ***********************************************************************/
+    void dragEnterEvent(QDragEnterEvent *e) override;
+    void dragMoveEvent(QDragMoveEvent *e) override;
+    void dropEvent(QDropEvent *e) override;
 
 private:
     /*************************************************************************

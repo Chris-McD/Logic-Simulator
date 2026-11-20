@@ -19,9 +19,12 @@
 #include <QWheelEvent>
 #include <QScrollBar>
 #include <QtMath>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
 
 #include "../qtwrappers/qtwrappers.h"
-
+#include "../componentlibrary/componentlibrary.h"
 
 /*****************************************************************************
  * @brief CircuitView constructor, initializes the view with scene and parent
@@ -39,6 +42,7 @@ CircuitView::CircuitView(CircuitScene *scene, QWidget *parent)
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setAcceptDrops(true); // components dragged from dockable window
 }
 
 
@@ -210,3 +214,46 @@ void CircuitView::mouseReleaseEvent(QMouseEvent *e)
     QGraphicsView::mouseReleaseEvent(e);
 }
 
+/*****************************************************************************
+ * @brief Drag enter handler: accepts a component dragged from the library
+ * @param[in] e The drag enter event
+ *****************************************************************************/
+void CircuitView::dragEnterEvent(QDragEnterEvent *e)
+{
+    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+        e->acceptProposedAction();
+    else
+        QGraphicsView::dragEnterEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Drag move handler: keeps accepting a library component anywhere
+ * @param[in] e The drag move event
+ * @details
+ * Handled here rather than passed to the scene, which has no drop targets
+ * and would refuse the drag.
+ *****************************************************************************/
+void CircuitView::dragMoveEvent(QDragMoveEvent *e)
+{
+    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+        e->acceptProposedAction();
+    else
+        QGraphicsView::dragMoveEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Drop handler: announces where a library component was dropped
+ * @param[in] e The drop event
+ *****************************************************************************/
+void CircuitView::dropEvent(QDropEvent *e)
+{
+    BasicComponents kind;
+    if (!ComponentLibrary::decodeKind(
+            e->mimeData()->data(ComponentLibrary::MimeType), &kind))
+    {
+        QGraphicsView::dropEvent(e);
+        return;
+    }
+    e->acceptProposedAction();
+    emit componentDropped(kind, mapToScene(e->position().toPoint()));
+}

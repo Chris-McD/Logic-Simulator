@@ -16,6 +16,7 @@
 #include "../circuitview/circuitview.h"
 #include "../circuitscene/circuitscene.h"
 #include "../propertiespanel/propertiespanel.h"
+#include "../componentlibrary/componentlibrary.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
@@ -127,6 +128,22 @@ private:
      *************************************************************************/
     void place(QtComponent *c);
     /*************************************************************************
+     * @brief Places a new component centred on a scene position
+     * @param[in] c The component to place
+     * @param[in] scenePos Where its centre goes
+     *************************************************************************/
+    void placeAt(QtComponent *c, const QPointF &scenePos);
+    /*************************************************************************
+     * @brief Makes a new, unplaced component of a kind, named like the
+     *        toolbar does (switches A, B, ...; LEDs Q0, Q1, ...)
+     * @param[in] kind Which component
+     *************************************************************************/
+    QtComponent *makeNew(BasicComponents kind) const;
+    /*************************************************************************
+     * @brief Creates the dockable component library on the left
+     *************************************************************************/
+    void createLibraryDock();
+    /*************************************************************************
      * @brief Builds a small starter circuit using every gate type
      *************************************************************************/
     void buildDemo();
@@ -168,6 +185,8 @@ private:
     CircuitView *circuitview = nullptr;
     CircuitScene *circuitscene = nullptr;
     QDockWidget *propertiesDock = nullptr;
+    QDockWidget *libraryDock = nullptr;
+    ComponentLibrary *componentLibrary = nullptr;
     PropertiesPanel *propertiesPanel = nullptr;
     
     QMenu *fileMenu = nullptr;

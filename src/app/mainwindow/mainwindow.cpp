@@ -42,7 +42,7 @@ MainWindow::MainWindow()
     circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
-    createActions();   // before buildToolbar(), which uses openAct/saveAct/undoAct/redoAct
+    createActions();   
     buildToolbar();
 
     QVBoxLayout *layout = new QVBoxLayout;
@@ -50,6 +50,7 @@ MainWindow::MainWindow()
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
 
+    createLibraryDock();
     createPropertiesDock();
     createMenus();
     createStatusBar();
@@ -71,7 +72,7 @@ MainWindow::MainWindow()
 
     setWindowTitle(tr("Menus"));
     setMinimumSize(160, 160);
-    resize(900, 560);
+    resize(1100, 680);
 }
 
 /*****************************************************************************
@@ -277,6 +278,7 @@ void MainWindow::createMenus()
     collabMenu->addAction(leaveSessionAct);
 
     viewMenu = menuBar()->addMenu(tr("&View"));
+    viewMenu->addAction(libraryDock->toggleViewAction());
     viewMenu->addAction(propertiesDock->toggleViewAction());
 
     simMenu = menuBar()->addMenu(tr("&Simulator"));
@@ -291,6 +293,39 @@ void MainWindow::createMenus()
     helpMenu->addAction(aboutAct);
     helpMenu->addAction(aboutQtAct);
 }
+
+/*****************************************************************************
+ * @brief MainWindow createLibraryDock puts the component library in a dock
+ *        on the left
+ * @details
+ * Double-click (or Enter) adds a component in the middle of the view;
+ * dragging one onto the canvas drops it under the cursor.
+ *****************************************************************************/
+void MainWindow::createLibraryDock()
+{
+    componentLibrary = new ComponentLibrary(
+        [this](BasicComponents kind) { return iconFor(makeNew(kind)); });
+
+    libraryDock = new QDockWidget(tr("Components"), this);
+    libraryDock->setObjectName(QStringLiteral("ComponentsDock"));
+    libraryDock->setAllowedAreas(Qt::LeftDockWidgetArea
+                                 | Qt::RightDockWidgetArea);
+    libraryDock->setWidget(componentLibrary);
+    libraryDock->setMinimumWidth(200);
+    addDockWidget(Qt::LeftDockWidgetArea, libraryDock);
+
+    QAction *toggle = libraryDock->toggleViewAction();
+    toggle->setShortcut(QKeySequence(Qt::ALT | Qt::Key_L));
+    toggle->setStatusTip(tr("Show or hide the component library"));
+
+    connect(componentLibrary, &ComponentLibrary::placeRequested, this,
+            [this](BasicComponents kind) { place(makeNew(kind)); });
+    connect(circuitview, &CircuitView::componentDropped, this,
+            [this](BasicComponents kind, const QPointF &pos) {
+                placeAt(makeNew(kind), pos);
+            });
+}
+
 
 /*****************************************************************************
  * @brief MainWindow createPropertiesDock puts the properties panel in a
@@ -309,8 +344,11 @@ void MainWindow::createPropertiesDock()
                                     | Qt::RightDockWidgetArea);
     propertiesDock->setWidget(propertiesPanel);
     propertiesDock->setMinimumWidth(220);
-    addDockWidget(Qt::RightDockWidgetArea, propertiesDock);
+    addDockWidget(Qt::LeftDockWidgetArea, propertiesDock);
 
+    splitDockWidget(libraryDock, propertiesDock, Qt::Vertical);
+    resizeDocks({libraryDock, propertiesDock}, {380, 240}, Qt::Vertical);
+    
     QAction *toggle = propertiesDock->toggleViewAction();
     toggle->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Return));
     toggle->setStatusTip(tr("Show or hide the properties panel"));
@@ -465,23 +503,41 @@ void MainWindow::buildToolbar()
     addActions({zin, zout, undoAct, redoAct});
 }
 
+// Make a new component of a kind, named the way the toolbar names them.
+QtComponent *MainWindow::makeNew(BasicComponents kind) const
+{
+    switch (kind)
+    {
+        case BasicComponents::SWITCH:
+            return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
+        case BasicComponents::LED:
+            return new QtLed("Q" + std::to_string(outputCount));
+        default:
+            return new QtGate(kind);
+    }
+}
 
 // Place a new component near the centre of the view, cascading so
 // repeated clicks don't stack items exactly on top of each other.
 void MainWindow::place(QtComponent *c)
 {
-    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
-    if (dynamic_cast<QtLed *>(c))   ++outputCount;
-
     const QPointF centre = circuitview->mapToScene(circuitview->viewport()->rect().center());
     const QPointF offset(20 * (placeCount % 6), 20 * (placeCount % 6));
     ++placeCount;
-
-    circuitscene->clearSelection();
-    circuitscene->addComponent(c, centre - c->boundingRect().center() + offset);
-    c->setSelected(true);
+    placeAt(c, centre + offset);
 }
 
+// Place a new component centred on scenePos (snapped to the grid by
+// QtComponent) and select it.
+void MainWindow::placeAt(QtComponent *c, const QPointF &scenePos)
+{
+    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
+    if (dynamic_cast<QtLed *>(c))   ++outputCount;
+
+    circuitscene->clearSelection();
+    circuitscene->addComponent(c, scenePos - c->boundingRect().center());
+    c->setSelected(true);
+}
 
 // A small starter circuit that uses every gate type.
 void MainWindow::buildDemo()
