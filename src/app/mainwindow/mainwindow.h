@@ -17,6 +17,7 @@
 #include "../circuitscene/circuitscene.h"
 #include "../propertiespanel/propertiespanel.h"
 #include "../componentlibrary/componentlibrary.h"
+#include "../collabdialog/collabdialog.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
@@ -43,7 +44,29 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
+    /*************************************************************************
+     * @brief Creates the window with an empty, untitled circuit
+     *************************************************************************/
     MainWindow();
+
+    /*************************************************************************
+     * @brief Replaces the circuit with a project file
+     * @param[in] path Project file to load
+     * @return false if the file could not be read
+     *************************************************************************/
+    bool openProject(const QString &path);
+    /*************************************************************************
+     * @brief Replaces the circuit with the starter demo
+     *************************************************************************/
+    void loadDemo();
+    /*************************************************************************
+     * @brief Hosts or joins a collaboration session without asking
+     * @param[in] role Host on this computer, or join someone else's
+     * @param[in] host Address to join ("localhost" when hosting)
+     * @param[in] port Port to host on or join
+     * @return false if hosting failed to start (a warning was shown)
+     *************************************************************************/
+    bool beginSession(CollabDialog::SessionRole role, const QString &host, quint16 port);
 
 protected:
 #ifndef QT_NO_CONTEXTMENU
@@ -56,7 +79,7 @@ protected:
 
 private slots:
     /*************************************************************************
-     * @brief New file action handler, currently a no-op
+     * @brief New file action handler, returns to the launch window
      *************************************************************************/
     void newFile();
     /*************************************************************************
@@ -110,6 +133,12 @@ private:
      *        matching Collaborate menu actions
      *************************************************************************/
     void updateSessionUi(const QString &status);
+    /*************************************************************************
+     * @brief Remembers the project's file, updates the title, and adds it to
+     *        the recent projects list
+     * @param[in] path Project file, or empty for an untitled project
+     *************************************************************************/
+    void setProjectPath(const QString &path);
     /*************************************************************************
      * @brief Resets the switch/LED counters from the components in the scene
      *        so new names don't collide with loaded or received ones
@@ -202,6 +231,10 @@ private:
     QAction *exitAct = nullptr;
     QAction *undoAct = nullptr;
     QAction *redoAct = nullptr;
+    QAction *selectAllAct = nullptr;
+    QAction *cutAct = nullptr;
+    QAction *copyAct = nullptr;
+    QAction *pasteAct = nullptr;
     QAction *autoRunAct = nullptr;
     QAction *runAct = nullptr;
     QAction *stepAct = nullptr;
@@ -216,6 +249,7 @@ private:
     CircuitSyncServer *syncServer = nullptr;   // only while hosting
     CircuitSync *circuitSync = nullptr;        // sends/applies individual edits
     QString sessionAddress;                    // "host:port", for the status bar
+    QString projectPath;                       // empty while untitled
 
     int inputCount = 0;
     int outputCount = 0;

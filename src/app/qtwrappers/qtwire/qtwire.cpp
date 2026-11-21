@@ -87,6 +87,17 @@ void QtWire::updatePath()
         sibling->update();
 }
 
+void QtWire::setRemoteLock(const QColor &color)
+{
+    if (color == lockColor_)
+        return;
+    lockColor_ = color;
+    if (color.isValid())
+        setSelected(false);
+    setFlag(ItemIsSelectable, !color.isValid());
+    update();
+}
+
 /*****************************************************************************
  * @brief QtWire shape returns the wire's shape (routed path, thickened)
  * @return The wire's shape
@@ -116,6 +127,11 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
         QColor halo = Theme::Accent;
         halo.setAlpha(120);
         p->setPen(QPen(halo, 8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        p->drawPath(path());
+    } else if (lockColor_.isValid()) {
+        QColor halo = lockColor_;
+        halo.setAlpha(150);
+        p->setPen(QPen(halo, 7, Qt::DashLine, Qt::FlatCap, Qt::RoundJoin));
         p->drawPath(path());
     }
 

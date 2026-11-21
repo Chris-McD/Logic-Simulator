@@ -43,6 +43,117 @@ CircuitView::CircuitView(CircuitScene *scene, QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAcceptDrops(true); // components dragged from dockable window
+
+    viewport()->setMouseTracking(true);   // moves with no button held, for cursors
+    cursorAnim.setInterval(16);
+    connect(&cursorAnim, &QTimer::timeout, this, &CircuitView::animateCursors);
+}
+
+// ===========================================================================
+// Remote cursors
+// ===========================================================================
+
+void CircuitView::setRemoteCursor(quint16 user, const QPointF &scenePos, const QColor &color)
+{
+    auto it = cursors.find(user);
+    if (it == cursors.end())
+    {
+        // Appear where it is instead of flying in from somewhere
+        cursors.insert(user, {scenePos, scenePos, color});
+        viewport()->update(cursorRect(scenePos));
+        return;
+    }
+    it->target = scenePos;
+    it->color = color;
+    if (!cursorAnim.isActive())
+        cursorAnim.start();
+}
+
+void CircuitView::removeRemoteCursor(quint16 user)
+{
+    const auto it = cursors.constFind(user);
+    if (it == cursors.cend())
+        return;
+    viewport()->update(cursorRect(it->shown));
+    cursors.erase(it);
+}
+
+void CircuitView::clearRemoteCursors()
+{
+    cursors.clear();
+    cursorAnim.stop();
+    viewport()->update();
+}
+
+void CircuitView::animateCursors()
+{
+    bool moving = false;
+    for (RemoteCursor &c : cursors)
+    {
+        if (c.shown == c.target)
+            continue;
+        const QRect before = cursorRect(c.shown);
+        const QPointF d = c.target - c.shown;
+        // Close a fixed share of the gap each frame: fast, then easing in
+        c.shown = QPointF::dotProduct(d, d) < 0.25 ? c.target : c.shown + d * 0.4;
+        viewport()->update(before.united(cursorRect(c.shown)));
+        moving |= c.shown != c.target;
+    }
+    if (!moving)
+        cursorAnim.stop();
+}
+
+QRect CircuitView::cursorRect(const QPointF &scenePos) const
+{
+    // Arrow plus name tag, drawn at a fixed size whatever the zoom
+    return QRect(mapFromScene(scenePos) - QPoint(2, 2), QSize(110, 44));
+}
+
+void CircuitView::drawForeground(QPainter *p, const QRectF &rect)
+{
+    QGraphicsView::drawForeground(p, rect);
+    if (cursors.isEmpty())
+        return;
+
+    p->save();
+    p->resetTransform();   // viewport pixels: same size at every zoom
+    p->setRenderHint(QPainter::Antialiasing);
+
+    QFont f = p->font();
+    f.setPointSizeF(9);
+    f.setBold(true);
+    p->setFont(f);
+    const QFontMetrics fm(f);
+
+    static const QPointF arrow[] = {
+        {0, 0}, {0, 16}, {4.5, 12.5}, {7.5, 19}, {10, 18}, {7, 11.5}, {12, 11.5}};
+
+    for (auto it = cursors.cbegin(); it != cursors.cend(); ++it)
+    {
+        const QPoint at = mapFromScene(it->shown);
+        p->translate(at);
+
+        p->setPen(QPen(Qt::white, 1.2));
+        p->setBrush(it->color);
+        p->drawPolygon(arrow, std::size(arrow));
+
+        const QString name = tr("User %1").arg(it.key());
+        const QRectF tag(10, 18, fm.horizontalAdvance(name) + 10, fm.height() + 4);
+        p->setPen(Qt::NoPen);
+        p->drawRoundedRect(tag, 4, 4);
+        p->setPen(it->color.lightnessF() > 0.6 ? Qt::black : Qt::white);
+        p->drawText(tag, Qt::AlignCenter, name);
+
+        p->translate(-at);
+    }
+    p->restore();
+}
+
+bool CircuitView::viewportEvent(QEvent *e)
+{
+    if (e->type() == QEvent::Leave)
+        emit cursorLeft();
+    return QGraphicsView::viewportEvent(e);
 }
 
 
@@ -184,6 +295,8 @@ void CircuitView::mousePressEvent(QMouseEvent *e)
  *****************************************************************************/
 void CircuitView::mouseMoveEvent(QMouseEvent *e)
 {
+    emit cursorMoved(mapToScene(e->position().toPoint()));
+
     if (panning) 
     {
         const QPoint d = e->position().toPoint() - lastPan;
@@ -235,6 +348,7 @@ void CircuitView::dragEnterEvent(QDragEnterEvent *e)
  *****************************************************************************/
 void CircuitView::dragMoveEvent(QDragMoveEvent *e)
 {
+    emit cursorMoved(mapToScene(e->position().toPoint()));
     if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
         e->acceptProposedAction();
     else
