@@ -36,7 +36,9 @@ enum class State
  ****************************************************************************/
 enum class BasicComponents
 {
+
     // NOTE: THE ORDER OF THESE MATTER!! dont touch w/o consulting
+    QTCIRCUIT, // for the projection of a circuit into a BasicComponent (dummy)
     // qtgate.cpp:QtGate():Q_ASSERT
     // 1 in 0 out
     LED,

@@ -97,11 +97,13 @@ class Circuit : public Component
     {
         if (label.empty() || nets_by_label_.count(label))
             throw InvalidArgumentError();
+
         p_nets_.push_back(std::make_unique<Net>(label));
         Net *ret = p_nets_.back().get();
         nets_by_label_[label] = ret;
         static_cast<Component *>(ret)->p_scheduler_ = p_scheduler_;
         p_scheduler_->mark_dirty(ret);
+
         return ret;
     }
 
@@ -173,7 +175,8 @@ class Circuit : public Component
     {
         Net *n = add_net(label);
         BasicComponent *ret = add({}, {n}, label,
-                                  BasicComponents::SWITCH,state);
+                                  BasicComponents::SWITCH,
+                                  state);
         input_switches_[label] = ret;
         return ret;
     }
@@ -288,13 +291,18 @@ class Circuit : public Component
      *************************************************************************/
     void set(State state) override
     {
-        if (!nested_) p_scheduler_->clear();
+        if (!nested_) 
+            p_scheduler_->clear();
+
         for (auto &n : p_nets_)
         {
             n->set(state);
             p_scheduler_->mark_dirty(n.get());
         }
-        for (auto &c : p_components_) c->set(state);
+
+        for (auto &c : p_components_) 
+            c->set(state);
+
         state_ = state;
     }
         
@@ -373,6 +381,7 @@ class Circuit : public Component
     {
         p_components_.emplace_back(c);
         static_cast<Component *>(c)->p_scheduler_ = p_scheduler_;
+
         // check if is sub-circuit
         if constexpr (std::is_base_of_v<Circuit, T>)
         {
@@ -382,6 +391,7 @@ class Circuit : public Component
         }
         else
             p_scheduler_->schedule_eval(c);
+
         return c;
     }
 
@@ -391,16 +401,18 @@ class Circuit : public Component
      *************************************************************************/
     const Circuit *subcircuit_of(const Component *c) const
     {
-        for (const Circuit *s : p_subcircuits_) if (s == c) return s; 
+        for (const Circuit *s : p_subcircuits_) 
+            if (s == c) 
+                return s; 
         return nullptr;
     }
     
     std::shared_ptr<Scheduler> p_scheduler_owner_; ///< Shared by hierarchy
-    bool nested_ = false;                        ///< true inside parent
-    std::vector<std::unique_ptr<Net>> p_nets_;   ///< nets owned by this circuit
+    bool nested_ = false; ///< true inside parent
+    std::vector<std::unique_ptr<Net>> p_nets_; ///< nets owned by this circuit
     std::vector<std::unique_ptr<Component>> p_components_; ///< components owned by this circuit
-    std::vector<Circuit *> p_subcircuits_;              ///< nested circuits, also in p_components_
-    std::map<std::string, Net *> nets_by_label_;    ///< net lookup by label
-    std::map<std::string, BasicComponent *> input_switches_;         ///< input pin lookup by label
-    std::map<std::string, BasicComponent *> output_switches_;        ///< output pin lookup by label
+    std::vector<Circuit *> p_subcircuits_; ///< nested circuits, also in p_components_
+    std::map<std::string, Net *> nets_by_label_; ///< net lookup by label
+    std::map<std::string, BasicComponent*> input_switches_;         ///< input pin lookup by label
+    std::map<std::string, BasicComponent*> output_switches_;        ///< output pin lookup by label
 };

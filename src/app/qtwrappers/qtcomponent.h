@@ -140,9 +140,21 @@ protected:
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
     // for circuits only
-    explicit QtComponent(Circuit *sub, std::string label,
-                        std::vector<QPointF> in_pos,
-                        std::vector<QPointF> out_pos);
+    explicit QtComponent(Circuit *sub);
+
+    /*************************************************************************
+     * @brief Adds an input pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addInput(const QPointF &pos);
+
+    /*************************************************************************
+     * @brief Adds an output pin at the given position
+     * @param[in] pos Position of the pin
+     * @return Pointer to the new pin
+     *************************************************************************/
+    QtPin* addOutput(const QPointF &pos);
 
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
@@ -169,20 +181,7 @@ protected:
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
 private:
-    /*************************************************************************
-     * @brief Adds an input pin at the given position
-     * @param[in] pos Position of the pin
-     * @return Pointer to the new pin
-     *************************************************************************/
-    QtPin* addInput(const QPointF &pos);
-
-    /*************************************************************************
-     * @brief Adds an output pin at the given position
-     * @param[in] pos Position of the pin
-     * @return Pointer to the new pin
-     *************************************************************************/
-    QtPin* addOutput(const QPointF &pos);
-
+    
     // Nets are built BEFORE BasicComponent's constructor runs because it
     // registers this component as a driver of them there, and the slot index
     // it keeps (out_slots_) is private and can't be added to afterwards.

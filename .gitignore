@@ -29,7 +29,9 @@ cmake-build-*/
 compile_commands.json
 _deps/
 .clangd/
+.cache/
 .ccls-cache/
 .qt/
+.deltabox/
 tests_autogen/
 main_autogen/

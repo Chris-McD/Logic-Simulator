@@ -7,7 +7,7 @@ class QtCircuit : public QtComponent
 {
 public:
     enum { Type = UserType + 4 };
-    QtCircuit(std::string label);
+    QtCircuit(Circuit* c, std::string label);
 
     void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
 

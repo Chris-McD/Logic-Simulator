@@ -92,19 +92,17 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
     setToolTip(QString::fromStdString(label_));
 }
 
-QtComponent::QtComponent(Circuit *sub, std::string label,
-                        std::vector<QPointF> in_pos,
-                        std::vector<QPointF> out_pos)
-    : BasicComponent(BasicComponents::LED, {}, {}, label)
+
+// project the circuit into a QtComponent (BasicComponent)
+QtComponent::QtComponent(Circuit *circuit)
+    : BasicComponent(BasicComponents::QTCIRCUIT, 
+                     circuit->inputs(), 
+                     circuit->outputs(), 
+                     circuit->label())
 {
 
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
-
-    for(const QPointF& pos : in_pos)
-        addInput(pos);
-    for(const QPointF& pos : out_pos)
-        addOutput(pos);
-
+    
     setToolTip(QString::fromStdString(label_));
 }
 

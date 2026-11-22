@@ -25,7 +25,7 @@
 QtWire::QtWire(QtPin *from, QtPin *to) : from_(from), to_(to)
 {
     setFlag(ItemIsSelectable);
-    setZValue(-1);
+    setZValue(-1); // so its drawn behind pins/components
     // Transparent wide pen only so boundingRect() covers the selection halo.
     setPen(QPen(Qt::transparent, 9));
     from_->addWire(this);

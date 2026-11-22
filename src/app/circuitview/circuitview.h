@@ -47,7 +47,6 @@ public slots:
      * @brief Fits the whole scene into the view, keeping aspect ratio
      ***********************************************************************/
     void fitCircuit();
-
 protected:
     /*************************************************************************
      * @brief Wheel event: zoom the view by a factor of angleDelta
@@ -72,7 +71,6 @@ protected:
      *         pressed, otherwise fall back to the view's own release
      ***********************************************************************/
     void mouseReleaseEvent(QMouseEvent *e) override;
-
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range
