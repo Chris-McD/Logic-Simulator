@@ -11,13 +11,13 @@
  *
  ****************************************************************************/
 // File: main.cpp
-#include "mainwindow/mainwindow.h"
-#include <QtGui>
 #include <QApplication>
-#include <qcheckbox.h>
-#include <QGraphicsView>
 #include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QtGui>
+#include <qcheckbox.h>
 #include <qwidget.h>
+#include "mainwindow/mainwindow.h"
 
 /*****************************************************************************
  * @brief Program entry point, creates the app and main window
@@ -35,4 +35,3 @@ int main(int argc, char** argv)
 
     return app.exec();
 }
-

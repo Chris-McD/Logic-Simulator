@@ -35,7 +35,7 @@ public:
      * @details
      * Sets the wire's route, attaches it to both pins, and updates its path.
      *************************************************************************/
-    QtWire(QtPin *from, QtPin *to);
+    QtWire(QtPin* from, QtPin* to);
     /*************************************************************************
      * @brief QtWire destructor, detaches the wire from both pins
      * @details
@@ -49,12 +49,12 @@ public:
      * @brief The pin the wire starts from
      * @return The from pin
      *************************************************************************/
-    QtPin* from() const { return from_; }
+    [[nodiscard]] QtPin* from() const { return from_; }
     /*************************************************************************
      * @brief The pin the wire ends at
      * @return The to pin
      *************************************************************************/
-    QtPin* to() const { return to_; }
+    [[nodiscard]] QtPin* to() const { return to_; }
 
     /*************************************************************************
      * @brief Updates the wire's path from its pins' positions
@@ -64,14 +64,14 @@ public:
      * @brief The wire's shape (the routed path, thickened for the selection)
      * @return The wire's shape
      *************************************************************************/
-    QPainterPath shape() const override;
+    [[nodiscard]] QPainterPath shape() const override;
     /*************************************************************************
      * @brief QtWire paint draws the wire with the source pin's state
      * @param[in] p Painter
      * @param[in] opt QStyleOptionGraphicsItem
      * @param[in] parent QWidget
      *************************************************************************/
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
     // Orthogonal route from an output point a to an input point b.
     /*************************************************************************
@@ -80,9 +80,8 @@ public:
      * @param[in] b Point b
      * @return The routed path
      *************************************************************************/
-    static QPainterPath route(const QPointF &a, const QPointF &b);
-
+    static QPainterPath route(const QPointF& a, const QPointF& b);
 private:
-    QtPin *from_;
-    QtPin *to_;
+    QtPin* from_;
+    QtPin* to_;
 };

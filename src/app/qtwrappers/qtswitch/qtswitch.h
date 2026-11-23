@@ -36,7 +36,7 @@ public:
      * @param[in] opt QStyleOptionGraphicsItem
      * @param[in] parent QWidget
      *************************************************************************/
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
     QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
 protected:
@@ -44,13 +44,13 @@ protected:
      * @brief QtSwitch mouse press, records the press position
      * @param[in] e The mouse press event
      *************************************************************************/
-    void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent* e) override;
 
     /*************************************************************************
      * @brief QtSwitch mouse release, toggles the switch if it was a click
      * @param[in] e The mouse release event
      *************************************************************************/
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent* e) override;
 private:
     static QRectF bodyRect() { return {0, 0, 40, 40}; }
     QPointF pressPos_;

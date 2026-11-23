@@ -9,14 +9,13 @@
  ****************************************************************************/
 // File: undocommands.cpp
 #include "undocommands.h"
-
 #include <QObject> // QObject::tr for command texts
 
 // ---------------------------------------------------------------------------
 // AddComponentCommand
 // ---------------------------------------------------------------------------
-AddComponentCommand::AddComponentCommand(CircuitScene *scene, QtComponent *comp,
-                                         const QPointF &pos)
+AddComponentCommand::AddComponentCommand(CircuitScene* scene, QtComponent* comp,
+                                         const QPointF& pos)
     : scene(scene), comp(comp), pos(pos), owned(true)
 {
     setText(QObject::tr("Add component"));
@@ -43,8 +42,8 @@ void AddComponentCommand::undo()
 // ---------------------------------------------------------------------------
 // RemoveComponentCommand
 // ---------------------------------------------------------------------------
-RemoveComponentCommand::RemoveComponentCommand(CircuitScene *scene,
-                                               QtComponent *comp)
+RemoveComponentCommand::RemoveComponentCommand(CircuitScene* scene,
+                                               QtComponent* comp)
     : scene(scene), comp(comp), owned(false)
 {
     setText(QObject::tr("Delete component"));
@@ -70,15 +69,15 @@ void RemoveComponentCommand::undo()
     // whatever removed it was already undone.
     scene->doAddComponent(comp, pos);
     owned = false;
-    for (const WireEnds &e : wires)
+    for (const WireEnds& e : wires)
         scene->doConnect(e.out, e.in);
 }
 
 // ---------------------------------------------------------------------------
 // ConnectCommand
 // ---------------------------------------------------------------------------
-ConnectCommand::ConnectCommand(CircuitScene *scene, QtPin *out, QtPin *in,
-                               QtPin *replacedOut)
+ConnectCommand::ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
+                               QtPin* replacedOut)
     : scene(scene), out(out), in(in), replacedOut(replacedOut)
 {
     setText(QObject::tr("Connect pins"));
@@ -100,8 +99,7 @@ void ConnectCommand::undo()
 // ---------------------------------------------------------------------------
 // DisconnectCommand
 // ---------------------------------------------------------------------------
-DisconnectCommand::DisconnectCommand(CircuitScene *scene, QtPin *out,
-                                     QtPin *in)
+DisconnectCommand::DisconnectCommand(CircuitScene* scene, QtPin* out, QtPin* in)
     : scene(scene), out(out), in(in)
 {
     setText(QObject::tr("Delete wire"));
@@ -120,7 +118,7 @@ void DisconnectCommand::undo()
 // ---------------------------------------------------------------------------
 // ToggleSwitchCommand
 // ---------------------------------------------------------------------------
-ToggleSwitchCommand::ToggleSwitchCommand(CircuitScene *scene, QtSwitch *sw,
+ToggleSwitchCommand::ToggleSwitchCommand(CircuitScene* scene, QtSwitch* sw,
                                          State before)
     : scene(scene), sw(sw), before(before)
 {
@@ -140,9 +138,9 @@ void ToggleSwitchCommand::undo()
 // ---------------------------------------------------------------------------
 // RenameLabelCommand
 // ---------------------------------------------------------------------------
-RenameLabelCommand::RenameLabelCommand(CircuitScene *scene, QtComponent *comp,
-                                       const QString &before,
-                                       const QString &after)
+RenameLabelCommand::RenameLabelCommand(CircuitScene* scene, QtComponent* comp,
+                                       const QString& before,
+                                       const QString& after)
     : scene(scene), comp(comp), before(before), after(after)
 {
     setText(QObject::tr("Rename \"%1\" to \"%2\"").arg(before, after));
@@ -160,12 +158,11 @@ void RenameLabelCommand::undo()
 
 // ---------------------------------------------------------------------------
 // DragCommand
-// save the before position on mousepress, call the dragcommand on mouserelease 
+// save the before position on mousepress, call the dragcommand on mouserelease
 // w/ the after command & redo should do nothing
 // ---------------------------------------------------------------------------
-DragCommand::DragCommand(CircuitScene *scene, QtComponent *comp,
-                                       const QPointF &before,
-                                       const QPointF &after)
+DragCommand::DragCommand(CircuitScene* scene, QtComponent* comp,
+                         const QPointF& before, const QPointF& after)
     : scene(scene), comp(comp), before(before), after(after)
 {
     setText(QObject::tr("Drag Component"));

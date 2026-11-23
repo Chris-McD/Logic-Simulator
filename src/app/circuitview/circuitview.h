@@ -13,9 +13,9 @@
  ****************************************************************************/
 // File: circuitvew.h
 #pragma once
-#include <QGraphicsView>
-#include <QGraphicsItem>
 #include <QContextMenuEvent>
+#include <QGraphicsItem>
+#include <QGraphicsView>
 #include "../circuitscene/circuitscene.h"
 
 /*****************************************************************************
@@ -28,7 +28,7 @@ class CircuitView : public QGraphicsView
 {
     Q_OBJECT
 public:
-    explicit CircuitView(CircuitScene *scene, QWidget *parent = nullptr);
+    explicit CircuitView(CircuitScene* scene, QWidget* parent = nullptr);
 
 public slots:
     /*************************************************************************
@@ -51,33 +51,32 @@ protected:
     /*************************************************************************
      * @brief Wheel event: zoom the view by a factor of angleDelta
      ***********************************************************************/
-    void wheelEvent(QWheelEvent *e) override;
+    void wheelEvent(QWheelEvent* e) override;
     /*************************************************************************
      * @brief Context menu: rename the component under the cursor, if any
      ***********************************************************************/
-    void contextMenuEvent(QContextMenuEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
     /*************************************************************************
      * @brief Mouse press event: start panning with the middle button, or
      *         fall back to the view's own press handling
      ***********************************************************************/
-    void mousePressEvent(QMouseEvent *e) override;
+    void mousePressEvent(QMouseEvent* e) override;
     /*************************************************************************
      * @brief Mouse move event: pan with the middle button held, otherwise
      *         fall back to the view's own move handling
      ***********************************************************************/
-    void mouseMoveEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent* e) override;
     /*************************************************************************
      * @brief Mouse release event: stop panning if the middle button was
      *         pressed, otherwise fall back to the view's own release
      ***********************************************************************/
-    void mouseReleaseEvent(QMouseEvent *e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range
      ***********************************************************************/
     void zoomBy(double factor);
-    CircuitScene *circuitscene;
+    CircuitScene* circuitscene;
     bool panning = false;
     QPoint lastPan;
 };
-

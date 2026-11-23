@@ -41,17 +41,17 @@ public:
      * Sets the pin as a child of the owning component so it moves with it
      * and is deleted along with it, then positions it.
      *************************************************************************/
-    QtPin(Direction dir, QtComponent *owner, const QPointF &pos, int index);
+    QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index);
 
     int type() const override { return Type; }
     QRectF boundingRect() const override { return {-8, -8, 16, 16}; }
 
     QPainterPath shape() const override;
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
     Direction direction() const { return dir_; }
-    QtComponent *owner() const { return owner_; }
-    int index() const { return index_; }       // position in owner's in/out pin list
+    QtComponent* owner() const { return owner_; }
+    int index() const { return index_; } // position in owner's in/out pin list
 
     /*************************************************************************
      * @brief The simulator net on this pin
@@ -60,7 +60,7 @@ public:
      * Output pins return the net they drive; input pins return the net they
      * read (or the component's floating net while unwired).
      *************************************************************************/
-    Net *net() const;
+    Net* net() const;
 
     State state() const { return state_; }
     /*************************************************************************
@@ -79,7 +79,7 @@ public:
      * Appends the wire if not already present, updates the pin, and for an
      * input pin re-points the component to the wire's net.
      *************************************************************************/
-    void addWire(QtWire *w);
+    void addWire(QtWire* w);
     /*************************************************************************
      * @brief Removes a wire from this pin
      * @param[in] w The wire to remove
@@ -87,12 +87,12 @@ public:
      * Removes the wire and, for an input pin, re-points the component back
      * to the floating net.
      *************************************************************************/
-    void removeWire(QtWire *w);
+    void removeWire(QtWire* w);
     /*************************************************************************
      * @brief The wires attached to this pin
      * @return List of wires attached to this pin
      *************************************************************************/
-    const QList<QtWire *> &wires() const { return wires_; }
+    const QList<QtWire*>& wires() const { return wires_; }
 
     /*************************************************************************
      * @brief Checks whether this pin can connect to another pin
@@ -102,23 +102,21 @@ public:
      * Two pins can be wired only if they are different, have opposite
      * directions, and belong to different components.
      *************************************************************************/
-    bool canConnectTo(const QtPin *other) const;
+    bool canConnectTo(const QtPin* other) const;
     /*************************************************************************
      * @brief Sets the pin as highlighted
      * @param[in] on True to highlight, false to clear
      *************************************************************************/
     void setHighlighted(bool on);
 protected:
-    void hoverEnterEvent(QGraphicsSceneHoverEvent *) override;
-    void hoverLeaveEvent(QGraphicsSceneHoverEvent *) override;
-
+    void hoverEnterEvent(QGraphicsSceneHoverEvent*) override;
+    void hoverLeaveEvent(QGraphicsSceneHoverEvent*) override;
 private:
     Direction dir_;
-    QtComponent *owner_;
+    QtComponent* owner_;
     int index_;
-    QList<QtWire *> wires_;
+    QList<QtWire*> wires_;
     State state_ = State::OFF;
     bool hover_ = false;
     bool highlight_ = false;
-
 };

@@ -31,7 +31,7 @@ QtSwitch::QtSwitch(std::string label)
  * @param[in] opt QStyleOptionGraphicsItem
  * @param[in] parent QWidget
  *****************************************************************************/
-void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
+void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
     QRectF r = bodyRect();
@@ -42,7 +42,7 @@ void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     drawSelection(p, QRectF(-4, -20, 72, 64));
     drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
     drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
-    //drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
+    // drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
 
     // Square body
     p->setPen(QPen(indicatorColor, Theme::BodyPen));
@@ -68,7 +68,7 @@ void QtSwitch::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
  * @brief QtSwitch mouse press, records the press position
  * @param[in] e The mouse press event
  *****************************************************************************/
-void QtSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
+void QtSwitch::mousePressEvent(QGraphicsSceneMouseEvent* e)
 {
     pressPos_ = scenePos();
     QtComponent::mousePressEvent(e);
@@ -81,14 +81,14 @@ void QtSwitch::mousePressEvent(QGraphicsSceneMouseEvent *e)
  * A click (not a drag) on the body toggles the switch. set() (not
  * set_state) is called so the new value is driven onto the net.
  *****************************************************************************/
-void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
+void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
 {
     QtComponent::mouseReleaseEvent(e);
     // A click (not a drag) on the body toggles the switch.
-    if (e->button() == Qt::LeftButton && scenePos() == pressPos_
-        && bodyRect().contains(e->pos()))
+    if (e->button() == Qt::LeftButton && scenePos() == pressPos_ &&
+        bodyRect().contains(e->pos()))
     {
-        if (auto *cs = qobject_cast<CircuitScene*>(scene()))
+        if (auto* cs = qobject_cast<CircuitScene*>(scene()))
             cs->toggleSwitch(this);
     }
 }

@@ -31,7 +31,7 @@ public:
      *************************************************************************/
     explicit QtLed(std::string label);
 
-    QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
+    [[nodiscard]] QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
 
     /*************************************************************************
      * @brief QtLed paint, draws the LED with its input state
@@ -39,6 +39,5 @@ public:
      * @param[in] opt QStyleOptionGraphicsItem
      * @param[in] parent QWidget
      *************************************************************************/
-    void paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *) override;
+    void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 };
-

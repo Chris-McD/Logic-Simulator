@@ -7,13 +7,11 @@
 QtCircuit::QtCircuit(Circuit* c)
     : QtComponent(c, c->label())
 {
-    c->outputs().size() // TODO: create the object based on this
-    
-    for(const QPointF& pos : in_pos)
+    c->outputs().size(); // TODO: create the object based on this
+
+    for (const QPointF& pos : in_pos)
         addInput(pos);
 
-    for(const QPointF& pos : out_pos)
+    for (const QPointF& pos : out_pos)
         addOutput(pos);
-
 }
-

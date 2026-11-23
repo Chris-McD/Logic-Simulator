@@ -23,7 +23,6 @@
 #include <QPointF>
 #include <QString>
 #include <QUndoCommand>
-
 #include "circuitscene.h"
 
 /*****************************************************************************
@@ -33,15 +32,15 @@
 class AddComponentCommand : public QUndoCommand
 {
 public:
-    AddComponentCommand(CircuitScene *scene, QtComponent *comp,
-                        const QPointF &pos);
+    AddComponentCommand(CircuitScene* scene, QtComponent* comp,
+                        const QPointF& pos);
     ~AddComponentCommand() override;
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
+    CircuitScene* scene;
+    QtComponent* comp;
     QPointF pos;
     bool owned; // true while the component is outside the scene
 };
@@ -53,14 +52,14 @@ private:
 class RemoveComponentCommand : public QUndoCommand
 {
 public:
-    RemoveComponentCommand(CircuitScene *scene, QtComponent *comp);
+    RemoveComponentCommand(CircuitScene* scene, QtComponent* comp);
     ~RemoveComponentCommand() override;
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
+    CircuitScene* scene;
+    QtComponent* comp;
     QPointF pos;
     QList<WireEnds> wires; // wires that were attached when removed
     bool owned;            // true while the component is outside the scene
@@ -74,17 +73,16 @@ class ConnectCommand : public QUndoCommand
 {
 public:
     /// @param replacedOut Output pin that used to drive @p in, or nullptr
-    ConnectCommand(CircuitScene *scene, QtPin *out, QtPin *in,
-                   QtPin *replacedOut);
+    ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
+                   QtPin* replacedOut);
 
     void undo() override;
     void redo() override;
-
 private:
-    CircuitScene *scene;
-    QtPin *out;
-    QtPin *in;
-    QtPin *replacedOut;
+    CircuitScene* scene;
+    QtPin* out;
+    QtPin* in;
+    QtPin* replacedOut;
 };
 
 /*****************************************************************************
@@ -94,15 +92,14 @@ private:
 class DisconnectCommand : public QUndoCommand
 {
 public:
-    DisconnectCommand(CircuitScene *scene, QtPin *out, QtPin *in);
+    DisconnectCommand(CircuitScene* scene, QtPin* out, QtPin* in);
 
     void undo() override;
     void redo() override;
-
 private:
-    CircuitScene *scene;
-    QtPin *out;
-    QtPin *in;
+    CircuitScene* scene;
+    QtPin* out;
+    QtPin* in;
 };
 
 /*****************************************************************************
@@ -111,13 +108,13 @@ private:
 class ToggleSwitchCommand : public QUndoCommand
 {
 public:
-    ToggleSwitchCommand(CircuitScene *scene, QtSwitch *sw, State before);
+    ToggleSwitchCommand(CircuitScene* scene, QtSwitch* sw, State before);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtSwitch *sw;
+    CircuitScene* scene;
+    QtSwitch* sw;
     State before;
 };
 
@@ -127,14 +124,14 @@ private:
 class RenameLabelCommand : public QUndoCommand
 {
 public:
-    RenameLabelCommand(CircuitScene *scene, QtComponent *comp,
-                       const QString &before, const QString &after);
+    RenameLabelCommand(CircuitScene* scene, QtComponent* comp,
+                       const QString& before, const QString& after);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
+    CircuitScene* scene;
+    QtComponent* comp;
     QString before;
     QString after;
 };
@@ -145,14 +142,14 @@ private:
 class DragCommand : public QUndoCommand
 {
 public:
-    DragCommand(CircuitScene *scene, QtComponent *comp,
-                       const QPointF &before, const QPointF &after);
+    DragCommand(CircuitScene* scene, QtComponent* comp, const QPointF& before,
+                const QPointF& after);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
+    CircuitScene* scene;
+    QtComponent* comp;
     QPointF before;
     QPointF after;
 };

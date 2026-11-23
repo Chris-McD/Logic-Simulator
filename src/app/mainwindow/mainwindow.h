@@ -13,9 +13,9 @@
 // File: mainwindow.h
 #pragma once
 
-#include "../circuitview/circuitview.h"
-#include "../circuitscene/circuitscene.h"
 #include <QMainWindow>
+#include "../circuitscene/circuitscene.h"
+#include "../circuitview/circuitview.h"
 
 QT_BEGIN_NAMESPACE
 class QAction;
@@ -33,17 +33,15 @@ QT_END_NAMESPACE
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
-
 public:
     MainWindow();
-
 protected:
 #ifndef QT_NO_CONTEXTMENU
     /*************************************************************************
      * @brief Context menu handler, shows an empty menu
      * @param[in] event The context menu event
      *************************************************************************/
-    void contextMenuEvent(QContextMenuEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
 #endif
 
 private slots:
@@ -73,12 +71,12 @@ private:
      *        icon
      * @param[in] c The component to render
      *************************************************************************/
-    QIcon iconFor(QtComponent *c) const;
+    QIcon iconFor(QtComponent* c) const;
     /*************************************************************************
      * @brief Places a new component near the centre of the view
      * @param[in] c The component to place
      *************************************************************************/
-    void place(QtComponent *c);
+    void place(QtComponent* c);
     /*************************************************************************
      * @brief Builds a small starter circuit using every gate type
      *************************************************************************/
@@ -96,21 +94,21 @@ private:
      *************************************************************************/
     void createMenus();
 
-    CircuitView *circuitview;
-    CircuitScene *circuitscene;
+    CircuitView* circuitview;
+    CircuitScene* circuitscene;
 
-    QMenu *fileMenu;
-    QMenu *editMenu;
-    QMenu *helpMenu;
-    QActionGroup *alignmentGroup;
-    QAction *newAct;
-    QAction *openAct;
-    QAction *saveAct;
-    QAction *exitAct;
-    QAction *undoAct;
-    QAction *redoAct;
-    QAction *aboutAct;
-    QAction *aboutQtAct;
+    QMenu* fileMenu;
+    QMenu* editMenu;
+    QMenu* helpMenu;
+    QActionGroup* alignmentGroup;
+    QAction* newAct;
+    QAction* openAct;
+    QAction* saveAct;
+    QAction* exitAct;
+    QAction* undoAct;
+    QAction* redoAct;
+    QAction* aboutAct;
+    QAction* aboutQtAct;
 
     int inputCount = 0;
     int outputCount = 0;

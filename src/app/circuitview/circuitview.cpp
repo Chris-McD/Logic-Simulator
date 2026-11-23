@@ -12,14 +12,12 @@
  ****************************************************************************/
 // File: circuitview.cpp
 #include "circuitview.h"
-
-#include <QMenu>
 #include <QInputDialog>
 #include <QLineEdit>
-#include <QWheelEvent>
+#include <QMenu>
 #include <QScrollBar>
+#include <QWheelEvent>
 #include <QtMath>
-
 #include "../qtwrappers/qtwrappers.h"
 
 
@@ -28,11 +26,11 @@
  * @param[in] scene The scene to display, passed as a QGraphicsView
  * @param[in] parent Parent widget for this view
  *****************************************************************************/
-CircuitView::CircuitView(CircuitScene *scene, QWidget *parent)
+CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     : QGraphicsView(scene, parent), circuitscene(scene)
 {
-    setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing
-                   | QPainter::SmoothPixmapTransform);
+    setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing |
+                   QPainter::SmoothPixmapTransform);
     setDragMode(RubberBandDrag);
     setTransformationAnchor(AnchorUnderMouse);
     setViewportUpdateMode(BoundingRectViewportUpdate);
@@ -92,7 +90,8 @@ void CircuitView::fitCircuit()
     if (r.isEmpty())
         return;
     fitInView(r.adjusted(-60, -60, 60, 60), Qt::KeepAspectRatio);
-    if (transform().m11() > 2.0) {
+    if (transform().m11() > 2.0)
+    {
         const double f = 2.0 / transform().m11();
         scale(f, f);
     }
@@ -104,7 +103,7 @@ void CircuitView::fitCircuit()
  * @details
  * Accepts the event and applies zoomBy based on the vertical angle delta.
  *****************************************************************************/
-void CircuitView::wheelEvent(QWheelEvent *e)
+void CircuitView::wheelEvent(QWheelEvent* e)
 {
     zoomBy(qPow(1.0015, e->angleDelta().y()));
     e->accept();
@@ -118,37 +117,39 @@ void CircuitView::wheelEvent(QWheelEvent *e)
  * under the cursor, the event is ignored. A Rename action opens an input
  * dialog to get a new label, which updates the component.
  *****************************************************************************/
-void CircuitView::contextMenuEvent(QContextMenuEvent *event)
+void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
     // Only components can be renamed (a component owns the label), and
     // blank space under the cursor gets no options.
-    QGraphicsItem *item = itemAt(event->pos());
+    QGraphicsItem* item = itemAt(event->pos());
     if (!item)
         return;
 
-    QtComponent *comp = nullptr;
-    if (auto *c = qgraphicsitem_cast<QtComponent *>(item))
+    QtComponent* comp = nullptr;
+    if (auto* c = qgraphicsitem_cast<QtComponent*>(item))
         comp = c;
 
     QString labelValue, newLabel;
-    if (comp) {
+    if (comp)
+    {
         labelValue = QString::fromStdString(comp->label());
     }
 
     QMenu menu(this);
-    if (comp) 
+    if (comp)
     {
-        auto *rename = menu.addAction(tr("Rename"));
-        connect(rename, &QAction::triggered, this, [this, comp, labelValue, &newLabel] {
-            bool ok = false;
-            newLabel = QInputDialog::getText(this, tr("Rename component"),
-                                             tr("New label:"),
-                                             QLineEdit::Normal, labelValue, &ok);
-            if (!ok || newLabel.isEmpty())
-                return;
+        auto* rename = menu.addAction(tr("Rename"));
+        connect(rename, &QAction::triggered, this,
+                [this, comp, labelValue, &newLabel] {
+                    bool ok = false;
+                    newLabel = QInputDialog::getText(
+                        this, tr("Rename component"), tr("New label:"),
+                        QLineEdit::Normal, labelValue, &ok);
+                    if (!ok || newLabel.isEmpty())
+                        return;
 
-            circuitscene->renameLabel(comp, newLabel);
-        });
+                    circuitscene->renameLabel(comp, newLabel);
+                });
     }
     menu.exec(event->globalPos());
 }
@@ -158,9 +159,10 @@ void CircuitView::contextMenuEvent(QContextMenuEvent *event)
  *         fall back to the view's own press handling
  * @param[in] e The mouse press event
  *****************************************************************************/
-void CircuitView::mousePressEvent(QMouseEvent *e)
+void CircuitView::mousePressEvent(QMouseEvent* e)
 {
-    if (e->button() == Qt::MiddleButton) {
+    if (e->button() == Qt::MiddleButton)
+    {
         panning = true;
         lastPan = e->position().toPoint();
         setCursor(Qt::ClosedHandCursor);
@@ -175,9 +177,9 @@ void CircuitView::mousePressEvent(QMouseEvent *e)
  *         back to the view's own move handling
  * @param[in] e The mouse move event
  *****************************************************************************/
-void CircuitView::mouseMoveEvent(QMouseEvent *e)
+void CircuitView::mouseMoveEvent(QMouseEvent* e)
 {
-    if (panning) 
+    if (panning)
     {
         const QPoint d = e->position().toPoint() - lastPan;
         lastPan = e->position().toPoint();
@@ -196,9 +198,10 @@ void CircuitView::mouseMoveEvent(QMouseEvent *e)
  *         else fall back to the view's own release handling
  * @param[in] e The mouse release event
  *****************************************************************************/
-void CircuitView::mouseReleaseEvent(QMouseEvent *e)
+void CircuitView::mouseReleaseEvent(QMouseEvent* e)
 {
-    if (panning && e->button() == Qt::MiddleButton) {
+    if (panning && e->button() == Qt::MiddleButton)
+    {
         panning = false;
         unsetCursor();
         e->accept();
@@ -206,4 +209,3 @@ void CircuitView::mouseReleaseEvent(QMouseEvent *e)
     }
     QGraphicsView::mouseReleaseEvent(e);
 }
-

@@ -22,7 +22,8 @@
  * Sets the wire's transparent transparent pen, attaches it to both pins,
  * and updates its path.
  *****************************************************************************/
-QtWire::QtWire(QtPin *from, QtPin *to) : from_(from), to_(to)
+QtWire::QtWire(QtPin* from, QtPin* to)
+    : from_(from), to_(to)
 {
     setFlag(ItemIsSelectable);
     setZValue(-1); // so its drawn behind pins/components
@@ -55,17 +56,20 @@ static double snap(double v)
  * @param[in] b Point b
  * @return The routed path
  *****************************************************************************/
-QPainterPath QtWire::route(const QPointF &a, const QPointF &b)
+QPainterPath QtWire::route(const QPointF& a, const QPointF& b)
 {
     QPainterPath path(a);
     const double stub = 20;
 
-    if (b.x() >= a.x() + stub) {
+    if (b.x() >= a.x() + stub)
+    {
         // Normal left-to-right: out, across at the midpoint, in.
         const double midX = snap((a.x() + b.x()) / 2);
         path.lineTo(midX, a.y());
         path.lineTo(midX, b.y());
-    } else {
+    }
+    else
+    {
         // Target is behind the source: loop around.
         const double midY = snap((a.y() + b.y()) / 2);
         path.lineTo(a.x() + stub, a.y());
@@ -83,7 +87,7 @@ QPainterPath QtWire::route(const QPointF &a, const QPointF &b)
 void QtWire::updatePath()
 {
     setPath(route(from_->scenePos(), to_->scenePos()));
-    for (QtWire *sibling : from_->wires())   // junction dots may have moved
+    for (QtWire* sibling : from_->wires()) // junction dots may have moved
         sibling->update();
 }
 
@@ -107,12 +111,13 @@ QPainterPath QtWire::shape() const
  * Draws the selected wire's halo, then the wire body coloured by the source
  * pin's state. Also draws junction dots for multiple wires sharing a trunk.
  *****************************************************************************/
-void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
+void QtWire::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
     p->setBrush(Qt::NoBrush);
 
-    if (isSelected()) {
+    if (isSelected())
+    {
         QColor halo = Theme::Accent;
         halo.setAlpha(120);
         p->setPen(QPen(halo, 8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
@@ -121,7 +126,8 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
 
     const QColor c = Theme::stateColor(from_->state());
 
-    p->setPen(QPen(c, Theme::WireWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p->setPen(
+        QPen(c, Theme::WireWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p->drawPath(path());
 
     // Junction dots: where wires fanning out from_ the same output share a
@@ -134,9 +140,11 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     const double midX = snap((a.x() + b.x()) / 2);
 
     double yMin = a.y(), yMax = a.y();
-    for (QtWire *w : from_->wires()) {
+    for (QtWire* w : from_->wires())
+    {
         const QPointF wb = w->to_->scenePos();
-        if (wb.x() < a.x() + 20 || !qFuzzyCompare(snap((a.x() + wb.x()) / 2) + 1, midX + 1))
+        if (wb.x() < a.x() + 20 ||
+            !qFuzzyCompare(snap((a.x() + wb.x()) / 2) + 1, midX + 1))
             continue;
         yMin = qMin(yMin, wb.y());
         yMax = qMax(yMax, wb.y());
@@ -145,6 +153,8 @@ void QtWire::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     p->setPen(Qt::NoPen);
     p->setBrush(c);
 
-    if (b.y() > yMin && b.y() < yMax) p->drawEllipse(QPointF(midX, b.y()), 4, 4);
-    if (a.y() > yMin && a.y() < yMax) p->drawEllipse(QPointF(midX, a.y()), 4, 4);
+    if (b.y() > yMin && b.y() < yMax)
+        p->drawEllipse(QPointF(midX, b.y()), 4, 4);
+    if (a.y() > yMin && a.y() < yMax)
+        p->drawEllipse(QPointF(midX, a.y()), 4, 4);
 }

@@ -16,20 +16,17 @@
 #pragma once
 
 #include <QGraphicsItem>
-
-#include <QPainter>
 #include <QGraphicsSceneMouseEvent>
+#include <QPainter>
 #include <QPainterPathStroker>
 #include <QStyleOptionGraphicsItem>
-
 #include <memory>
 #include <string>
 #include <vector>
-
-#include "../theme.h"
 #include "../../basic-component.h"
 #include "../../net.h"
 #include "../../utils.h"
+#include "../theme.h"
 
 class QtWire;
 class CircuitScene;
@@ -42,15 +39,18 @@ class QtPin;
  * Merges the drawing side of the GUI with the simulator side, so a gate
  * placed in the scene keeps its simulator behavior (inputs, outputs, nets,
  * scheduler) while being drawn, selected, and draggable as a Qt item.
- * 
+ *
  *****************************************************************************/
 class QtComponent : public QGraphicsItem, public BasicComponent
 {
 public:
     // Needed by qgraphicsitem_cast<QtComponent *>. Without its own value the
     // cast matches EVERY item (pins and wires too).
-    enum { Type = UserType + 2 };
-    
+    enum
+    {
+        Type = UserType + 2
+    };
+
     /*************************************************************************
      * @brief QtComponent destructor, cleans up wires and the shared net
      * @details
@@ -59,20 +59,23 @@ public:
      *************************************************************************/
     ~QtComponent() override;
 
-    int type() const override { return Type; }
+    [[nodiscard]] int type() const override { return Type; }
 
     // Changes the component's label (drawn as the label).
     /*************************************************************************
      * @brief Changes the component's label (drawn as the label)
      * @param[in] label New label
      *************************************************************************/
-    void setLabel(const QString &label);
+    void setLabel(const QString& label);
 
-    QList<QtPin *> pins() const { return in_pins_ + out_pins_; }
-    const QList<QtPin *> &inputPins() const  { return in_pins_; }
-    const QList<QtPin *> &outputPins() const { return out_pins_; }
-    QtPin *inputPin(int i) const  { return in_pins_.value(i); }   // nullptr if out of range
-    QtPin *outputPin(int i) const { return out_pins_.value(i); }
+    [[nodiscard]] QList<QtPin*> pins() const { return in_pins_ + out_pins_; }
+    [[nodiscard]] const QList<QtPin*>& inputPins() const { return in_pins_; }
+    [[nodiscard]] const QList<QtPin*>& outputPins() const { return out_pins_; }
+    [[nodiscard]] QtPin* inputPin(int i) const
+    {
+        return in_pins_.value(i);
+    } // nullptr if out of range
+    [[nodiscard]] QtPin* outputPin(int i) const { return out_pins_.value(i); }
 
     /* Simulator hooks ---------------------------------------------------- */
 
@@ -81,15 +84,16 @@ public:
      * @brief Joins the scheduler of the circuit this component was placed in
      * @param[in] s The scheduler to join
      *************************************************************************/
-    void attachScheduler(Scheduler *s) { p_scheduler_ = s; }
+    void attachScheduler(Scheduler* s) { p_scheduler_ = s; }
 
-    // Queues this component and its output nets so the next pass recomputes them.
+    // Queues this component and its output nets so the next pass recomputes
+    // them.
     /*************************************************************************
      * @brief Queues this component and its output nets so the next pass
      *        recomputes them
      * @param[in] s The scheduler to queue with
      *************************************************************************/
-    void queueAll(Scheduler *s);
+    void queueAll(Scheduler* s);
 
     /*************************************************************************
      * @brief Forces a state (input switches)
@@ -110,7 +114,7 @@ public:
      * @param[in] pin The pin to look up
      * @return The net this pin reads or drives
      *************************************************************************/
-    Net *netOf(const QtPin *pin) const;
+    Net* netOf(const QtPin* pin) const;
 
     /*************************************************************************
      * @brief Called by QtPin when a wire is added/removed from an input pin
@@ -120,7 +124,7 @@ public:
      * net, or the shared floating net) so the component sees the wire's
      * net.
      *************************************************************************/
-    void inputWiresChanged(QtPin *pin);
+    void inputWiresChanged(QtPin* pin);
 
     /*************************************************************************
      * @brief Copies the committed net values onto the pins so leads/wires
@@ -140,26 +144,27 @@ protected:
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
     // for circuits only
-    explicit QtComponent(Circuit *sub);
+    explicit QtComponent(Circuit* sub);
 
     /*************************************************************************
      * @brief Adds an input pin at the given position
      * @param[in] pos Position of the pin
      * @return Pointer to the new pin
      *************************************************************************/
-    QtPin* addInput(const QPointF &pos);
+    QtPin* addInput(const QPointF& pos);
 
     /*************************************************************************
      * @brief Adds an output pin at the given position
      * @param[in] pos Position of the pin
      * @return Pointer to the new pin
      *************************************************************************/
-    QtPin* addOutput(const QPointF &pos);
+    QtPin* addOutput(const QPointF& pos);
 
-    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
-        
-    QVariant itemChange(GraphicsItemChange change, const QVariant &value) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
+
+    QVariant itemChange(GraphicsItemChange change,
+                        const QVariant& value) override;
 
     // Shared drawing helpers
     /*
@@ -169,19 +174,19 @@ protected:
      * @param[in] b Point B
      * @param[in] v The state--affects the color of the lead.
      */
-    void drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const;
+    void drawLead(QPainter* p, const QPointF& a, const QPointF& b,
+                  State v) const;
     /*
      * @brief Draws the selection box around the component.
      * @param[in] p Painter
      * @param[in] r The box to draw
      */
-    void drawSelection(QPainter *p, const QRectF &r) const;
-    void drawLabel(QPainter *p, const QRectF &r) const;
+    void drawSelection(QPainter* p, const QRectF& r) const;
+    void drawLabel(QPainter* p, const QRectF& r) const;
 
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
 private:
-    
     // Nets are built BEFORE BasicComponent's constructor runs because it
     // registers this component as a driver of them there, and the slot index
     // it keeps (out_slots_) is private and can't be added to afterwards.
@@ -192,10 +197,11 @@ private:
      * @return The output nets (one per output pin, or none for LED)
      *************************************************************************/
     static std::vector<Component*> makeOutputNets(BasicComponents kind,
-                                                   const std::string &label);
+                                                  const std::string& label);
 
-    std::vector<std::unique_ptr<Net>> out_nets_; // one per output pin, driven by this component
-    Net *floating_ = nullptr; // shared net all unwired input pins point at 
+    std::vector<std::unique_ptr<Net>>
+        out_nets_;            // one per output pin, driven by this component
+    Net* floating_ = nullptr; // shared net all unwired input pins point at
 
     QPointF dragBefore;
 };

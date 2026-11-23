@@ -11,9 +11,8 @@
  *
  ****************************************************************************/
 // File: mainwindow.cpp
-#include <QtWidgets>
-
 #include "mainwindow.h"
+#include <QtWidgets>
 
 
 /*****************************************************************************
@@ -25,18 +24,19 @@
  *****************************************************************************/
 MainWindow::MainWindow()
 {
-    QWidget *centralWidget = new QWidget;
+    QWidget* centralWidget = new QWidget;
     setCentralWidget(centralWidget);
 
-    //QWidget *topFiller = new QWidget;
-    //topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // QWidget *topFiller = new QWidget;
+    // topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    circuitscene = new CircuitScene("main", this);   // parented so it is freed on exit
+    circuitscene =
+        new CircuitScene("main", this); // parented so it is freed on exit
     circuitview = new CircuitView(circuitscene);
 
     buildToolbar();
 
-    QVBoxLayout *layout = new QVBoxLayout;
+    QVBoxLayout* layout = new QVBoxLayout;
     layout->setContentsMargins(5, 5, 5, 5);
     layout->addWidget(circuitview);
     centralWidget->setLayout(layout);
@@ -57,7 +57,7 @@ MainWindow::MainWindow()
  * @param[in] event The context menu event
  *****************************************************************************/
 #ifndef QT_NO_CONTEXTMENU
-void MainWindow::contextMenuEvent(QContextMenuEvent *event)
+void MainWindow::contextMenuEvent(QContextMenuEvent* event)
 {
     QMenu menu(this);
     /*menu.addAction(cutAct);
@@ -99,8 +99,8 @@ void MainWindow::save()
 void MainWindow::about()
 {
     QMessageBox::about(this, tr("About Menu"),
-            tr("The <b>Menu</b> example shows how to create "
-               "menu-bar menus and context menus."));
+                       tr("The <b>Menu</b> example shows how to create "
+                          "menu-bar menus and context menus."));
 }
 
 /*****************************************************************************
@@ -175,7 +175,7 @@ void MainWindow::createMenus()
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.
-QIcon MainWindow::iconFor(QtComponent *c) const
+QIcon MainWindow::iconFor(QtComponent* c) const
 {
     std::unique_ptr<QtComponent> owner(c);
     const QRectF br = c->boundingRect();
@@ -197,13 +197,14 @@ QIcon MainWindow::iconFor(QtComponent *c) const
 
 void MainWindow::buildToolbar()
 {
-    QToolBar *tb = addToolBar(QStringLiteral("Components"));
+    QToolBar* tb = addToolBar(QStringLiteral("Components"));
     tb->setMovable(false);
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-    auto addTool = [&](const QString &text, std::function<QtComponent *()> make) {
-        QAction *a = tb->addAction(iconFor(make()), text);
+    auto addTool = [&](const QString& text,
+                       const std::function<QtComponent*()>& make) {
+        QAction* a = tb->addAction(iconFor(make()), text);
         a->setToolTip(QStringLiteral("Add %1").arg(text));
         connect(a, &QAction::triggered, this, [this, make] { place(make()); });
     };
@@ -211,39 +212,45 @@ void MainWindow::buildToolbar()
     addTool(QStringLiteral("Input"), [this] {
         return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
     });
-    addTool(QStringLiteral("Output"), [this] {
-        return new QtLed("Q" + std::to_string(outputCount));
-    });
-    
+    addTool(QStringLiteral("Output"),
+            [this] { return new QtLed("Q" + std::to_string(outputCount)); });
+
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"), [] { return new QtGate(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"), [] { return new QtGate(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),  [] { return new QtGate(BasicComponents::OR);  });
-    addTool(QStringLiteral("XOR"), [] { return new QtGate(BasicComponents::XOR); });
-    addTool(QStringLiteral("NAND"), [] { return new QtGate(BasicComponents::NAND); });
-    addTool(QStringLiteral("NOR"), [] { return new QtGate(BasicComponents::NOR); });
+    addTool(QStringLiteral("NOT"),
+            [] { return new QtGate(BasicComponents::NOT); });
+    addTool(QStringLiteral("AND"),
+            [] { return new QtGate(BasicComponents::AND); });
+    addTool(QStringLiteral("OR"),
+            [] { return new QtGate(BasicComponents::OR); });
+    addTool(QStringLiteral("XOR"),
+            [] { return new QtGate(BasicComponents::XOR); });
+    addTool(QStringLiteral("NAND"),
+            [] { return new QtGate(BasicComponents::NAND); });
+    addTool(QStringLiteral("NOR"),
+            [] { return new QtGate(BasicComponents::NOR); });
     tb->addSeparator();
 
-    QAction *del = tb->addAction(QStringLiteral("Delete"));
+    QAction* del = tb->addAction(QStringLiteral("Delete"));
     del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    connect(del, &QAction::triggered, circuitscene, &CircuitScene::deleteSelected);
+    connect(del, &QAction::triggered, circuitscene,
+            &CircuitScene::deleteSelected);
 
-    QAction *clear = tb->addAction(QStringLiteral("Clear"));
+    QAction* clear = tb->addAction(QStringLiteral("Clear"));
     connect(clear, &QAction::triggered, this, [this] {
         circuitscene->clearCircuit();
         inputCount = outputCount = placeCount = 0;
     });
 
-    QAction *fit = tb->addAction(QStringLiteral("Fit"));
+    QAction* fit = tb->addAction(QStringLiteral("Fit"));
     fit->setShortcut(QKeySequence(Qt::Key_F));
     connect(fit, &QAction::triggered, circuitview, &CircuitView::fitCircuit);
 
-    auto *zin = new QAction(this);
+    auto* zin = new QAction(this);
     zin->setShortcut(QKeySequence::ZoomIn);
     zin->setShortcut(QKeySequence(Qt::Key_Equal));
     connect(zin, &QAction::triggered, circuitview, &CircuitView::zoomIn);
 
-    auto *zout = new QAction(this);
+    auto* zout = new QAction(this);
     zout->setShortcut(QKeySequence::ZoomOut);
     zout->setShortcut(QKeySequence(Qt::Key_Minus));
     connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
@@ -254,12 +261,15 @@ void MainWindow::buildToolbar()
 
 // Place a new component near the centre of the view, cascading so
 // repeated clicks don't stack items exactly on top of each other.
-void MainWindow::place(QtComponent *c)
+void MainWindow::place(QtComponent* c)
 {
-    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
-    if (dynamic_cast<QtLed *>(c))   ++outputCount;
+    if (dynamic_cast<QtSwitch*>(c))
+        ++inputCount;
+    if (dynamic_cast<QtLed*>(c))
+        ++outputCount;
 
-    const QPointF centre = circuitview->mapToScene(circuitview->viewport()->rect().center());
+    const QPointF centre =
+        circuitview->mapToScene(circuitview->viewport()->rect().center());
     const QPointF offset(20 * (placeCount % 6), 20 * (placeCount % 6));
     ++placeCount;
 
@@ -272,26 +282,32 @@ void MainWindow::place(QtComponent *c)
 // A small starter circuit that uses every gate type.
 void MainWindow::buildDemo()
 {
-    auto *a = new QtSwitch("A");
-    auto *b = new QtSwitch("B");
+    auto* a = new QtSwitch("A");
+    auto* b = new QtSwitch("B");
     circuitscene->addComponent(a, {-20, 0});
     circuitscene->addComponent(b, {0, 100});
     inputCount = 2;
 
-    struct Row { BasicComponents kind; std::string label; double y; };
+    struct Row
+    {
+        BasicComponents kind;
+        std::string label;
+        double y;
+    };
 
     const Row rows[] = {
         {BasicComponents::XOR, "A ⊕ B", -180},
-        {BasicComponents::NAND,  "¬(A ∧ B)", -80},
-        {BasicComponents::AND, "A ∧ B",  20},
-        {BasicComponents::OR,  "A ∨ B", 120},
+        {BasicComponents::NAND, "¬(A ∧ B)", -80},
+        {BasicComponents::AND, "A ∧ B", 20},
+        {BasicComponents::OR, "A ∨ B", 120},
         {BasicComponents::NOR, "¬(A ∨ B)", 220},
         {BasicComponents::NOT, "¬A", 320},
     };
 
-    for (const Row &r : rows) {
-        auto *g = new QtGate(r.kind);
-        auto *led = new QtLed(r.label);
+    for (const Row& r : rows)
+    {
+        auto* g = new QtGate(r.kind);
+        auto* led = new QtLed(r.label);
         circuitscene->addComponent(g, {200, r.y});
         circuitscene->addComponent(led, {360, r.y});
 
@@ -304,6 +320,6 @@ void MainWindow::buildDemo()
     }
     outputCount = 2;
 
-    a->set(State::ON);            // drives A's net (set_state would not)
+    a->set(State::ON); // drives A's net (set_state would not)
     circuitscene->simulate();
 }

@@ -13,16 +13,15 @@
  ****************************************************************************/
 // File: circuitscene.h
 #pragma once
-#include <QGraphicsScene>
-#include "../qtwrappers/qtwrappers.h"
-#include "../../circuit.h"
-
 #include <QGraphicsPathItem>
+#include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
 #include <QList>
 #include <QPainter>
 #include <QString>
 #include <QUndoStack>
+#include "../../circuit.h"
+#include "../qtwrappers/qtwrappers.h"
 
 class QGraphicsPathItem;
 
@@ -32,8 +31,8 @@ class QGraphicsPathItem;
  *****************************************************************************/
 struct WireEnds
 {
-    QtPin *out = nullptr;
-    QtPin *in  = nullptr;
+    QtPin* out = nullptr;
+    QtPin* in = nullptr;
 };
 
 /*****************************************************************************
@@ -59,7 +58,7 @@ public:
      * @param[in] label Label for the scene/circuit
      * @param[in] parent Parent object for the scene
      *************************************************************************/
-    explicit CircuitScene(std::string label, QObject *parent = nullptr);
+    explicit CircuitScene(std::string label, QObject* parent = nullptr);
     /*************************************************************************
      * @brief CircuitScene destructor, clears the circuit before cleanup
      * @details
@@ -72,7 +71,7 @@ public:
      * @brief The undo stack, for creating the Undo/Redo actions and a
      *        QUndoView. Use createUndoAction()/createRedoAction() on it.
      *************************************************************************/
-    QUndoStack *undoStack() { return &undoStk; }
+    QUndoStack* undoStack() { return &undoStk; }
 
     // ----- Undoable edits (call these from the UI) -------------------------
 
@@ -81,7 +80,7 @@ public:
      * @param[in] c Component, the scene takes ownership
      * @param[in] pos Where to put it (snapped to the grid)
      *************************************************************************/
-    void addComponent(QtComponent *c, const QPointF &pos);
+    void addComponent(QtComponent* c, const QPointF& pos);
 
     /*************************************************************************
      * @brief Wires an output pin to an input pin, either order (undoable)
@@ -90,7 +89,7 @@ public:
      * @return false if the pins can't be connected (same direction, same
      *         component, null). An input already wired is re-wired.
      *************************************************************************/
-    bool connectPins(QtPin *a, QtPin *b);
+    bool connectPins(QtPin* a, QtPin* b);
 
     /*************************************************************************
      * @brief Deletes the selected wires and components (one undo step)
@@ -107,7 +106,7 @@ public:
      *        handler instead of changing the state directly.
      * @param[in] sw The switch component
      *************************************************************************/
-    void toggleSwitch(QtSwitch *sw);
+    void toggleSwitch(QtSwitch* sw);
 
     /*************************************************************************
      * @brief Renames a component label (undoable). Call this once when the
@@ -115,9 +114,9 @@ public:
      * @param[in] c Component
      * @param[in] text New label
      *************************************************************************/
-    void renameLabel(QtComponent *c, const QString &text);
+    void renameLabel(QtComponent* c, const QString& text);
 
-    void dragComponent(QtComponent *c, QPointF before);
+    void dragComponent(QtComponent* c, QPointF before);
 
     /*************************************************************************
      * @brief Deletes everything WITHOUT undo and wipes the undo history.
@@ -128,7 +127,7 @@ public:
     /*************************************************************************
      * @brief Every QtComponent in the scene (not their pins or wires)
      *************************************************************************/
-    QList<QtComponent *> components() const;
+    QList<QtComponent*> components() const;
 
     /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
@@ -143,66 +142,66 @@ public:
     /*************************************************************************
      * @brief Puts a component in the scene and the simulation
      *************************************************************************/
-    void doAddComponent(QtComponent *c, const QPointF &pos);
+    void doAddComponent(QtComponent* c, const QPointF& pos);
 
     /*************************************************************************
      * @brief Takes a component out of the scene WITHOUT deleting it. Its
      *        wires are deleted first.
      * @return The wires that were attached, so they can be recreated
      *************************************************************************/
-    QList<WireEnds> doRemoveComponent(QtComponent *c);
+    QList<WireEnds> doRemoveComponent(QtComponent* c);
 
     /*************************************************************************
      * @brief Creates a wire out -> in, replacing any wire already on in
      *************************************************************************/
-    void doConnect(QtPin *out, QtPin *in);
+    void doConnect(QtPin* out, QtPin* in);
 
     /*************************************************************************
      * @brief Deletes the wire out -> in if it exists
      *************************************************************************/
-    void doDisconnect(QtPin *out, QtPin *in);
+    void doDisconnect(QtPin* out, QtPin* in);
 
     /*************************************************************************
      * @brief Sets a switch state and re-runs the simulation
      *************************************************************************/
-    void doToggleSwitch(QtSwitch *sw, State on);
+    void doToggleSwitch(QtSwitch* sw, State on);
 
     /*************************************************************************
      * @brief Sets a component label
      *************************************************************************/
-    void doSetLabel(QtComponent *c, const QString &text);
+    void doSetLabel(QtComponent* c, const QString& text);
 
-    void doDragComponent(QtComponent *c, const QPointF& point);
+    void doDragComponent(QtComponent* c, const QPointF& point);
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene
      * @param[in] p Painter
      * @param[in] rect Rect
      *************************************************************************/
-    void drawBackground(QPainter *p, const QRectF &rect) override;
-    void mousePressEvent(QGraphicsSceneMouseEvent *e) override;
-    void mouseMoveEvent(QGraphicsSceneMouseEvent *e) override;
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent *e) override;
+    void drawBackground(QPainter* p, const QRectF& rect) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent* e) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent* e) override;
+    void mouseReleaseEvent(QGraphicsSceneMouseEvent* e) override;
 private:
     /*************************************************************************
      * @brief Fetches pin at the given scene position
      * @param[in] scenePos Clicked position
      * @return The pin at the position scenePos or nullptr.
      *************************************************************************/
-    QtPin* pinAt(const QPointF &scenePos) const;
+    QtPin* pinAt(const QPointF& scenePos) const;
 
     /*************************************************************************
      * @brief Finds the wire joining two pins
      * @return The wire or nullptr
      *************************************************************************/
-    QtWire* findWire(QtPin *out, QtPin *in) const;
+    QtWire* findWire(QtPin* out, QtPin* in) const;
 
     /*************************************************************************
      * @brief Updates the preview of where a wire will go
      * @param[in] scenePos Mouse position
      *************************************************************************/
-    void updatePreview(const QPointF &scenePos);
-    void setTarget(QtPin *p);
+    void updatePreview(const QPointF& scenePos);
+    void setTarget(QtPin* p);
 
     /*************************************************************************
      * @brief Queues every component and net so the whole circuit is
@@ -210,8 +209,8 @@ private:
      *************************************************************************/
     void requeueAll();
 
-    QtPin *dragPin = nullptr; // pin where the wire drag started
-    QtPin *target = nullptr; // valid pin under cursor while dragging
-    QGraphicsPathItem *wirePreview = nullptr;
+    QtPin* dragPin = nullptr; // pin where the wire drag started
+    QtPin* target = nullptr;  // valid pin under cursor while dragging
+    QGraphicsPathItem* wirePreview = nullptr;
     QUndoStack undoStk;
 };

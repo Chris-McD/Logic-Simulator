@@ -13,9 +13,8 @@
  ****************************************************************************/
 // File: circuitscene.cpp
 #include "circuitscene.h"
-#include "undocommands.h"
-
 #include <cmath>
+#include "undocommands.h"
 
 
 /*****************************************************************************
@@ -23,12 +22,11 @@
  * @param[in] label Label for the scene/circuit
  * @param[in] parent Parent object for the scene
  *****************************************************************************/
-CircuitScene::CircuitScene(std::string label, QObject *parent)
+CircuitScene::CircuitScene(std::string label, QObject* parent)
     : QGraphicsScene(parent), Circuit(label)
 {
     setSceneRect(-2000, -2000, 4000, 4000);
     setBackgroundBrush(Theme::Background);
-
 }
 
 /*****************************************************************************
@@ -49,11 +47,11 @@ CircuitScene::~CircuitScene()
  * @brief CircuitScene components() returns every QtComponent in the scene
  * @return List of QtComponent in the scene, excluding pins and wires
  *****************************************************************************/
-QList<QtComponent *> CircuitScene::components() const
+QList<QtComponent*> CircuitScene::components() const
 {
-    QList<QtComponent *> comps;
-    for (QGraphicsItem *it : items())
-        if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
+    QList<QtComponent*> comps;
+    for (QGraphicsItem* it : items())
+        if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
     return comps;
 }
@@ -64,7 +62,7 @@ QList<QtComponent *> CircuitScene::components() const
  *****************************************************************************/
 void CircuitScene::requeueAll()
 {
-    for (QtComponent *c : components())
+    for (QtComponent* c : components())
         c->queueAll(p_scheduler_);
 }
 
@@ -79,7 +77,7 @@ void CircuitScene::requeueAll()
  * @param[in] c Component, the scene takes ownership
  * @param[in] pos Where to put it (snapped to the grid)
  *****************************************************************************/
-void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
+void CircuitScene::addComponent(QtComponent* c, const QPointF& pos)
 {
     if (!c)
         return;
@@ -94,17 +92,17 @@ void CircuitScene::addComponent(QtComponent *c, const QPointF &pos)
  * @return false if the pins can't be connected (same direction, same
  *         component, null). An input already wired is re-wired.
  *****************************************************************************/
-bool CircuitScene::connectPins(QtPin *a, QtPin *b)
+bool CircuitScene::connectPins(QtPin* a, QtPin* b)
 {
     if (!a || !a->canConnectTo(b))
         return false;
 
-    QtPin *out = a->direction() == QtPin::Output ? a : b;
-    QtPin *in  = a->direction() == QtPin::Input  ? a : b;
+    QtPin* out = a->direction() == QtPin::Output ? a : b;
+    QtPin* in = a->direction() == QtPin::Input ? a : b;
 
     // An input can only be driven by one wire. Remember who drove it so
     // undo can put that wire back.
-    QtPin *replacedOut = nullptr;
+    QtPin* replacedOut = nullptr;
     const QList<QtWire*> old = in->wires();
     if (!old.isEmpty())
         replacedOut = old.first()->to();
@@ -127,11 +125,11 @@ void CircuitScene::deleteSelected()
     QList<WireEnds> wires;
     QList<QtComponent*> comps;
 
-    for (QGraphicsItem *it : selectedItems())
+    for (QGraphicsItem* it : selectedItems())
     {
-        if (auto *w = qgraphicsitem_cast<QtWire*>(it))
-            wires << WireEnds{ w->from(), w->to() };
-        else if (auto *c = qgraphicsitem_cast<QtComponent*>(it))
+        if (auto* w = qgraphicsitem_cast<QtWire*>(it))
+            wires << WireEnds {w->from(), w->to()};
+        else if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
     }
 
@@ -141,12 +139,12 @@ void CircuitScene::deleteSelected()
     undoStk.beginMacro(tr("Delete selection"));
 
     // Components first: each one takes its own wires with it.
-    for (QtComponent *c : comps)
+    for (QtComponent* c : comps)
         undoStk.push(new RemoveComponentCommand(this, c));
 
     // Then the selected wires that are still there (the ones attached to a
     // removed component are already gone).
-    for (const WireEnds &e : wires)
+    for (const WireEnds& e : wires)
         if (findWire(e.out, e.in))
             undoStk.push(new DisconnectCommand(this, e.out, e.in));
 
@@ -158,12 +156,12 @@ void CircuitScene::deleteSelected()
  *****************************************************************************/
 void CircuitScene::clearCircuit()
 {
-    const QList<QtComponent *> comps = components();
+    const QList<QtComponent*> comps = components();
     if (comps.isEmpty())
         return;
 
     undoStk.beginMacro(tr("Clear circuit"));
-    for (QtComponent *c : comps)
+    for (QtComponent* c : comps)
         undoStk.push(new RemoveComponentCommand(this, c));
     undoStk.endMacro();
 }
@@ -172,7 +170,7 @@ void CircuitScene::clearCircuit()
  * @brief CircuitScene toggleSwitch flips a switch, undoable
  * @param[in] sw The switch component
  *****************************************************************************/
-void CircuitScene::toggleSwitch(QtSwitch *sw)
+void CircuitScene::toggleSwitch(QtSwitch* sw)
 {
     if (!sw)
         return;
@@ -185,7 +183,7 @@ void CircuitScene::toggleSwitch(QtSwitch *sw)
  * @param[in] c Component
  * @param[in] text New label
  *****************************************************************************/
-void CircuitScene::renameLabel(QtComponent *c, const QString &text)
+void CircuitScene::renameLabel(QtComponent* c, const QString& text)
 {
     if (!c)
         return;
@@ -195,7 +193,7 @@ void CircuitScene::renameLabel(QtComponent *c, const QString &text)
     undoStk.push(new RenameLabelCommand(this, c, before, text));
 }
 
-void CircuitScene::dragComponent(QtComponent *c, QPointF before)
+void CircuitScene::dragComponent(QtComponent* c, QPointF before)
 {
     if (!c)
         return;
@@ -214,9 +212,9 @@ void CircuitScene::dragComponent(QtComponent *c, QPointF before)
 void CircuitScene::resetCircuit()
 {
     p_scheduler_->clear();
-    undoStk.clear();                 // deletes components held by commands
-    const QList<QtComponent *> comps = components();
-    qDeleteAll(comps);               // each one deletes its own wires
+    undoStk.clear(); // deletes components held by commands
+    const QList<QtComponent*> comps = components();
+    qDeleteAll(comps); // each one deletes its own wires
 }
 
 
@@ -230,7 +228,7 @@ void CircuitScene::resetCircuit()
  * @param[in] c Component, the scene takes ownership
  * @param[in] pos Where to put it (snapped to the grid)
  *****************************************************************************/
-void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
+void CircuitScene::doAddComponent(QtComponent* c, const QPointF& pos)
 {
     addItem(c);
     c->setPos(pos); // snapped by QtComponent::itemChange
@@ -247,19 +245,19 @@ void CircuitScene::doAddComponent(QtComponent *c, const QPointF &pos)
  * @param[in] c Component. Ownership passes to the caller (the undo command).
  * @return The wires that were attached to it, so they can be recreated
  *****************************************************************************/
-QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
+QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent* c)
 {
     // Record and collect the wires on all of the component's pins. A wire
     // joins two different components, so it shows up only once here.
     QList<WireEnds> ends;
     QList<QtWire*> wires;
 
-    for(QtPin* p : c->pins())
+    for (QtPin* p : c->pins())
     {
-        for (QtWire *w : p->wires())
+        for (QtWire* w : p->wires())
         {
             wires << w;
-            ends << WireEnds{ w->from(), w->to() };
+            ends << WireEnds {w->from(), w->to()};
         }
     }
 
@@ -267,8 +265,8 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
     // the queues away BEFORE deleting anything they might point at.
     p_scheduler_->clear();
 
-    qDeleteAll(wires);  // unlinks the nets of the loads
-    removeItem(c);      // the pins go with it; the component stays alive
+    qDeleteAll(wires); // unlinks the nets of the loads
+    removeItem(c);     // the pins go with it; the component stays alive
 
     // Loads that lost their driver must see the change: recompute everything.
     requeueAll();
@@ -281,7 +279,7 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent *c)
  * @param[in] from Output pin
  * @param[in] to Input pin; any wire already on it is replaced
  *****************************************************************************/
-void CircuitScene::doConnect(QtPin *from, QtPin *to)
+void CircuitScene::doConnect(QtPin* from, QtPin* to)
 {
     // An input can only be driven by one wire: replace any existing one.
     const QList<QtWire*> old = to->wires();
@@ -302,9 +300,9 @@ void CircuitScene::doConnect(QtPin *from, QtPin *to)
  * @param[in] from Output pin
  * @param[in] to Input pin
  *****************************************************************************/
-void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
+void CircuitScene::doDisconnect(QtPin* from, QtPin* to)
 {
-    QtWire *w = findWire(from, to);
+    QtWire* w = findWire(from, to);
     if (!w)
         return;
 
@@ -322,7 +320,7 @@ void CircuitScene::doDisconnect(QtPin *from, QtPin *to)
  * @param[in] sw The switch component
  * @param[in] on New state
  *****************************************************************************/
-void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
+void CircuitScene::doToggleSwitch(QtSwitch* sw, State on)
 {
     sw->set(on);
     sw->queueAll(p_scheduler_);
@@ -334,12 +332,12 @@ void CircuitScene::doToggleSwitch(QtSwitch *sw, State on)
  * @param[in] c Component
  * @param[in] text New label
  *****************************************************************************/
-void CircuitScene::doSetLabel(QtComponent *c, const QString &text)
+void CircuitScene::doSetLabel(QtComponent* c, const QString& text)
 {
     c->setLabel(text);
 }
 
-void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
+void CircuitScene::doDragComponent(QtComponent* c, const QPointF& point)
 {
     c->setPos(point);
     c->update();
@@ -351,9 +349,9 @@ void CircuitScene::doDragComponent(QtComponent *c, const QPointF& point)
  * @param[in] to Input pin
  * @return The wire or nullptr
  *****************************************************************************/
-QtWire* CircuitScene::findWire(QtPin *from, QtPin *to) const
+QtWire* CircuitScene::findWire(QtPin* from, QtPin* to) const
 {
-    for (QtWire *w : from->wires())
+    for (QtWire* w : from->wires())
         if (w->to() == to)
             return w;
     return nullptr;
@@ -370,7 +368,7 @@ QtWire* CircuitScene::findWire(QtPin *from, QtPin *to) const
 void CircuitScene::simulate()
 {
     settle();
-    for (QtComponent *c : components())
+    for (QtComponent* c : components())
         c->syncPins();
     update();
 }
@@ -381,13 +379,13 @@ void CircuitScene::simulate()
  * @param[in] p Painter
  * @param[in] rect Rect
  *****************************************************************************/
-void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
+void CircuitScene::drawBackground(QPainter* p, const QRectF& rect)
 {
     p->fillRect(rect, Theme::Background);
 
     const double gridSize = Theme::GridSize;
     const double left = std::floor(rect.left() / gridSize) * gridSize;
-    const double top  = std::floor(rect.top()  / gridSize) * gridSize;
+    const double top = std::floor(rect.top() / gridSize) * gridSize;
 
     QVector<QPointF> minorPoints, majorPoints;
 
@@ -396,8 +394,8 @@ void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
     {
         for (double y = top; y < rect.bottom(); y += gridSize)
         {
-            const bool isMajor = std::fmod(std::abs(x), gridSize * 5) < 0.5
-                              && std::fmod(std::abs(y), gridSize * 5) < 0.5;
+            const bool isMajor = std::fmod(std::abs(x), gridSize * 5) < 0.5 &&
+                                 std::fmod(std::abs(y), gridSize * 5) < 0.5;
             (isMajor ? majorPoints : minorPoints) << QPointF(x, y);
         }
     }
@@ -415,10 +413,10 @@ void CircuitScene::drawBackground(QPainter *p, const QRectF &rect)
  * @param[in] scenePos Clicked position
  * @return The pin at the position scenePos or nullptr.
  *****************************************************************************/
-QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
+QtPin* CircuitScene::pinAt(const QPointF& scenePos) const
 {
-    for (QGraphicsItem *it : items(scenePos))
-        if (auto *p = qgraphicsitem_cast<QtPin *>(it))
+    for (QGraphicsItem* it : items(scenePos))
+        if (auto* p = qgraphicsitem_cast<QtPin*>(it))
             return p;
     return nullptr;
 }
@@ -428,13 +426,15 @@ QtPin* CircuitScene::pinAt(const QPointF &scenePos) const
  * @brief CircuitScene setTarget sets the currently highlighted pin
  * @param[in] p Target pin
  *****************************************************************************/
-void CircuitScene::setTarget(QtPin *p)
+void CircuitScene::setTarget(QtPin* p)
 {
     if (target == p)
         return;
-    if (target) target->setHighlighted(false);
+    if (target)
+        target->setHighlighted(false);
     target = p;
-    if (target) target->setHighlighted(true);
+    if (target)
+        target->setHighlighted(true);
 }
 
 
@@ -443,7 +443,7 @@ void CircuitScene::setTarget(QtPin *p)
  *        go
  * @param[in] scenePos Mouse position
  *****************************************************************************/
-void CircuitScene::updatePreview(const QPointF &scenePos)
+void CircuitScene::updatePreview(const QPointF& scenePos)
 {
     QtPin* hit = pinAt(scenePos);
     setTarget(hit && dragPin->canConnectTo(hit) ? hit : nullptr);
@@ -452,8 +452,8 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
     const QPointF end = target ? target->scenePos() : scenePos;
 
     wirePreview->setPath(dragPin->direction() == QtPin::Output
-                           ? QtWire::route(start, end)
-                           : QtWire::route(end, start));
+                             ? QtWire::route(start, end)
+                             : QtWire::route(end, start));
 }
 
 
@@ -462,16 +462,17 @@ void CircuitScene::updatePreview(const QPointF &scenePos)
  *         to start wire dragging, otherwise falls back to scene handling
  * @param[in] e The mouse press event
  *****************************************************************************/
-void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
+void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent* e)
 {
-    if (e->button() == Qt::LeftButton) 
+    if (e->button() == Qt::LeftButton)
     {
-        if (QtPin *p = pinAt(e->scenePos())) 
+        if (QtPin* p = pinAt(e->scenePos()))
         {
             dragPin = p;
             dragPin->setHighlighted(true);
             wirePreview = new QGraphicsPathItem;
-            QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap, Qt::RoundJoin);
+            QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap,
+                     Qt::RoundJoin);
 
             wirePreview->setPen(pen);
             wirePreview->setZValue(10);
@@ -492,9 +493,9 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent *e)
  *         otherwise falls back to scene move handling
  * @param[in] e The mouse move event
  *****************************************************************************/
-void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
+void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent* e)
 {
-    if (dragPin) 
+    if (dragPin)
     {
         updatePreview(e->scenePos());
         e->accept();
@@ -509,12 +510,12 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent *e)
  *         pins, otherwise falls back to scene release handling
  * @param[in] e The mouse release event
  *****************************************************************************/
-void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *e)
+void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
 {
     if (dragPin)
     {
-        QtPin *from = dragPin;
-        QtPin *to = target; // valid pin under the cursor, or nullptr
+        QtPin* from = dragPin;
+        QtPin* to = target; // valid pin under the cursor, or nullptr
 
         setTarget(nullptr);
         from->setHighlighted(false);
