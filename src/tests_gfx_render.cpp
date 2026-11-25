@@ -1,7 +1,312 @@
 #include <catch2/catch_test_macros.hpp>
 
-// Placeholder: pixel-assertion cases arrive in Task 05.
-TEST_CASE("render harness is available")
+#include <QColor>
+#include <QGraphicsScene>
+#include <QImage>
+#include <QPainter>
+#include <QPointF>
+#include <QRectF>
+
+#include <sanitizer/lsan_interface.h>
+
+#include "tests_gfx_support.h"
+
+#include "app/circuitscene/circuitscene.h"
+#include "app/qtwrappers/qtwrappers.h"
+#include "app/theme.h"
+
+namespace
 {
-    SUCCEED();
+// A scene region rendered 1:1 into an image. The region's top-left maps to
+// pixel (0,0), so sampledPixel() can be used with scene coordinates directly.
+struct RenderedRegion
+{
+    QImage image;
+    QRectF sceneRect;
+};
+
+RenderedRegion renderRegion(QGraphicsScene& scene, const QRectF& region)
+{
+    RenderedRegion out {QImage(int(region.width()), int(region.height()),
+                               QImage::Format_ARGB32),
+                        region};
+    out.image.fill(Theme::Background);
+
+    // Qt tears down its font cache before the shared static QApplication in
+    // tests_gfx_support.h; the QApplication destructor then repopulates it,
+    // which LeakSanitizer reports at process exit. Text rendering is required
+    // by REQ-13, so ignore these Qt-internal allocations before drawing.
+    __lsan_disable();
+
+    QPainter painter(&out.image);
+    scene.render(&painter, QRectF(out.image.rect()), region);
+    painter.end();
+    return out;
+}
+
+// Design helper: scene position -> image pixel, using the rect that was
+// actually handed to QGraphicsScene::render().
+QColor sampledPixel(const QImage& image, const QPointF& scenePos,
+                    const QRectF& renderedSceneRect)
+{
+    const int x = int(scenePos.x() - renderedSceneRect.left());
+    const int y = int(scenePos.y() - renderedSceneRect.top());
+    REQUIRE(x >= 0);
+    REQUIRE(y >= 0);
+    REQUIRE(x < image.width());
+    REQUIRE(y < image.height());
+    return image.pixelColor(x, y);
+}
+
+QColor sampledPixel(const RenderedRegion& r, const QPointF& scenePos)
+{
+    return sampledPixel(r.image, scenePos, r.sceneRect);
+}
+
+// Translucent paint (the selection halo) is composited onto the opaque
+// background before it reaches the image; model that composition so the
+// result can be compared with the same +/-12 tolerance as solid colours.
+QColor overBackground(const QColor& foreground)
+{
+    const QColor bg = Theme::Background;
+    const int a = foreground.alpha();
+    return QColor((foreground.red() * a + bg.red() * (255 - a)) / 255,
+                  (foreground.green() * a + bg.green() * (255 - a)) / 255,
+                  (foreground.blue() * a + bg.blue() * (255 - a)) / 255,
+                  255);
+}
+
+int countPixelsNear(const RenderedRegion& r, const QRectF& region,
+                    const QColor& target, int tolerance = 12)
+{
+    int count = 0;
+    for (int x = int(region.left()); x < int(region.right()); ++x)
+        for (int y = int(region.top()); y < int(region.bottom()); ++y)
+            if (colorsClose(r.image.pixelColor(x - int(r.sceneRect.left()),
+                                               y - int(r.sceneRect.top())),
+                            target, tolerance))
+                ++count;
+    return count;
+}
+
+// Switch at (0,0) drives an LED at (200,0): output (60,20), input (210,20),
+// wire trunk y=20 between x=60 and x=210 (midpoint column x=140).
+struct WireFixture
+{
+    CircuitScene scene {"render-wire"};
+    QtSwitch* sw = new QtSwitch("S");
+    QtLed* led = new QtLed("L");
+    QtWire* wire = nullptr;
+
+    WireFixture()
+    {
+        scene.addComponent(sw, QPointF(0, 0));
+        scene.addComponent(led, QPointF(200, 0));
+        REQUIRE(scene.connectPins(sw->outputPin(0), led->inputPin(0)));
+        wire = sw->outputPin(0)->wires().first();
+    }
+};
+} // namespace
+
+TEST_CASE("wire colour follows source pin state")
+{
+    guiApp();
+    WireFixture f;
+    const QPointF onTrunk(103, 20); // away from pins, leads and grid dots
+    const QRectF region(0, 0, 230, 60);
+
+    SECTION("off wire uses the OFF colour")
+    {
+        f.scene.simulate();
+        REQUIRE(f.wire->from()->state() == State::OFF);
+        const RenderedRegion r = renderRegion(f.scene, region);
+        CHECK(colorsClose(sampledPixel(r, onTrunk),
+                          Theme::stateColor(State::OFF)));
+    }
+
+    SECTION("on wire uses the ON colour")
+    {
+        f.scene.toggleSwitch(f.sw);
+        f.scene.simulate();
+        REQUIRE(f.wire->from()->state() == State::ON);
+        const RenderedRegion r = renderRegion(f.scene, region);
+        CHECK(colorsClose(sampledPixel(r, onTrunk),
+                          Theme::stateColor(State::ON)));
+    }
+}
+
+TEST_CASE("led renders state colour and text")
+{
+    guiApp();
+    CircuitScene scene {"render-led"};
+    auto* sw = new QtSwitch("S");
+    auto* led = new QtLed(""); // no label: only the state text uses Theme::Text
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(led, QPointF(200, 0));
+    REQUIRE(scene.connectPins(sw->outputPin(0), led->inputPin(0)));
+
+    // LED at (200,0): body centre (240,20), radius 18. The body is an
+    // unfilled ellipse, so its centre-row edge pixels carry the state colour.
+    const QPointF bodyEdge(222, 20);
+    const QRectF textRect(222, 2, 36, 36);
+    const QRectF region(190, -30, 100, 100);
+
+    State expected = State::OFF;
+    SECTION("off")
+    {
+        scene.simulate();
+        expected = State::OFF;
+    }
+    SECTION("on")
+    {
+        scene.toggleSwitch(sw);
+        scene.simulate();
+        expected = State::ON;
+    }
+    SECTION("unknown")
+    {
+        scene.doToggleSwitch(sw, State::U);
+        scene.simulate();
+        expected = State::U;
+    }
+
+    REQUIRE(led->get_state() == expected);
+    const RenderedRegion r = renderRegion(scene, region);
+    CHECK(colorsClose(sampledPixel(r, bodyEdge), Theme::stateColor(expected)));
+    CHECK(countPixelsNear(r, textRect, Theme::Text) > 0);
+}
+
+TEST_CASE("selection halo appears and disappears")
+{
+    guiApp();
+    WireFixture f;
+    const QPointF haloProbe(103, 23); // 3px off the wire: inside the 8px halo
+    const QRectF region(0, 0, 230, 60);
+
+    const RenderedRegion plain = renderRegion(f.scene, region);
+    CHECK(colorsClose(sampledPixel(plain, haloProbe), Theme::Background));
+
+    f.wire->setSelected(true);
+    const RenderedRegion selected = renderRegion(f.scene, region);
+    QColor halo = Theme::Accent;
+    halo.setAlpha(120);
+    CHECK(colorsClose(sampledPixel(selected, haloProbe),
+                      overBackground(halo)));
+
+    f.wire->setSelected(false);
+    const RenderedRegion deselected = renderRegion(f.scene, region);
+    CHECK(colorsClose(sampledPixel(deselected, haloProbe), Theme::Background));
+}
+
+TEST_CASE("background grid spacing")
+{
+    guiApp();
+    CircuitScene scene {"render-grid"};
+    const RenderedRegion r = renderRegion(scene, QRectF(-5, -5, 120, 120));
+
+    // Minor dots on the 10-unit grid ...
+    CHECK(colorsClose(sampledPixel(r, QPointF(10, 10)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(20, 20)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(30, 30)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(40, 40)), Theme::GridDot));
+    // ... one coordinate on the 50-unit grid is not enough to be a major.
+    CHECK(colorsClose(sampledPixel(r, QPointF(10, 50)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(50, 10)), Theme::GridDot));
+
+    // Both coordinates on the 50-unit grid select the brighter major dot.
+    CHECK(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GridMajor));
+    CHECK_FALSE(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GridDot));
+
+    // Between grid points there is only the background.
+    CHECK(colorsClose(sampledPixel(r, QPointF(13, 13)), Theme::Background));
+}
+
+TEST_CASE("junction dot appears only for a shared trunk")
+{
+    guiApp();
+    // Output at (60,60). The two inputs sit above and below it so the source
+    // height is an interior branch of the shared trunk at x=140.
+    const QRectF region(50, -30, 120, 180);
+    const QPointF dotEdge(143, 60); // inside the radius-4 dot, off the 2.5px wire
+
+    SECTION("one wire draws no junction dot")
+    {
+        CircuitScene scene {"render-junction-one"};
+        auto* sw = new QtSwitch("S");
+        auto* above = new QtLed("A");
+        scene.addComponent(sw, QPointF(0, 40));
+        scene.addComponent(above, QPointF(200, -20));
+        REQUIRE(scene.connectPins(sw->outputPin(0), above->inputPin(0)));
+        scene.simulate();
+
+        const RenderedRegion r = renderRegion(scene, region);
+        CHECK(colorsClose(sampledPixel(r, QPointF(100, 60)),
+                          Theme::stateColor(sw->outputPin(0)->state())));
+        CHECK(colorsClose(sampledPixel(r, dotEdge), Theme::Background));
+    }
+
+    SECTION("two wires fanning out draw a junction dot")
+    {
+        CircuitScene scene {"render-junction-two"};
+        auto* sw = new QtSwitch("S");
+        auto* above = new QtLed("A");
+        auto* below = new QtLed("B");
+        scene.addComponent(sw, QPointF(0, 40));
+        scene.addComponent(above, QPointF(200, -20));
+        scene.addComponent(below, QPointF(200, 100));
+        REQUIRE(scene.connectPins(sw->outputPin(0), above->inputPin(0)));
+        REQUIRE(scene.connectPins(sw->outputPin(0), below->inputPin(0)));
+        scene.simulate();
+
+        const RenderedRegion r = renderRegion(scene, region);
+        CHECK(colorsClose(sampledPixel(r, dotEdge),
+                          Theme::stateColor(sw->outputPin(0)->state())));
+        CHECK(colorsClose(sampledPixel(r, QPointF(143, 90)),
+                          Theme::Background));
+    }
+}
+
+TEST_CASE("gate paint fits its bounding rect")
+{
+    guiApp();
+    QGraphicsScene scene; // plain scene: only the gate contributes pixels
+    auto* gate = new QtGate(BasicComponents::AND, "");
+    scene.addItem(gate);
+    gate->setPos(0, 0);
+
+    const QRectF tight = gate->boundingRect();
+    const QRectF loose = tight.adjusted(-20, -20, 20, 20);
+    const RenderedRegion clipped = renderRegion(scene, tight);
+    const RenderedRegion spacious = renderRegion(scene, loose);
+
+    // The gate body really is painted, in both renders.
+    const QPointF body(30, 20);
+    CHECK(colorsClose(sampledPixel(clipped.image, body, clipped.sceneRect),
+                      Theme::stateColor(gate->get_state())));
+    CHECK(colorsClose(sampledPixel(spacious.image, body, spacious.sceneRect),
+                      Theme::stateColor(gate->get_state())));
+
+    // Every pixel inside boundingRect() must be identical when the same gate
+    // is rendered into a larger rectangle: nothing is lost at the edges.
+    bool identical = true;
+    QPointF firstMismatch;
+    for (int x = int(tight.left()) + 2; x < int(tight.right()) - 2; x += 2)
+    {
+        for (int y = int(tight.top()) + 2; y < int(tight.bottom()) - 2; y += 2)
+        {
+            const QPointF p(x, y);
+            if (!colorsClose(sampledPixel(clipped.image, p, clipped.sceneRect),
+                             sampledPixel(spacious.image, p, spacious.sceneRect)))
+            {
+                identical = false;
+                firstMismatch = p;
+                break;
+            }
+        }
+        if (!identical)
+            break;
+    }
+    INFO("first mismatch at scene " << firstMismatch.x() << ","
+                                     << firstMismatch.y());
+    CHECK(identical);
 }
