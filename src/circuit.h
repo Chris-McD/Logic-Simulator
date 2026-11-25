@@ -77,6 +77,20 @@ class Circuit : public Component
     }
 
     /************************************************************************
+     * @brief Attaches this circuit to a scheduler owned by its parent
+     * @param[in] s Scheduler shared by the enclosing circuit hierarchy
+     * @details
+     * A nested circuit calls this before creating nets or gates so they are
+     * registered with the parent's scheduler. Marking it nested keeps set()
+     * from clearing that shared scheduler.
+     ************************************************************************/
+    void attachScheduler(Scheduler *s)
+    {
+        p_scheduler_ = s;
+        nested_ = true;
+    }
+
+    /************************************************************************
      * @brief Circuit constructor for a top level circuit with no ports
      * @param[in] label Name of this circuit
      * @param[in] state State of this circuit, defaults to State::U

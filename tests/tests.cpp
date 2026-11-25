@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../src/circuit.h"
+#include "../src/subcircuit.h"
 #include "../src/utils.h"
 
 /****************************************************************************
@@ -1534,6 +1535,338 @@ int test_active_set()
     return failures;
 }
 
+/*==========================================================================*
+ *                          SUBCIRCUIT TESTS                                 *
+ *==========================================================================*/
+
+/****************************************************************************
+ * @brief Builds an instance of def in c, with a driver switch per input and
+ *        a reader LED per output, then calls instantiate()
+ ****************************************************************************/
+void build_instance(Circuit &c, const SubcircuitDef &def,
+                    std::vector<BasicComponent*> &switches,
+                    std::vector<BasicComponent*> &leds)
+{
+    std::vector<Component*> inNets, outNets;
+    for (std::size_t i = 0; i < def.inputs.size(); ++i)
+    {
+        Net *n = c.add_net("in_" + def.inputs[i].label);
+        inNets.push_back(n);
+        switches.push_back(c.add({}, {n}, def.inputs[i].label + "_drv",
+                                 BC::SWITCH, State::OFF));
+    }
+    for (std::size_t i = 0; i < def.outputs.size(); ++i)
+    {
+        Net *n = c.add_net("out_" + def.outputs[i].label);
+        outNets.push_back(n);
+        leds.push_back(c.add({n}, {}, def.outputs[i].label + "_led",
+                             BC::LED));
+    }
+    instantiate(def, inNets, outNets, c);
+}
+
+/****************************************************************************
+ * @brief Original single input inverter, returned as an extracted definition
+ ****************************************************************************/
+Extraction make_not_def()
+{
+    Circuit c("orig_not");
+    Net *a = c.add_net("A"), *b = c.add_net("B");
+    std::vector<SelectedComponent> sel = {
+        {c.add({}, {a}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {c.add({b}, {}, "B", BC::LED), 100, 0},
+        {c.add({a}, {b}, "Inv", BC::NOT), 50, 0},
+    };
+    return extract_definition(sel, "NotDef");
+}
+
+/****************************************************************************
+ * @brief Original two input AND gate, returned as an extracted definition
+ ****************************************************************************/
+Extraction make_and_def()
+{
+    Circuit c("orig_and");
+    Net *a = c.add_net("A"), *b = c.add_net("B"), *y = c.add_net("Y");
+    std::vector<SelectedComponent> sel = {
+        {c.add({}, {a}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {c.add({}, {b}, "B", BC::SWITCH, State::OFF), 0, 20},
+        {c.add({y}, {}, "Y", BC::LED), 100, 10},
+        {c.add({a, b}, {y}, "AndGate", BC::AND), 50, 10},
+    };
+    return extract_definition(sel, "AndDef");
+}
+
+/****************************************************************************
+ * @brief Original XOR built from five gates, returned as an extracted def
+ * @details Y = (A AND NOT B) OR (NOT A AND B)
+ ****************************************************************************/
+Extraction make_xor_def()
+{
+    Circuit c("orig_xor");
+    Net *a = c.add_net("A"), *b = c.add_net("B"), *y = c.add_net("Y");
+    Net *na = c.add_net("nA"), *nb = c.add_net("nB");
+    Net *t1 = c.add_net("t1"), *t2 = c.add_net("t2");
+    std::vector<SelectedComponent> sel = {
+        {c.add({}, {a}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {c.add({}, {b}, "B", BC::SWITCH, State::OFF), 0, 20},
+        {c.add({y}, {}, "Y", BC::LED), 200, 10},
+        {c.add({a},   {na}, "notA", BC::NOT), 50, 0},
+        {c.add({b},   {nb}, "notB", BC::NOT), 50, 20},
+        {c.add({a, nb}, {t1}, "and1", BC::AND), 100, 0},
+        {c.add({na, b}, {t2}, "and2", BC::AND), 100, 20},
+        {c.add({t1, t2}, {y}, "orGate", BC::OR), 150, 10},
+    };
+    return extract_definition(sel, "XorDef");
+}
+
+/****************************************************************************
+ * @brief AC1: switches/LEDs become pins ordered ascending by (y, then x)
+ ****************************************************************************/
+int test_subcircuit_extract_pins()
+{
+    std::cout << "\n+---- TEST SUBCIRCUIT PIN ORDERING ----+\n";
+    int failures = 0;
+    auto report = [&](const std::string &name, bool ok)
+    {
+        if (!ok) ++failures;
+        std::cout << "  " << std::left << std::setw(56) << name
+                  << (ok ? "ok" : "FAIL") << '\n';
+    };
+
+    Circuit c("pin_order");
+    auto sw = [&](const std::string &l, double x, double y)
+    {
+        Net *n = c.add_net(l + "_net");
+        return SelectedComponent{
+            c.add({}, {n}, l, BC::SWITCH, State::OFF), x, y};
+    };
+    auto led = [&](const std::string &l, double x, double y)
+    {
+        Net *n = c.add_net(l + "_net");
+        return SelectedComponent{c.add({n}, {}, l, BC::LED), x, y};
+    };
+
+    // Deliberately out of (y, x) order; B and D tie and must stay stable.
+    std::vector<SelectedComponent> sel = {
+        sw("A", 300, 10),
+        sw("B", 10, 10),
+        sw("C", 10, 0),
+        sw("D", 10, 10),
+        led("Y1", 400, 50),
+        led("Y0", 100, 20),
+    };
+    Net *gn = c.add_net("gn");
+    sel.push_back({c.add({gn}, {gn}, "Gate", BC::NOT, State::ON), 20, 5});
+
+    Extraction ex = extract_definition(sel, "Ordered");
+    const SubcircuitDef &d = ex.def;
+
+    report("definition keeps its name", d.name == "Ordered");
+
+    const std::vector<std::string> wantIn = {"C", "B", "D", "A"};
+    const std::vector<std::string> wantOut = {"Y0", "Y1"};
+    bool inOk = d.inputs.size() == wantIn.size();
+    bool outOk = d.outputs.size() == wantOut.size();
+    for (std::size_t i = 0; inOk && i < wantIn.size(); ++i)
+        if (d.inputs[i].label != wantIn[i]) inOk = false;
+    for (std::size_t i = 0; outOk && i < wantOut.size(); ++i)
+        if (d.outputs[i].label != wantOut[i]) outOk = false;
+    report("inputs ordered (y, x) with matching labels", inOk);
+    report("outputs ordered (y, x) with matching labels", outOk);
+
+    bool posOk = inOk && outOk;
+    if (posOk)
+    {
+        posOk = d.inputs[0].y == 0 && d.inputs[0].x == 10
+             && d.inputs[1].y == 10 && d.inputs[1].x == 10
+             && d.inputs[2].y == 10 && d.inputs[2].x == 10
+             && d.inputs[3].y == 10 && d.inputs[3].x == 300
+             && d.outputs[0].y == 20 && d.outputs[0].x == 100
+             && d.outputs[1].y == 50 && d.outputs[1].x == 400;
+    }
+    report("pin positions match their source components", posOk);
+
+    bool compOk = d.components.size() == 1
+               && d.components[0].kind == BC::NOT
+               && d.components[0].label == "Gate"
+               && d.components[0].state == State::ON;
+    report("other selected gate becomes a SubComponent", compOk);
+
+    std::cout << (failures ? "FAILED\n" : "all passed\n");
+    return failures;
+}
+
+/****************************************************************************
+ * @brief AC2: instantiated NOT / AND / XOR match their truth tables
+ ****************************************************************************/
+int test_subcircuit_instantiate_truth_tables()
+{
+    std::cout << "\n+---- TEST SUBCIRCUIT TRUTH TABLES ----+\n";
+    int failures = 0;
+    auto report = [&](const std::string &name, bool ok)
+    {
+        if (!ok) ++failures;
+        std::cout << "  " << std::left << std::setw(56) << name
+                  << (ok ? "ok" : "FAIL") << '\n';
+    };
+    const State ON = State::ON, OFF = State::OFF;
+
+    // NOT
+    {
+        Extraction ex = make_not_def();
+        if (ex.def.inputs.size() != 1 || ex.def.outputs.size() != 1)
+        {
+            report("instantiated NOT inverts every input", false);
+        }
+        else
+        {
+            Circuit c("inst_not");
+            std::vector<BasicComponent*> sw, led;
+            build_instance(c, ex.def, sw, led);
+            bool ok = true;
+            for (auto row : {std::pair<State,State>{OFF, ON},
+                             std::pair<State,State>{ON,  OFF}})
+            {
+                c.reset();
+                sw[0]->set(row.first);
+                c.settle();
+                if (led[0]->get_state() != row.second) ok = false;
+            }
+            report("instantiated NOT inverts every input", ok);
+        }
+    }
+
+    // AND
+    {
+        Extraction ex = make_and_def();
+        if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
+        {
+            report("instantiated AND matches its truth table", false);
+        }
+        else
+        {
+            Circuit c("inst_and");
+            std::vector<BasicComponent*> sw, led;
+            build_instance(c, ex.def, sw, led);
+            bool ok = true;
+            for (auto row : {std::pair<State,State>{OFF, OFF},
+                             std::pair<State,State>{OFF, ON},
+                             std::pair<State,State>{ON,  OFF},
+                             std::pair<State,State>{ON,  ON}})
+            {
+                c.reset();
+                sw[0]->set(row.first);
+                sw[1]->set(row.second);
+                c.settle();
+                State want = (row.first == ON && row.second == ON) ? ON : OFF;
+                if (led[0]->get_state() != want) ok = false;
+            }
+            report("instantiated AND matches its truth table", ok);
+        }
+    }
+
+    // XOR built from gates
+    {
+        Extraction ex = make_xor_def();
+        if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
+        {
+            report("instantiated XOR matches its truth table", false);
+        }
+        else
+        {
+            Circuit c("inst_xor");
+            std::vector<BasicComponent*> sw, led;
+            build_instance(c, ex.def, sw, led);
+            bool ok = true;
+            for (auto row : {std::pair<State,State>{OFF, OFF},
+                             std::pair<State,State>{OFF, ON},
+                             std::pair<State,State>{ON,  OFF},
+                             std::pair<State,State>{ON,  ON}})
+            {
+                c.reset();
+                sw[0]->set(row.first);
+                sw[1]->set(row.second);
+                c.settle();
+                State want = (row.first == row.second) ? OFF : ON;
+                if (led[0]->get_state() != want) ok = false;
+            }
+            report("instantiated XOR matches its truth table", ok);
+        }
+    }
+
+    std::cout << (failures ? "FAILED\n" : "all passed\n");
+    return failures;
+}
+
+/****************************************************************************
+ * @brief AC3: two instances of one definition are identical yet independent
+ ****************************************************************************/
+int test_subcircuit_independent_instances()
+{
+    std::cout << "\n+---- TEST SUBCIRCUIT INSTANCE INDEPENDENCE ----+\n";
+    int failures = 0;
+    auto report = [&](const std::string &name, bool ok)
+    {
+        if (!ok) ++failures;
+        std::cout << "  " << std::left << std::setw(56) << name
+                  << (ok ? "ok" : "FAIL") << '\n';
+    };
+    const State ON = State::ON, OFF = State::OFF;
+
+    Extraction ex = make_xor_def();
+    if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
+    {
+        report("two instances can be built", false);
+        std::cout << "FAILED\n";
+        return 1;
+    }
+
+    Circuit a("inst_a"), b("inst_b");
+    std::vector<BasicComponent*> sa, la, sb, lb;
+    build_instance(a, ex.def, sa, la);
+    build_instance(b, ex.def, sb, lb);
+    report("two instances can be built", true);
+
+    // Identical inputs must give identical outputs.
+    bool same = true;
+    for (auto row : {std::pair<State,State>{OFF, OFF},
+                     std::pair<State,State>{OFF, ON},
+                     std::pair<State,State>{ON,  OFF},
+                     std::pair<State,State>{ON,  ON}})
+    {
+        a.reset(); b.reset();
+        sa[0]->set(row.first); sa[1]->set(row.second);
+        sb[0]->set(row.first); sb[1]->set(row.second);
+        a.settle(); b.settle();
+        State want = (row.first == row.second) ? OFF : ON;
+        if (la[0]->get_state() != want || lb[0]->get_state() != want
+            || la[0]->get_state() != lb[0]->get_state()) same = false;
+    }
+    report("identical inputs give identical outputs", same);
+
+    // Different inputs: changing one instance must not disturb the other.
+    a.reset(); b.reset();
+    sa[0]->set(ON);  sa[1]->set(OFF);   // XOR -> 1
+    sb[0]->set(OFF); sb[1]->set(OFF);   // XOR -> 0
+    a.settle(); b.settle();
+    bool split = la[0]->get_state() == ON && lb[0]->get_state() == OFF;
+
+    sa[0]->set(OFF);                     // a now -> 0
+    a.settle();
+    bool independent = split && la[0]->get_state() == OFF
+                    && lb[0]->get_state() == OFF;
+
+    sb[0]->set(ON);                      // b now -> 1, a stays 0
+    b.settle();
+    independent = independent && lb[0]->get_state() == ON
+               && la[0]->get_state() == OFF;
+
+    report("changing one instance leaves the other unchanged", independent);
+
+    std::cout << (failures ? "FAILED\n" : "all passed\n");
+    return failures;
+}
+
 int main()
 {
     int failures = 0;
@@ -1546,6 +1879,9 @@ int main()
     failures += test_races();
     failures += test_delays();
     failures += test_active_set();
+    failures += test_subcircuit_extract_pins();
+    failures += test_subcircuit_instantiate_truth_tables();
+    failures += test_subcircuit_independent_instances();
     std::cout << '\n' << (failures ? "SOME TESTS FAILED\n"
                                    : "ALL TESTS PASSED\n");
     return failures ? 1 : 0;
