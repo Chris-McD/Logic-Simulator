@@ -13,24 +13,24 @@
 
 #include "tests_gfx_support.h"
 
-#include "app/circuitview/circuitview.h"
-#include "app/circuitscene/circuitscene.h"
-#include "app/qtwrappers/qtwrappers.h"
-#include "app/theme.h"
+#include "../src/app/circuitview/circuitview.h"
+#include "../src/app/circuitscene/circuitscene.h"
+#include "../src/app/qtwrappers/qtwrappers.h"
+#include "../src/app/theme.h"
 
 // The tests_gfx target links Qt and Catch2 but not the app sources (and the
 // build files are out of scope for these tests). Pull the implementation units
 // needed by the geometry/state cases into this one translation unit so the
 // public APIs below resolve without changing the build.
-#include "app/qtwrappers/qtwire/qtwire.cpp"
-#include "app/qtwrappers/qtpin/qtpin.cpp"
-#include "app/qtwrappers/qtcomponent.cpp"
-#include "app/qtwrappers/qtled/qtled.cpp"
-#include "app/qtwrappers/qtgate/qtgate.cpp"
-#include "app/qtwrappers/qtswitch/qtswitch.cpp"
-#include "app/circuitscene/circuitscene.cpp"
-#include "app/circuitscene/undocommands.cpp"
-#include "app/circuitview/circuitview.cpp"
+#include "../src/app/qtwrappers/qtwire/qtwire.cpp"
+#include "../src/app/qtwrappers/qtpin/qtpin.cpp"
+#include "../src/app/qtwrappers/qtcomponent.cpp"
+#include "../src/app/qtwrappers/qtled/qtled.cpp"
+#include "../src/app/qtwrappers/qtgate/qtgate.cpp"
+#include "../src/app/qtwrappers/qtswitch/qtswitch.cpp"
+#include "../src/app/circuitscene/circuitscene.cpp"
+#include "../src/app/circuitscene/undocommands.cpp"
+#include "../src/app/circuitview/circuitview.cpp"
 
 namespace
 {
@@ -278,5 +278,5 @@ TEST_CASE("theme maps every logic state")
 
 // CircuitScene and CircuitView carry Q_OBJECT; make AUTOMOC emit their
 // metaobjects into this target (no build-file edits needed).
-#include "app/circuitscene/moc_circuitscene.cpp"
-#include "app/circuitview/moc_circuitview.cpp"
+#include "../src/app/circuitscene/moc_circuitscene.cpp"
+#include "../src/app/circuitview/moc_circuitview.cpp"

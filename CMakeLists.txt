@@ -23,7 +23,7 @@ target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
 target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
 target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
 
-add_executable(tests src/tests.cpp)
+add_executable(tests tests/tests.cpp)
 
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
@@ -32,9 +32,9 @@ target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 target_link_options(tests PRIVATE -fsanitize=address)
 
 add_executable(tests_gfx
-    src/tests_gfx_geometry.cpp
-    src/tests_gfx_interaction.cpp
-    src/tests_gfx_render.cpp
+    tests/tests_gfx_geometry.cpp
+    tests/tests_gfx_interaction.cpp
+    tests/tests_gfx_render.cpp
 )
 
 target_link_libraries(tests_gfx PRIVATE

@@ -11,9 +11,9 @@
 
 #include "tests_gfx_support.h"
 
-#include "app/circuitscene/circuitscene.h"
-#include "app/qtwrappers/qtwrappers.h"
-#include "app/theme.h"
+#include "../src/app/circuitscene/circuitscene.h"
+#include "../src/app/qtwrappers/qtwrappers.h"
+#include "../src/app/theme.h"
 
 namespace
 {
