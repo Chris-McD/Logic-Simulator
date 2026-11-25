@@ -86,7 +86,7 @@ void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
     QtComponent::mouseReleaseEvent(e);
     // A click (not a drag) on the body toggles the switch.
     if (e->button() == Qt::LeftButton && scenePos() == pressPos_ &&
-        bodyRect().contains(e->pos()))
+        bodyRect().translated(10, 0).contains(e->pos()))
     {
         if (auto* cs = qobject_cast<CircuitScene*>(scene()))
             cs->toggleSwitch(this);

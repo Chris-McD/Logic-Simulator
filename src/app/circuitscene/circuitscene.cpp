@@ -105,7 +105,7 @@ bool CircuitScene::connectPins(QtPin* a, QtPin* b)
     QtPin* replacedOut = nullptr;
     const QList<QtWire*> old = in->wires();
     if (!old.isEmpty())
-        replacedOut = old.first()->to();
+        replacedOut = old.first()->from();
 
     if (replacedOut == out)
         return true; // already wired exactly like this, nothing to undo
