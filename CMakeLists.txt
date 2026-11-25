@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Catch2 3 REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test)
 
 qt_standard_project_setup()
 
@@ -31,8 +31,23 @@ target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 target_link_options(tests PRIVATE -fsanitize=address)
 
+add_executable(tests_gfx
+    src/tests_gfx_geometry.cpp
+    src/tests_gfx_interaction.cpp
+    src/tests_gfx_render.cpp
+)
+
+target_link_libraries(tests_gfx PRIVATE
+    Catch2::Catch2WithMain
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test
+)
+
+# google ASAN
+target_compile_options(tests_gfx PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+target_link_options(tests_gfx PRIVATE -fsanitize=address)
+
 add_custom_target(build_all)
-add_dependencies(build_all tests main)
+add_dependencies(build_all tests main tests_gfx)
 
 # run the program after build
 #add_custom_command(
