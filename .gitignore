@@ -32,5 +32,6 @@ _deps/
 .cache/
 .ccls-cache/
 .qt/
+.agent-docs/
 tests_autogen/
 main_autogen/
