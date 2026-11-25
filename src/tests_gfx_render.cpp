@@ -41,6 +41,11 @@ RenderedRegion renderRegion(QGraphicsScene& scene, const QRectF& region)
     QPainter painter(&out.image);
     scene.render(&painter, QRectF(out.image.rect()), region);
     painter.end();
+    // Re-enable leak detection so the suppression above is confined to the
+    // Qt-internal font-cache allocations made during scene.render(). Without
+    // this, LSan is disabled process-wide from the first render onward and any
+    // genuine leak in a later test (or in production code) goes unreported.
+    __lsan_enable();
     return out;
 }
 
