@@ -21,55 +21,73 @@
 
 
 std::vector<Component*> QtComponent::makeOutputNets(BasicComponents kind,
-                                                    const std::string& label)
+                                                    const std::string& label,
+                                                    std::size_t count)
 {
     std::vector<Component*> nets;
 
-    // Every kind except an LED drives exactly one output net.
-    if (kind != BasicComponents::LED)
-        nets.push_back(new Net(label + ".out"));
+    // An LED drives nothing; other kinds drive `count` nets (one for
+    // ordinary gates, one per declared output for a QtCircuit).
+    if (kind == BasicComponents::LED)
+        return nets;
+
+    for (std::size_t i = 0; i < count; ++i)
+        nets.push_back(new Net(count == 1
+                                   ? label + ".out"
+                                   : label + ".out" + std::to_string(i)));
 
     return nets;
 }
 
 QtComponent::QtComponent(BasicComponents kind, std::string label)
-    : BasicComponent(kind, {}, makeOutputNets(kind, label), label)
+    : QtComponent(kind, kind == BasicComponents::LED ? 0 : 1, std::move(label))
+{}
+
+QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
+                         std::string label)
+    : BasicComponent(kind, {}, makeOutputNets(kind, label, outputCount), label)
 {
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
 
-    switch (kind)
+    // A QtCircuit adds one pin per declared port itself; no default pins.
+    if (kind != BasicComponents::QTCIRCUIT)
     {
-    case BasicComponents::LED:
-        addInput({10, 20});
-        break;
-    case BasicComponents::NOT:
-    case BasicComponents::BUFFER:
-        addInput({0, 20});
-        break;
-    case BasicComponents::CONTROLLED_BUFFER:
-    case BasicComponents::AND:
-    case BasicComponents::NAND:
-    case BasicComponents::OR:
-    case BasicComponents::XOR:
-    case BasicComponents::NOR:
-    case BasicComponents::XNOR:
-    case BasicComponents::CONTROLLED_INVERTER:
-        addInput({0, 10});
-        addInput({0, 30});
-        break;
-    case BasicComponents::EVEN_PARITY:
-    case BasicComponents::ODD_PARITY:
-    case BasicComponents::SWITCH:
-        // TODO: parity gates
-        break;
-    }
+        switch (kind)
+        {
+        case BasicComponents::LED:
+            addInput({10, 20});
+            break;
+        case BasicComponents::NOT:
+        case BasicComponents::BUFFER:
+            addInput({0, 20});
+            break;
+        case BasicComponents::CONTROLLED_BUFFER:
+        case BasicComponents::AND:
+        case BasicComponents::NAND:
+        case BasicComponents::OR:
+        case BasicComponents::XOR:
+        case BasicComponents::NOR:
+        case BasicComponents::XNOR:
+        case BasicComponents::CONTROLLED_INVERTER:
+            addInput({0, 10});
+            addInput({0, 30});
+            break;
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:
+        case BasicComponents::SWITCH:
+            // TODO: parity gates
+            break;
+        case BasicComponents::QTCIRCUIT:
+            break;
+        }
 
-    if (kind == BasicComponents::SWITCH)
-        addOutput({60, 20});
-    else if (kind != BasicComponents::LED)
-        addOutput({80, 20});
+        if (kind == BasicComponents::SWITCH)
+            addOutput({60, 20});
+        else if (kind != BasicComponents::LED)
+            addOutput({80, 20});
+    }
 
     // BasicComponent registered us as a driver of the nets from
     // makeOutputNets(); we are now the owner of those nets.

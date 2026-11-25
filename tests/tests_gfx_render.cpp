@@ -1,3 +1,7 @@
+// subcircuit.h declares a local variable named `slots`, so include it before
+// any Qt header (Qt defines `slots` as a macro).
+#include "../src/subcircuit.h"
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <QColor>
@@ -13,7 +17,12 @@
 
 #include "../src/app/circuitscene/circuitscene.h"
 #include "../src/app/qtwrappers/qtwrappers.h"
+#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
 #include "../src/app/theme.h"
+
+// tests_gfx links the GUI .cpp files into the test binary directly; QtCircuit
+// is not in qtwrappers.h yet, so pull its implementation in explicitly.
+#include "../src/app/qtwrappers/qtcircuit/qtcircuit.cpp"
 
 namespace
 {
@@ -314,4 +323,108 @@ TEST_CASE("gate paint fits its bounding rect")
     INFO("first mismatch at scene " << firstMismatch.x() << ","
                                      << firstMismatch.y());
     CHECK(identical);
+}
+
+namespace
+{
+// A 2-input AND subcircuit: port0 -> gate.in0, port1 -> gate.in1,
+// gate.out0 -> output port0.  Endpoints follow the SubcircuitDef convention
+// (component, pin, isSubPin, isOutput).
+SubcircuitDef makeAndDef()
+{
+    SubcircuitDef def;
+    def.name = "AND2";
+    def.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    return def;
+}
+} // namespace
+
+TEST_CASE("QtCircuit renders and exposes variable pins")
+{
+    guiApp();
+    const SubcircuitDef def = makeAndDef();
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    REQUIRE(item->inputPins().size() == 2);
+    REQUIRE(item->outputPins().size() == 1);
+    CHECK(item->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(item->inputPin(1)->pos() == QPointF(0, 30));
+    CHECK(item->outputPin(0)->pos() == QPointF(80, 20));
+
+    // boundingRect() must enclose every pin and the label.
+    for (QtPin* pin : item->pins())
+        CHECK(item->boundingRect().contains(pin->pos()));
+
+    // Painting must not crash, and the body is really drawn.
+    const RenderedRegion r = renderRegion(scene, item->boundingRect());
+    const QRectF body = item->boundingRect().adjusted(6, 6, -6, -6);
+    CHECK(countPixelsNear(r, body, Theme::Body) > 0);
+}
+
+TEST_CASE("QtCircuit simulates two independent instances after clear")
+{
+    guiApp();
+    CircuitScene scene("qtcircuit-sim");
+    const SubcircuitDef def = makeAndDef();
+
+    auto* a = new QtCircuit(def);
+    auto* b = new QtCircuit(def);
+    scene.addComponent(a, QPointF(0, 0));
+    scene.addComponent(b, QPointF(200, 0));
+
+    auto* a0 = new QtSwitch("A0");
+    auto* a1 = new QtSwitch("A1");
+    auto* b0 = new QtSwitch("B0");
+    auto* b1 = new QtSwitch("B1");
+    scene.addComponent(a0, QPointF(-200, 0));
+    scene.addComponent(a1, QPointF(-200, 100));
+    scene.addComponent(b0, QPointF(400, 0));
+    scene.addComponent(b1, QPointF(400, 100));
+
+    auto* ya = new QtLed("YA");
+    auto* yb = new QtLed("YB");
+    scene.addComponent(ya, QPointF(400, 200));
+    scene.addComponent(yb, QPointF(600, 200));
+
+    REQUIRE(scene.connectPins(a0->outputPin(0), a->inputPin(0)));
+    REQUIRE(scene.connectPins(a1->outputPin(0), a->inputPin(1)));
+    REQUIRE(scene.connectPins(b0->outputPin(0), b->inputPin(0)));
+    REQUIRE(scene.connectPins(b1->outputPin(0), b->inputPin(1)));
+    REQUIRE(scene.connectPins(a->outputPin(0), ya->inputPin(0)));
+    REQUIRE(scene.connectPins(b->outputPin(0), yb->inputPin(0)));
+
+    // AC2: each instance reads its own input nets and drives its own output.
+    scene.toggleSwitch(a0);
+    scene.toggleSwitch(a1);
+    scene.toggleSwitch(b0);
+    scene.simulate();
+    CHECK(ya->get_state() == State::ON);
+    CHECK(yb->get_state() == State::OFF);
+
+    // Changing one instance must not change the other.
+    scene.toggleSwitch(b1);
+    scene.simulate();
+    CHECK(ya->get_state() == State::ON);
+    CHECK(yb->get_state() == State::ON);
+
+    // AC3: undo/redo of an unrelated add calls Scheduler::clear() and then
+    // requeueAll()/queueAll().  The inner gates must be requeued so the item
+    // still simulates afterwards.
+    auto* spare = new QtSwitch("spare");
+    scene.addComponent(spare, QPointF(-400, 0));
+    scene.undoStack()->undo();
+    scene.undoStack()->redo();
+
+    scene.toggleSwitch(a0); // a0: ON -> OFF
+    scene.simulate();
+    CHECK(ya->get_state() == State::OFF);
+    CHECK(yb->get_state() == State::ON);
 }

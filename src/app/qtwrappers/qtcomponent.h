@@ -20,6 +20,7 @@
 #include <QPainter>
 #include <QPainterPathStroker>
 #include <QStyleOptionGraphicsItem>
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -84,7 +85,7 @@ public:
      * @brief Joins the scheduler of the circuit this component was placed in
      * @param[in] s The scheduler to join
      *************************************************************************/
-    void attachScheduler(Scheduler* s) { p_scheduler_ = s; }
+    virtual void attachScheduler(Scheduler* s) { p_scheduler_ = s; }
 
     // Queues this component and its output nets so the next pass recomputes
     // them.
@@ -93,7 +94,7 @@ public:
      *        recomputes them
      * @param[in] s The scheduler to queue with
      *************************************************************************/
-    void queueAll(Scheduler* s);
+    virtual void queueAll(Scheduler* s);
 
     /*************************************************************************
      * @brief Forces a state (input switches)
@@ -143,6 +144,20 @@ protected:
      * of the output nets and as a load of the shared floating net.
      *************************************************************************/
     explicit QtComponent(BasicComponents kind, std::string label = "");
+
+    /*************************************************************************
+     * @brief QtComponent constructor with an explicit output-net count
+     * @param[in] kind Which basic component this is
+     * @param[in] outputCount How many output nets/pins to build (QTCIRCUIT only)
+     * @param[in] label Name of this component
+     * @details
+     * Ordinary gates have a fixed number of outputs. QtCircuit uses this
+     * constructor to build one net (and, via addOutput, one pin) per declared
+     * subcircuit output. No default pins are created for QTCIRCUIT.
+     *************************************************************************/
+    explicit QtComponent(BasicComponents kind, std::size_t outputCount,
+                         std::string label = "");
+
     // for circuits only
     explicit QtComponent(Circuit* sub);
 
@@ -197,7 +212,8 @@ private:
      * @return The output nets (one per output pin, or none for LED)
      *************************************************************************/
     static std::vector<Component*> makeOutputNets(BasicComponents kind,
-                                                  const std::string& label);
+                                                  const std::string& label,
+                                                  std::size_t count = 1);
 
     std::vector<std::unique_ptr<Net>>
         out_nets_;            // one per output pin, driven by this component

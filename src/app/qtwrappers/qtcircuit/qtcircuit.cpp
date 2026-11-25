@@ -1,17 +1,170 @@
+/****************************************************************************
+ *
+ * @file qtcircuit.cpp
+ * @date 2026-11-25
+ *
+ * @details
+ * Implements the QtCircuit item: variable pins, an instance-owned inner
+ * circuit, non-driving evaluation and scheduler-aware teardown.
+ *
+ ****************************************************************************/
 // File: qtcircuit.cpp
 #include "qtcircuit.h"
-#include "../../../circuit.h"
 
+#include <algorithm>
+#include <utility>
+#include "../qtpin/qtpin.h"
 
-// circuit: variable number of ins/outs
-QtCircuit::QtCircuit(Circuit* c)
-    : QtComponent(c, c->label())
+QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
+    : QtComponent(BasicComponents::QTCIRCUIT, def.outputs.size(), def.name),
+      p_def_(def),
+      p_inner_(std::make_unique<Circuit>(def.name))
 {
-    c->outputs().size(); // TODO: create the object based on this
+    if (parent)
+        setParentItem(parent);
 
-    for (const QPointF& pos : in_pos)
-        addInput(pos);
+    for (const SubPin& pin : def.inputs)
+    {
+        auto net = std::make_unique<Net>(def.name + ".in"
+            + std::to_string(p_in_nets_.size()));
+        // The inner gates read this port net; the wrapper drives it from
+        // whatever net the pin is currently wired to (see evaluate()).
+        p_in_slots_.push_back(net->add_driver(this));
+        p_inputs_.push_back(net.get());
+        p_in_nets_.push_back(std::move(net));
+        addInput(QPointF(pin.x, pin.y));
+    }
+    for (const SubPin& pin : def.outputs)
+        addOutput(QPointF(pin.x, pin.y));
 
-    for (const QPointF& pos : out_pos)
-        addOutput(pos);
+    setToolTip(QString::fromStdString(def.name));
+}
+
+QtCircuit::~QtCircuit()
+{
+    // BasicComponent never unregisters from a net. The scheduler commits dirty
+    // nets by scheduling every load, so a stale load pointer would be used
+    // after these gates are destroyed. Drop them while they are still alive;
+    // do not touch the scheduler (it may already be gone during teardown).
+    for (BasicComponent* gate : p_gates_)
+        for (Component* in : gate->inputs())
+            as_net(in)->remove_load(gate);
+}
+
+/*****************************************************************************
+ * @brief Walks the net graph to cache the gates and nets instantiate() made
+ *****************************************************************************/
+void QtCircuit::cacheInnerParts()
+{
+    std::vector<Component*> frontier;
+    for (auto& net : p_in_nets_)
+        frontier.push_back(net.get());
+    for (Component* net : p_outputs_)
+        frontier.push_back(net);
+
+    while (!frontier.empty())
+    {
+        Component* net = frontier.back();
+        frontier.pop_back();
+        if (dynamic_cast<Net*>(net) == nullptr)
+            continue;
+        if (std::find(p_inner_nets_.begin(), p_inner_nets_.end(),
+                      static_cast<Net*>(net)) != p_inner_nets_.end())
+            continue;
+        p_inner_nets_.push_back(static_cast<Net*>(net));
+
+        auto visit = [&](Component* c)
+        {
+            if (c == this || dynamic_cast<Net*>(c) != nullptr)
+                return;
+            if (std::find(p_gates_.begin(), p_gates_.end(), c)
+                != p_gates_.end())
+                return;
+            p_gates_.push_back(static_cast<BasicComponent*>(c));
+            for (Component* n : c->inputs())
+                frontier.push_back(n);
+            for (Component* n : c->outputs())
+                frontier.push_back(n);
+        };
+        for (Component* c : net->inputs())
+            visit(c);
+        for (Component* c : net->outputs())
+            visit(c);
+    }
+}
+
+/*****************************************************************************
+ * @brief Builds the inner gates against the instance port nets
+ * @details
+ * Must run after attachScheduler(): instantiate() creates nets and gates with
+ * the Circuit's current scheduler, so the scene scheduler has to be installed
+ * first. Building only once keeps undo remove/re-add from cloning again.
+ *****************************************************************************/
+void QtCircuit::buildInner(Scheduler* s)
+{
+    p_inner_->attachScheduler(s);
+
+    std::vector<Component*> ins, outs;
+    for (auto& net : p_in_nets_)
+        ins.push_back(net.get());
+    for (Component* net : p_outputs_)
+        outs.push_back(net);
+    instantiate(p_def_, std::move(ins), std::move(outs), *p_inner_);
+
+    cacheInnerParts();
+    p_built_ = true;
+}
+
+void QtCircuit::attachScheduler(Scheduler* s)
+{
+    QtComponent::attachScheduler(s);
+    if (!p_inner_)
+        return;
+    if (!p_built_)
+        buildInner(s);
+    queueAll(s);
+}
+
+void QtCircuit::queueAll(Scheduler* s)
+{
+    QtComponent::queueAll(s);
+    for (BasicComponent* gate : p_gates_)
+        s->schedule_eval(gate);
+    for (Net* net : p_inner_nets_)
+        s->mark_dirty(net);
+}
+
+void QtCircuit::evaluate()
+{
+    // QTCIRCUIT has no compute() case, so BasicComponent::evaluate() would
+    // drive State::U onto the output nets that the inner gates drive. Instead
+    // bridge each pin's net onto the port net its inner gates read. The pin's
+    // net follows the wiring (QtComponent::inputWiresChanged); only these
+    // input port nets get extra drivers - the output nets stay gate-owned.
+    // Never call inner->settle() here: the scheduler queues are shared.
+    if (p_scheduler_)
+        for (std::size_t i = 0; i < p_in_nets_.size(); ++i)
+            p_scheduler_->drive(p_in_nets_[i].get(), p_in_slots_[i],
+                                p_inputs_[i]->get_state());
+    update();
+}
+
+QRectF QtCircuit::boundingRect() const
+{
+    QRectF r(0, 0, 1, 1);
+    for (QtPin* pin : pins())
+        r |= QRectF(pin->pos(), QSizeF(1, 1));
+    return r.adjusted(-12, -14, 14, 14);
+}
+
+void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
+{
+    p->setRenderHint(QPainter::Antialiasing);
+    const QRectF outer = boundingRect();
+    const QRectF body = outer.adjusted(6, 6, -6, -6);
+    p->setPen(QPen(Theme::Outline, Theme::BodyPen));
+    p->setBrush(Theme::Body);
+    p->drawRoundedRect(body, 6, 6);
+    drawSelection(p, outer);
+    drawLabel(p, body);
 }
