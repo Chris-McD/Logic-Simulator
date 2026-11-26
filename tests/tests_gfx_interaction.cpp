@@ -781,3 +781,79 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
     CHECK(yb->get_state() == State::ON);
 }
 
+TEST_CASE("subcircuit pins use canonical symmetric layout")
+{
+    guiApp();
+    SubcircuitDef def;
+    def.name = "Layout";
+    def.inputs = {{"A", 137, 263}, {"B", -41.5, 908}};
+    def.outputs = {{"Y", 777, -99}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    auto item = std::make_unique<QtCircuit>(def);
+    REQUIRE(item->inputPins().size() == 2);
+    REQUIRE(item->outputPins().size() == 1);
+    CHECK(item->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(item->inputPin(1)->pos() == QPointF(0, 30));
+    // One output centred between the two inputs: offset (2-1)/2 = 0.5.
+    CHECK(item->outputPin(0)->pos() == QPointF(80, 20));
+
+    // Layout must not rewrite the recorded source coordinates.
+    CHECK(item->definition().inputs[0].x == 137);
+    CHECK(item->definition().inputs[0].y == 263);
+    CHECK(item->definition().inputs[1].x == -41.5);
+    CHECK(item->definition().inputs[1].y == 908);
+    CHECK(item->definition().outputs[0].x == 777);
+    CHECK(item->definition().outputs[0].y == -99);
+}
+
+TEST_CASE("subcircuit rebuild repositions pins and wires")
+{
+    guiApp();
+    CircuitScene scene("pin-layout-rebuild");
+    SubcircuitDef def;
+    def.name = "LayoutRebuild";
+    def.inputs = {{"A", 137, 263}, {"B", -41.5, 908}};
+    def.outputs = {{"Y", 777, -99}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    auto* circuit = new QtCircuit(def);
+    scene.addComponent(circuit, QPointF(100, 40));
+    auto* led = new QtLed("L");
+    scene.addComponent(led, QPointF(400, 40));
+    REQUIRE(scene.connectPins(circuit->outputPin(0), led->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    CHECK(wire->path().elementAt(0) == out->scenePos());
+    CHECK(wire->path().currentPosition() == led->inputPin(0)->scenePos());
+
+    // Stand in for a stale pin left at a raw source coordinate: its wire
+    // keeps the old route until rebuild refreshes it.
+    out->setPos(999, 777);
+    CHECK(wire->path().elementAt(0) != out->scenePos());
+
+    SubcircuitDef edited = def;
+    edited.inputs[0].x = -7;
+    edited.inputs[0].y = 1234;
+    edited.outputs[0].x = 55;
+    edited.outputs[0].y = -456;
+    REQUIRE(circuit->rebuild(edited));
+
+    CHECK(circuit->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(circuit->inputPin(1)->pos() == QPointF(0, 30));
+    CHECK(out->pos() == QPointF(80, 20));
+    CHECK(wire->path().elementAt(0) == out->scenePos());
+    CHECK(wire->path().currentPosition() == led->inputPin(0)->scenePos());
+
+    // The replacement definition still carries the new raw coordinates.
+    CHECK(circuit->definition().inputs[0].x == -7);
+    CHECK(circuit->definition().outputs[0].x == 55);
+}
+

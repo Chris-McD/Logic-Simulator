@@ -17,6 +17,7 @@
 // any Qt header (Qt defines `slots` as a macro).
 #include "../../../subcircuit.h"
 #include "../qtcomponent.h"
+#include "../qtpin/qtpin.h"
 
 #include <cstddef>
 #include <memory>
@@ -104,6 +105,18 @@ public:
     void evaluate() override;
 
 private:
+    /*************************************************************************
+     * @brief Canonical local position of a port, ignoring its stored source x/y
+     * @param[in] dir Input or output direction (selects the left/right edge)
+     * @param[in] index Position in that port series
+     * @param[in] inputCount Number of input pins
+     * @param[in] outputCount Number of output pins
+     * @return Inputs (0, 10+20*i); outputs (80, 10+20*(j+offset))
+     *************************************************************************/
+    static QPointF canonicalPinPos(QtPin::Direction dir, std::size_t index,
+                                   std::size_t inputCount,
+                                   std::size_t outputCount);
+    void applyCanonicalLayout();
     void buildInner(Scheduler* s);
     void cacheInnerParts();
     void unregisterInnerGates();

@@ -23,7 +23,7 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
     if (parent)
         setParentItem(parent);
 
-    for (const SubPin& pin : def.inputs)
+    for (std::size_t i = 0; i < def.inputs.size(); ++i)
     {
         auto net = std::make_unique<Net>(def.name + ".in"
             + std::to_string(p_in_nets_.size()));
@@ -32,12 +32,49 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
         p_in_slots_.push_back(net->add_driver(this));
         p_inputs_.push_back(net.get());
         p_in_nets_.push_back(std::move(net));
-        addInput(QPointF(pin.x, pin.y));
+        addInput(canonicalPinPos(QtPin::Input, i, def.inputs.size(),
+                                 def.outputs.size()));
     }
-    for (const SubPin& pin : def.outputs)
-        addOutput(QPointF(pin.x, pin.y));
+    for (std::size_t j = 0; j < def.outputs.size(); ++j)
+        addOutput(canonicalPinPos(QtPin::Output, j, def.inputs.size(),
+                                  def.outputs.size()));
 
     setToolTip(QString::fromStdString(def.name));
+}
+
+/*****************************************************************************
+ * @brief Maps a definition port to its canonical local position
+ *****************************************************************************/
+QPointF QtCircuit::canonicalPinPos(QtPin::Direction dir, std::size_t index,
+                                   std::size_t inputCount,
+                                   std::size_t outputCount)
+{
+    if (dir == QtPin::Input)
+        return QPointF(0, 10 + 20 * static_cast<double>(index));
+
+    // Centre a smaller output set against the taller input column.
+    const double offset =
+        (static_cast<double>(std::max(inputCount, outputCount))
+         - static_cast<double>(outputCount)) / 2.0;
+    return QPointF(80, 10 + 20 * (static_cast<double>(index) + offset));
+}
+
+/*****************************************************************************
+ * @brief Re-applies the canonical layout and re-routes all attached wires
+ *****************************************************************************/
+void QtCircuit::applyCanonicalLayout()
+{
+    prepareGeometryChange(); // the body is derived from the pin positions
+    const std::size_t inputs = p_def_.inputs.size();
+    const std::size_t outputs = p_def_.outputs.size();
+    for (int i = 0; i < in_pins_.size(); ++i)
+        in_pins_[i]->setPos(canonicalPinPos(QtPin::Input, std::size_t(i),
+                                            inputs, outputs));
+    for (int j = 0; j < out_pins_.size(); ++j)
+        out_pins_[j]->setPos(canonicalPinPos(QtPin::Output, std::size_t(j),
+                                             inputs, outputs));
+    for (QtPin* pin : pins())
+        pin->refreshWires();
 }
 
 QtCircuit::~QtCircuit()
@@ -88,6 +125,7 @@ bool QtCircuit::rebuild(const SubcircuitDef& def)
     p_gates_.clear();
     p_inner_nets_.clear();
     p_def_ = def;
+    applyCanonicalLayout();
 
     if (p_scheduler_)
     {

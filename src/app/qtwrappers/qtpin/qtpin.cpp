@@ -12,6 +12,7 @@
  ****************************************************************************/
 // File: qtpin.cpp
 #include "qtpin.h"
+#include "../qtwire/qtwire.h"
 
 /*****************************************************************************
  * @brief QtPin constructor, creates the pin as a child of the owner
@@ -136,6 +137,15 @@ void QtPin::removeWire(QtWire* w)
     update();
     if (dir_ == Input && owner_)
         owner_->inputWiresChanged(this); // wire removed -> back to floating
+}
+
+/*****************************************************************************
+ * @brief QtPin refreshWires re-routes every wire attached to this pin
+ *****************************************************************************/
+void QtPin::refreshWires()
+{
+    for (QtWire* w : wires_)
+        w->updatePath();
 }
 
 /*****************************************************************************

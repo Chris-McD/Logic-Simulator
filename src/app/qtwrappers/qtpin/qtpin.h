@@ -95,6 +95,14 @@ public:
     const QList<QtWire*>& wires() const { return wires_; }
 
     /*************************************************************************
+     * @brief Refreshes every wire attached to this pin
+     * @details Calls the wires' path-update routine so their routes follow this
+     *          pin after it moves. Wires read scenePos(); in-item leads still
+     *          use the pin's local pos().
+     *************************************************************************/
+    void refreshWires();
+
+    /*************************************************************************
      * @brief Checks whether this pin can connect to another pin
      * @param[in] other The other pin
      * @return true if the two pins can be wired together
