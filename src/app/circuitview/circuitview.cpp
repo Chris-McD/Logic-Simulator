@@ -25,6 +25,23 @@
 #include "../subcircuiteditor.h"
 
 /*****************************************************************************
+ * @brief Applies an accepted editor result to one subcircuit instance
+ * @param[in] circuit Instance to rebuild
+ * @param[in] def Definition accepted by the editor
+ * @return true when the definition was accepted and rebuilt
+ * @details rebuild() only queues the new inner gates; refresh through the
+ *          scene like every other edit so pin states and wire colours follow.
+ *****************************************************************************/
+bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def)
+{
+    if (!circuit || !circuit->rebuild(def))
+        return false;
+    if (auto* scene = qobject_cast<CircuitScene*>(circuit->scene()))
+        scene->simulate();
+    return true;
+}
+
+/*****************************************************************************
  * @brief Opens the per-instance editor and applies an accepted result
  * @param[in] circuit Instance to edit; null does nothing
  * @details The dialog edits a private copy, so Cancel leaves the instance and
@@ -36,7 +53,7 @@ static void editSubcircuitInstance(QtCircuit* circuit)
         return;
     SubcircuitEditor dialog(circuit->definition());
     if (dialog.exec() == QDialog::Accepted)
-        circuit->rebuild(dialog.definition());
+        applySubcircuitEdit(circuit, dialog.definition());
 }
 
 /*****************************************************************************

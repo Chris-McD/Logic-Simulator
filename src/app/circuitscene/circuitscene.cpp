@@ -57,7 +57,10 @@ QList<QtComponent*> CircuitScene::components() const
 {
     QList<QtComponent*> comps;
     for (QGraphicsItem* it : items())
-        if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+        // qgraphicsitem_cast matches only the exact QtComponent::Type, so it
+        // misses QtCircuit (UserType+4). dynamic_cast keeps every subclass in
+        // simulate(), requeueAll(), delete/clear and boundary-wire lookup.
+        if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     return comps;
 }

@@ -221,6 +221,10 @@ QAction* findAction(const QMenu* menu, const QString& text)
 
 } // namespace gfx_context_test
 
+// circuitview.cpp applies an accepted editor result through this named helper,
+// the same one the "Edit Subcircuit" context-menu action calls.
+bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def);
+
 TEST_CASE("drag from output pin to input pin wires them")
 {
     guiApp();
@@ -514,8 +518,9 @@ TEST_CASE("createSubcircuit replaces selection and preserves boundary wires")
     CHECK(circ->inputPins().size() == 1);
     CHECK(circ->outputPins().size() == 1);
 
-    // The three selected components are gone; the outside LED is untouched.
-    CHECK(f.scene.components().size() == 1);
+    // The three selected components are gone; the outside LED and the new
+    // subcircuit are the two remaining scene components.
+    CHECK(f.scene.components().size() == 2);
     CHECK(f.sw->scene() == nullptr);
     CHECK(f.gate->scene() == nullptr);
     CHECK(f.led->scene() == nullptr);
@@ -563,7 +568,7 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
 
     f.scene.undoStack()->redo();
     CHECK(onlyCircuit(f.scene) != nullptr);
-    CHECK(f.scene.components().size() == 1);
+    CHECK(f.scene.components().size() == 2); // outside LED + subcircuit
     CHECK(countWires(f.scene) == 1);
     CHECK(!hasDanglingWire(f.scene));
     QtPin* out = onlyCircuit(f.scene)->outputPin(0);
@@ -857,3 +862,71 @@ TEST_CASE("subcircuit rebuild repositions pins and wires")
     CHECK(circuit->definition().outputs[0].x == 55);
 }
 
+TEST_CASE("subcircuit output wire updates on creation")
+{
+    guiApp();
+    CollapseFixture f;
+
+    // An external driver feeds the new input port; the outside LED is already
+    // wired to the output port by the collapse's boundary reconnection.
+    auto* driver = new QtSwitch("D");
+    f.scene.addComponent(driver, QPointF(-200, 0));
+
+    f.selectBlock();
+    REQUIRE(f.scene.createSubcircuit("Inv").has_value());
+
+    QtCircuit* circuit = onlyCircuit(f.scene);
+    // AC1: subcircuits are ordinary scene components.
+    REQUIRE(f.scene.components().contains(circuit));
+    REQUIRE(circuit->inputPins().size() == 1);
+    REQUIRE(circuit->outputPins().size() == 1);
+    REQUIRE(f.scene.connectPins(driver->outputPin(0), circuit->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    REQUIRE(wire->to() == f.outside->inputPin(0));
+
+    // Driver OFF -> the inner NOT drives the output port ON. No explicit
+    // scene.simulate() here: the collapse must sync the subcircuit's pins.
+    CHECK(out->state() == State::ON);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+
+    // Driving the input again must also refresh the output pin and wire.
+    f.scene.toggleSwitch(driver);
+    CHECK(out->state() == State::OFF);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+}
+
+TEST_CASE("subcircuit output wire updates after rebuild")
+{
+    guiApp();
+    CollapseFixture f;
+    auto* driver = new QtSwitch("D");
+    f.scene.addComponent(driver, QPointF(-200, 0));
+
+    f.selectBlock();
+    REQUIRE(f.scene.createSubcircuit("Inv").has_value());
+    QtCircuit* circuit = onlyCircuit(f.scene);
+    REQUIRE(f.scene.connectPins(driver->outputPin(0), circuit->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    REQUIRE(out->state() == State::ON); // creation already synced the pin
+
+    SubcircuitDef edited = circuit->definition();
+    REQUIRE(edited.components.size() == 1);
+    REQUIRE(edited.components[0].kind == BasicComponents::NOT);
+    edited.components[0].kind = BasicComponents::BUFFER;
+
+    // This is the same apply step the "Edit Subcircuit" menu action performs
+    // after the editor is accepted; no manual scene.simulate() in the test.
+    REQUIRE(applySubcircuitEdit(circuit, edited));
+
+    CHECK(out->state() == State::OFF); // BUFFER(0) = 0
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+
+    // A later input change still keeps the rebuilt output pin in sync.
+    f.scene.toggleSwitch(driver);
+    CHECK(out->state() == State::ON);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+}
