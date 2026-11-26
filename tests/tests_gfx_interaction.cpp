@@ -690,3 +690,94 @@ TEST_CASE("context menu rename still works")
     CHECK_FALSE(view.library().contains("Renamed"));
 }
 
+TEST_CASE("editing one subcircuit instance rebuilds only that instance")
+{
+    guiApp();
+
+    // The definition a library would hold: a 2-input AND with one inner gate.
+    SubcircuitDef libraryDef;
+    libraryDef.name = "AND2";
+    libraryDef.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    libraryDef.outputs = {{"Y", 80, 20}};
+    libraryDef.components = {{BasicComponents::AND, "G", 40, 20}};
+    libraryDef.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                        {{1, 0, true, false}, {0, 1, false, false}},
+                        {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(libraryDef));
+
+    CircuitScene scene("edit-instance");
+    auto* first = new QtCircuit(libraryDef);
+    auto* sibling = new QtCircuit(libraryDef);
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(sibling, QPointF(200, 0));
+
+    auto* a0 = new QtSwitch("A0");
+    auto* a1 = new QtSwitch("A1");
+    auto* b0 = new QtSwitch("B0");
+    auto* b1 = new QtSwitch("B1");
+    auto* ya = new QtLed("YA");
+    auto* yb = new QtLed("YB");
+    scene.addComponent(a0, QPointF(-200, 0));
+    scene.addComponent(a1, QPointF(-200, 100));
+    scene.addComponent(b0, QPointF(400, 0));
+    scene.addComponent(b1, QPointF(400, 100));
+    scene.addComponent(ya, QPointF(400, 200));
+    scene.addComponent(yb, QPointF(600, 200));
+
+    REQUIRE(scene.connectPins(a0->outputPin(0), first->inputPin(0)));
+    REQUIRE(scene.connectPins(a1->outputPin(0), first->inputPin(1)));
+    REQUIRE(scene.connectPins(b0->outputPin(0), sibling->inputPin(0)));
+    REQUIRE(scene.connectPins(b1->outputPin(0), sibling->inputPin(1)));
+    REQUIRE(scene.connectPins(first->outputPin(0), ya->inputPin(0)));
+    REQUIRE(scene.connectPins(sibling->outputPin(0), yb->inputPin(0)));
+
+    scene.toggleSwitch(a0);
+    scene.toggleSwitch(a1);
+    scene.toggleSwitch(b0);
+    scene.toggleSwitch(b1);
+    scene.simulate();
+    REQUIRE(ya->get_state() == State::ON); // 1 AND 1
+    REQUIRE(yb->get_state() == State::ON);
+
+    // Apply the drill-down edit to one instance: the editor works on a private
+    // copy of definition(), then hands the accepted result to rebuild(). Copy
+    // that definition and change its single inner gate from AND to NOT here,
+    // which is exactly what the editor's definition() would return.
+    SubcircuitDef edited = first->definition();
+    REQUIRE(edited.components[0].kind == BasicComponents::AND);
+    edited.components[0].kind = BasicComponents::NOT;
+    REQUIRE(edited.components[0].kind == BasicComponents::NOT);
+
+    // Preparing the edit has not touched the instance or the library.
+    CHECK(first->definition().components[0].kind == BasicComponents::AND);
+    CHECK(sibling->definition().components[0].kind == BasicComponents::AND);
+    const SubcircuitDef* stored = library.get("AND2");
+    REQUIRE(stored != nullptr);
+    CHECK(stored->components[0].kind == BasicComponents::AND);
+
+    REQUIRE(first->rebuild(edited));
+
+    // Only the edited instance's local definition changes.
+    CHECK(first->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(sibling->definition().components[0].kind == BasicComponents::AND);
+    CHECK(stored->components[0].kind == BasicComponents::AND);
+
+    // Its simulated output changes while the sibling's stays put.
+    scene.simulate();
+    CHECK(ya->get_state() == State::OFF); // NOT(A = 1) = 0
+    CHECK(yb->get_state() == State::ON);  // sibling still ANDs 1 and 1
+
+    // A definition with a different pin count is rejected and leaves the
+    // instance's definition and behaviour untouched.
+    SubcircuitDef wrongPins = edited;
+    wrongPins.inputs.push_back({"C", 0, 50});
+    CHECK_FALSE(first->rebuild(wrongPins));
+    CHECK(first->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(first->definition().inputs.size() == 2);
+    scene.simulate();
+    CHECK(ya->get_state() == State::OFF);
+    CHECK(yb->get_state() == State::ON);
+}
+
