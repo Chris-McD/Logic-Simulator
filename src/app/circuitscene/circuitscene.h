@@ -20,10 +20,12 @@
 #include <QPainter>
 #include <QString>
 #include <QUndoStack>
+#include <optional>
 #include "../../circuit.h"
 #include "../qtwrappers/qtwrappers.h"
 
 class QGraphicsPathItem;
+struct SubcircuitDef;
 
 /*****************************************************************************
  * @brief The two pins a wire joins. Wires are identified by their pins
@@ -95,6 +97,18 @@ public:
      * @brief Deletes the selected wires and components (one undo step)
      *************************************************************************/
     void deleteSelected();
+
+    /*************************************************************************
+     * @brief Replaces the selected components with one subcircuit item
+     * @param[in] name Name of the extracted definition
+     * @return The definition used, so the caller can register it in a library;
+     *         std::nullopt when no component was selected
+     * @details
+     * Selected switches/LEDs become the new item's input/output pins. The
+     * whole collapse is a single undo macro: remove the components, add the
+     * instance, and reattach the wires that crossed the selection boundary.
+     *************************************************************************/
+    std::optional<SubcircuitDef> createSubcircuit(const std::string& name);
 
     /*************************************************************************
      * @brief Deletes everything (one undo step)

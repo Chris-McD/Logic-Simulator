@@ -6,6 +6,7 @@
 #include <QPointF>
 #include <QtTest/QTest>
 #include <QWidget>
+#include <optional>
 
 #include "tests_gfx_support.h"
 
@@ -13,6 +14,11 @@
 #include "../src/app/circuitscene/circuitscene.h"
 #include "../src/app/qtwrappers/qtwrappers.h"
 #include "../src/app/theme.h"
+
+// subcircuit.h (pulled in by qtcircuit.h) uses `slots` as a variable name,
+// while the Qt headers above define it as a macro. Drop it for this include.
+#undef slots
+#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
 
 namespace
 {
@@ -87,6 +93,105 @@ struct Fixture
         view.resize(800, 600);
     }
 };
+
+// A switch feeding a NOT gate feeding an LED, plus a second LED listening to
+// the gate's output: that last wire crosses the collapse boundary.
+struct CollapseFixture
+{
+    CircuitScene scene {"collapse"};
+    QtSwitch* sw = new QtSwitch("S");
+    QtGate* gate = new QtGate(BasicComponents::NOT, "G");
+    QtLed* led = new QtLed("L");
+    QtLed* outside = new QtLed("X");
+    CircuitView view {&scene};
+
+    CollapseFixture()
+    {
+        scene.addComponent(sw, QPointF(0, 0));
+        scene.addComponent(gate, QPointF(200, 0));
+        scene.addComponent(led, QPointF(400, 0));
+        scene.addComponent(outside, QPointF(400, 200));
+        view.resize(800, 600);
+
+        scene.connectPins(sw->outputPin(0), gate->inputPin(0));
+        scene.connectPins(gate->outputPin(0), led->inputPin(0));
+        scene.connectPins(gate->outputPin(0), outside->inputPin(0));
+    }
+
+    void selectBlock(bool includeWires = false)
+    {
+        scene.clearSelection();
+        sw->setSelected(true);
+        gate->setSelected(true);
+        led->setSelected(true);
+        if (includeWires)
+        {
+            // Both wires completely inside the selection. The gate-to-outside
+            // wire crosses the boundary and is deliberately left unselected.
+            onlyWire(sw->outputPin(0))->setSelected(true);
+            gate->outputPin(0)->wires().first()->setSelected(true);
+        }
+    }
+};
+
+QList<WireEnds> allWireEnds(const QGraphicsScene& scene)
+{
+    QList<WireEnds> ends;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* w = qgraphicsitem_cast<QtWire*>(item))
+            ends << WireEnds {w->from(), w->to()};
+    return ends;
+}
+
+// Pins outlive the undo commands that own their components, so the same
+// pin pointers can be compared before and after undo/redo.
+bool sameWires(const QList<WireEnds>& a, const QList<WireEnds>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (const WireEnds& e : a)
+    {
+        bool found = false;
+        for (const WireEnds& other : b)
+            if (e.out == other.out && e.in == other.in)
+            {
+                found = true;
+                break;
+            }
+        if (!found)
+            return false;
+    }
+    return true;
+}
+
+// A wire is dangling if either owner has left the scene.
+bool hasDanglingWire(const QGraphicsScene& scene)
+{
+    for (QGraphicsItem* item : scene.items())
+        if (auto* w = qgraphicsitem_cast<QtWire*>(item))
+        {
+            if (!w->from() || !w->to() || !w->from()->owner()
+                || !w->to()->owner())
+                return true;
+            if (w->from()->owner()->scene() != &scene
+                || w->to()->owner()->scene() != &scene)
+                return true;
+        }
+    return false;
+}
+
+QtCircuit* onlyCircuit(const QGraphicsScene& scene)
+{
+    QtCircuit* found = nullptr;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* c = qgraphicsitem_cast<QtCircuit*>(item))
+        {
+            REQUIRE(found == nullptr);
+            found = c;
+        }
+    REQUIRE(found != nullptr);
+    return found;
+}
 } // namespace
 
 TEST_CASE("drag from output pin to input pin wires them")
@@ -357,4 +462,88 @@ TEST_CASE("switch click toggles painted body only")
         CHECK(sw->pos() == QPointF(40, 0));
         CHECK(scene.undoStack()->count() == before + 1); // the drag only
     }
+}
+
+TEST_CASE("createSubcircuit replaces selection and preserves boundary wires")
+{
+    guiApp();
+    CollapseFixture f;
+
+    const int before = f.scene.undoStack()->count();
+    f.scene.clearSelection();
+    CHECK_FALSE(f.scene.createSubcircuit("Empty").has_value());
+    CHECK(f.scene.undoStack()->count() == before);
+
+    f.selectBlock();
+    const std::optional<SubcircuitDef> def = f.scene.createSubcircuit("Block");
+    REQUIRE(def.has_value());
+    CHECK(def->name == "Block");
+    CHECK(def->inputs.size() == 1);
+    CHECK(def->outputs.size() == 1);
+    CHECK(def->components.size() == 1);
+    CHECK(f.scene.undoStack()->count() == before + 1); // one macro
+
+    QtCircuit* circ = onlyCircuit(f.scene);
+    CHECK(circ->inputPins().size() == 1);
+    CHECK(circ->outputPins().size() == 1);
+
+    // The three selected components are gone; the outside LED is untouched.
+    CHECK(f.scene.components().size() == 1);
+    CHECK(f.sw->scene() == nullptr);
+    CHECK(f.gate->scene() == nullptr);
+    CHECK(f.led->scene() == nullptr);
+    CHECK(f.outside->scene() == &f.scene);
+
+    // The LED's old net is now the circuit output: its outside sibling keeps
+    // reading the same net through the new output pin.
+    QtPin* out = circ->outputPin(0);
+    QtPin* in = f.outside->inputPin(0);
+    REQUIRE(out->wires().size() == 1);
+    CHECK(out->wires().first()->from() == out);
+    CHECK(out->wires().first()->to() == in);
+    CHECK(out->net() == in->net());
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+}
+
+TEST_CASE("createSubcircuit undo and redo restore topology")
+{
+    guiApp();
+    CollapseFixture f;
+
+    const QList<WireEnds> originalWires = allWireEnds(f.scene);
+    REQUIRE(originalWires.size() == 3);
+    const int before = f.scene.undoStack()->count();
+
+    // Selecting the internal wires too exercises the Disconnect commands.
+    f.selectBlock(true);
+    REQUIRE(f.scene.createSubcircuit("Block").has_value());
+    REQUIRE(f.scene.undoStack()->count() == before + 1);
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+
+    f.scene.undoStack()->undo();
+    CHECK(f.scene.components().size() == 4);
+    for (QtComponent* c : {static_cast<QtComponent*>(f.sw),
+                           static_cast<QtComponent*>(f.gate),
+                           static_cast<QtComponent*>(f.led),
+                           static_cast<QtComponent*>(f.outside)})
+        CHECK(c->scene() == &f.scene);
+    CHECK(allWireEnds(f.scene).size() == originalWires.size());
+    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(countWires(f.scene) == 3);
+    CHECK(!hasDanglingWire(f.scene));
+
+    f.scene.undoStack()->redo();
+    CHECK(onlyCircuit(f.scene) != nullptr);
+    CHECK(f.scene.components().size() == 1);
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+    QtPin* out = onlyCircuit(f.scene)->outputPin(0);
+    REQUIRE(out->wires().size() == 1);
+    CHECK(out->wires().first()->to() == f.outside->inputPin(0));
+
+    f.scene.undoStack()->undo();
+    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(!hasDanglingWire(f.scene));
 }

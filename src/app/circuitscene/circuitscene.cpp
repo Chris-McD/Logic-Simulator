@@ -16,6 +16,12 @@
 #include <cmath>
 #include "undocommands.h"
 
+// subcircuit.h uses `slots` as a local variable name, but the Qt headers
+// above define it as a macro. Undefine it here, before QtCircuit pulls that
+// header in; nothing in this translation unit needs the keyword.
+#undef slots
+#include "../qtwrappers/qtcircuit/qtcircuit.h"
+
 
 /*****************************************************************************
  * @brief CircuitScene constructor, creates the scene with a label
@@ -149,6 +155,83 @@ void CircuitScene::deleteSelected()
             undoStk.push(new DisconnectCommand(this, e.out, e.in));
 
     undoStk.endMacro();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene createSubcircuit collapses the selection into one item
+ * @param[in] name Name of the extracted definition
+ * @return The definition used, or nullopt if nothing was selected
+ *****************************************************************************/
+std::optional<SubcircuitDef>
+CircuitScene::createSubcircuit(const std::string& name)
+{
+    QList<QtComponent*> comps;
+    QList<WireEnds> selectedWires;
+    for (QGraphicsItem* it : selectedItems())
+    {
+        if (auto* w = qgraphicsitem_cast<QtWire*>(it))
+            selectedWires << WireEnds {w->from(), w->to()};
+        else if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+            comps << c;
+    }
+    if (comps.isEmpty())
+        return std::nullopt;
+
+    std::vector<SelectedComponent> selected;
+    QPointF centre;
+    for (QtComponent* c : comps)
+    {
+        selected.push_back(SelectedComponent {
+            static_cast<Component*>(c), c->pos().x(), c->pos().y()});
+        centre += c->pos();
+    }
+    centre /= comps.size();
+
+    // Read the net graph while the selection is still intact.
+    Extraction ex = extract_definition(std::move(selected), name);
+
+    undoStk.beginMacro(tr("Create subcircuit"));
+
+    // Internal wires are disconnected first, so undo only recreates them
+    // after the components on both ends have been put back. Wires on the
+    // boundary are deleted with their selected component and come back via
+    // the ConnectCommands below.
+    for (const WireEnds& e : selectedWires)
+        if (e.out && e.in && e.out->owner() && e.in->owner()
+            && comps.contains(e.out->owner())
+            && comps.contains(e.in->owner()) && findWire(e.out, e.in))
+            undoStk.push(new DisconnectCommand(this, e.out, e.in));
+
+    for (QtComponent* c : comps)
+        undoStk.push(new RemoveComponentCommand(this, c));
+
+    auto* circuit = new QtCircuit(ex.def);
+    undoStk.push(new AddComponentCommand(this, circuit, centre));
+
+    for (const BoundaryWire& bw : ex.boundary)
+    {
+        QtComponent* outside = nullptr;
+        for (QtComponent* c : components())
+            if (static_cast<Component*>(c) == bw.outside)
+            {
+                outside = c;
+                break;
+            }
+        if (!outside)
+            continue;
+
+        // An input port is a load on the boundary net (the outside driver
+        // feeds it); an output port is the driver (the outside load reads it).
+        QtPin* subPin = bw.isOutput ? circuit->outputPin(bw.subPinIndex)
+                                    : circuit->inputPin(bw.subPinIndex);
+        QtPin* out = bw.isOutput ? subPin : outside->outputPin(bw.outsidePin);
+        QtPin* in = bw.isOutput ? outside->inputPin(bw.outsidePin) : subPin;
+        if (out && in)
+            undoStk.push(new ConnectCommand(this, out, in, nullptr));
+    }
+
+    undoStk.endMacro();
+    return ex.def;
 }
 
 /*****************************************************************************
