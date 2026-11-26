@@ -5,6 +5,7 @@
 #include <iostream>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../src/circuit.h"
@@ -1867,6 +1868,150 @@ int test_subcircuit_independent_instances()
     return failures;
 }
 
+/****************************************************************************
+ * @brief Reports one named check of the Subcircuit class API
+ ****************************************************************************/
+void check_api(const std::string &name, bool ok, int &failures)
+{
+    std::cout << "  " << std::left << std::setw(56) << name
+              << (ok ? "ok" : "FAIL") << '\n';
+    if (!ok) ++failures;
+}
+
+/****************************************************************************
+ * @brief Builds one instance through the Subcircuit member API
+ ****************************************************************************/
+void build_class_instance(Circuit &c, const Subcircuit &def,
+                          std::vector<BasicComponent*> &switches,
+                          std::vector<BasicComponent*> &leds)
+{
+    std::vector<Component*> inNets, outNets;
+    for (std::size_t i = 0; i < def.inputs().size(); ++i)
+    {
+        Net *n = c.add_net("cin_" + def.inputs()[i].label);
+        inNets.push_back(n);
+        switches.push_back(c.add({}, {n}, def.inputs()[i].label + "_drv",
+                                 BC::SWITCH, State::OFF));
+    }
+    for (std::size_t i = 0; i < def.outputs().size(); ++i)
+    {
+        Net *n = c.add_net("cout_" + def.outputs()[i].label);
+        outNets.push_back(n);
+        leds.push_back(c.add({n}, {}, def.outputs()[i].label + "_led",
+                             BC::LED));
+    }
+    def.instantiate(std::move(inNets), std::move(outNets), c);
+}
+
+/****************************************************************************
+ * @brief REQ-13: extract/clone/instantiate on the class preserve REQ-1..REQ-3
+ ****************************************************************************/
+int test_subcircuit_class_api()
+{
+    std::cout << "\n+---- TEST SUBCIRCUIT CLASS API ----+\n";
+    int failures = 0;
+    const State ON = State::ON, OFF = State::OFF;
+
+    // REQ-1: switches and LEDs become ordered pins, gates become components.
+    Circuit source("class_api_source");
+    Net *netA = source.add_net("A"), *netB = source.add_net("B"),
+        *netY = source.add_net("Y");
+    std::vector<SelectedComponent> selected = {
+        {source.add({}, {netB}, "B", BC::SWITCH, State::OFF), 0, 20},
+        {source.add({}, {netA}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {source.add({netY}, {}, "Y", BC::LED), 80, 10},
+        {source.add({netA, netB}, {netY}, "AndGate", BC::AND), 40, 10},
+    };
+
+    Subcircuit::Extraction ex = Subcircuit::extract(selected, "ClassAnd");
+    const Subcircuit &def = ex.def;
+
+    check_api("extract() keeps the definition name",
+              def.name() == "ClassAnd", failures);
+    check_api("extract() makes one pin per switch and LED",
+              def.inputs().size() == 2 && def.outputs().size() == 1, failures);
+    check_api("pins are sorted by (y, x) with source labels",
+              def.inputs().size() == 2 && def.outputs().size() == 1
+              && def.inputs()[0].label == "A"
+              && def.inputs()[1].label == "B"
+              && def.outputs()[0].label == "Y", failures);
+    check_api("pin positions come from the source components",
+              def.inputs().size() == 2 && def.outputs().size() == 1
+              && def.inputs()[0].y == 0 && def.inputs()[1].y == 20
+              && def.outputs()[0].x == 80 && def.outputs()[0].y == 10,
+              failures);
+    check_api("gate definition and internal wires are captured",
+              def.components().size() == 1
+              && def.components()[0].kind == BC::AND
+              && !def.wires().empty(), failures);
+    check_api("closed selection has no boundary wires",
+              ex.boundary().empty(), failures);
+
+    // clone() is an independent value copy of the definition.
+    Subcircuit copy = def.clone();
+    check_api("clone() reproduces the definition",
+              copy.name() == def.name()
+              && copy.inputs().size() == def.inputs().size()
+              && copy.outputs().size() == def.outputs().size()
+              && copy.components().size() == def.components().size()
+              && copy.wires().size() == def.wires().size(), failures);
+    check_api("clone() does not share storage",
+              &copy.name() != &def.name() && &copy.inputs() != &def.inputs(),
+              failures);
+
+    // REQ-2: the member instantiate() reproduces the original truth table.
+    Circuit c("class_api_and");
+    std::vector<BasicComponent*> sw, led;
+    build_class_instance(c, def, sw, led);
+    bool truth = sw.size() == 2 && led.size() == 1;
+    if (truth)
+    {
+        for (auto row : {std::pair<State, State>{OFF, OFF},
+                         std::pair<State, State>{OFF, ON},
+                         std::pair<State, State>{ON, OFF},
+                         std::pair<State, State>{ON, ON}})
+        {
+            c.reset();
+            sw[0]->set(row.first);
+            sw[1]->set(row.second);
+            c.settle();
+            State want = (row.first == ON && row.second == ON) ? ON : OFF;
+            if (led[0]->get_state() != want) truth = false;
+        }
+    }
+    check_api("instantiate() reproduces the AND truth table", truth, failures);
+
+    // REQ-3: two instances built from the same definition stay independent.
+    Circuit a("class_api_a"), b("class_api_b");
+    std::vector<BasicComponent*> sa, la, sb, lb;
+    build_class_instance(a, def, sa, la);
+    build_class_instance(b, copy, sb, lb);
+    bool independent = sa.size() == 2 && la.size() == 1
+                    && sb.size() == 2 && lb.size() == 1;
+    if (independent)
+    {
+        a.reset(); b.reset();
+        sa[0]->set(ON);  sa[1]->set(OFF);   // AND -> 0
+        sb[0]->set(OFF); sb[1]->set(OFF);   // AND -> 0
+        a.settle(); b.settle();
+        independent = la[0]->get_state() == OFF && lb[0]->get_state() == OFF;
+
+        sa[0]->set(ON); sa[1]->set(ON);      // a -> 1
+        a.settle();
+        independent = independent && la[0]->get_state() == ON
+                                  && lb[0]->get_state() == OFF;
+
+        sb[0]->set(ON); sb[1]->set(ON);      // b -> 1, a stays 1
+        b.settle();
+        independent = independent && lb[0]->get_state() == ON;
+    }
+    check_api("cloned instances simulate independently", independent,
+              failures);
+
+    std::cout << (failures ? "FAILED\n" : "all passed\n");
+    return failures;
+}
+
 int main()
 {
     int failures = 0;
@@ -1882,6 +2027,7 @@ int main()
     failures += test_subcircuit_extract_pins();
     failures += test_subcircuit_instantiate_truth_tables();
     failures += test_subcircuit_independent_instances();
+    failures += test_subcircuit_class_api();
     std::cout << '\n' << (failures ? "SOME TESTS FAILED\n"
                                    : "ALL TESTS PASSED\n");
     return failures ? 1 : 0;
