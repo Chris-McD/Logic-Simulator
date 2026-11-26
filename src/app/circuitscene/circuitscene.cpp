@@ -66,6 +66,20 @@ QList<QtComponent*> CircuitScene::components() const
 }
 
 /*****************************************************************************
+ * @brief CircuitScene selectAllItems selects every selectable scene item
+ * @details
+ * Components (including QtCircuit) and wires carry ItemIsSelectable, while
+ * pins and the wire preview do not. Selection is a plain Qt state change, so
+ * it does not push a command on the undo stack.
+ *****************************************************************************/
+void CircuitScene::selectAllItems()
+{
+    for (QGraphicsItem* it : items())
+        if (it->flags() & QGraphicsItem::ItemIsSelectable)
+            it->setSelected(true);
+}
+
+/*****************************************************************************
  * @brief CircuitScene requeueAll queues every component and net so the
  *        whole circuit is recomputed
  *****************************************************************************/

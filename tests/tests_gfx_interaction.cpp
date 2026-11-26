@@ -930,3 +930,50 @@ TEST_CASE("subcircuit output wire updates after rebuild")
     CHECK(out->state() == State::ON);
     CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
 }
+
+TEST_CASE("selectAllItems selects components and wires only")
+{
+    guiApp();
+    CircuitScene scene("select-all");
+
+    auto* sw = new QtSwitch("S");
+    auto* led = new QtLed("L");
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(led, QPointF(200, 0));
+    REQUIRE(scene.connectPins(sw->outputPin(0), led->inputPin(0)));
+
+    // A subcircuit is an ordinary selectable component too.
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 20}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::NOT, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    auto* circuit = new QtCircuit(def);
+    scene.addComponent(circuit, QPointF(400, 0));
+
+    // Preselect one component; the rest are unselected.
+    scene.clearSelection();
+    sw->setSelected(true);
+    REQUIRE(scene.selectedItems().size() == 1);
+
+    const int before = scene.undoStack()->count();
+    scene.selectAllItems();
+
+    // AC3: selecting is not undoable.
+    CHECK(scene.undoStack()->count() == before);
+
+    // AC2: the three components (QtCircuit included) and the single wire are
+    // selected, while pins — which lack ItemIsSelectable — are not.
+    for (QGraphicsItem* item : scene.items())
+    {
+        if (item->flags() & QGraphicsItem::ItemIsSelectable)
+            CHECK(item->isSelected());
+        if (qgraphicsitem_cast<QtPin*>(item))
+            CHECK_FALSE(item->isSelected());
+    }
+    CHECK(scene.selectedItems().size() == 4); // 3 components + 1 wire
+    CHECK(scene.components().contains(circuit));
+    REQUIRE(countWires(scene) == 1);
+}

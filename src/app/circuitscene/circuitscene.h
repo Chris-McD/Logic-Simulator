@@ -144,6 +144,15 @@ public:
     QList<QtComponent*> components() const;
 
     /*************************************************************************
+     * @brief Selects every selectable item in the scene (Ctrl+A)
+     * @details
+     * Sets the selected flag on all items carrying ItemIsSelectable, which
+     * covers components and wires (including QtCircuit) but skips pins and
+     * the wire preview. Selection is not undoable.
+     *************************************************************************/
+    void selectAllItems();
+
+    /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
      * @details
      * Calls settle() on the circuit, copies the committed net values back

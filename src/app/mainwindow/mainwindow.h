@@ -117,6 +117,7 @@ private:
     QAction* exitAct;
     QAction* undoAct;
     QAction* redoAct;
+    QAction* selectAllAct;
     QAction* aboutAct;
     QAction* aboutQtAct;
     QComboBox* subcircuitCombo = nullptr;

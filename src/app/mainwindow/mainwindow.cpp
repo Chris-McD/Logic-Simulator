@@ -150,6 +150,12 @@ void MainWindow::createActions()
     redoAct->setShortcuts(QKeySequence::Redo);
     redoAct->setStatusTip(tr("Redo the last operation"));
 
+    selectAllAct = new QAction(tr("Select &All"), this);
+    selectAllAct->setShortcuts(QKeySequence::SelectAll);
+    selectAllAct->setStatusTip(tr("Select every component and wire"));
+    connect(selectAllAct, &QAction::triggered, circuitscene,
+            &CircuitScene::selectAllItems);
+
     aboutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
                            tr("&About"), this);
     aboutAct->setStatusTip(tr("Show the application's About box"));
@@ -173,6 +179,7 @@ void MainWindow::createMenus()
     editMenu = menuBar()->addMenu(tr("&Edit"));
     editMenu->addAction(undoAct);
     editMenu->addAction(redoAct);
+    editMenu->addAction(selectAllAct);
 
     helpMenu = menuBar()->addMenu(tr("&Help"));
     helpMenu->addAction(aboutAct);
