@@ -19,7 +19,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
 #include "circuit.h"
 
 /****************************************************************************
@@ -27,7 +26,7 @@
  ****************************************************************************/
 struct SelectedComponent
 {
-    Component *component = nullptr; ///< Component being selected
+    Component* component = nullptr; ///< Component being selected
     double x = 0, y = 0;            ///< Position used to order pins
 };
 
@@ -36,8 +35,8 @@ struct SelectedComponent
  ****************************************************************************/
 struct SubPin
 {
-    std::string label;        ///< Label copied from the switch or LED
-    double x = 0, y = 20;     ///< Position copied from that component
+    std::string label;    ///< Label copied from the switch or LED
+    double x = 0, y = 20; ///< Position copied from that component
 };
 
 /****************************************************************************
@@ -46,9 +45,9 @@ struct SubPin
 struct SubComponent
 {
     BasicComponents kind = BasicComponents::BUFFER; ///< Gate type
-    std::string label;         ///< Label copied from the source gate
-    double x = 0, y = 0;       ///< Position of the source gate
-    State state = State::OFF;  ///< Starting state of the source gate
+    std::string label;        ///< Label copied from the source gate
+    double x = 0, y = 0;      ///< Position of the source gate
+    State state = State::OFF; ///< Starting state of the source gate
 };
 
 /****************************************************************************
@@ -61,10 +60,10 @@ struct SubComponent
  ****************************************************************************/
 struct Endpoint
 {
-    int component = -1;   ///< Gate index, or port index when isSubPin
-    int pin = 0;          ///< Pin index within that gate
-    bool isSubPin = false;///< True when the endpoint is a subcircuit port
-    bool isOutput = false;///< Output side (driver) rather than input side
+    int component = -1;    ///< Gate index, or port index when isSubPin
+    int pin = 0;           ///< Pin index within that gate
+    bool isSubPin = false; ///< True when the endpoint is a subcircuit port
+    bool isOutput = false; ///< Output side (driver) rather than input side
 };
 
 /****************************************************************************
@@ -81,9 +80,9 @@ struct SubWire
 struct SubcircuitDef
 {
     std::string name;
-    std::vector<SubPin> inputs, outputs; ///< Ordered input and output ports
-    std::vector<SubComponent> components;///< Gates, excluding switch/LED pins
-    std::vector<SubWire> wires;          ///< Internal and port-to-gate links
+    std::vector<SubPin> inputs, outputs;  ///< Ordered input and output ports
+    std::vector<SubComponent> components; ///< Gates, excluding switch/LED pins
+    std::vector<SubWire> wires;           ///< Internal and port-to-gate links
 };
 
 /****************************************************************************
@@ -93,7 +92,7 @@ struct SubcircuitDef
  ****************************************************************************/
 struct BoundaryWire
 {
-    Component *outside = nullptr; ///< Component remaining outside the block
+    Component* outside = nullptr; ///< Component remaining outside the block
     int outsidePin = 0;           ///< Its input/output pin on the net
     int subPinIndex = 0;          ///< Port index to reconnect to
     bool isOutput = false;        ///< True for an output port, false for input
@@ -114,10 +113,11 @@ namespace subcircuit_detail
 /****************************************************************************
  * @brief Finds where net attaches in a component's pin vector
  ****************************************************************************/
-inline int pin_of(const std::vector<Component *> &pins, Component *net)
+inline int pin_of(const std::vector<Component*>& pins, Component* net)
 {
     for (int i = 0; i < static_cast<int>(pins.size()); ++i)
-        if (pins[i] == net) return i;
+        if (pins[i] == net)
+            return i;
     return 0;
 }
 
@@ -128,14 +128,14 @@ inline std::pair<int, int> pin_counts(BasicComponents kind)
 {
     switch (kind)
     {
-        case BasicComponents::QTCIRCUIT: return {0, 0};
-        case BasicComponents::LED:       return {1, 0};
-        case BasicComponents::SWITCH:    return {0, 1};
-        case BasicComponents::NOT:
-        case BasicComponents::BUFFER:    return {1, 1};
-        case BasicComponents::CONTROLLED_BUFFER:
-        case BasicComponents::CONTROLLED_INVERTER: return {2, 1};
-        default:                         return {2, 1};
+    case BasicComponents::QTCIRCUIT:           return {0, 0};
+    case BasicComponents::LED:                 return {1, 0};
+    case BasicComponents::SWITCH:              return {0, 1};
+    case BasicComponents::NOT:
+    case BasicComponents::BUFFER:              return {1, 1};
+    case BasicComponents::CONTROLLED_BUFFER:
+    case BasicComponents::CONTROLLED_INVERTER: return {2, 1};
+    default:                                   return {2, 1};
     }
 }
 
@@ -149,19 +149,22 @@ struct EndpointKey
     int pin;
     bool isOutput;
 
-    bool operator<(const EndpointKey &o) const
+    bool operator<(const EndpointKey& o) const
     {
-        if (isSubPin != o.isSubPin) return isSubPin < o.isSubPin;
-        if (component != o.component) return component < o.component;
-        if (pin != o.pin) return pin < o.pin;
+        if (isSubPin != o.isSubPin)
+            return isSubPin < o.isSubPin;
+        if (component != o.component)
+            return component < o.component;
+        if (pin != o.pin)
+            return pin < o.pin;
         return isOutput < o.isOutput;
     }
 };
 
-inline EndpointKey key_of(const Endpoint &e)
+inline EndpointKey key_of(const Endpoint& e)
 {
-    return EndpointKey{e.isSubPin, e.component,
-                       e.isSubPin ? 0 : e.pin, e.isOutput};
+    return EndpointKey {e.isSubPin, e.component, e.isSubPin ? 0 : e.pin,
+                        e.isOutput};
 }
 
 } // namespace subcircuit_detail
@@ -173,7 +176,7 @@ inline EndpointKey key_of(const Endpoint &e)
  * completely. instantiate() works from a clone, which is what keeps separate
  * instances from ever sharing nets or gates.
  ****************************************************************************/
-inline SubcircuitDef clone_definition(const SubcircuitDef &def)
+inline SubcircuitDef clone_definition(const SubcircuitDef& def)
 {
     return def;
 }
@@ -194,54 +197,56 @@ inline Extraction extract_definition(std::vector<SelectedComponent> selected,
                                      std::string name)
 {
     Extraction result;
-    SubcircuitDef &def = result.def;
+    SubcircuitDef& def = result.def;
     def.name = std::move(name);
 
     struct PinCandidate
     {
-        BasicComponent *component;
+        BasicComponent* component;
         double x, y;
     };
-    auto by_position = [](const PinCandidate &a, const PinCandidate &b)
-    {
-        if (a.y != b.y) return a.y < b.y;
+    auto by_position = [](const PinCandidate& a, const PinCandidate& b) {
+        if (a.y != b.y)
+            return a.y < b.y;
         return a.x < b.x;
     };
 
     // Gather pins in creation order, then sort them (stably) by (y, x).
     std::vector<PinCandidate> inCands, outCands;
-    for (const SelectedComponent &sc : selected)
+    for (const SelectedComponent& sc : selected)
     {
-        BasicComponent *bc = dynamic_cast<BasicComponent *>(sc.component);
-        if (!bc) continue;
+        BasicComponent* bc = dynamic_cast<BasicComponent*>(sc.component);
+        if (!bc)
+            continue;
         if (bc->kind() == BasicComponents::SWITCH)
-            inCands.push_back(PinCandidate{bc, sc.x, sc.y});
+            inCands.push_back(PinCandidate {bc, sc.x, sc.y});
         else if (bc->kind() == BasicComponents::LED)
-            outCands.push_back(PinCandidate{bc, sc.x, sc.y});
+            outCands.push_back(PinCandidate {bc, sc.x, sc.y});
     }
     std::stable_sort(inCands.begin(), inCands.end(), by_position);
     std::stable_sort(outCands.begin(), outCands.end(), by_position);
 
-    for (const PinCandidate &c : inCands)
-        def.inputs.push_back(SubPin{c.component->label(), c.x, c.y});
-    for (const PinCandidate &c : outCands)
-        def.outputs.push_back(SubPin{c.component->label(), c.x, c.y});
+    for (const PinCandidate& c : inCands)
+        def.inputs.push_back(SubPin {c.component->label(), c.x, c.y});
+    for (const PinCandidate& c : outCands)
+        def.outputs.push_back(SubPin {c.component->label(), c.x, c.y});
 
-    std::map<Component *, int> inIndex, outIndex, compIndex;
+    std::map<Component*, int> inIndex, outIndex, compIndex;
     for (int i = 0; i < static_cast<int>(inCands.size()); ++i)
         inIndex[inCands[i].component] = i;
     for (int i = 0; i < static_cast<int>(outCands.size()); ++i)
         outIndex[outCands[i].component] = i;
 
-    std::map<Component *, bool> isSelected;
-    for (const SelectedComponent &sc : selected)
+    std::map<Component*, bool> isSelected;
+    for (const SelectedComponent& sc : selected)
         isSelected[sc.component] = true;
 
-    for (const SelectedComponent &sc : selected)
+    for (const SelectedComponent& sc : selected)
     {
-        BasicComponent *bc = dynamic_cast<BasicComponent *>(sc.component);
-        if (!bc || bc->kind() == BasicComponents::SWITCH
-                 || bc->kind() == BasicComponents::LED) continue;
+        BasicComponent* bc = dynamic_cast<BasicComponent*>(sc.component);
+        if (!bc || bc->kind() == BasicComponents::SWITCH ||
+            bc->kind() == BasicComponents::LED)
+            continue;
         SubComponent sub;
         sub.kind = bc->kind();
         sub.label = bc->label();
@@ -253,97 +258,105 @@ inline Extraction extract_definition(std::vector<SelectedComponent> selected,
     }
 
     // Turn an attached component into an endpoint on the given net.
-    auto endpoint_for = [&](Component *c, Net *n, bool driver) -> Endpoint
-    {
+    auto endpoint_for = [&](Component* c, Net* n, bool driver) -> Endpoint {
         if (driver)
         {
             auto it = inIndex.find(c);
             if (it != inIndex.end())
-                return Endpoint{it->second, 0, true, false};
+                return Endpoint {it->second, 0, true, false};
             auto jt = compIndex.find(c);
             if (jt != compIndex.end())
-                return Endpoint{jt->second,
-                                subcircuit_detail::pin_of(c->outputs(), n),
-                                false, true};
+                return Endpoint {jt->second,
+                                 subcircuit_detail::pin_of(c->outputs(), n),
+                                 false, true};
         }
         else
         {
             auto it = outIndex.find(c);
             if (it != outIndex.end())
-                return Endpoint{it->second, 0, true, true};
+                return Endpoint {it->second, 0, true, true};
             auto jt = compIndex.find(c);
             if (jt != compIndex.end())
-                return Endpoint{jt->second,
-                                subcircuit_detail::pin_of(c->inputs(), n),
-                                false, false};
+                return Endpoint {jt->second,
+                                 subcircuit_detail::pin_of(c->inputs(), n),
+                                 false, false};
         }
-        return Endpoint{}; // belongs to an unselected component
+        return Endpoint {}; // belongs to an unselected component
     };
 
     // Nets are discovered from the pins of the selected components.
-    std::vector<Net *> nets;
-    std::map<Net *, bool> seenNet;
-    auto collect = [&](Component *p)
-    {
-        Net *n = dynamic_cast<Net *>(p);
+    std::vector<Net*> nets;
+    std::map<Net*, bool> seenNet;
+    auto collect = [&](Component* p) {
+        Net* n = dynamic_cast<Net*>(p);
         if (n && !seenNet.count(n))
         {
             seenNet[n] = true;
             nets.push_back(n);
         }
     };
-    for (const SelectedComponent &sc : selected)
+    for (const SelectedComponent& sc : selected)
     {
-        if (!sc.component) continue;
-        for (Component *p : sc.component->inputs()) collect(p);
-        for (Component *p : sc.component->outputs()) collect(p);
+        if (!sc.component)
+            continue;
+        for (Component* p : sc.component->inputs())
+            collect(p);
+        for (Component* p : sc.component->outputs())
+            collect(p);
     }
 
-    for (Net *n : nets)
+    for (Net* n : nets)
     {
         std::vector<Endpoint> drivers, loads;
-        for (Component *d : n->inputs())
+        for (Component* d : n->inputs())
         {
             Endpoint e = endpoint_for(d, n, true);
-            if (e.component >= 0) drivers.push_back(e);
+            if (e.component >= 0)
+                drivers.push_back(e);
         }
-        for (Component *l : n->outputs())
+        for (Component* l : n->outputs())
         {
             Endpoint e = endpoint_for(l, n, false);
-            if (e.component >= 0) loads.push_back(e);
+            if (e.component >= 0)
+                loads.push_back(e);
         }
-        for (const Endpoint &d : drivers)
-            for (const Endpoint &l : loads)
-                def.wires.push_back(SubWire{d, l});
+        for (const Endpoint& d : drivers)
+            for (const Endpoint& l : loads)
+                def.wires.push_back(SubWire {d, l});
 
         int inSub = -1, outSub = -1;
-        for (const Endpoint &e : drivers)
-            if (e.isSubPin && !e.isOutput) inSub = e.component;
-        for (const Endpoint &e : loads)
-            if (e.isSubPin && e.isOutput) outSub = e.component;
+        for (const Endpoint& e : drivers)
+            if (e.isSubPin && !e.isOutput)
+                inSub = e.component;
+        for (const Endpoint& e : loads)
+            if (e.isSubPin && e.isOutput)
+                outSub = e.component;
 
-        auto boundary = [&](Component *outside, bool driver, bool outputSide)
-        {
+        auto boundary = [&](Component* outside, bool driver, bool outputSide) {
             BoundaryWire bw;
             bw.outside = outside;
-            bw.outsidePin = driver
-                ? subcircuit_detail::pin_of(outside->outputs(), n)
-                : subcircuit_detail::pin_of(outside->inputs(), n);
+            bw.outsidePin =
+                driver ? subcircuit_detail::pin_of(outside->outputs(), n)
+                       : subcircuit_detail::pin_of(outside->inputs(), n);
             bw.subPinIndex = outputSide ? outSub : inSub;
             bw.isOutput = outputSide;
             result.boundary.push_back(bw);
         };
-        for (Component *d : n->inputs())
+        for (Component* d : n->inputs())
             if (!isSelected.count(d))
             {
-                if (inSub >= 0) boundary(d, true, false);
-                else if (outSub >= 0) boundary(d, true, true);
+                if (inSub >= 0)
+                    boundary(d, true, false);
+                else if (outSub >= 0)
+                    boundary(d, true, true);
             }
-        for (Component *l : n->outputs())
+        for (Component* l : n->outputs())
             if (!isSelected.count(l))
             {
-                if (inSub >= 0) boundary(l, false, false);
-                else if (outSub >= 0) boundary(l, false, true);
+                if (inSub >= 0)
+                    boundary(l, false, false);
+                else if (outSub >= 0)
+                    boundary(l, false, true);
             }
     }
 
@@ -362,10 +375,9 @@ inline Extraction extract_definition(std::vector<SelectedComponent> selected,
  * target.add_net(). Gates are then created with target.add() using those
  * nets, so every instance owns its own nets and gates.
  ****************************************************************************/
-inline void instantiate(const SubcircuitDef &definition,
-                        std::vector<Component *> inNets,
-                        std::vector<Component *> outNets,
-                        Circuit &target)
+inline void instantiate(const SubcircuitDef& definition,
+                        std::vector<Component*> inNets,
+                        std::vector<Component*> outNets, Circuit& target)
 {
     const SubcircuitDef def = clone_definition(definition);
 
@@ -390,23 +402,24 @@ inline void instantiate(const SubcircuitDef &definition,
         {
             a = find(a);
             b = find(b);
-            if (a != b) parent[b] = a;
+            if (a != b)
+                parent[b] = a;
         }
     } uf;
 
     std::vector<Endpoint> nodes;
     std::map<subcircuit_detail::EndpointKey, int> nodeIndex;
-    auto node = [&](const Endpoint &e) -> int
-    {
+    auto node = [&](const Endpoint& e) -> int {
         subcircuit_detail::EndpointKey key = subcircuit_detail::key_of(e);
         auto it = nodeIndex.find(key);
-        if (it != nodeIndex.end()) return it->second;
+        if (it != nodeIndex.end())
+            return it->second;
         int index = uf.add();
         nodeIndex.emplace(key, index);
         nodes.push_back(e);
         return index;
     };
-    for (const SubWire &w : def.wires)
+    for (const SubWire& w : def.wires)
         uf.unite(node(w.from), node(w.to));
 
     std::map<int, std::vector<Endpoint>> groups;
@@ -420,11 +433,11 @@ inline void instantiate(const SubcircuitDef &definition,
         nIn[j] = counts.first;
         nOut[j] = counts.second;
     }
-    for (const auto &group : groups)
-        for (const Endpoint &e : group.second)
+    for (const auto& group : groups)
+        for (const Endpoint& e : group.second)
         {
-            if (e.isSubPin || e.component < 0
-                || e.component >= static_cast<int>(def.components.size()))
+            if (e.isSubPin || e.component < 0 ||
+                e.component >= static_cast<int>(def.components.size()))
                 continue;
             if (e.isOutput)
                 nOut[e.component] = std::max(nOut[e.component], e.pin + 1);
@@ -436,31 +449,34 @@ inline void instantiate(const SubcircuitDef &definition,
     static std::size_t serial = 0;
     const std::string prefix = "sub" + std::to_string(serial++) + "_";
 
-    std::vector<std::vector<Component *>> ins(def.components.size());
-    std::vector<std::vector<Component *>> outs(def.components.size());
+    std::vector<std::vector<Component*>> ins(def.components.size());
+    std::vector<std::vector<Component*>> outs(def.components.size());
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
         for (int k = 0; k < nIn[j]; ++k)
-            ins[j].push_back(target.add_net(prefix + "c"
-                + std::to_string(j) + "i" + std::to_string(k)));
+            ins[j].push_back(target.add_net(prefix + "c" + std::to_string(j) +
+                                            "i" + std::to_string(k)));
         for (int k = 0; k < nOut[j]; ++k)
-            outs[j].push_back(target.add_net(prefix + "c"
-                + std::to_string(j) + "o" + std::to_string(k)));
+            outs[j].push_back(target.add_net(prefix + "c" + std::to_string(j) +
+                                             "o" + std::to_string(k)));
     }
 
     int anonymous = 0;
-    for (const auto &group : groups)
+    for (const auto& group : groups)
     {
-        const std::vector<Endpoint> &ends = group.second;
+        const std::vector<Endpoint>& ends = group.second;
         int inSub = -1, outSub = -1;
-        for (const Endpoint &e : ends)
+        for (const Endpoint& e : ends)
         {
-            if (!e.isSubPin) continue;
-            if (e.isOutput) outSub = e.component;
-            else inSub = e.component;
+            if (!e.isSubPin)
+                continue;
+            if (e.isOutput)
+                outSub = e.component;
+            else
+                inSub = e.component;
         }
 
-        Component *net = nullptr;
+        Component* net = nullptr;
         if (inSub >= 0 && inSub < static_cast<int>(inNets.size()))
             net = inNets[inSub];
         else if (outSub >= 0 && outSub < static_cast<int>(outNets.size()))
@@ -469,18 +485,18 @@ inline void instantiate(const SubcircuitDef &definition,
             net = target.add_net(prefix + "n" + std::to_string(anonymous++));
 
         // A port-to-port wire becomes a buffer between the two port nets.
-        if (inSub >= 0 && inSub < static_cast<int>(inNets.size())
-            && outSub >= 0 && outSub < static_cast<int>(outNets.size()))
+        if (inSub >= 0 && inSub < static_cast<int>(inNets.size()) &&
+            outSub >= 0 && outSub < static_cast<int>(outNets.size()))
             target.add({inNets[inSub]}, {outNets[outSub]},
                        prefix + "pass" + std::to_string(anonymous++),
                        BasicComponents::BUFFER);
 
-        for (const Endpoint &e : ends)
+        for (const Endpoint& e : ends)
         {
-            if (e.isSubPin || e.component < 0
-                || e.component >= static_cast<int>(def.components.size()))
+            if (e.isSubPin || e.component < 0 ||
+                e.component >= static_cast<int>(def.components.size()))
                 continue;
-            auto &slots = e.isOutput ? outs[e.component] : ins[e.component];
+            auto& slots = e.isOutput ? outs[e.component] : ins[e.component];
             if (e.pin >= 0 && e.pin < static_cast<int>(slots.size()))
                 slots[e.pin] = net;
         }
@@ -488,7 +504,7 @@ inline void instantiate(const SubcircuitDef &definition,
 
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
-        const SubComponent &s = def.components[j];
+        const SubComponent& s = def.components[j];
         target.add(ins[j], outs[j], s.label, s.kind, s.state);
     }
 }
