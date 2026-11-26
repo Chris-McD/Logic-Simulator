@@ -16,7 +16,11 @@
 #include <QContextMenuEvent>
 #include <QGraphicsItem>
 #include <QGraphicsView>
+#include <memory>
 #include "../circuitscene/circuitscene.h"
+
+class QMenu;
+class SubcircuitLibrary;
 
 /*****************************************************************************
  * @brief CircuitView Class. Canvas view that renders the circuit scene.
@@ -29,6 +33,37 @@ class CircuitView : public QGraphicsView
     Q_OBJECT
 public:
     explicit CircuitView(CircuitScene* scene, QWidget* parent = nullptr);
+    /*************************************************************************
+     * @brief Destroys the view after the owned library
+     *************************************************************************/
+    ~CircuitView() override;
+
+    /*************************************************************************
+     * @brief Registry of definitions created from this view's selections
+     *************************************************************************/
+    SubcircuitLibrary& library() const;
+
+    /*************************************************************************
+     * @brief Collapses the current selection into a named subcircuit
+     * @param[in] name Name of the definition to register
+     * @details Registers the extracted definition in the library and notifies
+     *          listeners. Does nothing when nothing is selected.
+     *************************************************************************/
+    void createSubcircuitFromSelection(const QString& name);
+
+    /*************************************************************************
+     * @brief Renames a component through the scene's undoable edit
+     * @param[in] comp Component to rename
+     * @param[in] text New label
+     *************************************************************************/
+    void renameComponent(QtComponent* comp, const QString& text);
+
+Q_SIGNALS:
+    /*************************************************************************
+     * @brief A new definition was registered and can now be placed
+     * @param[in] name Name of the registered definition
+     *************************************************************************/
+    void subcircuitAdded(const QString& name);
 
 public slots:
     /*************************************************************************
@@ -47,7 +82,23 @@ public slots:
      * @brief Fits the whole scene into the view, keeping aspect ratio
      ***********************************************************************/
     void fitCircuit();
+private slots:
+    /*************************************************************************
+     * @brief Prompts for a name, then creates the selected subcircuit
+     *************************************************************************/
+    void createFromContext();
+    /*************************************************************************
+     * @brief Prompts for a label, then renames the context component
+     *************************************************************************/
+    void renameFromContext();
 protected:
+    /*************************************************************************
+     * @brief Builds the menu for an item under the cursor
+     * @param[in] item Item found at the cursor position
+     * @return Menu with Rename for a component and Create Subcircuit for a
+     *         component selection
+     *************************************************************************/
+    std::unique_ptr<QMenu> buildContextMenu(QGraphicsItem* item);
     /*************************************************************************
      * @brief Wheel event: zoom the view by a factor of angleDelta
      ***********************************************************************/
@@ -77,6 +128,8 @@ private:
      ***********************************************************************/
     void zoomBy(double factor);
     CircuitScene* circuitscene;
+    std::unique_ptr<SubcircuitLibrary> p_library_;
+    QtComponent* p_contextComponent_ = nullptr;
     bool panning = false;
     QPoint lastPan;
 };

@@ -20,6 +20,7 @@
 QT_BEGIN_NAMESPACE
 class QAction;
 class QActionGroup;
+class QComboBox;
 class QLabel;
 class QMenu;
 QT_END_NAMESPACE
@@ -65,6 +66,10 @@ private slots:
      * @brief About Qt action handler, currently a no-op
      *************************************************************************/
     void aboutQt();
+    /*************************************************************************
+     * @brief Places a fresh instance of the selected library definition
+     *************************************************************************/
+    void placeSubcircuit();
 private:
     /*************************************************************************
      * @brief Renders a component's own paint() into a pixmap for the toolbar
@@ -85,6 +90,11 @@ private:
      * @brief Builds the toolbar with component and view actions
      *************************************************************************/
     void buildToolbar();
+    /*************************************************************************
+     * @brief Refills the subcircuit combo from the library
+     * @param[in] preferred Name to select after refilling, if present
+     *************************************************************************/
+    void refreshSubcircuits(const QString& preferred = QString());
     /*************************************************************************
      * @brief Creates the actions (menu actions and view actions)
      *************************************************************************/
@@ -109,6 +119,7 @@ private:
     QAction* redoAct;
     QAction* aboutAct;
     QAction* aboutQtAct;
+    QComboBox* subcircuitCombo = nullptr;
 
     int inputCount = 0;
     int outputCount = 0;

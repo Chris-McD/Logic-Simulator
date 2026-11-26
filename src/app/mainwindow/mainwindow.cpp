@@ -13,6 +13,8 @@
 // File: mainwindow.cpp
 #include "mainwindow.h"
 #include <QtWidgets>
+#include "../subcircuitlibrary.h"
+#include "../qtwrappers/qtcircuit/qtcircuit.h"
 
 
 /*****************************************************************************
@@ -35,6 +37,9 @@ MainWindow::MainWindow()
     circuitview = new CircuitView(circuitscene);
 
     buildToolbar();
+    connect(circuitview, &CircuitView::subcircuitAdded, this,
+            &MainWindow::refreshSubcircuits);
+    refreshSubcircuits();
 
     QVBoxLayout* layout = new QVBoxLayout;
     layout->setContentsMargins(5, 5, 5, 5);
@@ -256,6 +261,54 @@ void MainWindow::buildToolbar()
     connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
 
     addActions({zin, zout, undoAct, redoAct});
+
+    QToolBar* subTB = addToolBar(QStringLiteral("Subcircuits"));
+    subTB->setMovable(false);
+    subcircuitCombo = new QComboBox(subTB);
+    subcircuitCombo->setObjectName(QStringLiteral("subcircuitCombo"));
+    subcircuitCombo->setMinimumWidth(120);
+    subTB->addWidget(subcircuitCombo);
+
+    QAction* placeSub = subTB->addAction(QStringLiteral("Place"));
+    placeSub->setObjectName(QStringLiteral("placeSubcircuit"));
+    placeSub->setToolTip(QStringLiteral("Place the selected subcircuit"));
+    connect(placeSub, &QAction::triggered, this,
+            &MainWindow::placeSubcircuit);
+    connect(subcircuitCombo, &QComboBox::textActivated, this,
+            &MainWindow::placeSubcircuit);
+}
+
+/*****************************************************************************
+ * @brief Refills the subcircuit combo from the view's library
+ *****************************************************************************/
+void MainWindow::refreshSubcircuits(const QString& preferred)
+{
+    if (!subcircuitCombo)
+        return;
+    subcircuitCombo->clear();
+    for (const SubcircuitDef& def : circuitview->library().definitions())
+        subcircuitCombo->addItem(QString::fromStdString(def.name));
+    if (!preferred.isEmpty())
+    {
+        const int index = subcircuitCombo->findText(preferred);
+        if (index >= 0)
+            subcircuitCombo->setCurrentIndex(index);
+    }
+}
+
+/*****************************************************************************
+ * @brief Places a fresh instance of the selected library definition
+ * @details Goes through place()/addComponent() so each placement is undoable.
+ *****************************************************************************/
+void MainWindow::placeSubcircuit()
+{
+    if (!subcircuitCombo || subcircuitCombo->currentIndex() < 0)
+        return;
+    const SubcircuitDef* def = circuitview->library().get(
+        subcircuitCombo->currentText().toStdString());
+    if (!def)
+        return;
+    place(new QtCircuit(*def));
 }
 
 

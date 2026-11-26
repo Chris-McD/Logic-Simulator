@@ -19,6 +19,7 @@
 #include <QWheelEvent>
 #include <QtMath>
 #include "../qtwrappers/qtwrappers.h"
+#include "../subcircuitlibrary.h"
 
 
 /*****************************************************************************
@@ -27,7 +28,9 @@
  * @param[in] parent Parent widget for this view
  *****************************************************************************/
 CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
-    : QGraphicsView(scene, parent), circuitscene(scene)
+    : QGraphicsView(scene, parent),
+      circuitscene(scene),
+      p_library_(std::make_unique<SubcircuitLibrary>())
 {
     setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing |
                    QPainter::SmoothPixmapTransform);
@@ -39,6 +42,64 @@ CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 }
 
+CircuitView::~CircuitView() = default;
+
+SubcircuitLibrary& CircuitView::library() const
+{
+    return *p_library_;
+}
+
+/*****************************************************************************
+ * @brief Collapses the selection and registers the extracted definition
+ * @param[in] name Name for the new definition
+ *****************************************************************************/
+void CircuitView::createSubcircuitFromSelection(const QString& name)
+{
+    if (name.isEmpty())
+        return;
+    auto def = circuitscene->createSubcircuit(name.toStdString());
+    if (def && p_library_->add(*def))
+        emit subcircuitAdded(name);
+}
+
+/*****************************************************************************
+ * @brief Renames a component through the scene's undoable edit
+ * @param[in] comp Component to rename
+ * @param[in] text New label
+ *****************************************************************************/
+void CircuitView::renameComponent(QtComponent* comp, const QString& text)
+{
+    if (comp && !text.isEmpty())
+        circuitscene->renameLabel(comp, text);
+}
+
+/*****************************************************************************
+ * @brief Prompts for a name, then collapses the selection
+ *****************************************************************************/
+void CircuitView::createFromContext()
+{
+    bool ok = false;
+    const QString name = QInputDialog::getText(
+        this, tr("Create Subcircuit"), tr("Name:"), QLineEdit::Normal,
+        QString(), &ok);
+    if (ok)
+        createSubcircuitFromSelection(name);
+}
+
+/*****************************************************************************
+ * @brief Prompts for a label, then renames the context component
+ *****************************************************************************/
+void CircuitView::renameFromContext()
+{
+    if (!p_contextComponent_)
+        return;
+    bool ok = false;
+    const QString text = QInputDialog::getText(
+        this, tr("Rename component"), tr("New label:"), QLineEdit::Normal,
+        QString::fromStdString(p_contextComponent_->label()), &ok);
+    if (ok)
+        renameComponent(p_contextComponent_, text);
+}
 
 /*****************************************************************************
  * @brief Scales the view transform by a fixed factor, clamped to a range
@@ -110,48 +171,54 @@ void CircuitView::wheelEvent(QWheelEvent* e)
 }
 
 /*****************************************************************************
- * @brief Context menu handler: rename the component under the cursor, if any
+ * @brief Builds the menu for an item under the cursor
+ * @param[in] item Item found at the cursor position
+ * @return Menu with Rename for a component and Create Subcircuit for a
+ *         component selection
+ *****************************************************************************/
+std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
+{
+    auto menu = std::make_unique<QMenu>(this);
+
+    // qgraphicsitem_cast only matches the exact Type, so it misses QtCircuit.
+    QtComponent* comp = qgraphicsitem_cast<QtComponent*>(item);
+    if (!comp)
+        comp = dynamic_cast<QtComponent*>(item);
+
+    bool hasComponentSelection = false;
+    for (QGraphicsItem* selected : circuitscene->selectedItems())
+        if (dynamic_cast<QtComponent*>(selected))
+        {
+            hasComponentSelection = true;
+            break;
+        }
+
+    p_contextComponent_ = comp;
+    if (comp)
+        connect(menu->addAction(tr("Rename")), &QAction::triggered, this,
+                &CircuitView::renameFromContext);
+    if (hasComponentSelection || (comp && comp->isSelected()))
+        connect(menu->addAction(tr("Create Subcircuit")),
+                &QAction::triggered, this, &CircuitView::createFromContext);
+    return menu;
+}
+
+/*****************************************************************************
+ * @brief Context menu handler: offers the actions built for the item
  * @param[in] event The context menu event
  * @details
- * Only the component under the cursor can be renamed. If there is no item
- * under the cursor, the event is ignored. A Rename action opens an input
- * dialog to get a new label, which updates the component.
+ * Blank space under the cursor gets no options. Rename acts on the component
+ * under the cursor. Create Subcircuit collapses the selection and registers
+ * the extracted definition.
  *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
-    // Only components can be renamed (a component owns the label), and
-    // blank space under the cursor gets no options.
     QGraphicsItem* item = itemAt(event->pos());
     if (!item)
         return;
 
-    QtComponent* comp = nullptr;
-    if (auto* c = qgraphicsitem_cast<QtComponent*>(item))
-        comp = c;
-
-    QString labelValue, newLabel;
-    if (comp)
-    {
-        labelValue = QString::fromStdString(comp->label());
-    }
-
-    QMenu menu(this);
-    if (comp)
-    {
-        auto* rename = menu.addAction(tr("Rename"));
-        connect(rename, &QAction::triggered, this,
-                [this, comp, labelValue, &newLabel] {
-                    bool ok = false;
-                    newLabel = QInputDialog::getText(
-                        this, tr("Rename component"), tr("New label:"),
-                        QLineEdit::Normal, labelValue, &ok);
-                    if (!ok || newLabel.isEmpty())
-                        return;
-
-                    circuitscene->renameLabel(comp, newLabel);
-                });
-    }
-    menu.exec(event->globalPos());
+    std::unique_ptr<QMenu> menu = buildContextMenu(item);
+    menu->exec(event->globalPos());
 }
 
 /*****************************************************************************

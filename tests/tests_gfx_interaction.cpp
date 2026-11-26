@@ -2,10 +2,12 @@
 
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
+#include <QMenu>
 #include <QPoint>
 #include <QPointF>
 #include <QtTest/QTest>
 #include <QWidget>
+#include <memory>
 #include <optional>
 
 #include "tests_gfx_support.h"
@@ -19,6 +21,10 @@
 // while the Qt headers above define it as a macro. Drop it for this include.
 #undef slots
 #include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
+
+// tests_gfx compiles this registry's implementation into the test binary
+// directly (CMake only lists the test sources for this target).
+#include "../src/app/subcircuitlibrary.cpp"
 
 namespace
 {
@@ -193,6 +199,27 @@ QtCircuit* onlyCircuit(const QGraphicsScene& scene)
     return found;
 }
 } // namespace
+
+// Expose menu construction so tests can inspect the actions the view shows on
+// a real right-click without opening a popup menu on the offscreen platform.
+namespace gfx_context_test
+{
+class MenuView : public CircuitView
+{
+public:
+    using CircuitView::CircuitView;
+    using CircuitView::buildContextMenu;
+};
+
+QAction* findAction(const QMenu* menu, const QString& text)
+{
+    for (QAction* a : menu->actions())
+        if (a->text() == text)
+            return a;
+    return nullptr;
+}
+
+} // namespace gfx_context_test
 
 TEST_CASE("drag from output pin to input pin wires them")
 {
@@ -547,3 +574,119 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
     CHECK(sameWires(allWireEnds(f.scene), originalWires));
     CHECK(!hasDanglingWire(f.scene));
 }
+
+TEST_CASE("subcircuit library places independent instances")
+{
+    guiApp();
+
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 20}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::NOT, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(def));
+    CHECK(library.contains("Inv"));
+    CHECK_FALSE(library.contains("Missing"));
+    CHECK_FALSE(library.add(def)); // duplicates by name are rejected
+    CHECK(library.definitions().size() == 1);
+
+    const SubcircuitDef* stored = library.get("Inv");
+    REQUIRE(stored != nullptr);
+    CHECK(stored->name == "Inv");
+    CHECK(stored->outputs.size() == 1);
+    CHECK(library.get("Missing") == nullptr);
+
+    // Definitions are stored by value, not by reference to the source.
+    def.name = "Changed";
+    CHECK(library.get("Inv") != nullptr);
+    CHECK(library.get("Changed") == nullptr);
+
+    // Placing the same definition twice must produce two distinct items.
+    CircuitScene scene("library");
+    auto* first = new QtCircuit(*stored);
+    auto* second = new QtCircuit(*stored);
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(second, QPointF(200, 0));
+
+    REQUIRE(first != second);
+    CHECK(first->scene() == &scene);
+    CHECK(second->scene() == &scene);
+    CHECK(first->type() == QtCircuit::Type);
+    CHECK(second->type() == QtCircuit::Type);
+    CHECK(first->inputPins().size() == second->inputPins().size());
+    CHECK(first->outputPins().size() == second->outputPins().size());
+    REQUIRE(first->inputPins().size() == 1);
+    REQUIRE(first->outputPins().size() == 1);
+    CHECK(first->inputPin(0) != second->inputPin(0));
+    CHECK(first->outputPin(0) != second->outputPin(0));
+
+    int circuits = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (qgraphicsitem_cast<QtCircuit*>(item))
+            ++circuits;
+    CHECK(circuits == 2);
+}
+
+TEST_CASE("context menu creates a subcircuit from a selection")
+{
+    guiApp();
+    CircuitScene scene("create-menu");
+    auto* sw = new QtSwitch("S");
+    auto* gate = new QtGate(BasicComponents::NOT, "G");
+    auto* led = new QtLed("L");
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(gate, QPointF(200, 0));
+    scene.addComponent(led, QPointF(400, 0));
+    scene.connectPins(sw->outputPin(0), gate->inputPin(0));
+    scene.connectPins(gate->outputPin(0), led->inputPin(0));
+
+    scene.clearSelection();
+    sw->setSelected(true);
+    gate->setSelected(true);
+    led->setSelected(true);
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(gate);
+    QAction* create = gfx_context_test::findAction(menu.get(), "Create Subcircuit");
+    REQUIRE(create != nullptr);
+
+    const int before = scene.undoStack()->count();
+    view.createSubcircuitFromSelection("Block");
+
+    CHECK(scene.undoStack()->count() == before + 1);
+    QtCircuit* circuit = onlyCircuit(scene);
+    CHECK(circuit->inputPins().size() == 1);
+    CHECK(circuit->outputPins().size() == 1);
+    CHECK(view.library().contains("Block"));
+    CHECK(view.library().definitions().size() == 1);
+    CHECK(view.library().get("Block")->name == "Block");
+}
+
+TEST_CASE("context menu rename still works")
+{
+    guiApp();
+    CircuitScene scene("rename-menu");
+    auto* sw = new QtSwitch("S");
+    scene.addComponent(sw, QPointF(0, 0));
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(sw);
+    QAction* rename = gfx_context_test::findAction(menu.get(), "Rename");
+    REQUIRE(rename != nullptr);
+    CHECK(gfx_context_test::findAction(menu.get(), "Create Subcircuit") == nullptr);
+
+    const int before = scene.undoStack()->count();
+    view.renameComponent(sw, "Renamed");
+
+    CHECK(sw->label() == "Renamed");
+    CHECK(scene.undoStack()->count() == before + 1);
+    CHECK(view.library().definitions().empty());
+    CHECK_FALSE(view.library().contains("Renamed"));
+}
+
