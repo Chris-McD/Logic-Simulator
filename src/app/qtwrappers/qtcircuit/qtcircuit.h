@@ -57,6 +57,24 @@ public:
     [[nodiscard]] int type() const override { return Type; }
 
     /*************************************************************************
+     * @brief Definition this instance was built from
+     * @return Const reference to the instance-local definition
+     *************************************************************************/
+    [[nodiscard]] const SubcircuitDef& definition() const { return p_def_; }
+
+    /*************************************************************************
+     * @brief Rebuilds the inner gates from a new definition in place
+     * @param[in] def Replacement definition (copied, never shared)
+     * @return false when the input/output pin counts do not match, in which
+     *         case this instance is left untouched
+     * @details Keeps this item, its port nets and its external wires. Old
+     *          gates are disconnected and neutralised, then retained inert
+     *          inside the inner circuit because Net cannot unregister a
+     *          driver from a port net.
+     *************************************************************************/
+    bool rebuild(const SubcircuitDef& def);
+
+    /*************************************************************************
      * @brief Draws the rounded body, label and selection outline
      *************************************************************************/
     void paint(QPainter* p, const QStyleOptionGraphicsItem*,
@@ -88,12 +106,14 @@ public:
 private:
     void buildInner(Scheduler* s);
     void cacheInnerParts();
+    void unregisterInnerGates();
 
     SubcircuitDef p_def_;                          ///< Cloned definition
     std::unique_ptr<Circuit> p_inner_;             ///< Instance-local circuit
     std::vector<std::unique_ptr<Net>> p_in_nets_;  ///< Input port nets
     std::vector<std::size_t> p_in_slots_;          ///< Our driver slots on them
-    std::vector<BasicComponent*> p_gates_;         ///< Inner gates, cached
+    std::vector<BasicComponent*> p_gates_;         ///< Active inner gates, cached
+    std::vector<BasicComponent*> p_retired_gates_; ///< Replaced gates, inert
     std::vector<Net*> p_inner_nets_;               ///< Every inner net, cached
     bool p_built_ = false;                         ///< Inner built only once
 };

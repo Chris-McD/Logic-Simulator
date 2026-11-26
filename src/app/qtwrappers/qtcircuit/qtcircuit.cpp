@@ -42,13 +42,60 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
 
 QtCircuit::~QtCircuit()
 {
+    // Do not touch the scheduler here: it may already be gone during scene
+    // teardown. Only the loads on nets that outlive us need unregistering.
+    unregisterInnerGates();
+}
+
+/*****************************************************************************
+ * @brief Drops inner gates as loads of nets that outlive the inner circuit
+ *****************************************************************************/
+void QtCircuit::unregisterInnerGates()
+{
     // BasicComponent never unregisters from a net. The scheduler commits dirty
     // nets by scheduling every load, so a stale load pointer would be used
-    // after these gates are destroyed. Drop them while they are still alive;
-    // do not touch the scheduler (it may already be gone during teardown).
+    // after these gates are destroyed.
     for (BasicComponent* gate : p_gates_)
         for (Component* in : gate->inputs())
             as_net(in)->remove_load(gate);
+}
+
+/*****************************************************************************
+ * @brief Rebuilds this instance's inner circuit without replacing its ports
+ *****************************************************************************/
+bool QtCircuit::rebuild(const SubcircuitDef& def)
+{
+    if (def.inputs.size() != p_def_.inputs.size() ||
+        def.outputs.size() != p_def_.outputs.size())
+        return false;
+
+    if (p_scheduler_)
+    {
+        // Drop queued work for the gates being replaced.
+        p_scheduler_->clear();
+        // Port nets outlive their drivers. Leave a Z in each old driver slot
+        // so a stale value cannot win the next commit.
+        for (BasicComponent* gate : p_gates_)
+            gate->set(State::Z);
+        p_scheduler_->clear(); // set() requeued those gates
+    }
+
+    unregisterInnerGates();
+    // Net has no unregister-driver API, so the old drivers must stay alive on
+    // the surviving port nets. They are retained by p_inner_ but never queued.
+    p_retired_gates_.insert(p_retired_gates_.end(),
+                            p_gates_.begin(), p_gates_.end());
+    p_gates_.clear();
+    p_inner_nets_.clear();
+    p_def_ = def;
+
+    if (p_scheduler_)
+    {
+        buildInner(p_scheduler_);
+        queueAll(p_scheduler_);
+    }
+    update();
+    return true;
 }
 
 /*****************************************************************************
@@ -76,6 +123,15 @@ void QtCircuit::cacheInnerParts()
         auto visit = [&](Component* c)
         {
             if (c == this || dynamic_cast<Net*>(c) != nullptr)
+                return;
+            // Loads on our output port nets include outside components (LEDs,
+            // other gates). They are not part of this instance's inner circuit.
+            if (dynamic_cast<QtComponent*>(c) != nullptr)
+                return;
+            // Retired gates still hold driver slots on port nets: Net has no
+            // unregister-driver API, so they stay alive but must not run.
+            if (std::find(p_retired_gates_.begin(), p_retired_gates_.end(), c)
+                != p_retired_gates_.end())
                 return;
             if (std::find(p_gates_.begin(), p_gates_.end(), c)
                 != p_gates_.end())

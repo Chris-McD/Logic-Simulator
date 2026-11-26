@@ -12,6 +12,7 @@
  ****************************************************************************/
 // File: circuitview.cpp
 #include "circuitview.h"
+#include <QAction>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMenu>
@@ -19,8 +20,24 @@
 #include <QWheelEvent>
 #include <QtMath>
 #include "../qtwrappers/qtwrappers.h"
+#include "../qtwrappers/qtcircuit/qtcircuit.h"
 #include "../subcircuitlibrary.h"
+#include "../subcircuiteditor.h"
 
+/*****************************************************************************
+ * @brief Opens the per-instance editor and applies an accepted result
+ * @param[in] circuit Instance to edit; null does nothing
+ * @details The dialog edits a private copy, so Cancel leaves the instance and
+ *          the library untouched. Only this instance is rebuilt.
+ *****************************************************************************/
+static void editSubcircuitInstance(QtCircuit* circuit)
+{
+    if (!circuit)
+        return;
+    SubcircuitEditor dialog(circuit->definition());
+    if (dialog.exec() == QDialog::Accepted)
+        circuit->rebuild(dialog.definition());
+}
 
 /*****************************************************************************
  * @brief CircuitView constructor, initializes the view with scene and parent
@@ -209,7 +226,7 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
  * @details
  * Blank space under the cursor gets no options. Rename acts on the component
  * under the cursor. Create Subcircuit collapses the selection and registers
- * the extracted definition.
+ * the extracted definition; Edit Subcircuit opens the instance editor.
  *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
@@ -218,7 +235,18 @@ void CircuitView::contextMenuEvent(QContextMenuEvent* event)
         return;
 
     std::unique_ptr<QMenu> menu = buildContextMenu(item);
-    menu->exec(event->globalPos());
+    // A pin sits on top of its parent item; offer the editor for both.
+    QtCircuit* circuit = dynamic_cast<QtCircuit*>(item);
+    if (!circuit)
+        circuit = dynamic_cast<QtCircuit*>(item->parentItem());
+
+    QAction* editAction = nullptr;
+    if (circuit)
+        editAction = menu->addAction(tr("Edit Subcircuit"));
+
+    QAction* chosen = menu->exec(event->globalPos());
+    if (editAction && chosen == editAction)
+        editSubcircuitInstance(circuit);
 }
 
 /*****************************************************************************
