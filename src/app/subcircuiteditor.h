@@ -12,10 +12,6 @@
 // File: subcircuiteditor.h
 #pragma once
 
-// subcircuit.h uses `slots` as a variable name; Qt defines it as a macro.
-#ifdef slots
-#undef slots
-#endif
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>

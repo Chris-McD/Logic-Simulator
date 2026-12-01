@@ -10,7 +10,6 @@
  ****************************************************************************/
 #pragma once
 
-// subcircuit.h is Qt free; include it first so no Qt macro can affect it.
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPointF>

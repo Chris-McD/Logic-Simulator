@@ -17,9 +17,6 @@
 #include "../src/app/qtwrappers/qtwrappers.h"
 #include "../src/app/theme.h"
 
-// subcircuit.h (pulled in by qtcircuit.h) uses `slots` as a variable name,
-// while the Qt headers above define it as a macro. Drop it for this include.
-#undef slots
 #include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
 
 // tests_gfx compiles this registry's implementation into the test binary

@@ -15,11 +15,6 @@
 #include "circuitscene.h"
 #include <cmath>
 #include "undocommands.h"
-
-// subcircuit.h uses `slots` as a local variable name, but the Qt headers
-// above define it as a macro. Undefine it here, before QtCircuit pulls that
-// header in; nothing in this translation unit needs the keyword.
-#undef slots
 #include "../qtwrappers/qtcircuit/qtcircuit.h"
 
 

@@ -22,10 +22,10 @@
 #include <QUndoStack>
 #include <optional>
 #include "../../circuit.h"
+#include "../../subcircuit.h"
 #include "../qtwrappers/qtwrappers.h"
 
 class QGraphicsPathItem;
-struct SubcircuitDef;
 
 /*****************************************************************************
  * @brief The two pins a wire joins. Wires are identified by their pins

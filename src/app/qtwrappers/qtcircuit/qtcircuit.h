@@ -13,8 +13,6 @@
 // File: qtcircuit.h
 #pragma once
 
-// subcircuit.h declares a local variable named `slots`, so include it before
-// any Qt header (Qt defines `slots` as a macro).
 #include <cstddef>
 #include <memory>
 #include <vector>

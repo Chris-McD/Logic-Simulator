@@ -267,13 +267,9 @@ private:
 };
 
 /****************************************************************************
- * @brief One-line compatibility type for existing consumers
- * @details Subcircuit is the implementation. A derived type is used instead
- *          of an alias because consumers forward-declare it as a struct.
+ * @brief Name used by consumers for the definition type
  ****************************************************************************/
-struct SubcircuitDef : Subcircuit
-{
-};
+using SubcircuitDef = Subcircuit;
 
 /****************************************************************************
  * @brief Result of extracting a definition from a selection
@@ -612,14 +608,11 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
 }
 
 /*==========================================================================*
- *                     COMPATIBILITY NAMES AND WRAPPERS                      *
+ *                     CONVENIENCE NAMES AND WRAPPERS                        *
  *==========================================================================*/
 
 using SelectedComponent = Subcircuit::SelectedComponent;
-using SubPin = Subcircuit::Pin;
 using SubComponent = Subcircuit::ComponentDef;
-using Endpoint = Subcircuit::Endpoint;
-using SubWire = Subcircuit::Wire;
 using BoundaryWire = Subcircuit::BoundaryWire;
 using Extraction = Subcircuit::Extraction;
 
@@ -630,14 +623,6 @@ inline Extraction extract_definition(std::vector<SelectedComponent> selected,
                                      std::string name)
 {
     return Subcircuit::extract(std::move(selected), std::move(name));
-}
-
-/****************************************************************************
- * @brief Deep-copies a definition (compatibility wrapper)
- ****************************************************************************/
-inline SubcircuitDef clone_definition(const SubcircuitDef& def)
-{
-    return SubcircuitDef {def.clone()};
 }
 
 /****************************************************************************

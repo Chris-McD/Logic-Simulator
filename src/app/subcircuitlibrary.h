@@ -15,11 +15,6 @@
 #include <string>
 #include <vector>
 
-// subcircuit.h uses `slots` as a variable name; Qt headers define it as a
-// macro, so drop it before pulling the definition in.
-#ifdef slots
-#undef slots
-#endif
 #include "../subcircuit.h"
 
 /*****************************************************************************
