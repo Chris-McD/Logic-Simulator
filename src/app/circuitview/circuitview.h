@@ -91,6 +91,19 @@ private slots:
      * @brief Prompts for a label, then renames the context component
      *************************************************************************/
     void renameFromContext();
+signals:
+    /*************************************************************************
+     * @brief The user chose Properties from a component's context menu
+     * @param[in] c The component under the cursor
+     ***********************************************************************/
+    void propertiesRequested(QtComponent *c);
+
+    /***********************************************************************p**
+     * @brief A component was dragged from the library and dropped
+     * @param[in] kind Which component
+     * @param[in] scenePos Where it was dropped, in scene coordinates
+     ***********************************************************************/
+    void componentDropped(BasicComponents kind, const QPointF &scenePos);
 protected:
     /*************************************************************************
      * @brief Builds the menu for an item under the cursor
@@ -104,7 +117,8 @@ protected:
      ***********************************************************************/
     void wheelEvent(QWheelEvent* e) override;
     /*************************************************************************
-     * @brief Context menu: rename the component under the cursor, if any
+     * @brief Context menu: rename the component under the cursor, or open
+     *        its properties
      ***********************************************************************/
     void contextMenuEvent(QContextMenuEvent* event) override;
     /*************************************************************************
@@ -121,7 +135,13 @@ protected:
      * @brief Mouse release event: stop panning if the middle button was
      *         pressed, otherwise fall back to the view's own release
      ***********************************************************************/
-    void mouseReleaseEvent(QMouseEvent* e) override;
+    void mouseReleaseEvent(QMouseEvent *e) override;
+    /*************************************************************************
+     * @brief Drag handlers: accept components dragged from the library
+     ***********************************************************************/
+    void dragEnterEvent(QDragEnterEvent *e) override;
+    void dragMoveEvent(QDragMoveEvent *e) override;
+    void dropEvent(QDropEvent *e) override;
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range

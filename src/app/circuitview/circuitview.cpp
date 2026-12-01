@@ -19,8 +19,13 @@
 #include <QScrollBar>
 #include <QWheelEvent>
 #include <QtMath>
-#include "../qtwrappers/qtcircuit/qtcircuit.h"
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+
 #include "../qtwrappers/qtwrappers.h"
+#include "../componentlibrary/componentlibrary.h"
+#include "../qtwrappers/qtcircuit/qtcircuit.h"
 #include "../subcircuiteditor.h"
 #include "../subcircuitlibrary.h"
 
@@ -74,6 +79,7 @@ CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     setFrameShape(QFrame::NoFrame);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setAcceptDrops(true); // components dragged from dockable window
 }
 
 CircuitView::~CircuitView() = default;
@@ -207,8 +213,8 @@ void CircuitView::wheelEvent(QWheelEvent* e)
 /*****************************************************************************
  * @brief Builds the menu for an item under the cursor
  * @param[in] item Item found at the cursor position
- * @return Menu with Rename for a component and Create Subcircuit for a
- *         component selection
+ * @return Menu with Rename and Properties for a component, Create Subcircuit
+ *         for a component selection
  *****************************************************************************/
 std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
 {
@@ -229,8 +235,12 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
 
     p_contextComponent_ = comp;
     if (comp)
+    {
         connect(menu->addAction(tr("Rename")), &QAction::triggered, this,
                 &CircuitView::renameFromContext);
+        connect(menu->addAction(tr("Properties...")), &QAction::triggered, this,
+                [this, comp] { emit propertiesRequested(comp); });
+    }
     if (hasComponentSelection || (comp && comp->isSelected()))
         connect(menu->addAction(tr("Create Subcircuit")), &QAction::triggered,
                 this, &CircuitView::createFromContext);
@@ -241,9 +251,10 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
  * @brief Context menu handler: offers the actions built for the item
  * @param[in] event The context menu event
  * @details
- * Blank space under the cursor gets no options. Rename acts on the component
- * under the cursor. Create Subcircuit collapses the selection and registers
- * the extracted definition; Edit Subcircuit opens the instance editor.
+ * Blank space under the cursor gets no options. Rename and Properties act on
+ * the component under the cursor. Create Subcircuit collapses the selection
+ * and registers the extracted definition; Edit Subcircuit opens the instance
+ * editor.
  *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
@@ -320,4 +331,48 @@ void CircuitView::mouseReleaseEvent(QMouseEvent* e)
         return;
     }
     QGraphicsView::mouseReleaseEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Drag enter handler: accepts a component dragged from the library
+ * @param[in] e The drag enter event
+ *****************************************************************************/
+void CircuitView::dragEnterEvent(QDragEnterEvent *e)
+{
+    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+        e->acceptProposedAction();
+    else
+        QGraphicsView::dragEnterEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Drag move handler: keeps accepting a library component anywhere
+ * @param[in] e The drag move event
+ * @details
+ * Handled here rather than passed to the scene, which has no drop targets
+ * and would refuse the drag.
+ *****************************************************************************/
+void CircuitView::dragMoveEvent(QDragMoveEvent *e)
+{
+    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+        e->acceptProposedAction();
+    else
+        QGraphicsView::dragMoveEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Drop handler: announces where a library component was dropped
+ * @param[in] e The drop event
+ *****************************************************************************/
+void CircuitView::dropEvent(QDropEvent *e)
+{
+    BasicComponents kind;
+    if (!ComponentLibrary::decodeKind(
+            e->mimeData()->data(ComponentLibrary::MimeType), &kind))
+    {
+        QGraphicsView::dropEvent(e);
+        return;
+    }
+    e->acceptProposedAction();
+    emit componentDropped(kind, mapToScene(e->position().toPoint()));
 }

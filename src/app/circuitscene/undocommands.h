@@ -6,7 +6,8 @@
  *
  * @details
  * QUndoCommand subclasses for every undoable edit of the CircuitScene:
- * add, remove, connect, disconnect, toggle switch and rename label.
+ * add, remove, connect, disconnect, toggle switch, rename label, drag,
+ * and the properties panel edits *facing, input count, input negation).
  *
  * Rules the commands follow:
  *  - They never touch scene internals; they only call the do* operations
@@ -152,4 +153,62 @@ private:
     QtComponent* comp;
     QPointF before;
     QPointF after;
+};
+
+
+/*****************************************************************************
+ * @brief Turns a component to face a new direction.
+ *****************************************************************************/
+class SetFacingCommand : public QUndoCommand
+{
+public:
+    SetFacingCommand(CircuitScene *scene, QtComponent *comp,
+                     Facing before, Facing after);
+
+    void undo() override;
+    void redo() override;
+private:
+    CircuitScene *scene;
+    QtComponent *comp;
+    Facing before;
+    Facing after;
+};
+
+/*****************************************************************************
+ * @brief Changes how many inputs a component has. When inputs are removed,
+ *        their wires and negation flags are remembered and restored on undo.
+ *****************************************************************************/
+class SetInputCountCommand : public QUndoCommand
+{
+public:
+    SetInputCountCommand(CircuitScene *scene, QtComponent *comp,
+                         int before, int after);
+
+    void undo() override;
+    void redo() override;
+private:
+    CircuitScene *scene;
+    QtComponent *comp;
+    int before;
+    int after;
+    QList<WireEnds> wires;  // wires on the removed inputs
+    QList<bool> negated;    // negation of the removed inputs, from index after
+};
+
+/*****************************************************************************
+ * @brief Negates or un-negates one input of a component.
+ *****************************************************************************/
+class SetInputNegatedCommand : public QUndoCommand
+{
+public:
+    SetInputNegatedCommand(CircuitScene *scene, QtComponent *comp,
+                           int index, bool negated);
+
+    void undo() override;
+    void redo() override;
+private:
+    CircuitScene *scene;
+    QtComponent *comp;
+    int index;
+    bool negated;
 };

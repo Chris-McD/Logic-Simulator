@@ -40,7 +40,7 @@ public:
     /*************************************************************************
      * @brief Current simulation time
      *************************************************************************/
-    time_t now() const { return now_; }
+    sim_time_t now() const { return now_; }
 
     /*************************************************************************
      * @brief Total number of component evaluations used for testing
@@ -56,7 +56,7 @@ public:
     void schedule_eval(Component *c)
     {
         // Get current time + 1
-        time_t target = now_ + 1;             
+        sim_time_t target = now_ + 1;             
 
         // Check if component is already in queue, return if yes
         if (c->evaluation_marker_ == target) return;
@@ -72,7 +72,7 @@ public:
      * @param[in] Delay time for component to be added at
      * @param[in] Event tag
      *************************************************************************/
-    void schedule_delay(Component *c, time_t delay, std::uint64_t tag)
+    void schedule_delay(Component *c, sim_time_t delay, std::uint64_t tag)
     {
         wheel_[delay].push_back({c, tag});
     }
@@ -197,11 +197,11 @@ private:
         for (Component *load : n->outputs()) schedule_eval(load);
     }
     
-    time_t now_ = 0;                             ///< passes run so far
+    sim_time_t now_ = 0;                             ///< passes run so far
     std::uint64_t evaluations_ = 0;              ///< work counter
     std::vector<Component *> next_eval_;         ///< next evaluation pass
     std::vector<Component *> current_eval_;      ///< work for step()
     std::vector<Net *> dirty_;                   ///< nets to commit
     std::vector<Net *> committing_;              ///< work for step()
-    std::map<time_t, std::vector<Event>> wheel_; ///< delayed outputs
+    std::map<sim_time_t, std::vector<Event>> wheel_; ///< delayed outputs
 };

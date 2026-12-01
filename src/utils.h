@@ -101,4 +101,4 @@ inline char to_char(State s)
 }
 
 
-typedef std::int64_t time_t;
+typedef std::int64_t sim_time_t;

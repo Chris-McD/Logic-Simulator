@@ -16,6 +16,7 @@
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
+#include <QHash>
 #include <QList>
 #include <QPainter>
 #include <QString>
@@ -23,6 +24,7 @@
 #include <optional>
 #include "../../circuit.h"
 #include "../../subcircuit.h"
+#include "../qtwrappers/facing.h"
 #include "../qtwrappers/qtwrappers.h"
 
 class QGraphicsPathItem;
@@ -131,6 +133,29 @@ public:
     void renameLabel(QtComponent* c, const QString& text);
 
     void dragComponent(QtComponent* c, QPointF before);
+    /*************************************************************************
+     * @brief Turns a component to face a new direction (undoable)
+     * @param[in] c Component
+     * @param[in] f New facing
+     *************************************************************************/
+    void setFacing(QtComponent* c, Facing f);
+
+    /*************************************************************************
+     * @brief Changes how many inputs a component has (undoable)
+     * @param[in] c Component
+     * @param[in] n New input count, clamped to c's minInputs()..maxInputs()
+     * @details
+     * Wires on inputs that are removed are deleted, and come back on undo.
+     *************************************************************************/
+    void setInputCount(QtComponent* c, int n);
+
+    /*************************************************************************
+     * @brief Negates or un-negates one input of a component (undoable)
+     * @param[in] c Component
+     * @param[in] index Input index
+     * @param[in] negated true to invert the input
+     *************************************************************************/
+    void setInputNegated(QtComponent* c, int index, bool negated);
 
     /*************************************************************************
      * @brief Deletes everything WITHOUT undo and wipes the undo history.
@@ -152,13 +177,60 @@ public:
      *************************************************************************/
     void selectAllItems();
 
+    // ----- Simulation control (not undoable) --------------------------------
+
+    /*************************************************************************
+     * @brief Where the simulation stands, for the status bar
+     *************************************************************************/
+    enum class SimStatus {
+        Settled, ///< nothing changing, nothing waiting
+        Pending, ///< work queued: step or run to see it propagate
+        Unstable ///< settle() hit its pass limit (oscillation?)
+    };
+
+    /*************************************************************************
+     * @brief Whether edits are simulated right away (default on)
+     *************************************************************************/
+    bool autoRun() const { return autoRun_; }
+
+    /*************************************************************************
+     * @brief Turns AutoRun on or off. Turning it on runs the simulation.
+     * @details
+     * With AutoRun off, edits (adding, wiring, toggling a switch...) only
+     * queue work; nothing propagates until simulate() or stepSimulation().
+     *************************************************************************/
+    void setAutoRun(bool on);
+
+    /*************************************************************************
+     * @brief The component in the scene with this netId(), or nullptr
+     *************************************************************************/
+    QtComponent* componentById(quint64 id) const { return byId.value(id); }
+
     /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
+     * @return true if it settled, false if settle() hit its pass limit
      * @details
      * Calls settle() on the circuit, copies the committed net values back
      * onto the pins (so wires change colour), and repaints.
      *************************************************************************/
-    void simulate();
+    bool simulate();
+
+    /*************************************************************************
+     * @brief Runs one simulation pass, then syncs pins
+     * @return true if more work is waiting (not yet settled)
+     *************************************************************************/
+    bool stepSimulation();
+
+    /*************************************************************************
+     * @brief Puts every gate output, net and LED back to U
+     * @details
+     * Switches keep their positions and are driven again, so the circuit
+     * recomputes from them: at once with AutoRun, or pass by pass with
+     * Step. Not undoable: it changes simulation state, not the circuit.
+     *************************************************************************/
+    void resetSimulation();
+
+    SimStatus simStatus() const { return simStatus_; }
 
     // ----- Raw operations, called by the undo commands only ----------------
 
@@ -195,6 +267,48 @@ public:
     void doSetLabel(QtComponent* c, const QString& text);
 
     void doDragComponent(QtComponent* c, const QPointF& point);
+
+    /*************************************************************************
+     * @brief Sets a component's facing and re-routes its wires
+     *************************************************************************/
+    void doSetFacing(QtComponent* c, Facing f);
+
+    /*************************************************************************
+     * @brief Sets a component's input count. Wires on removed inputs are
+     *        deleted first.
+     * @return The wires that were deleted, so they can be recreated
+     *************************************************************************/
+    QList<WireEnds> doSetInputCount(QtComponent* c, int n);
+
+    /*************************************************************************
+     * @brief Sets whether one input is negated and re-runs the simulation
+     *************************************************************************/
+    void doSetInputNegated(QtComponent* c, int index, bool negated);
+
+signals:
+    // Emitted by the raw operations above, so they fire for edits, undo,
+    // redo, file loads and remote edits alike. Collaboration (circuitsync.h)
+    // turns them into network ops.
+    void componentAdded(QtComponent* c);
+    void componentRemoved(quint64 id);
+    void wireConnected(QtPin* out, QtPin* in);
+    void wireDisconnected(QtPin* out, QtPin* in);
+    void componentMoved(QtComponent* c);
+    void labelChanged(QtComponent* c);
+    void switchChanged(QtSwitch* sw);
+    void circuitReset();
+
+    /*************************************************************************
+     * @brief Emitted after any property of c changes (label, facing,
+     *        inputs, negation), whether by an edit, undo or redo
+     *************************************************************************/
+    void componentChanged(QtComponent* c);
+
+    /*************************************************************************
+     * @brief Emitted after the simulation runs, steps, resets, or has work
+     *        queued, and when AutoRun changes. Read simStatus() and time().
+     *************************************************************************/
+    void simulationChanged();
 protected:
     /*************************************************************************
      * @brief Draws the background for the CircuitScene
@@ -211,7 +325,7 @@ private:
      * @param[in] scenePos Clicked position
      * @return The pin at the position scenePos or nullptr.
      *************************************************************************/
-    QtPin* pinAt(const QPointF& scenePos) const;
+    [[nodiscard]] QtPin* pinAt(const QPointF& scenePos) const;
 
     /*************************************************************************
      * @brief Finds the wire joining two pins
@@ -231,9 +345,34 @@ private:
      *        recomputed
      *************************************************************************/
     void requeueAll();
+    /*************************************************************************
+     * @brief Called after every raw edit: simulates if AutoRun is on,
+     *        otherwise just shows the queued state
+     *************************************************************************/
+    void afterEdit();
 
+    /*************************************************************************
+     * @brief Copies net values onto every pin, repaints, and announces it
+     *************************************************************************/
+    void refreshPins();
+
+    /*************************************************************************
+     * @brief deleteSelected() with the undo text given
+     *************************************************************************/
+    void deleteSelectedAs(const QString& undoText);
+
+    /*************************************************************************
+     * @brief Makes a new, unplaced component of the right class for a kind
+     *************************************************************************/
+    static QtComponent* makeComponent(BasicComponents kind,
+                                      const std::string& label);
+
+    bool autoRun_ = true;
+    SimStatus simStatus_ = SimStatus::Settled;
     QtPin* dragPin = nullptr; // pin where the wire drag started
     QtPin* target = nullptr;  // valid pin under cursor while dragging
     QGraphicsPathItem* wirePreview = nullptr;
     QUndoStack undoStk;
+    QHash<quint64, QtComponent*> byId; // components in the scene by netId()
+    quint64 nextId = 0;                // low half of the next new netId()
 };
