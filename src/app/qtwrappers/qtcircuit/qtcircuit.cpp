@@ -10,7 +10,6 @@
  ****************************************************************************/
 // File: qtcircuit.cpp
 #include "qtcircuit.h"
-
 #include <algorithm>
 #include <utility>
 #include "../qtpin/qtpin.h"
@@ -25,8 +24,8 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
 
     for (std::size_t i = 0; i < def.inputs.size(); ++i)
     {
-        auto net = std::make_unique<Net>(def.name + ".in"
-            + std::to_string(p_in_nets_.size()));
+        auto net = std::make_unique<Net>(def.name + ".in" +
+                                         std::to_string(p_in_nets_.size()));
         // The inner gates read this port net; the wrapper drives it from
         // whatever net the pin is currently wired to (see evaluate()).
         p_in_slots_.push_back(net->add_driver(this));
@@ -54,8 +53,9 @@ QPointF QtCircuit::canonicalPinPos(QtPin::Direction dir, std::size_t index,
 
     // Centre a smaller output set against the taller input column.
     const double offset =
-        (static_cast<double>(std::max(inputCount, outputCount))
-         - static_cast<double>(outputCount)) / 2.0;
+        (static_cast<double>(std::max(inputCount, outputCount)) -
+         static_cast<double>(outputCount)) /
+        2.0;
     return QPointF(80, 10 + 20 * (static_cast<double>(index) + offset));
 }
 
@@ -68,11 +68,11 @@ void QtCircuit::applyCanonicalLayout()
     const std::size_t inputs = p_def_.inputs.size();
     const std::size_t outputs = p_def_.outputs.size();
     for (int i = 0; i < in_pins_.size(); ++i)
-        in_pins_[i]->setPos(canonicalPinPos(QtPin::Input, std::size_t(i),
-                                            inputs, outputs));
+        in_pins_[i]->setPos(
+            canonicalPinPos(QtPin::Input, std::size_t(i), inputs, outputs));
     for (int j = 0; j < out_pins_.size(); ++j)
-        out_pins_[j]->setPos(canonicalPinPos(QtPin::Output, std::size_t(j),
-                                             inputs, outputs));
+        out_pins_[j]->setPos(
+            canonicalPinPos(QtPin::Output, std::size_t(j), inputs, outputs));
     for (QtPin* pin : pins())
         pin->refreshWires();
 }
@@ -120,8 +120,8 @@ bool QtCircuit::rebuild(const SubcircuitDef& def)
     unregisterInnerGates();
     // Net has no unregister-driver API, so the old drivers must stay alive on
     // the surviving port nets. They are retained by p_inner_ but never queued.
-    p_retired_gates_.insert(p_retired_gates_.end(),
-                            p_gates_.begin(), p_gates_.end());
+    p_retired_gates_.insert(p_retired_gates_.end(), p_gates_.begin(),
+                            p_gates_.end());
     p_gates_.clear();
     p_inner_nets_.clear();
     p_def_ = def;
@@ -158,8 +158,7 @@ void QtCircuit::cacheInnerParts()
             continue;
         p_inner_nets_.push_back(static_cast<Net*>(net));
 
-        auto visit = [&](Component* c)
-        {
+        auto visit = [&](Component* c) {
             if (c == this || dynamic_cast<Net*>(c) != nullptr)
                 return;
             // Loads on our output port nets include outside components (LEDs,
@@ -168,11 +167,11 @@ void QtCircuit::cacheInnerParts()
                 return;
             // Retired gates still hold driver slots on port nets: Net has no
             // unregister-driver API, so they stay alive but must not run.
-            if (std::find(p_retired_gates_.begin(), p_retired_gates_.end(), c)
-                != p_retired_gates_.end())
+            if (std::find(p_retired_gates_.begin(), p_retired_gates_.end(),
+                          c) != p_retired_gates_.end())
                 return;
-            if (std::find(p_gates_.begin(), p_gates_.end(), c)
-                != p_gates_.end())
+            if (std::find(p_gates_.begin(), p_gates_.end(), c) !=
+                p_gates_.end())
                 return;
             p_gates_.push_back(static_cast<BasicComponent*>(c));
             for (Component* n : c->inputs())

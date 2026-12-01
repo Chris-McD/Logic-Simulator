@@ -13,8 +13,8 @@
 // File: mainwindow.cpp
 #include "mainwindow.h"
 #include <QtWidgets>
-#include "../subcircuitlibrary.h"
 #include "../qtwrappers/qtcircuit/qtcircuit.h"
+#include "../subcircuitlibrary.h"
 
 
 /*****************************************************************************
@@ -204,7 +204,15 @@ QIcon MainWindow::iconFor(QtComponent* c) const
     p.translate(-br.center());
     QStyleOptionGraphicsItem opt;
     c->paint(&p, &opt, nullptr);
-    return QIcon(pm);
+
+    return {pm};
+}
+
+void MainWindow::addTool(QToolBar* tb, const QString& text, QtComponent* comp)
+{
+    QAction* a = tb->addAction(iconFor(comp), text);
+    a->setToolTip(QStringLiteral("Add %1").arg(text));
+    connect(a, &QAction::triggered, this, [this, comp] { place(comp); });
 }
 
 void MainWindow::buildToolbar()
@@ -214,32 +222,19 @@ void MainWindow::buildToolbar()
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-    auto addTool = [&](const QString& text,
-                       const std::function<QtComponent*()>& make) {
-        QAction* a = tb->addAction(iconFor(make()), text);
-        a->setToolTip(QStringLiteral("Add %1").arg(text));
-        connect(a, &QAction::triggered, this, [this, make] { place(make()); });
-    };
+    addTool(tb, QStringLiteral("Input"),
+            new QtSwitch(std::string(1, 'A' + (inputCount % 26))));
 
-    addTool(QStringLiteral("Input"), [this] {
-        return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
-    });
-    addTool(QStringLiteral("Output"),
-            [this] { return new QtLed("Q" + std::to_string(outputCount)); });
+    addTool(tb, QStringLiteral("Output"),
+            new QtLed("Q" + std::to_string(outputCount)));
 
     tb->addSeparator();
-    addTool(QStringLiteral("NOT"),
-            [] { return new QtGate(BasicComponents::NOT); });
-    addTool(QStringLiteral("AND"),
-            [] { return new QtGate(BasicComponents::AND); });
-    addTool(QStringLiteral("OR"),
-            [] { return new QtGate(BasicComponents::OR); });
-    addTool(QStringLiteral("XOR"),
-            [] { return new QtGate(BasicComponents::XOR); });
-    addTool(QStringLiteral("NAND"),
-            [] { return new QtGate(BasicComponents::NAND); });
-    addTool(QStringLiteral("NOR"),
-            [] { return new QtGate(BasicComponents::NOR); });
+    addTool(tb, QStringLiteral("NOT"), new QtGate(BasicComponents::NOT));
+    addTool(tb, QStringLiteral("AND"), new QtGate(BasicComponents::AND));
+    addTool(tb, QStringLiteral("OR"), new QtGate(BasicComponents::OR));
+    addTool(tb, QStringLiteral("XOR"), new QtGate(BasicComponents::XOR));
+    addTool(tb, QStringLiteral("NAND"), new QtGate(BasicComponents::NAND));
+    addTool(tb, QStringLiteral("NOR"), new QtGate(BasicComponents::NOR));
     tb->addSeparator();
 
     QAction* del = tb->addAction(QStringLiteral("Delete"));
@@ -279,8 +274,7 @@ void MainWindow::buildToolbar()
     QAction* placeSub = subTB->addAction(QStringLiteral("Place"));
     placeSub->setObjectName(QStringLiteral("placeSubcircuit"));
     placeSub->setToolTip(QStringLiteral("Place the selected subcircuit"));
-    connect(placeSub, &QAction::triggered, this,
-            &MainWindow::placeSubcircuit);
+    connect(placeSub, &QAction::triggered, this, &MainWindow::placeSubcircuit);
     connect(subcircuitCombo, &QComboBox::textActivated, this,
             &MainWindow::placeSubcircuit);
 }

@@ -32,9 +32,8 @@ std::vector<Component*> QtComponent::makeOutputNets(BasicComponents kind,
         return nets;
 
     for (std::size_t i = 0; i < count; ++i)
-        nets.push_back(new Net(count == 1
-                                   ? label + ".out"
-                                   : label + ".out" + std::to_string(i)));
+        nets.push_back(new Net(
+            count == 1 ? label + ".out" : label + ".out" + std::to_string(i)));
 
     return nets;
 }
@@ -56,13 +55,9 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
     {
         switch (kind)
         {
-        case BasicComponents::LED:
-            addInput({10, 20});
-            break;
+        case BasicComponents::LED:               addInput({10, 20}); break;
         case BasicComponents::NOT:
-        case BasicComponents::BUFFER:
-            addInput({0, 20});
-            break;
+        case BasicComponents::BUFFER:            addInput({0, 20}); break;
         case BasicComponents::CONTROLLED_BUFFER:
         case BasicComponents::AND:
         case BasicComponents::NAND:
@@ -79,8 +74,7 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
         case BasicComponents::SWITCH:
             // TODO: parity gates
             break;
-        case BasicComponents::QTCIRCUIT:
-            break;
+        case BasicComponents::QTCIRCUIT: break;
         }
 
         if (kind == BasicComponents::SWITCH)

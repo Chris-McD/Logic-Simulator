@@ -47,10 +47,7 @@ class QtComponent : public QGraphicsItem, public BasicComponent
 public:
     // Needed by qgraphicsitem_cast<QtComponent *>. Without its own value the
     // cast matches EVERY item (pins and wires too).
-    enum
-    {
-        Type = UserType + 2
-    };
+    enum { Type = UserType + 2 };
 
     /*************************************************************************
      * @brief QtComponent destructor, cleans up wires and the shared net
@@ -148,7 +145,8 @@ protected:
     /*************************************************************************
      * @brief QtComponent constructor with an explicit output-net count
      * @param[in] kind Which basic component this is
-     * @param[in] outputCount How many output nets/pins to build (QTCIRCUIT only)
+     * @param[in] outputCount How many output nets/pins to build (QTCIRCUIT
+     * only)
      * @param[in] label Name of this component
      * @details
      * Ordinary gates have a fixed number of outputs. QtCircuit uses this

@@ -53,5 +53,5 @@ protected:
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* e) override;
 private:
     static QRectF bodyRect() { return {0, 0, 40, 40}; }
-    QPointF pressPos_;
+    QPointF press_pos_;
 };

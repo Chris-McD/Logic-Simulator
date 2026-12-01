@@ -179,8 +179,8 @@ void CircuitScene::deleteSelected()
  * @param[in] name Name of the extracted definition
  * @return The definition used, or nullopt if nothing was selected
  *****************************************************************************/
-std::optional<SubcircuitDef>
-CircuitScene::createSubcircuit(const std::string& name)
+std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
+    const std::string& name)
 {
     QList<QtComponent*> comps;
     QList<WireEnds> selectedWires;
@@ -198,8 +198,8 @@ CircuitScene::createSubcircuit(const std::string& name)
     QPointF centre;
     for (QtComponent* c : comps)
     {
-        selected.push_back(SelectedComponent {
-            static_cast<Component*>(c), c->pos().x(), c->pos().y()});
+        selected.push_back(SelectedComponent {static_cast<Component*>(c),
+                                              c->pos().x(), c->pos().y()});
         centre += c->pos();
     }
     centre /= comps.size();
@@ -214,9 +214,9 @@ CircuitScene::createSubcircuit(const std::string& name)
     // boundary are deleted with their selected component and come back via
     // the ConnectCommands below.
     for (const WireEnds& e : selectedWires)
-        if (e.out && e.in && e.out->owner() && e.in->owner()
-            && comps.contains(e.out->owner())
-            && comps.contains(e.in->owner()) && findWire(e.out, e.in))
+        if (e.out && e.in && e.out->owner() && e.in->owner() &&
+            comps.contains(e.out->owner()) && comps.contains(e.in->owner()) &&
+            findWire(e.out, e.in))
             undoStk.push(new DisconnectCommand(this, e.out, e.in));
 
     for (QtComponent* c : comps)

@@ -43,14 +43,10 @@ inline QColor stateColor(State v)
 {
     switch (v)
     {
-    case State::ON:
-        return Theme::On;
-    case State::OFF:
-        return Theme::Off;
-    case State::Z:
-        return Theme::Z;
-    case State::U:
-        return Theme::U;
+    case State::ON:  return Theme::On;
+    case State::OFF: return Theme::Off;
+    case State::Z:   return Theme::Z;
+    case State::U:   return Theme::U;
     }
     return Theme::U;
 }
@@ -59,14 +55,10 @@ inline QString stateText(State v)
 {
     switch (v)
     {
-    case State::ON:
-        return "1";
-    case State::OFF:
-        return "0";
-    case State::Z:
-        return "Z";
-    case State::U:
-        return "U";
+    case State::ON:  return "1";
+    case State::OFF: return "0";
+    case State::Z:   return "Z";
+    case State::U:   return "U";
     }
     return "U";
 }

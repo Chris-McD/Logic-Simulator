@@ -53,7 +53,6 @@ public:
      * @brief Tests whether a name is already registered
      *************************************************************************/
     bool contains(const std::string& name) const;
-
 private:
     std::vector<SubcircuitDef> p_definitions_;
 };

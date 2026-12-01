@@ -16,8 +16,6 @@
 #ifdef slots
 #undef slots
 #endif
-#include "../subcircuit.h"
-
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -27,6 +25,7 @@
 #include <QVBoxLayout>
 #include <cstddef>
 #include <vector>
+#include "../subcircuit.h"
 
 /*****************************************************************************
  * @brief SubcircuitEditor Class. Modal editor for one instance's gates.
@@ -49,15 +48,14 @@ public:
     {
         setWindowTitle(QStringLiteral("Edit Subcircuit"));
         auto* layout = new QVBoxLayout(this);
-        layout->addWidget(new QLabel(
-            QString::fromStdString(def.name), this));
+        layout->addWidget(new QLabel(QString::fromStdString(def.name), this));
 
         for (std::size_t i = 0; i < p_def_.components.size(); ++i)
         {
             const SubComponent& comp = p_def_.components[i];
             auto* row = new QHBoxLayout();
-            row->addWidget(new QLabel(
-                QString::fromStdString(comp.label), this));
+            row->addWidget(
+                new QLabel(QString::fromStdString(comp.label), this));
             auto* box = new QComboBox(this);
             for (BasicComponents kind : gateKinds())
             {
@@ -72,10 +70,8 @@ public:
 
         auto* buttons = new QDialogButtonBox(
             QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-        connect(buttons, &QDialogButtonBox::accepted,
-                this, &QDialog::accept);
-        connect(buttons, &QDialogButtonBox::rejected,
-                this, &QDialog::reject);
+        connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
         layout->addWidget(buttons);
     }
 
@@ -88,13 +84,12 @@ public:
     [[nodiscard]] SubcircuitDef definition() const
     {
         SubcircuitDef edited = p_def_;
-        for (std::size_t i = 0; i < p_kindBoxes_.size() &&
-                               i < edited.components.size(); ++i)
+        for (std::size_t i = 0;
+             i < p_kindBoxes_.size() && i < edited.components.size(); ++i)
             edited.components[i].kind = gateKinds().at(
                 static_cast<std::size_t>(p_kindBoxes_[i]->currentIndex()));
         return edited;
     }
-
 private:
     /*************************************************************************
      * @brief Gate kinds offered by every combo box, in display order
@@ -113,8 +108,7 @@ private:
             BasicComponents::CONTROLLED_BUFFER,
             BasicComponents::CONTROLLED_INVERTER,
             BasicComponents::EVEN_PARITY,
-            BasicComponents::ODD_PARITY
-        };
+            BasicComponents::ODD_PARITY};
         return kinds;
     }
 
@@ -125,36 +119,25 @@ private:
     {
         switch (kind)
         {
-        case BasicComponents::NOT:
-            return QStringLiteral("NOT");
-        case BasicComponents::BUFFER:
-            return QStringLiteral("BUFFER");
-        case BasicComponents::AND:
-            return QStringLiteral("AND");
-        case BasicComponents::NAND:
-            return QStringLiteral("NAND");
-        case BasicComponents::OR:
-            return QStringLiteral("OR");
-        case BasicComponents::NOR:
-            return QStringLiteral("NOR");
-        case BasicComponents::XOR:
-            return QStringLiteral("XOR");
-        case BasicComponents::XNOR:
-            return QStringLiteral("XNOR");
+        case BasicComponents::NOT:    return QStringLiteral("NOT");
+        case BasicComponents::BUFFER: return QStringLiteral("BUFFER");
+        case BasicComponents::AND:    return QStringLiteral("AND");
+        case BasicComponents::NAND:   return QStringLiteral("NAND");
+        case BasicComponents::OR:     return QStringLiteral("OR");
+        case BasicComponents::NOR:    return QStringLiteral("NOR");
+        case BasicComponents::XOR:    return QStringLiteral("XOR");
+        case BasicComponents::XNOR:   return QStringLiteral("XNOR");
         case BasicComponents::CONTROLLED_BUFFER:
             return QStringLiteral("CONTROLLED BUFFER");
         case BasicComponents::CONTROLLED_INVERTER:
             return QStringLiteral("CONTROLLED INVERTER");
-        case BasicComponents::EVEN_PARITY:
-            return QStringLiteral("EVEN PARITY");
-        case BasicComponents::ODD_PARITY:
-            return QStringLiteral("ODD PARITY");
-        default:
-            break;
+        case BasicComponents::EVEN_PARITY: return QStringLiteral("EVEN PARITY");
+        case BasicComponents::ODD_PARITY:  return QStringLiteral("ODD PARITY");
+        default:                           break;
         }
         return QStringLiteral("BUFFER");
     }
 
-    SubcircuitDef p_def_;                ///< Private copy being edited
+    SubcircuitDef p_def_;                 ///< Private copy being edited
     std::vector<QComboBox*> p_kindBoxes_; ///< One per internal component
 };

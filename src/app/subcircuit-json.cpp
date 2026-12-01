@@ -9,13 +9,11 @@
  *
  ****************************************************************************/
 #include "subcircuit-json.h"
-
-#include "qtwrappers/qtcircuit/qtcircuit.h"
-
 #include <cmath>
 #include <cstddef>
 #include <limits>
 #include <string>
+#include "qtwrappers/qtcircuit/qtcircuit.h"
 
 /****************************************************************************
  * @brief Explicit kind-name table, independent of enum ordering
@@ -66,7 +64,8 @@ static const StateName stateNames[] = {
 static QString kindToString(BasicComponents kind)
 {
     for (const KindName& entry : kindNames)
-        if (entry.kind == kind) return QString::fromLatin1(entry.name);
+        if (entry.kind == kind)
+            return QString::fromLatin1(entry.name);
     return QString();
 }
 
@@ -76,7 +75,8 @@ static QString kindToString(BasicComponents kind)
 static std::optional<BasicComponents> kindFromString(const QString& name)
 {
     for (const KindName& entry : kindNames)
-        if (name == QLatin1String(entry.name)) return entry.kind;
+        if (name == QLatin1String(entry.name))
+            return entry.kind;
     return std::nullopt;
 }
 
@@ -86,7 +86,8 @@ static std::optional<BasicComponents> kindFromString(const QString& name)
 static QString stateToString(State state)
 {
     for (const StateName& entry : stateNames)
-        if (entry.state == state) return QString::fromLatin1(entry.name);
+        if (entry.state == state)
+            return QString::fromLatin1(entry.name);
     return QString();
 }
 
@@ -96,7 +97,8 @@ static QString stateToString(State state)
 static std::optional<State> stateFromString(const QString& name)
 {
     for (const StateName& entry : stateNames)
-        if (name == QLatin1String(entry.name)) return entry.state;
+        if (name == QLatin1String(entry.name))
+            return entry.state;
     return std::nullopt;
 }
 
@@ -113,7 +115,8 @@ static bool isNumber(const QJsonValue& value)
  ****************************************************************************/
 static bool isInteger(const QJsonValue& value)
 {
-    if (!isNumber(value)) return false;
+    if (!isNumber(value))
+        return false;
     const double number = value.toDouble();
     return std::floor(number) == number &&
            number >= std::numeric_limits<int>::min() &&
@@ -143,18 +146,19 @@ static QJsonArray pinsToJson(const std::vector<Subcircuit::Pin>& pins)
 static bool pinsFromJson(const QJsonObject& root, const QString& key,
                          std::vector<Subcircuit::Pin>& out)
 {
-    if (!root.value(key).isArray()) return false;
+    if (!root.value(key).isArray())
+        return false;
     for (const QJsonValue& value : root.value(key).toArray())
     {
-        if (!value.isObject()) return false;
+        if (!value.isObject())
+            return false;
         const QJsonObject obj = value.toObject();
         if (!obj.value("label").isString() || !isNumber(obj.value("x")) ||
             !isNumber(obj.value("y")))
             return false;
-        out.push_back(Subcircuit::Pin {obj.value("label").toString()
-                                           .toStdString(),
-                                       obj.value("x").toDouble(),
-                                       obj.value("y").toDouble()});
+        out.push_back(Subcircuit::Pin {
+            obj.value("label").toString().toStdString(),
+            obj.value("x").toDouble(), obj.value("y").toDouble()});
     }
     return true;
 }
@@ -185,10 +189,12 @@ static QJsonArray componentsToJson(
 static bool componentsFromJson(const QJsonObject& root,
                                std::vector<Subcircuit::ComponentDef>& out)
 {
-    if (!root.value("components").isArray()) return false;
+    if (!root.value("components").isArray())
+        return false;
     for (const QJsonValue& value : root.value("components").toArray())
     {
-        if (!value.isObject()) return false;
+        if (!value.isObject())
+            return false;
         const QJsonObject obj = value.toObject();
         if (!obj.value("kind").isString() || !obj.value("label").isString() ||
             !isNumber(obj.value("x")) || !isNumber(obj.value("y")) ||
@@ -198,7 +204,8 @@ static bool componentsFromJson(const QJsonObject& root,
             kindFromString(obj.value("kind").toString());
         const std::optional<State> state =
             stateFromString(obj.value("state").toString());
-        if (!kind.has_value() || !state.has_value()) return false;
+        if (!kind.has_value() || !state.has_value())
+            return false;
         out.push_back(Subcircuit::ComponentDef {
             *kind, obj.value("label").toString().toStdString(),
             obj.value("x").toDouble(), obj.value("y").toDouble(), *state});
@@ -225,10 +232,10 @@ static QJsonObject endpointToJson(const Subcircuit::Endpoint& endpoint)
 static bool endpointInRange(const Subcircuit::Endpoint& endpoint,
                             const SubcircuitDef& def)
 {
-    if (endpoint.component < 0 || endpoint.pin < 0) return false;
+    if (endpoint.component < 0 || endpoint.pin < 0)
+        return false;
     if (!endpoint.isSubPin)
-        return endpoint.component <
-               static_cast<int>(def.components.size());
+        return endpoint.component < static_cast<int>(def.components.size());
     const std::size_t ports =
         endpoint.isOutput ? def.outputs.size() : def.inputs.size();
     return endpoint.component < static_cast<int>(ports);
@@ -237,11 +244,11 @@ static bool endpointInRange(const Subcircuit::Endpoint& endpoint,
 /****************************************************************************
  * @brief Reads one wire endpoint, validating its whole schema
  ****************************************************************************/
-static bool endpointFromJson(const QJsonValue& value,
-                             const SubcircuitDef& def,
+static bool endpointFromJson(const QJsonValue& value, const SubcircuitDef& def,
                              Subcircuit::Endpoint& out)
 {
-    if (!value.isObject()) return false;
+    if (!value.isObject())
+        return false;
     const QJsonObject obj = value.toObject();
     if (!isInteger(obj.value("comp")) || !isInteger(obj.value("pin")) ||
         !obj.value("sub_pin").isBool() || !obj.value("output").isBool())
@@ -275,10 +282,12 @@ static QJsonArray wiresToJson(const std::vector<Subcircuit::Wire>& wires)
 static bool wiresFromJson(const QJsonObject& root, const SubcircuitDef& def,
                           std::vector<Subcircuit::Wire>& out)
 {
-    if (!root.value("wires").isArray()) return false;
+    if (!root.value("wires").isArray())
+        return false;
     for (const QJsonValue& value : root.value("wires").toArray())
     {
-        if (!value.isObject()) return false;
+        if (!value.isObject())
+            return false;
         const QJsonObject obj = value.toObject();
         Subcircuit::Wire wire;
         if (!endpointFromJson(obj.value("from"), def, wire.from) ||
@@ -302,7 +311,8 @@ QJsonObject subcircuitToJson(const SubcircuitDef& def)
 
 std::optional<SubcircuitDef> subcircuitFromJson(const QJsonObject& json)
 {
-    if (!json.value("name").isString()) return std::nullopt;
+    if (!json.value("name").isString())
+        return std::nullopt;
     SubcircuitDef def;
     def.name = json.value("name").toString().toStdString();
     if (!pinsFromJson(json, "inputs", def.inputs) ||
@@ -319,7 +329,8 @@ QJsonArray subcircuitInstancesToJson(
     QJsonArray out;
     for (const QtCircuit* item : instances)
     {
-        if (!item) continue;
+        if (!item)
+            continue;
         QJsonObject entry;
         entry.insert("definition", subcircuitToJson(item->definition()));
         QJsonObject pos;
@@ -331,22 +342,23 @@ QJsonArray subcircuitInstancesToJson(
     return out;
 }
 
-std::vector<std::pair<SubcircuitDef, QPointF>>
-subcircuitInstancesFromJson(const QJsonArray& json)
+std::vector<std::pair<SubcircuitDef, QPointF>> subcircuitInstancesFromJson(
+    const QJsonArray& json)
 {
     std::vector<std::pair<SubcircuitDef, QPointF>> out;
     for (const QJsonValue& value : json)
     {
-        if (!value.isObject()) continue;
+        if (!value.isObject())
+            continue;
         const QJsonObject entry = value.toObject();
         const QJsonValue posValue = entry.value("pos");
-        if (!posValue.isObject() ||
-            !isNumber(posValue.toObject().value("x")) ||
+        if (!posValue.isObject() || !isNumber(posValue.toObject().value("x")) ||
             !isNumber(posValue.toObject().value("y")))
             continue;
         const std::optional<SubcircuitDef> def =
             subcircuitFromJson(entry.value("definition").toObject());
-        if (!def.has_value()) continue;
+        if (!def.has_value())
+            continue;
         const QPointF pos(posValue.toObject().value("x").toDouble(),
                           posValue.toObject().value("y").toDouble());
         out.emplace_back(*def, pos);

@@ -19,10 +19,10 @@
 #include <QScrollBar>
 #include <QWheelEvent>
 #include <QtMath>
-#include "../qtwrappers/qtwrappers.h"
 #include "../qtwrappers/qtcircuit/qtcircuit.h"
-#include "../subcircuitlibrary.h"
+#include "../qtwrappers/qtwrappers.h"
 #include "../subcircuiteditor.h"
+#include "../subcircuitlibrary.h"
 
 /*****************************************************************************
  * @brief Applies an accepted editor result to one subcircuit instance
@@ -113,9 +113,9 @@ void CircuitView::renameComponent(QtComponent* comp, const QString& text)
 void CircuitView::createFromContext()
 {
     bool ok = false;
-    const QString name = QInputDialog::getText(
-        this, tr("Create Subcircuit"), tr("Name:"), QLineEdit::Normal,
-        QString(), &ok);
+    const QString name =
+        QInputDialog::getText(this, tr("Create Subcircuit"), tr("Name:"),
+                              QLineEdit::Normal, QString(), &ok);
     if (ok)
         createSubcircuitFromSelection(name);
 }
@@ -232,8 +232,8 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
         connect(menu->addAction(tr("Rename")), &QAction::triggered, this,
                 &CircuitView::renameFromContext);
     if (hasComponentSelection || (comp && comp->isSelected()))
-        connect(menu->addAction(tr("Create Subcircuit")),
-                &QAction::triggered, this, &CircuitView::createFromContext);
+        connect(menu->addAction(tr("Create Subcircuit")), &QAction::triggered,
+                this, &CircuitView::createFromContext);
     return menu;
 }
 

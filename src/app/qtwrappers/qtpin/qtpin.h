@@ -43,14 +43,17 @@ public:
      *************************************************************************/
     QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index);
 
-    int type() const override { return Type; }
-    QRectF boundingRect() const override { return {-8, -8, 16, 16}; }
+    [[nodiscard]] int type() const override { return Type; }
+    [[nodiscard]] QRectF boundingRect() const override
+    {
+        return {-8, -8, 16, 16};
+    }
 
-    QPainterPath shape() const override;
+    [[nodiscard]] QPainterPath shape() const override;
     void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
-    Direction direction() const { return dir_; }
-    QtComponent* owner() const { return owner_; }
+    [[nodiscard]] Direction direction() const { return dir_; }
+    [[nodiscard]] QtComponent* owner() const { return owner_; }
     int index() const { return index_; } // position in owner's in/out pin list
 
     /*************************************************************************
@@ -60,9 +63,9 @@ public:
      * Output pins return the net they drive; input pins return the net they
      * read (or the component's floating net while unwired).
      *************************************************************************/
-    Net* net() const;
+    [[nodiscard]] Net* net() const;
 
-    State state() const { return state_; }
+    [[nodiscard]] State state() const { return state_; }
     /*************************************************************************
      * @brief Sets the pin's displayed value
      * @param[in] v The new value to set
@@ -92,7 +95,7 @@ public:
      * @brief The wires attached to this pin
      * @return List of wires attached to this pin
      *************************************************************************/
-    const QList<QtWire*>& wires() const { return wires_; }
+    [[nodiscard]] const QList<QtWire*>& wires() const { return wires_; }
 
     /*************************************************************************
      * @brief Refreshes every wire attached to this pin

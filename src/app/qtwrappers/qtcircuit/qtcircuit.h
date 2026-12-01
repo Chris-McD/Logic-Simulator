@@ -15,13 +15,12 @@
 
 // subcircuit.h declares a local variable named `slots`, so include it before
 // any Qt header (Qt defines `slots` as a macro).
-#include "../../../subcircuit.h"
-#include "../qtcomponent.h"
-#include "../qtpin/qtpin.h"
-
 #include <cstddef>
 #include <memory>
 #include <vector>
+#include "../../../subcircuit.h"
+#include "../qtcomponent.h"
+#include "../qtpin/qtpin.h"
 
 class Net;
 class Scheduler;
@@ -37,10 +36,7 @@ class Scheduler;
 class QtCircuit : public QtComponent
 {
 public:
-    enum
-    {
-        Type = UserType + 4
-    };
+    enum { Type = UserType + 4 };
 
     /*************************************************************************
      * @brief Builds a subcircuit item with one pin per declared port
@@ -78,8 +74,7 @@ public:
     /*************************************************************************
      * @brief Draws the rounded body, label and selection outline
      *************************************************************************/
-    void paint(QPainter* p, const QStyleOptionGraphicsItem*,
-               QWidget*) override;
+    void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
     /*************************************************************************
      * @brief Bounding rectangle enclosing all pins and the label
@@ -103,7 +98,6 @@ public:
      * @details The internal gates remain the only drivers of output ports.
      *************************************************************************/
     void evaluate() override;
-
 private:
     /*************************************************************************
      * @brief Canonical local position of a port, ignoring its stored source x/y
@@ -121,11 +115,11 @@ private:
     void cacheInnerParts();
     void unregisterInnerGates();
 
-    SubcircuitDef p_def_;                          ///< Cloned definition
-    std::unique_ptr<Circuit> p_inner_;             ///< Instance-local circuit
-    std::vector<std::unique_ptr<Net>> p_in_nets_;  ///< Input port nets
-    std::vector<std::size_t> p_in_slots_;          ///< Our driver slots on them
-    std::vector<BasicComponent*> p_gates_;         ///< Active inner gates, cached
+    SubcircuitDef p_def_;                         ///< Cloned definition
+    std::unique_ptr<Circuit> p_inner_;            ///< Instance-local circuit
+    std::vector<std::unique_ptr<Net>> p_in_nets_; ///< Input port nets
+    std::vector<std::size_t> p_in_slots_;         ///< Our driver slots on them
+    std::vector<BasicComponent*> p_gates_; ///< Active inner gates, cached
     std::vector<BasicComponent*> p_retired_gates_; ///< Replaced gates, inert
     std::vector<Net*> p_inner_nets_;               ///< Every inner net, cached
     bool p_built_ = false;                         ///< Inner built only once

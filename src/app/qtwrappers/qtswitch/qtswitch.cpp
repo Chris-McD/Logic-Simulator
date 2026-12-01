@@ -12,6 +12,8 @@
  ****************************************************************************/
 // File: qtswitch.cpp
 #include "qtswitch.h"
+
+#include <utility>
 #include "../../circuitscene/circuitscene.h"
 
 /*****************************************************************************
@@ -19,7 +21,7 @@
  * @param[in] label Label for the switch
  *****************************************************************************/
 QtSwitch::QtSwitch(std::string label)
-    : QtComponent(BasicComponents::SWITCH, label)
+    : QtComponent(BasicComponents::SWITCH, std::move(label))
 {
     setToolTip(QStringLiteral("Switch — click to toggle"));
     setCursor(Qt::PointingHandCursor);
@@ -70,7 +72,7 @@ void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
  *****************************************************************************/
 void QtSwitch::mousePressEvent(QGraphicsSceneMouseEvent* e)
 {
-    pressPos_ = scenePos();
+    press_pos_ = scenePos();
     QtComponent::mousePressEvent(e);
 }
 
@@ -85,7 +87,7 @@ void QtSwitch::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
 {
     QtComponent::mouseReleaseEvent(e);
     // A click (not a drag) on the body toggles the switch.
-    if (e->button() == Qt::LeftButton && scenePos() == pressPos_ &&
+    if (e->button() == Qt::LeftButton && scenePos() == press_pos_ &&
         bodyRect().translated(10, 0).contains(e->pos()))
     {
         if (auto* cs = qobject_cast<CircuitScene*>(scene()))

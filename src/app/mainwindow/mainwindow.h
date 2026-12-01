@@ -77,15 +77,26 @@ private:
      * @param[in] c The component to render
      *************************************************************************/
     QIcon iconFor(QtComponent* c) const;
+
     /*************************************************************************
      * @brief Places a new component near the centre of the view
      * @param[in] c The component to place
      *************************************************************************/
     void place(QtComponent* c);
+
+    /*************************************************************************
+     * @brief adds a tool to the toolbar
+     * @param[in] tb toolbar
+     * @param[in] text The text on the tool
+     * @param[in] comp The component to place
+     *************************************************************************/
+    void addTool(QToolBar* tb, const QString& text, QtComponent* component);
+
     /*************************************************************************
      * @brief Builds a small starter circuit using every gate type
      *************************************************************************/
     void buildDemo();
+
     /*************************************************************************
      * @brief Builds the toolbar with component and view actions
      *************************************************************************/

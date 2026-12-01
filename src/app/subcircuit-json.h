@@ -11,15 +11,13 @@
 #pragma once
 
 // subcircuit.h is Qt free; include it first so no Qt macro can affect it.
-#include "../subcircuit.h"
-
-#include <optional>
-#include <utility>
-#include <vector>
-
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPointF>
+#include <optional>
+#include <utility>
+#include <vector>
+#include "../subcircuit.h"
 
 class QtCircuit;
 
@@ -52,5 +50,5 @@ QJsonArray subcircuitInstancesToJson(
  * @param[in] json Array produced by subcircuitInstancesToJson()
  * @return Definition/position pairs; malformed entries are skipped
  ****************************************************************************/
-std::vector<std::pair<SubcircuitDef, QPointF>>
-subcircuitInstancesFromJson(const QJsonArray& json);
+std::vector<std::pair<SubcircuitDef, QPointF>> subcircuitInstancesFromJson(
+    const QJsonArray& json);

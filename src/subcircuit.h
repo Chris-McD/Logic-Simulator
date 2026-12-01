@@ -30,8 +30,7 @@
  *          as name(), inputs() and so on. Deriving from the stored type keeps
  *          both spellings valid with a single copy of the data.
  ****************************************************************************/
-template <typename T>
-class ValueField : public T
+template <typename T> class ValueField : public T
 {
 public:
     using T::T;
@@ -125,7 +124,7 @@ public:
      ************************************************************************/
     struct Extraction;
 
-    ValueField<std::string> name; ///< Name of the definition
+    ValueField<std::string> name;                 ///< Name of the definition
     ValueField<std::vector<Pin>> inputs, outputs; ///< Ordered ports
     ValueField<std::vector<ComponentDef>> components; ///< Internal gates
     ValueField<std::vector<Wire>> wires; ///< Internal and port-to-gate links
@@ -164,7 +163,6 @@ public:
      * @return An independent definition sharing no storage with this one
      ************************************************************************/
     Subcircuit clone() const { return *this; }
-
 private:
     /************************************************************************
      * @brief Comparable identity of an endpoint, for grouping wire ends
@@ -178,9 +176,12 @@ private:
 
         bool operator<(const EndpointKey& o) const
         {
-            if (isSubPin != o.isSubPin) return isSubPin < o.isSubPin;
-            if (component != o.component) return component < o.component;
-            if (pin != o.pin) return pin < o.pin;
+            if (isSubPin != o.isSubPin)
+                return isSubPin < o.isSubPin;
+            if (component != o.component)
+                return component < o.component;
+            if (pin != o.pin)
+                return pin < o.pin;
             return isOutput < o.isOutput;
         }
     };
@@ -210,7 +211,8 @@ private:
         {
             a = find(a);
             b = find(b);
-            if (a != b) parent[b] = a;
+            if (a != b)
+                parent[b] = a;
         }
     };
 
@@ -224,7 +226,8 @@ private:
         {
             EndpointKey key = keyOf(e);
             auto it = p_index_.find(key);
-            if (it != p_index_.end()) return it->second;
+            if (it != p_index_.end())
+                return it->second;
             int i = p_sets_.add();
             p_index_.emplace(key, i);
             p_nodes_.push_back(e);
@@ -241,7 +244,6 @@ private:
                 result[p_sets_.find(i)].push_back(p_nodes_[i]);
             return result;
         }
-
     private:
         UnionFind p_sets_;
         std::vector<Endpoint> p_nodes_;
@@ -269,7 +271,9 @@ private:
  * @details Subcircuit is the implementation. A derived type is used instead
  *          of an alias because consumers forward-declare it as a struct.
  ****************************************************************************/
-struct SubcircuitDef : Subcircuit {};
+struct SubcircuitDef : Subcircuit
+{
+};
 
 /****************************************************************************
  * @brief Result of extracting a definition from a selection
@@ -286,7 +290,8 @@ struct Subcircuit::Extraction
 inline bool Subcircuit::byPosition(const SelectedComponent& a,
                                    const SelectedComponent& b)
 {
-    if (a.y != b.y) return a.y < b.y;
+    if (a.y != b.y)
+        return a.y < b.y;
     return a.x < b.x;
 }
 
@@ -297,7 +302,8 @@ inline int Subcircuit::pinOf(const std::vector<Component*>& pins,
                              Component* net)
 {
     for (int i = 0; i < static_cast<int>(pins.size()); ++i)
-        if (pins[i] == net) return i;
+        if (pins[i] == net)
+            return i;
     return 0;
 }
 
@@ -340,7 +346,8 @@ inline Subcircuit::Endpoint Subcircuit::endpointFor(
     if (driver)
     {
         auto it = inIndex.find(c);
-        if (it != inIndex.end()) return Endpoint {it->second, 0, true, false};
+        if (it != inIndex.end())
+            return Endpoint {it->second, 0, true, false};
         auto jt = compIndex.find(c);
         if (jt != compIndex.end())
             return Endpoint {jt->second, pinOf(c->outputs(), net), false, true};
@@ -348,7 +355,8 @@ inline Subcircuit::Endpoint Subcircuit::endpointFor(
     else
     {
         auto it = outIndex.find(c);
-        if (it != outIndex.end()) return Endpoint {it->second, 0, true, true};
+        if (it != outIndex.end())
+            return Endpoint {it->second, 0, true, true};
         auto jt = compIndex.find(c);
         if (jt != compIndex.end())
             return Endpoint {jt->second, pinOf(c->inputs(), net), false, false};
@@ -363,20 +371,21 @@ inline void Subcircuit::collectNet(Component* p, std::vector<Net*>& nets,
                                    std::set<Net*>& seen)
 {
     Net* n = dynamic_cast<Net*>(p);
-    if (n && seen.insert(n).second) nets.push_back(n);
+    if (n && seen.insert(n).second)
+        nets.push_back(n);
 }
 
 /****************************************************************************
  * @brief Records a wire crossing the selection boundary
  ****************************************************************************/
 inline void Subcircuit::captureBoundary(Extraction& result, Component* outside,
-                                        Net* net, bool driver,
-                                        bool outputSide, int subPinIndex)
+                                        Net* net, bool driver, bool outputSide,
+                                        int subPinIndex)
 {
     BoundaryWire bw;
     bw.outside = outside;
-    bw.outsidePin = driver ? pinOf(outside->outputs(), net)
-                           : pinOf(outside->inputs(), net);
+    bw.outsidePin =
+        driver ? pinOf(outside->outputs(), net) : pinOf(outside->inputs(), net);
     bw.subPinIndex = subPinIndex;
     bw.isOutput = outputSide;
     result.boundary.push_back(bw);
@@ -385,8 +394,8 @@ inline void Subcircuit::captureBoundary(Extraction& result, Component* outside,
 /****************************************************************************
  * @brief Extracts a definition from a selection
  ****************************************************************************/
-inline Subcircuit::Extraction
-Subcircuit::extract(std::vector<SelectedComponent> selected, std::string name)
+inline Subcircuit::Extraction Subcircuit::extract(
+    std::vector<SelectedComponent> selected, std::string name)
 {
     Extraction result;
     Subcircuit& def = result.def;
@@ -397,7 +406,8 @@ Subcircuit::extract(std::vector<SelectedComponent> selected, std::string name)
     for (const SelectedComponent& sc : selected)
     {
         BasicComponent* bc = dynamic_cast<BasicComponent*>(sc.component);
-        if (!bc) continue;
+        if (!bc)
+            continue;
         if (bc->kind() == BasicComponents::SWITCH)
             inCands.push_back(sc);
         else if (bc->kind() == BasicComponents::LED)
@@ -448,7 +458,8 @@ Subcircuit::extract(std::vector<SelectedComponent> selected, std::string name)
     std::set<Net*> seenNet;
     for (const SelectedComponent& sc : selected)
     {
-        if (!sc.component) continue;
+        if (!sc.component)
+            continue;
         for (Component* p : sc.component->inputs())
             collectNet(p, nets, seenNet);
         for (Component* p : sc.component->outputs())
@@ -461,12 +472,14 @@ Subcircuit::extract(std::vector<SelectedComponent> selected, std::string name)
         for (Component* d : n->inputs())
         {
             Endpoint e = endpointFor(d, n, true, inIndex, outIndex, compIndex);
-            if (e.component >= 0) drivers.push_back(e);
+            if (e.component >= 0)
+                drivers.push_back(e);
         }
         for (Component* l : n->outputs())
         {
             Endpoint e = endpointFor(l, n, false, inIndex, outIndex, compIndex);
-            if (e.component >= 0) loads.push_back(e);
+            if (e.component >= 0)
+                loads.push_back(e);
         }
         for (const Endpoint& d : drivers)
             for (const Endpoint& l : loads)
@@ -474,9 +487,11 @@ Subcircuit::extract(std::vector<SelectedComponent> selected, std::string name)
 
         int inSub = -1, outSub = -1;
         for (const Endpoint& e : drivers)
-            if (e.isSubPin && !e.isOutput) inSub = e.component;
+            if (e.isSubPin && !e.isOutput)
+                inSub = e.component;
         for (const Endpoint& e : loads)
-            if (e.isSubPin && e.isOutput) outSub = e.component;
+            if (e.isSubPin && e.isOutput)
+                outSub = e.component;
 
         for (Component* d : n->inputs())
             if (!isSelected.count(d))
@@ -509,7 +524,8 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
     const Subcircuit def = clone();
 
     NodeBuilder nodes;
-    for (const Wire& w : def.wires) nodes.join(w.from, w.to);
+    for (const Wire& w : def.wires)
+        nodes.join(w.from, w.to);
     const std::map<int, std::vector<Endpoint>> groups = nodes.groups();
 
     std::vector<int> nIn(def.components.size()), nOut(def.components.size());
@@ -554,9 +570,12 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
         int inSub = -1, outSub = -1;
         for (const Endpoint& e : ends)
         {
-            if (!e.isSubPin) continue;
-            if (e.isOutput) outSub = e.component;
-            else inSub = e.component;
+            if (!e.isSubPin)
+                continue;
+            if (e.isOutput)
+                outSub = e.component;
+            else
+                inSub = e.component;
         }
 
         Component* net = nullptr;

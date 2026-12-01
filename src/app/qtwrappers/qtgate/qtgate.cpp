@@ -54,17 +54,10 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     p->setBrush(Theme::Body);
     switch (kind())
     {
-    case BasicComponents::NAND:
-        p->drawEllipse(QPointF(65, 20), 4, 4);
-        break;
-    case BasicComponents::NOR:
-        p->drawEllipse(QPointF(68, 20), 4, 4);
-        break;
-    case BasicComponents::NOT:
-        p->drawEllipse(QPointF(59, 20), 4, 4);
-        break;
-    default:
-        break;
+    case BasicComponents::NAND: p->drawEllipse(QPointF(65, 20), 4, 4); break;
+    case BasicComponents::NOR:  p->drawEllipse(QPointF(68, 20), 4, 4); break;
+    case BasicComponents::NOT:  p->drawEllipse(QPointF(59, 20), 4, 4); break;
+    default:                    break;
     }
     // TODO draw rest of gates
 }
@@ -115,14 +108,10 @@ double QtGate::inputLeadEnd() const
 {
     switch (kind())
     {
-    case BasicComponents::NOR:
-        return 19.5;
-    case BasicComponents::OR:
-        return 19.5;
-    case BasicComponents::XOR:
-        return 17.5;
-    default:
-        return 15.0;
+    case BasicComponents::NOR: return 19.5;
+    case BasicComponents::OR:  return 19.5;
+    case BasicComponents::XOR: return 17.5;
+    default:                   return 15.0;
     }
 }
 
@@ -130,14 +119,10 @@ double QtGate::outputLeadStart() const
 {
     switch (kind())
     {
-    case BasicComponents::NAND:
-        return 63.0;
-    case BasicComponents::NOT:
-        return 63.0; // after the inversion bubble
-    case BasicComponents::AND:
-        return 60.0;
-    default:
-        return 65.0;
+    case BasicComponents::NAND: return 63.0;
+    case BasicComponents::NOT:  return 63.0; // after the inversion bubble
+    case BasicComponents::AND:  return 60.0;
+    default:                    return 65.0;
     }
 }
 
@@ -149,7 +134,6 @@ QRectF QtGate::boundingRect() const
     {
     default:
     case BasicComponents::LED:
-    case BasicComponents::SWITCH:
-        return {-8, -22, 76, 70};
+    case BasicComponents::SWITCH: return {-8, -22, 76, 70};
     }
 }
