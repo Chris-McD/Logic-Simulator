@@ -52,9 +52,6 @@ QList<QtComponent*> CircuitScene::components() const
 {
     QList<QtComponent*> comps;
     for (QGraphicsItem* it : items())
-        // qgraphicsitem_cast matches only the exact QtComponent::Type, so it
-        // misses QtCircuit (UserType+4). dynamic_cast keeps every subclass in
-        // simulate(), requeueAll(), delete/clear and boundary-wire lookup.
         if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     return comps;
@@ -197,7 +194,7 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
                                               c->pos().x(), c->pos().y()});
         centre += c->pos();
     }
-    centre /= comps.size();
+    centre /= (float)comps.size();
 
     // Read the net graph while the selection is still intact.
     Extraction ex = extract_definition(std::move(selected), name);

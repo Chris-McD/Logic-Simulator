@@ -141,7 +141,7 @@ public:
      * the selection turn into Wires; nets that also touch unselected
      * components produce BoundaryWires so the caller can reconnect them.
      ************************************************************************/
-    static Extraction extract(std::vector<SelectedComponent> selected,
+    static Extraction extract(const std::vector<SelectedComponent>& selected,
                               std::string name);
 
     /************************************************************************
@@ -162,7 +162,7 @@ public:
      * @brief Deep-copies this definition
      * @return An independent definition sharing no storage with this one
      ************************************************************************/
-    Subcircuit clone() const { return *this; }
+    [[nodiscard]] Subcircuit clone() const { return *this; }
 private:
     /************************************************************************
      * @brief Comparable identity of an endpoint, for grouping wire ends
@@ -391,7 +391,7 @@ inline void Subcircuit::captureBoundary(Extraction& result, Component* outside,
  * @brief Extracts a definition from a selection
  ****************************************************************************/
 inline Subcircuit::Extraction Subcircuit::extract(
-    std::vector<SelectedComponent> selected, std::string name)
+    const std::vector<SelectedComponent>& selected, std::string name)
 {
     Extraction result;
     Subcircuit& def = result.def;
@@ -401,7 +401,7 @@ inline Subcircuit::Extraction Subcircuit::extract(
     std::vector<SelectedComponent> inCands, outCands;
     for (const SelectedComponent& sc : selected)
     {
-        BasicComponent* bc = dynamic_cast<BasicComponent*>(sc.component);
+        auto* bc = dynamic_cast<BasicComponent*>(sc.component);
         if (!bc)
             continue;
         if (bc->kind() == BasicComponents::SWITCH)
@@ -414,12 +414,12 @@ inline Subcircuit::Extraction Subcircuit::extract(
 
     for (const SelectedComponent& c : inCands)
     {
-        BasicComponent* bc = dynamic_cast<BasicComponent*>(c.component);
+        auto* bc = dynamic_cast<BasicComponent*>(c.component);
         def.inputs.push_back(Pin {bc->label(), c.x, c.y});
     }
     for (const SelectedComponent& c : outCands)
     {
-        BasicComponent* bc = dynamic_cast<BasicComponent*>(c.component);
+        auto* bc = dynamic_cast<BasicComponent*>(c.component);
         def.outputs.push_back(Pin {bc->label(), c.x, c.y});
     }
 
