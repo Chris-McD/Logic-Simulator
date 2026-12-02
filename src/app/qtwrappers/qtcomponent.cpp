@@ -353,13 +353,28 @@ void QtComponent::drawLead(QPainter *p, const QPointF &a, const QPointF &b, Stat
     p->drawLine(a, b);
 }
 
+void QtComponent::setRemoteLock(const QColor &color)
+{
+    if (color == lockColor_)
+        return;
+    lockColor_ = color;
+    const bool locked = color.isValid();
+    if (locked)
+        setSelected(false);
+    // Movable too: an unselected item can still be dragged by clicking it
+    setFlag(ItemIsSelectable, !locked);
+    setFlag(ItemIsMovable, !locked);
+    update();
+}
+
 void QtComponent::drawSelection(QPainter *p, const QRectF &r) const
 {
-    if (!isSelected())
+    if (!isSelected() && !lockColor_.isValid())
         return;
-    QPen pen(Theme::Accent, 1.2, Qt::DashLine);
+    const QColor color = isSelected() ? QColor(Theme::Accent) : lockColor_;
+    QPen pen(color, isSelected() ? 1.2 : 1.6, Qt::DashLine);
     p->setPen(pen);
-    QColor fill = Theme::Accent;
+    QColor fill = color;
     fill.setAlpha(28);
     p->setBrush(fill);
     p->drawRoundedRect(r, 4, 4);
@@ -391,16 +406,3 @@ void QtComponent::drawUprightText(QPainter *p, const QRectF &r, int flags,
     p->restore();
 }
 
-void QtComponent::mousePressEvent(QGraphicsSceneMouseEvent *event)
-{
-    dragBefore = scenePos();
-    QGraphicsItem::mousePressEvent(event);
-}
-
-
-void QtComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
-{
-    if (auto *cs = qobject_cast<CircuitScene*>(scene()))
-        cs->dragComponent(this, dragBefore);
-    QGraphicsItem::mouseReleaseEvent(event);
-}

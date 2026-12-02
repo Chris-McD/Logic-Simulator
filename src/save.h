@@ -6,7 +6,9 @@
  *
  * @details
  * Saves the circuit in a CircuitScene to a JSON file and loads it back.
- * Components are saved with their kind, label and position. Wires are
+ * Components are saved with their kind, label, position and facing
+ * ("EAST", "SOUTH", "WEST" or "NORTH"; missing means EAST, so older
+ * files still load). Wires are
  * saved as (component index, pin index) pairs, where the component index
  * is that component's position in the "components" array of the file.
  * Uses Qt's JSON classes (QJsonDocument), so no extra library is needed.

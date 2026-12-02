@@ -82,7 +82,14 @@ public:
      *************************************************************************/
     static QPainterPath route(const QPointF &a, const QPointF &b);
 
+    /*************************************************************************
+     * @brief Marks the wire as selected by another collaborator
+     * @param[in] color Their color, or an invalid QColor to unlock
+     *************************************************************************/
+    void setRemoteLock(const QColor &color);
+
 private:
+    QColor lockColor_;
     QtPin *from_;
     QtPin *to_;
 };

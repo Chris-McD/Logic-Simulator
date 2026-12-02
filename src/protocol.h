@@ -16,15 +16,27 @@
  * that order.
  *
  * Wire format (QDataStream, big-endian):
- *   message := version:u8  type:u8  seq:u32  op*
+ *   message := version:u8  type:u8  body
+ *   Ops/Ack := seq:u32  op*
  *   op      := opType:u8  fields (see writeOp() in protocol.cpp)
+ *   Welcome := user:u16
+ *   Left    := user:u16
+ *   Cursor  := user:u16  visible:bool  x:i32  y:i32
+ *   Select  := user:u16  nComps:u32  id:u64*  nWires:u32  (comp:u64 pin:u8)*
  * Ops messages carry a batch of ops; Ack messages carry no ops and tell the
  * author that the server has ordered its message number seq.
+ *
+ * Presence (Welcome/Cursor/Select/Left) is who is in the session, where
+ * their mouse is and what they have selected. It is not part of the circuit:
+ * it is never acked or put in a snapshot, and clients apply it as soon as it
+ * arrives. Clients send Cursor/Select with user 0; the server fills in the
+ * sender's id before relaying them.
  *
  ****************************************************************************/
 #pragma once
 
 #include <optional>
+#include <utility>
 
 #include <QByteArray>
 #include <QHash>
@@ -43,7 +55,7 @@ namespace proto
 /****************************************************************************
  * Bumped whenever the wire format changes; other versions are rejected
  ****************************************************************************/
-inline constexpr quint8 kVersion = 1;
+inline constexpr quint8 kVersion = 4;
 
 /****************************************************************************
  * Largest message accepted from the network, so a bad peer can't make us
@@ -55,19 +67,38 @@ enum class MsgType : quint8
 {
     Ops = 1,   ///< a batch of edits
     Ack = 2,   ///< server -> author: your message `seq` has been ordered
+    Welcome = 3, ///< server -> new client: `user` is your id
+    Cursor = 4,  ///< where `user`'s mouse is (`visible`, `cursor`)
+    Select = 5,  ///< what `user` has selected (`comps`, `wires`); every
+                 ///< item in it is locked for everyone else
+    Left = 6,    ///< server -> clients: `user` left the session
 };
+
+inline bool isPresence(MsgType t) { return t >= MsgType::Welcome; }
 
 enum class OpType : quint8
 {
     Reset,       ///< delete everything
-    Add,         ///< id, kind, nIn, nOut, pos, label, on
+    Add,         ///< id, kind, nIn, nOut, pos, label, on, facing, negated
     Remove,      ///< id (its wires go with it)
     Connect,     ///< out, in (replaces whatever drove `in`)
     Disconnect,  ///< out, in
     Move,        ///< id, pos
     SetLabel,    ///< id, label
     SetSwitch,   ///< id, on
+    SetFacing,   ///< id, facing
+    SetInputs,   ///< id, nIn, negated (input count and inverted inputs)
 };
+
+/****************************************************************************
+ * Largest valid facing (Facing::North, see app/qtwrappers/facing.h)
+ ****************************************************************************/
+inline constexpr quint8 kMaxFacing = 3;
+
+/****************************************************************************
+ * Most inputs a component can have: one bit each in Op::negated
+ ****************************************************************************/
+inline constexpr quint8 kMaxInputs = 64;
 
 /****************************************************************************
  * One pin of one component: (component id, index in its in/out pin list)
@@ -91,15 +122,28 @@ struct Op
     QPointF pos;
     QString label;
     bool on = false;
+    quint8 facing = 0;   // Facing value: quarter turns clockwise from East
+    quint64 negated = 0; // bit i set: input i is inverted
     PinRef out;
     PinRef in;
 };
 
 struct Message
 {
+    Message() = default;
+    Message(MsgType type, quint32 seq = 0, QList<Op> ops = {})
+        : type(type), seq(seq), ops(std::move(ops)) {}
+
     MsgType type = MsgType::Ops;
     quint32 seq = 0;     // client -> server: numbers the batch for its Ack
     QList<Op> ops;
+
+    // ----- presence (Welcome, Cursor, Select, Left) -----
+    quint16 user = 0;      // who it is about; 0 from a client, set by the server
+    bool visible = false;  // Cursor: false when the mouse left the canvas
+    QPointF cursor;        // Cursor: scene coordinates, whole units
+    QList<quint64> comps;  // Select: selected component ids
+    QList<PinRef> wires;   // Select: selected wires, by the input pin they drive
 };
 
 /****************************************************************************
@@ -119,7 +163,7 @@ std::optional<Message> decode(const QByteArray &bytes);
 // someone else that touches one of those keys was ordered BEFORE ours by
 // the server, so ours wins and theirs is skipped (see circuitsync.cpp).
 
-enum class Field : quint8 { Exists, Pos, Label, Switch, Driver, Everything };
+enum class Field : quint8 { Exists, Pos, Label, Switch, Driver, Everything, Facing, Inputs };
 
 /// (component id, field << 8 | pin index)
 using Key = QPair<quint64, quint16>;

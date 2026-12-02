@@ -16,6 +16,8 @@
 #include <QGraphicsView>
 #include <QGraphicsItem>
 #include <QContextMenuEvent>
+#include <QHash>
+#include <QTimer>
 #include "../circuitscene/circuitscene.h"
 
 /*****************************************************************************
@@ -48,7 +50,26 @@ public slots:
      ***********************************************************************/
     void fitCircuit();
 
+    /*************************************************************************
+     * @brief Shows another collaborator's cursor at @p scenePos. It glides
+     *        there rather than jumping, since updates arrive ~30 times a
+     *        second.
+     *************************************************************************/
+    void setRemoteCursor(quint16 user, const QPointF &scenePos, const QColor &color);
+    void removeRemoteCursor(quint16 user);
+    void clearRemoteCursors();
+
 signals:
+    /*************************************************************************
+     * @brief Our mouse moved over the canvas (scene coordinates)
+     ***********************************************************************/
+    void cursorMoved(const QPointF &scenePos);
+
+    /*************************************************************************
+     * @brief Our mouse left the canvas
+     ***********************************************************************/
+    void cursorLeft();
+
     /*************************************************************************
      * @brief The user chose Properties from a component's context menu
      * @param[in] c The component under the cursor
@@ -93,6 +114,14 @@ protected:
     void dragEnterEvent(QDragEnterEvent *e) override;
     void dragMoveEvent(QDragMoveEvent *e) override;
     void dropEvent(QDropEvent *e) override;
+    /*************************************************************************
+     * @brief Draws the other collaborators' cursors over the circuit
+     ***********************************************************************/
+    void drawForeground(QPainter *p, const QRectF &rect) override;
+    /*************************************************************************
+     * @brief Reports the mouse leaving the canvas
+     ***********************************************************************/
+    bool viewportEvent(QEvent *e) override;
 
 private:
     /*************************************************************************
@@ -102,5 +131,18 @@ private:
     CircuitScene *circuitscene;
     bool panning = false;
     QPoint lastPan;
+
+    // Remote cursors are painted over the scene rather than being scene
+    // items, so they never get selected, saved, or counted by Fit
+    struct RemoteCursor
+    {
+        QPointF shown;    // where it is drawn now (scene coordinates)
+        QPointF target;   // where the last update put it
+        QColor color;
+    };
+    QHash<quint16, RemoteCursor> cursors;
+    QTimer cursorAnim;
+    void animateCursors();
+    QRect cursorRect(const QPointF &scenePos) const;   // viewport area it covers
 };
 

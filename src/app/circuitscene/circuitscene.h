@@ -104,6 +104,31 @@ public:
      *************************************************************************/
     void clearCircuit();
 
+    // ----- Clipboard ---------------------------------------------------------
+
+    /*************************************************************************
+     * @brief Copies the selected components, and the wires between them,
+     *        to the system clipboard
+     * @return false if no component was selected
+     *************************************************************************/
+    bool copySelection();
+
+    /*************************************************************************
+     * @brief Copies the selection, then deletes it (one undo step)
+     *************************************************************************/
+    void cutSelection();
+
+    /*************************************************************************
+     * @brief Pastes components copied by copySelection() (one undo step).
+     *        The pasted items are offset from the originals and selected.
+     *************************************************************************/
+    void paste();
+
+    /*************************************************************************
+     * @brief Whether the clipboard holds components that paste() can use
+     *************************************************************************/
+    static bool canPaste();
+
     /*************************************************************************
      * @brief Flips a switch (undoable). Call this from the switch's click
      *        handler instead of changing the state directly.
@@ -119,6 +144,11 @@ public:
      *************************************************************************/
     void renameLabel(QtComponent *c, const QString &text);
 
+    /*************************************************************************
+     * @brief Records a finished drag of one component (undoable)
+     * @param[in] c Component, already at its new position
+     * @param[in] before Where it was when the drag started
+     *************************************************************************/
     void dragComponent(QtComponent *c, QPointF before);
     /*************************************************************************
      * @brief Turns a component to face a new direction (undoable)
@@ -184,6 +214,34 @@ public:
      * @brief The component in the scene with this netId(), or nullptr
      *************************************************************************/
     QtComponent *componentById(quint64 id) const { return byId.value(id); }
+
+    // ----- Collaboration: what other people have selected -------------------
+
+    /// A wire, named by the input pin it drives: (component id, pin index)
+    using WireKey = QPair<quint64, int>;
+
+    /*************************************************************************
+     * @brief Replaces what another collaborator has selected. Those items
+     *        are drawn in @p color and can't be selected or moved here.
+     * @param[in] user Their id; an empty selection unlocks everything of theirs
+     * @details
+     * Locks are kept by id, not by item, so they still apply to components
+     * and wires created later (remote edits, undo/redo). Anything we had
+     * selected that they now hold is deselected.
+     *************************************************************************/
+    void setRemoteSelection(quint16 user, const QColor &color,
+                            const QList<quint64> &comps,
+                            const QList<WireKey> &wires);
+
+    /*************************************************************************
+     * @brief Unlocks everything (the session ended)
+     *************************************************************************/
+    void clearRemoteSelections();
+
+    /*************************************************************************
+     * @brief The wire driving an input pin, or nullptr
+     *************************************************************************/
+    QtWire *wireAt(const WireKey &key) const;
 
     /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
@@ -274,6 +332,8 @@ signals:
     void wireDisconnected(QtPin *out, QtPin *in);
     void componentMoved(QtComponent *c);
     void labelChanged(QtComponent *c);
+    void facingChanged(QtComponent *c);
+    void inputsChanged(QtComponent *c);   // input count or negation
     void switchChanged(QtSwitch *sw);
     void circuitReset();
 
@@ -355,4 +415,15 @@ private:
     QUndoStack undoStk;
     QHash<quint64, QtComponent *> byId; // components in the scene by netId()
     quint64 nextId = 0;                 // low half of the next new netId()
+    int pasteCount = 0;                 // pastes since the last copy
+    struct RemoteSelection
+    {
+        QList<quint64> comps;
+        QList<WireKey> wires;
+    };
+    QHash<quint16, RemoteSelection> remoteSel; // user -> what they hold
+    QHash<quint64, QColor> compLock;           // locked component -> color
+    QHash<WireKey, QColor> wireLock;           // locked wire -> color
+    QHash<quint64, QPointF> dragStart;  // netId -> pos of each component
+                                        // being dragged, at mouse press
 };

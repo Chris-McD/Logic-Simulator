@@ -19,6 +19,8 @@
 #include "mainwindow.h"
 #include "../circuitsync/circuitsync.h"
 #include "../collabdialog/collabdialog.h"
+#include "../recentprojects/recentprojects.h"
+#include "../launchwindow/launchwindow.h"
 #include "../../client.h"
 #include "../../save.h"
 #include "../../server.h"
@@ -65,12 +67,21 @@ MainWindow::MainWindow()
     circuitSync = new CircuitSync(circuitscene, syncClient, this);
     connect(circuitSync, &CircuitSync::remoteEditsApplied, this, &MainWindow::recountLabels);
 
+    // Presence: our cursor goes out, everyone else's is drawn on the canvas
+    connect(circuitview, &CircuitView::cursorMoved, circuitSync, &CircuitSync::sendCursor);
+    connect(circuitview, &CircuitView::cursorLeft, circuitSync, &CircuitSync::hideCursor);
+    connect(circuitSync, &CircuitSync::remoteCursorMoved, circuitview, &CircuitView::setRemoteCursor);
+    connect(circuitSync, &CircuitSync::remoteCursorHidden, circuitview, &CircuitView::removeRemoteCursor);
+    connect(circuitSync, &CircuitSync::presenceCleared, circuitview, &CircuitView::clearRemoteCursors);
+    connect(circuitSync, &CircuitSync::userIdAssigned, this, [this](quint16 user) {
+        updateSessionUi(tr("%1 · You are User %2").arg(statusBar()->currentMessage()).arg(user));
+    });
+
     updateSessionUi(tr("Not in a session"));
 
-    buildDemo();
     QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
 
-    setWindowTitle(tr("Menus"));
+    setProjectPath({});
     setMinimumSize(160, 160);
     resize(1100, 680);
 }
@@ -91,34 +102,92 @@ void MainWindow::contextMenuEvent(QContextMenuEvent *event)
 #endif
 
 /*****************************************************************************
- * @brief MainWindow newFile handler, currently a no-op
+ * @brief MainWindow newFile handler, closes this project and returns to the
+ *        launch window
+ * @details
+ * Asks first if there is anything on the canvas (there is no unsaved-changes
+ * tracking yet) or if a collaboration session is running, then leaves the
+ * session, shows the launch window, and closes this window.
  *****************************************************************************/
 void MainWindow::newFile()
 {
-    return;
+    const bool inSession = leaveSessionAct->isEnabled();
+    if (!circuitscene->components().isEmpty() || inSession)
+    {
+        QString text = tr("Close this project and start a new one? "
+                          "Anything not saved will be lost.");
+        if (inSession)
+            text += tr("\n\nThis will also leave the collaboration session.");
+        if (QMessageBox::question(this, tr("New Project"), text) != QMessageBox::Yes)
+            return;
+    }
+
+    if (inSession)
+        leaveSession();
+
+    // Show the launcher before closing, so the app never has zero windows
+    // (which would quit it)
+    auto *launcher = new LaunchWindow;   // deletes itself on close
+    launcher->show();
+    close();   // MainWindow is deleted on close
 }
 
 /*****************************************************************************
  * @brief MainWindow open handler, loads a circuit from a JSON file
- * @details
- * Asks for a file, replaces the scene with its circuit, and resets the
- * switch/LED counters so new names don't collide with the loaded ones.
  *****************************************************************************/
 void MainWindow::open()
 {
     const QString path = QFileDialog::getOpenFileName(
-        this, tr("Open Circuit"), {}, tr("Logic circuit (*.json)"));
+        this, tr("Open Circuit"), QFileInfo(projectPath).absolutePath(),
+        tr("Logic circuit (*.json)"));
     if (path.isEmpty()) return;   // cancelled
 
-    if (!loadCircuit(*circuitscene, path.toStdString()))
-    {
+    if (!openProject(path))
         QMessageBox::warning(this, tr("Open"), tr("Could not read %1").arg(path));
-        return;
-    }
+}
+
+/*****************************************************************************
+ * @brief MainWindow openProject replaces the scene with a file's circuit
+ * @details
+ * Resets the switch/LED counters so new names don't collide with the loaded
+ * ones. In a session, CircuitSync queues the loaded circuit for the others.
+ *****************************************************************************/
+bool MainWindow::openProject(const QString &path)
+{
+    if (!loadCircuit(*circuitscene, path.toStdString()))
+        return false;
 
     recountLabels();
     circuitview->fitCircuit();
-    // In a session, CircuitSync has already queued the loaded circuit
+    setProjectPath(path);
+    return true;
+}
+
+/*****************************************************************************
+ * @brief MainWindow loadDemo replaces the scene with the starter circuit
+ *****************************************************************************/
+void MainWindow::loadDemo()
+{
+    circuitscene->clearCircuit();
+    inputCount = outputCount = placeCount = 0;
+    buildDemo();
+    circuitview->fitCircuit();
+    setProjectPath({});
+}
+
+/*****************************************************************************
+ * @brief MainWindow setProjectPath tracks the open file and the title
+ *****************************************************************************/
+void MainWindow::setProjectPath(const QString &path)
+{
+    projectPath = path;
+    const QString name = path.isEmpty() ? tr("Untitled")
+                                        : QFileInfo(path).completeBaseName();
+    setWindowTitle(tr("%1 - LogiSim").arg(name));
+    setWindowFilePath(path);   // macOS proxy icon in the title bar
+
+    if (!path.isEmpty())
+        RecentProjects::add(path);
 }
 
 /*****************************************************************************
@@ -143,11 +212,15 @@ void MainWindow::recountLabels()
 void MainWindow::save()
 {
     const QString path = QFileDialog::getSaveFileName(
-        this, tr("Save Circuit"), {}, tr("Logic circuit (*.json)"));
+        this, tr("Save Circuit"), projectPath, tr("Logic circuit (*.json)"));
     if (path.isEmpty()) return;   // cancelled
 
     if (!saveCircuit(*circuitscene, path.toStdString()))
+    {
         QMessageBox::warning(this, tr("Save"), tr("Could not write %1").arg(path));
+        return;
+    }
+    setProjectPath(path);
 }
 
 /*****************************************************************************
@@ -173,9 +246,9 @@ void MainWindow::aboutQt()
 void MainWindow::createActions()
 {
     newAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentNew),
-                         tr("&New"), this);
+                         tr("&New Project..."), this);
     newAct->setShortcuts(QKeySequence::New);
-    newAct->setStatusTip(tr("Create a new file"));
+    newAct->setStatusTip(tr("Close this project and return to the start screen"));
     connect(newAct, &QAction::triggered, this, &MainWindow::newFile);
 
     openAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen),
@@ -203,6 +276,46 @@ void MainWindow::createActions()
     redoAct = circuitscene->undoStack()->createRedoAction(this, tr("&Redo"));
     redoAct->setShortcuts(QKeySequence::Redo);
     redoAct->setStatusTip(tr("Redo the last operation"));
+
+    selectAllAct = new QAction(tr("Select &All"), this);
+    selectAllAct->setShortcuts(QKeySequence::SelectAll);
+    selectAllAct->setStatusTip(tr("Select every component and wire"));
+    connect(selectAllAct, &QAction::triggered, this, [this] {
+        for (QGraphicsItem *it : circuitscene->items())
+            if (it->flags() & QGraphicsItem::ItemIsSelectable)
+                it->setSelected(true);
+    });
+
+    cutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),
+                         tr("Cu&t"), this);
+    cutAct->setShortcuts(QKeySequence::Cut);
+    cutAct->setStatusTip(tr("Cut the selected components to the clipboard"));
+    connect(cutAct, &QAction::triggered, circuitscene, &CircuitScene::cutSelection);
+
+    copyAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),
+                          tr("&Copy"), this);
+    copyAct->setShortcuts(QKeySequence::Copy);
+    copyAct->setStatusTip(tr("Copy the selected components to the clipboard"));
+    connect(copyAct, &QAction::triggered, circuitscene, &CircuitScene::copySelection);
+
+    pasteAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),
+                           tr("&Paste"), this);
+    pasteAct->setShortcuts(QKeySequence::Paste);
+    pasteAct->setStatusTip(tr("Paste components from the clipboard"));
+    connect(pasteAct, &QAction::triggered, circuitscene, &CircuitScene::paste);
+
+    // Cut/Copy need a selected component, Paste needs copied components
+    auto updateClipboardActions = [this] {
+        bool anyComp = false;
+        for (QGraphicsItem *it : circuitscene->selectedItems())
+            if (qgraphicsitem_cast<QtComponent *>(it)) { anyComp = true; break; }
+        cutAct->setEnabled(anyComp);
+        copyAct->setEnabled(anyComp);
+        pasteAct->setEnabled(CircuitScene::canPaste());
+    };
+    connect(circuitscene, &QGraphicsScene::selectionChanged, this, updateClipboardActions);
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, updateClipboardActions);
+    updateClipboardActions();
 
     // ----- Simulator --------------------------------------------------------
     autoRunAct = new QAction(tr("&AutoRun"), this);
@@ -272,6 +385,12 @@ void MainWindow::createMenus()
     editMenu = menuBar()->addMenu(tr("&Edit"));
     editMenu->addAction(undoAct);
     editMenu->addAction(redoAct);
+    editMenu->addSeparator();
+    editMenu->addAction(cutAct);
+    editMenu->addAction(copyAct);
+    editMenu->addAction(pasteAct);
+    editMenu->addSeparator();
+    editMenu->addAction(selectAllAct);
 
     collabMenu = menuBar()->addMenu(tr("&Collaborate"));
     collabMenu->addAction(startSessionAct);
@@ -450,10 +569,6 @@ void MainWindow::buildToolbar()
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-    tb->addAction(openAct);
-    tb->addAction(saveAct);
-    tb->addSeparator();
-
     auto addTool = [&](const QString &text, std::function<QtComponent *()> make) {
         QAction *a = tb->addAction(iconFor(make()), text);
         a->setToolTip(QStringLiteral("Add %1").arg(text));
@@ -489,6 +604,8 @@ void MainWindow::buildToolbar()
     QAction *fit = tb->addAction(QStringLiteral("Fit"));
     fit->setShortcut(QKeySequence(Qt::Key_F));
     connect(fit, &QAction::triggered, circuitview, &CircuitView::fitCircuit);
+
+    tb->addAction(selectAllAct);
 
     auto *zin = new QAction(this);
     zin->setShortcut(QKeySequence::ZoomIn);
@@ -596,18 +713,27 @@ void MainWindow::startSession()
     if (dialog.exec() != QDialog::Accepted)
         return;
 
-    if (dialog.sessionRole() == CollabDialog::SessionRole::Host)
+    beginSession(dialog.sessionRole(), dialog.hostAddress(), dialog.port());
+}
+
+/*****************************************************************************
+ * @brief MainWindow beginSession hosts or joins with already-chosen settings
+ *****************************************************************************/
+bool MainWindow::beginSession(CollabDialog::SessionRole role, const QString &host,
+                              quint16 port)
+{
+    if (role == CollabDialog::SessionRole::Host)
     {
-        syncServer = new CircuitSyncServer(dialog.port(), this);
+        syncServer = new CircuitSyncServer(port, this);
         if (!syncServer->isListening())
         {
             QMessageBox::warning(this, tr("Host Session"),
                                  tr("Could not host on port %1: %2")
-                                     .arg(dialog.port())
+                                     .arg(port)
                                      .arg(syncServer->errorString()));
             delete syncServer;
             syncServer = nullptr;
-            return;
+            return false;
         }
 
         // Show an address others on the network can type into "Join"
@@ -618,17 +744,18 @@ void MainWindow::startSession()
                 lanAddress = a.toString();
                 break;
             }
-        sessionAddress = QStringLiteral("%1:%2").arg(lanAddress).arg(dialog.port());
+        sessionAddress = QStringLiteral("%1:%2").arg(lanAddress).arg(port);
     }
     else
     {
-        sessionAddress = QStringLiteral("%1:%2").arg(dialog.hostAddress()).arg(dialog.port());
+        sessionAddress = QStringLiteral("%1:%2").arg(host).arg(port);
     }
 
     updateSessionUi(tr("Connecting to %1...").arg(sessionAddress));
     startSessionAct->setEnabled(false);
     leaveSessionAct->setEnabled(true);   // lets the user cancel a slow connect
-    syncClient->joinSession(dialog.hostAddress(), dialog.port());
+    syncClient->joinSession(host, port);
+    return true;
 }
 
 /*****************************************************************************

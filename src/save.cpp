@@ -66,6 +66,36 @@ std::optional<BasicComponents> kindFromString(const QString &s)
 }
 
 /****************************************************************************
+ * Names each facing is written as in the file
+ ****************************************************************************/
+const std::pair<Facing, const char *> kFacingNames[] = {
+    {Facing::East, "EAST"},
+    {Facing::South, "SOUTH"},
+    {Facing::West, "WEST"},
+    {Facing::North, "NORTH"},
+};
+
+QString facingToString(Facing f)
+{
+    for (const auto &[k, name] : kFacingNames)
+    {
+        if (k == f) { return QString::fromLatin1(name); }
+    }
+    return QStringLiteral("EAST");
+}
+
+// Missing or unknown names load as East, so files saved before facing was
+// added (and damaged files) still open
+Facing facingFromString(const QString &s)
+{
+    for (const auto &[k, name] : kFacingNames)
+    {
+        if (s == QLatin1String(name)) { return k; }
+    }
+    return Facing::East;
+}
+
+/****************************************************************************
  * One end of a wire: { "comp": index in "components", "pin": pin index }
  ****************************************************************************/
 QJsonObject pinRef(const QHash<const QtComponent *, int> &index, const QtPin *pin)
@@ -105,6 +135,7 @@ QByteArray circuitToJson(const CircuitScene &scene)
         entry["kind"] = kindToString(c->kind());
         entry["label"] = QString::fromStdString(c->label());
         entry["pos"] = QJsonArray{c->pos().x(), c->pos().y()};
+        entry["facing"] = facingToString(c->facing());
         if (c->kind() == BasicComponents::SWITCH)
         {
             entry["on"] = c->get_state() == State::ON;
@@ -189,6 +220,7 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
         else if (*kind == BasicComponents::LED) { c = new QtLed(label);         }
         else                                    { c = new QtGate(*kind, label); }
 
+        c->setFacing(facingFromString(entry["facing"].toString()));
         scene.doAddComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()));
         if (entry["on"].toBool())
         {
