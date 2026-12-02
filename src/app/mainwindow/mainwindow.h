@@ -80,6 +80,11 @@ private slots:
      *************************************************************************/
     void placeSubcircuit();
 
+    /*************************************************************************
+     * @brief Places a fresh component of the kind stored on the clicked tool
+     *************************************************************************/
+    void onComponentToolTriggered();
+
     // ----- Collaboration ---------------------------------------------------
 
     /*************************************************************************
@@ -123,9 +128,9 @@ private:
     /*************************************************************************
      * @brief Renders a component's own paint() into a pixmap for the toolbar
      *        icon
-     * @param[in] c The component to render
+     * @param[in] kind The kind of component to render
      *************************************************************************/
-    QIcon iconFor(QtComponent* c) const;
+    QIcon iconFor(BasicComponents kind) const;
 
     /*************************************************************************
      * @brief Places a new component near the centre of the view
@@ -137,9 +142,9 @@ private:
      * @brief adds a tool to the toolbar
      * @param[in] tb toolbar
      * @param[in] text The text on the tool
-     * @param[in] comp The component to place
+     * @param[in] kind The kind of component the tool places
      *************************************************************************/
-    void addTool(QToolBar* tb, const QString& text, QtComponent* component);
+    void addTool(QToolBar* tb, const QString& text, BasicComponents kind);
 
     /*************************************************************************
      * @brief Places a new component centred on a scene position

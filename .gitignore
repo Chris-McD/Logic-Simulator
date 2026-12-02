@@ -35,3 +35,7 @@ _deps/
 .qt/
 tests_autogen/
 main_autogen/
+
+# builds in case they make it to root folder
+main
+tests

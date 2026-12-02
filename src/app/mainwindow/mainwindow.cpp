@@ -317,7 +317,7 @@ void MainWindow::createMenus()
 void MainWindow::createLibraryDock()
 {
     componentLibrary = new ComponentLibrary(
-        [this](BasicComponents kind) { return iconFor(makeNew(kind)); });
+        [this](BasicComponents kind) { return iconFor(kind); });
 
     libraryDock = new QDockWidget(tr("Components"), this);
     libraryDock->setObjectName(QStringLiteral("ComponentsDock"));
@@ -436,9 +436,9 @@ void MainWindow::updateActions()
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.
-QIcon MainWindow::iconFor(QtComponent* c) const
+QIcon MainWindow::iconFor(BasicComponents kind) const
 {
-    std::unique_ptr<QtComponent> owner(c);
+    const std::unique_ptr<QtComponent> c(makeNew(kind));
     const QRectF br = c->boundingRect();
     const int w = 64, h = 44;
     QPixmap pm(w * 2, h * 2);
@@ -457,11 +457,18 @@ QIcon MainWindow::iconFor(QtComponent* c) const
     return {pm};
 }
 
-void MainWindow::addTool(QToolBar* tb, const QString& text, QtComponent* comp)
+void MainWindow::addTool(QToolBar* tb, const QString& text, BasicComponents kind)
 {
-    QAction* a = tb->addAction(iconFor(comp), text);
+    QAction* a = tb->addAction(iconFor(kind), text);
     a->setToolTip(QStringLiteral("Add %1").arg(text));
-    connect(a, &QAction::triggered, this, [this, comp] { place(comp); });
+    a->setData(static_cast<int>(kind));
+    connect(a, &QAction::triggered, this, &MainWindow::onComponentToolTriggered);
+}
+
+void MainWindow::onComponentToolTriggered()
+{
+    auto* a = qobject_cast<QAction*>(sender());
+    place(makeNew(static_cast<BasicComponents>(a->data().toInt())));
 }
 
 void MainWindow::buildToolbar()
@@ -475,19 +482,17 @@ void MainWindow::buildToolbar()
     tb->addAction(saveAct);
     tb->addSeparator();
 
-    addTool(tb, QStringLiteral("Input"),
-            new QtSwitch(std::string(1, 'A' + (inputCount % 26))));
+    addTool(tb, QStringLiteral("Input"), BasicComponents::SWITCH);
 
-    addTool(tb, QStringLiteral("Output"),
-            new QtLed("Q" + std::to_string(outputCount)));
+    addTool(tb, QStringLiteral("Output"), BasicComponents::LED);
 
     tb->addSeparator();
-    addTool(tb, QStringLiteral("NOT"), new QtGate(BasicComponents::NOT));
-    addTool(tb, QStringLiteral("AND"), new QtGate(BasicComponents::AND));
-    addTool(tb, QStringLiteral("OR"), new QtGate(BasicComponents::OR));
-    addTool(tb, QStringLiteral("XOR"), new QtGate(BasicComponents::XOR));
-    addTool(tb, QStringLiteral("NAND"), new QtGate(BasicComponents::NAND));
-    addTool(tb, QStringLiteral("NOR"), new QtGate(BasicComponents::NOR));
+    addTool(tb, QStringLiteral("NOT"), BasicComponents::NOT);
+    addTool(tb, QStringLiteral("AND"), BasicComponents::AND);
+    addTool(tb, QStringLiteral("OR"), BasicComponents::OR);
+    addTool(tb, QStringLiteral("XOR"), BasicComponents::XOR);
+    addTool(tb, QStringLiteral("NAND"), BasicComponents::NAND);
+    addTool(tb, QStringLiteral("NOR"), BasicComponents::NOR);
     tb->addSeparator();
 
     QAction* del = tb->addAction(QStringLiteral("Delete"));

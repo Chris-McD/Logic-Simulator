@@ -32,6 +32,7 @@ target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 target_link_options(tests PRIVATE -fsanitize=address)
 
 add_executable(tests_gfx
+    src/app/componentlibrary/componentlibrary.cpp
     src/app/subcircuit-json.cpp
     tests/tests_gfx_geometry.cpp
     tests/tests_gfx_interaction.cpp
