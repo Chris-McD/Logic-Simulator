@@ -64,7 +64,8 @@ public:
         : Component(std::move(in), std::move(out),
                     std::move(label), state), kind_(kind)
     {
-        for (Component *c : p_inputs_) as_net(c)->add_load(this);
+        for (Component *c : p_inputs_)
+            as_net(c)->add_load(this);
         for (Component *c : p_outputs_)
             out_slots_.push_back(as_net(c)->add_driver(this));
     }
@@ -86,6 +87,30 @@ public:
     std::uint64_t delay() const    { return delay_; }
     DelayModel delay_model() const { return model_; }
     BasicComponents kind() const   { return kind_; }
+
+    /*************************************************************************
+     * @brief Inverts (or stops inverting) one input before the gate sees it
+     * @param[in] i Input index. Indexes past the current input count are
+     *              allowed, so the flag survives an input being removed
+     *              and added back.
+     * @param[in] negated true to invert the input
+     * @details
+     * Takes effect on the next evaluate(); the caller queues the
+     * component. A negated Z or U input reads as U.
+     *************************************************************************/
+    void set_input_negated(std::size_t i, bool negated)
+    {
+        if (i >= negated_.size()) negated_.resize(i + 1, false);
+        negated_[i] = negated;
+    }
+    
+    /*************************************************************************
+     * @brief Whether input i is inverted before gate sees it
+     *************************************************************************/
+    bool input_negated(std::size_t i) const
+    {
+        return i < negated_.size() && negated_[i];
+    }
     
     /*************************************************************************
      * @brief Forces a component to this state
@@ -122,6 +147,8 @@ public:
             if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
             drive_all(state_);
         }
+        else if (kind_ == BasicComponents::LED)
+            state_ = p_inputs_.empty() ? State::U : in(0);
         else
         {
             state_ = compute();
@@ -151,7 +178,11 @@ private:
         return (kind_ == BasicComponents::SWITCH && p_inputs_.empty());
     }
     
-    State in(std::size_t i) const { return p_inputs_[i]->get_state(); }
+    State in(std::size_t i) const
+    {
+        State s = p_inputs_[i]->get_state();
+        return input_negated(i) ? logical_not(s) : s;
+    }
     
     /*************************************************************************
      * @brief BasicComponent logic table
@@ -192,7 +223,6 @@ private:
                 
             case BasicComponents::BUFFER:
                 return r;
-
             case BasicComponents::CONTROLLED_BUFFER:
             case BasicComponents::CONTROLLED_INVERTER:
             {
@@ -221,7 +251,7 @@ private:
             return;
         }
         if (s == projected_) return;
-        time_t due = p_scheduler_->now() + static_cast<time_t>(delay_) - 1;
+        sim_time_t due = p_scheduler_->now() + static_cast<sim_time_t>(delay_) - 1;
 
         if (model_ == DelayModel::TRANSPORT)
         {
@@ -254,5 +284,6 @@ private:
     DelayModel model_ = DelayModel::INERTIAL;
     State driven_ = State::U;
     State projected_ = State::U;
-    std::uint64_t curr_generation_ = 0; 
+    std::uint64_t curr_generation_ = 0;
+    std::vector<bool> negated_; ///< per input: invert before use
 };

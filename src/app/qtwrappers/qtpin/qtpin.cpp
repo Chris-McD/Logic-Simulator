@@ -1,8 +1,30 @@
+/****************************************************************************
+ *
+ * @file qtpin.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtPin class implementation of the GUI.
+ * Creates the pin as a child of its owning component, draws the pin with its
+ * state, and handles wire attach/detach and hover/highlight updates.
+ *
+ ****************************************************************************/
 // File: qtpin.cpp
 #include "qtpin.h"
+#include "../qtwire/qtwire.h"
 
-
-QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos, int index)
+/*****************************************************************************
+ * @brief QtPin constructor, creates the pin as a child of the owner
+ * @param[in] dir Direction (input or output) of the pin
+ * @param[in] owner Owning component
+ * @param[in] pos Position of the pin
+ * @param[in] index Position in the owner's in/out pin list
+ * @details
+ * Sets the pin as a child of the owning component so it moves with it and is
+ * deleted along with it, then positions it and accepts hover events.
+ *****************************************************************************/
+QtPin::QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index)
     : dir_(dir), owner_(owner), index_(index)
 {
     // Child of the component: moves with it, is drawn/hit-tested in its
@@ -12,11 +34,14 @@ QtPin::QtPin(Direction dir, QtComponent *owner, const QPointF &pos, int index)
     setAcceptHoverEvents(true);
     setZValue(1);
     setCursor(Qt::CrossCursor);
-    setToolTip(dir == Input ? QStringLiteral("Input pin") : QStringLiteral("Output pin"));
+    setToolTip(dir == Input ? QStringLiteral("Input pin")
+                            : QStringLiteral("Output pin"));
 }
 
-QRectF QtPin::boundingRect() const { return {-8, -8, 16, 16}; }
 
+/*****************************************************************************
+ * @brief QtPin shape returns the pin shape (a filled ellipse)
+ *****************************************************************************/
 QPainterPath QtPin::shape() const
 {
     QPainterPath path;
@@ -24,12 +49,22 @@ QPainterPath QtPin::shape() const
     return path;
 }
 
-void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
+/*****************************************************************************
+ * @brief QtPin paint draws the pin with its state
+ * @param[in] p Painter
+ * @param[in] opt QStyleOptionGraphicsItem
+ * @param[in] parent QWidget
+ * @details
+ * Draws the pin highlight (if hovering or highlighted) and the pin body
+ * coloured by its state; output pins and pins with wires are filled.
+ *****************************************************************************/
+void QtPin::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
     const QColor c = Theme::stateColor(state_);
 
-    if (hover_ || highlight_) {
+    if (hover_ || highlight_)
+    {
         p->setPen(QPen(Theme::Accent, 2));
         p->setBrush(Qt::NoBrush);
         p->drawEllipse(QPointF(0, 0), 6.5, 6.5);
@@ -41,11 +76,25 @@ void QtPin::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     p->drawEllipse(QPointF(0, 0), 3.5, 3.5);
 }
 
-Net *QtPin::net() const
+/*****************************************************************************
+ * @brief QtPin net returns the simulator net this pin reads or drives
+ * @return The net this pin reads or drives
+ * @details
+ * Output pins return the net they drive; input pins return the net they
+ * read (or the owning component's floating net while unwired).
+ *****************************************************************************/
+Net* QtPin::net() const
 {
     return owner_->netOf(this);
 }
 
+/*****************************************************************************
+ * @brief QtPin setValue sets the pin's displayed value
+ * @param[in] v The new value to set
+ * @details
+ * Updates the pin's displayed state and repaints the owner so the pin's
+ * colour updates.
+ *****************************************************************************/
 void QtPin::setValue(State v)
 {
     if (state_ == v)
@@ -55,34 +104,68 @@ void QtPin::setValue(State v)
     if (owner_)
         owner_->update(); // leads are drawn by the owner
     // TODO: check if this can be removed or not
-    //for (QtWire *w : wires_)
+    // for (QtWire *w : wires_)
     //    w->update(); // wires take their colour from the source pin
 }
 
-void QtPin::addWire(QtWire *w)
+/*****************************************************************************
+ * @brief QtPin addWire adds a wire to this pin
+ * @param[in] w The wire to add
+ * @details
+ * Appends the wire if not already present, updates the pin, and for an input
+ * pin re-points the component to the wire's net.
+ *****************************************************************************/
+void QtPin::addWire(QtWire* w)
 {
     if (!wires_.contains(w))
         wires_.append(w);
     update();
     if (dir_ == Input && owner_)
-        owner_->inputWiresChanged(this);   // wire added -> read its net
+        owner_->inputWiresChanged(this); // wire added -> read its net
 }
 
-void QtPin::removeWire(QtWire *w)
+/*****************************************************************************
+ * @brief QtPin removeWire removes a wire from this pin
+ * @param[in] w The wire to remove
+ * @details
+ * Removes the wire and, for an input pin, re-points the component back to
+ * the floating net.
+ *****************************************************************************/
+void QtPin::removeWire(QtWire* w)
 {
     wires_.removeAll(w);
     update();
     if (dir_ == Input && owner_)
-        owner_->inputWiresChanged(this);   // wire removed -> back to floating
+        owner_->inputWiresChanged(this); // wire removed -> back to floating
 }
 
-bool QtPin::canConnectTo(const QtPin *other) const
+/*****************************************************************************
+ * @brief QtPin refreshWires re-routes every wire attached to this pin
+ *****************************************************************************/
+void QtPin::refreshWires()
 {
-    return other && other != this
-        && other->dir_ != dir_
-        && other->owner_ != owner_;
+    for (QtWire* w : wires_)
+        w->updatePath();
 }
 
+/*****************************************************************************
+ * @brief QtPin canConnectTo checks whether this pin can connect to another pin
+ * @param[in] other The other pin
+ * @return true if the two pins can be wired together
+ * @details
+ * Two pins can be wired only if they are different, have opposite directions,
+ * and belong to different components.
+ *****************************************************************************/
+bool QtPin::canConnectTo(const QtPin* other) const
+{
+    return other && other != this && other->dir_ != dir_ &&
+           other->owner_ != owner_;
+}
+
+/*****************************************************************************
+ * @brief QtPin setHighlighted sets the pin as highlighted
+ * @param[in] on True to highlight, false to clear
+ *****************************************************************************/
 void QtPin::setHighlighted(bool on)
 {
     if (highlight_ == on)
@@ -91,7 +174,19 @@ void QtPin::setHighlighted(bool on)
     update();
 }
 
-void QtPin::hoverEnterEvent(QGraphicsSceneHoverEvent *) { hover_ = true;  update(); }
-void QtPin::hoverLeaveEvent(QGraphicsSceneHoverEvent *) { hover_ = false; update(); }
-
-
+/*****************************************************************************
+ * @brief QtPin hoverEnterEvent marks the pin as hovered
+ *****************************************************************************/
+void QtPin::hoverEnterEvent(QGraphicsSceneHoverEvent*)
+{
+    hover_ = true;
+    update();
+}
+/*****************************************************************************
+ * @brief QtPin hoverLeaveEvent clears the hover state
+ *****************************************************************************/
+void QtPin::hoverLeaveEvent(QGraphicsSceneHoverEvent*)
+{
+    hover_ = false;
+    update();
+}

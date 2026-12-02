@@ -1,14 +1,35 @@
+/****************************************************************************
+ *
+ * @file qtled.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtLed class implementation of the GUI.
+ * Renders the LED output: draws the input lead and the LED body coloured by
+ * the input net's state, plus a label, and the LED text.
+ *
+ ****************************************************************************/
 // File: qtled.cpp
 #include "qtled.h"
 
-
+/*****************************************************************************
+ * @brief QtLed constructor, initializes the component with the label
+ * @param[in] label Label for the LED
+ *****************************************************************************/
 QtLed::QtLed(std::string label)
     : QtComponent(BasicComponents::LED, label)
 {
-    setToolTip(QStringLiteral("Output"));
+    setToolTip(QStringLiteral("LED"));
 }
 
-void QtLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
+/*****************************************************************************
+ * @brief QtLed paint, draws the LED with its input state
+ * @param[in] p Painter
+ * @param[in] opt QStyleOptionGraphicsItem
+ * @param[in] parent QWidget
+ *****************************************************************************/
+void QtLed::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
     const QPointF center(40, 20);
@@ -18,7 +39,8 @@ void QtLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     drawLabel(p, QRectF(center.x() - 30, -20, 60, 16));
     drawLead(p, in_pins_[0]->pos(), QPointF(center.x() - r, 20), get_state());
 
-    if (false) {                        // soft glow
+    if (false)
+    { // soft glow
         QRadialGradient glow(center, r + 10);
         QColor g = Theme::On;
         g.setAlpha(110);
@@ -40,6 +62,6 @@ void QtLed::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     f.setBold(true);
     p->setFont(f);
     p->setPen(Theme::Text);
-    p->drawText(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r), Qt::AlignCenter,
-                Theme::stateText(get_state()));
+    p->drawText(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r),
+                Qt::AlignCenter, Theme::stateText(get_state()));
 }

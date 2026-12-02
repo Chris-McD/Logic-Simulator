@@ -1,0 +1,123 @@
+{
+    "components": [
+        {
+            "kind": "SWITCH",
+            "label": "A",
+            "on": false,
+            "pos": [
+                -180,
+                -110
+            ]
+        },
+        {
+            "kind": "SWITCH",
+            "label": "B",
+            "on": false,
+            "pos": [
+                -150,
+                20
+            ]
+        },
+        {
+            "kind": "XOR",
+            "label": "XOR1",
+            "on": false,
+            "pos": [
+                0,
+                -110
+            ]
+        },
+        {
+            "kind": "AND",
+            "label": "AND1",
+            "on": false,
+            "pos": [
+                0,
+                10
+            ]
+        },
+        {
+            "kind": "LED",
+            "label": "C",
+            "on": false,
+            "pos": [
+                200,
+                -110
+            ]
+        },
+        {
+            "kind": "LED",
+            "label": "D",
+            "on": false,
+            "pos": [
+                200,
+                10
+            ]
+        }
+    ],
+    "format": "logisim-save",
+    "name": "main",
+    "version": 1,
+    "wires": [
+        {
+            "from": {
+                "comp": 0,
+                "pin": 0
+            },
+            "to": {
+                "comp": 2,
+                "pin": 0
+            }
+        },
+        {
+            "from": {
+                "comp": 0,
+                "pin": 0
+            },
+            "to": {
+                "comp": 3,
+                "pin": 0
+            }
+        },
+        {
+            "from": {
+                "comp": 1,
+                "pin": 0
+            },
+            "to": {
+                "comp": 2,
+                "pin": 1
+            }
+        },
+        {
+            "from": {
+                "comp": 1,
+                "pin": 0
+            },
+            "to": {
+                "comp": 3,
+                "pin": 1
+            }
+        },
+        {
+            "from": {
+                "comp": 2,
+                "pin": 0
+            },
+            "to": {
+                "comp": 4,
+                "pin": 0
+            }
+        },
+        {
+            "from": {
+                "comp": 3,
+                "pin": 0
+            },
+            "to": {
+                "comp": 5,
+                "pin": 0
+            }
+        }
+    ]
+}

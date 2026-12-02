@@ -1,0 +1,976 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <QGraphicsPathItem>
+#include <QGraphicsScene>
+#include <QMenu>
+#include <QPoint>
+#include <QPointF>
+#include <QtTest/QTest>
+#include <QWidget>
+#include <memory>
+#include <optional>
+
+#include "tests_gfx_support.h"
+
+#include "../src/app/circuitview/circuitview.h"
+#include "../src/app/circuitscene/circuitscene.h"
+#include "../src/app/qtwrappers/qtwrappers.h"
+#include "../src/app/theme.h"
+
+#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
+
+// tests_gfx compiles this registry's implementation into the test binary
+// directly (CMake only lists the test sources for this target).
+#include "../src/app/subcircuitlibrary.cpp"
+
+namespace
+{
+// Wires are identified by their pin pair, never by pointer: undo recreates
+// them. The preview, if one is left behind, is the only other path item.
+int countWires(const QGraphicsScene& scene)
+{
+    int n = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (qgraphicsitem_cast<QtWire*>(item))
+            ++n;
+    return n;
+}
+
+int countPreviews(const QGraphicsScene& scene)
+{
+    int n = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (qgraphicsitem_cast<QtWire*>(item) == nullptr &&
+            qgraphicsitem_cast<QGraphicsPathItem*>(item) != nullptr)
+            ++n;
+    return n;
+}
+
+QtWire* onlyWire(QtPin* out)
+{
+    REQUIRE(out->wires().size() == 1);
+    return out->wires().first();
+}
+
+// QGraphicsView maps its viewport mouse coordinates to scene coordinates, so
+// assertions can be written in scene space while events go to the viewport.
+QPoint toViewport(CircuitView* view, const QPointF& scenePos)
+{
+    return view->mapFromScene(scenePos);
+}
+
+void clickView(CircuitView* view, const QPointF& scenePos)
+{
+    view->centerOn(scenePos);
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier,
+                      toViewport(view, scenePos));
+}
+
+void dragView(CircuitView* view, const QPointF& from, const QPointF& to)
+{
+    // Keep the transform fixed between press and release: both endpoints must
+    // use the same scene-to-viewport mapping.
+    view->centerOn((from + to) / 2);
+    QWidget* vp = view->viewport();
+    const QPoint a = toViewport(view, from);
+    const QPoint b = toViewport(view, to);
+    QTest::mousePress(vp, Qt::LeftButton, Qt::NoModifier, a);
+    QTest::mouseMove(vp, b);
+    QTest::mouseRelease(vp, Qt::LeftButton, Qt::NoModifier, b);
+}
+
+// One switch feeding one LED. Pins land on (60,20) and (210,20).
+struct Fixture
+{
+    CircuitScene scene {"interaction"};
+    QtSwitch* sw = new QtSwitch("S");
+    QtLed* led = new QtLed("L");
+    QtPin* out = sw->outputPin(0);
+    QtPin* in = led->inputPin(0);
+    CircuitView view {&scene};
+
+    Fixture()
+    {
+        scene.addComponent(sw, QPointF(0, 0));
+        scene.addComponent(led, QPointF(200, 0));
+        view.resize(800, 600);
+    }
+};
+
+// A switch feeding a NOT gate feeding an LED, plus a second LED listening to
+// the gate's output: that last wire crosses the collapse boundary.
+struct CollapseFixture
+{
+    CircuitScene scene {"collapse"};
+    QtSwitch* sw = new QtSwitch("S");
+    QtGate* gate = new QtGate(BasicComponents::NOT, "G");
+    QtLed* led = new QtLed("L");
+    QtLed* outside = new QtLed("X");
+    CircuitView view {&scene};
+
+    CollapseFixture()
+    {
+        scene.addComponent(sw, QPointF(0, 0));
+        scene.addComponent(gate, QPointF(200, 0));
+        scene.addComponent(led, QPointF(400, 0));
+        scene.addComponent(outside, QPointF(400, 200));
+        view.resize(800, 600);
+
+        scene.connectPins(sw->outputPin(0), gate->inputPin(0));
+        scene.connectPins(gate->outputPin(0), led->inputPin(0));
+        scene.connectPins(gate->outputPin(0), outside->inputPin(0));
+    }
+
+    void selectBlock(bool includeWires = false)
+    {
+        scene.clearSelection();
+        sw->setSelected(true);
+        gate->setSelected(true);
+        led->setSelected(true);
+        if (includeWires)
+        {
+            // Both wires completely inside the selection. The gate-to-outside
+            // wire crosses the boundary and is deliberately left unselected.
+            onlyWire(sw->outputPin(0))->setSelected(true);
+            gate->outputPin(0)->wires().first()->setSelected(true);
+        }
+    }
+};
+
+QList<WireEnds> allWireEnds(const QGraphicsScene& scene)
+{
+    QList<WireEnds> ends;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* w = qgraphicsitem_cast<QtWire*>(item))
+            ends << WireEnds {w->from(), w->to()};
+    return ends;
+}
+
+// Pins outlive the undo commands that own their components, so the same
+// pin pointers can be compared before and after undo/redo.
+bool sameWires(const QList<WireEnds>& a, const QList<WireEnds>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (const WireEnds& e : a)
+    {
+        bool found = false;
+        for (const WireEnds& other : b)
+            if (e.out == other.out && e.in == other.in)
+            {
+                found = true;
+                break;
+            }
+        if (!found)
+            return false;
+    }
+    return true;
+}
+
+// A wire is dangling if either owner has left the scene.
+bool hasDanglingWire(const QGraphicsScene& scene)
+{
+    for (QGraphicsItem* item : scene.items())
+        if (auto* w = qgraphicsitem_cast<QtWire*>(item))
+        {
+            if (!w->from() || !w->to() || !w->from()->owner()
+                || !w->to()->owner())
+                return true;
+            if (w->from()->owner()->scene() != &scene
+                || w->to()->owner()->scene() != &scene)
+                return true;
+        }
+    return false;
+}
+
+QtCircuit* onlyCircuit(const QGraphicsScene& scene)
+{
+    QtCircuit* found = nullptr;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* c = qgraphicsitem_cast<QtCircuit*>(item))
+        {
+            REQUIRE(found == nullptr);
+            found = c;
+        }
+    REQUIRE(found != nullptr);
+    return found;
+}
+} // namespace
+
+// Expose menu construction so tests can inspect the actions the view shows on
+// a real right-click without opening a popup menu on the offscreen platform.
+namespace gfx_context_test
+{
+class MenuView : public CircuitView
+{
+public:
+    using CircuitView::CircuitView;
+    using CircuitView::buildContextMenu;
+};
+
+QAction* findAction(const QMenu* menu, const QString& text)
+{
+    for (QAction* a : menu->actions())
+        if (a->text() == text)
+            return a;
+    return nullptr;
+}
+
+} // namespace gfx_context_test
+
+// circuitview.cpp applies an accepted editor result through this named helper,
+// the same one the "Edit Subcircuit" context-menu action calls.
+bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def);
+
+TEST_CASE("drag from output pin to input pin wires them")
+{
+    guiApp();
+    Fixture f;
+
+    const int before = f.scene.undoStack()->count();
+    dragView(&f.view, f.out->scenePos(), f.in->scenePos());
+
+    REQUIRE(f.scene.undoStack()->count() == before + 1);
+    REQUIRE(countWires(f.scene) == 1);
+    REQUIRE(countPreviews(f.scene) == 0);
+    REQUIRE(f.out->wires().size() == 1);
+    REQUIRE(f.in->wires().size() == 1);
+    QtWire* wire = f.out->wires().first();
+    CHECK(wire == f.in->wires().first());
+    CHECK(wire->from() == f.out);
+    CHECK(wire->to() == f.in);
+    CHECK(f.in->net() == f.out->net());
+    CHECK(f.in->state() == f.out->state());
+}
+
+TEST_CASE("source toggle propagates through the new wire")
+{
+    guiApp();
+    Fixture f;
+
+    dragView(&f.view, f.out->scenePos(), f.in->scenePos());
+    REQUIRE(countWires(f.scene) == 1);
+
+    const int before = f.scene.undoStack()->count();
+    f.scene.toggleSwitch(f.sw);
+
+    CHECK(f.scene.undoStack()->count() == before + 1);
+    CHECK(f.sw->get_state() == State::ON);
+    CHECK(f.out->state() == State::ON);
+    CHECK(f.out->net()->get_state() == State::ON);
+    REQUIRE(f.in->net() == f.out->net());
+    CHECK(f.in->state() == State::ON);
+    CHECK(f.led->get_state() == State::ON);
+}
+
+TEST_CASE("invalid wire drags change nothing")
+{
+    guiApp();
+    CircuitScene scene {"invalid"};
+    auto* sw = new QtSwitch("S");
+    auto* sw2 = new QtSwitch("S2");
+    auto* led = new QtLed("L");
+    auto* gate = new QtGate(BasicComponents::AND, "G");
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(sw2, QPointF(200, 0));
+    scene.addComponent(led, QPointF(400, 0));
+    scene.addComponent(gate, QPointF(600, 0));
+    CircuitView view(&scene);
+    view.resize(800, 600);
+
+    const int before = scene.undoStack()->count();
+    QtPin* out = sw->outputPin(0);
+    QtPin* in = led->inputPin(0);
+
+    SECTION("same direction is rejected")
+    {
+        dragView(&view, out->scenePos(), sw2->outputPin(0)->scenePos());
+        CHECK(out->wires().isEmpty());
+        CHECK(sw2->outputPin(0)->wires().isEmpty());
+    }
+
+    SECTION("same component is rejected")
+    {
+        dragView(&view, gate->outputPin(0)->scenePos(),
+                 gate->inputPin(0)->scenePos());
+        CHECK(gate->outputPin(0)->wires().isEmpty());
+        CHECK(gate->inputPin(0)->wires().isEmpty());
+    }
+
+    SECTION("release on empty canvas is rejected")
+    {
+        dragView(&view, out->scenePos(), QPointF(700, 300));
+        CHECK(out->wires().isEmpty());
+        CHECK(in->wires().isEmpty());
+    }
+
+    CHECK(scene.undoStack()->count() == before);
+    CHECK(countWires(scene) == 0);
+    CHECK(countPreviews(scene) == 0);
+}
+
+// Exposes the known connectPins defect (fixed in Task 04): the replaced
+// driver is taken from ->to() (the input) instead of the old wire's ->from().
+TEST_CASE("rewire undo restores the original driver")
+{
+    guiApp();
+    CircuitScene scene {"rewire"};
+    auto* first = new QtSwitch("A");
+    auto* second = new QtSwitch("B");
+    auto* led = new QtLed("L");
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(second, QPointF(0, 100));
+    scene.addComponent(led, QPointF(200, 0));
+    CircuitView view(&scene);
+    view.resize(800, 600);
+
+    QtPin* outA = first->outputPin(0);
+    QtPin* outB = second->outputPin(0);
+    QtPin* in = led->inputPin(0);
+    dragView(&view, outA->scenePos(), in->scenePos());
+    REQUIRE(countWires(scene) == 1);
+    REQUIRE(onlyWire(outA)->to() == in);
+    const int wired = scene.undoStack()->count();
+
+    dragView(&view, outB->scenePos(), in->scenePos());
+    REQUIRE(scene.undoStack()->count() == wired + 1);
+    REQUIRE(countWires(scene) == 1);
+    REQUIRE(onlyWire(outB)->from() == outB);
+    REQUIRE(onlyWire(outB)->to() == in);
+
+    scene.undoStack()->undo();
+    REQUIRE(countWires(scene) == 1);
+    QtWire* restored = onlyWire(in);
+    CHECK(restored->from() == outA); // original driver comes back
+    CHECK(restored->to() == in);
+    CHECK(restored->from() != restored->to()); // no self-wire
+
+    scene.undoStack()->redo();
+    REQUIRE(countWires(scene) == 1);
+    QtWire* redone = onlyWire(in);
+    CHECK(redone->from() == outB);
+    CHECK(redone->to() == in);
+    CHECK(redone->from() != redone->to());
+}
+
+// The same wrong "replaced" pin keeps the already-wired early return dead,
+// so this also stays red until the Task 04 connectPins fix.
+TEST_CASE("duplicate connect is a no-op")
+{
+    guiApp();
+    Fixture f;
+
+    dragView(&f.view, f.out->scenePos(), f.in->scenePos());
+    REQUIRE(countWires(f.scene) == 1);
+    const int wired = f.scene.undoStack()->count();
+
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+
+    CHECK(f.scene.undoStack()->count() == wired);
+    CHECK(countWires(f.scene) == 1);
+    CHECK(onlyWire(f.out)->from() == f.out);
+    CHECK(onlyWire(f.out)->to() == f.in);
+}
+
+TEST_CASE("delete and undo restore wires by pin pair")
+{
+    guiApp();
+
+    SECTION("selected wire")
+    {
+        Fixture f;
+        dragView(&f.view, f.out->scenePos(), f.in->scenePos());
+        QtWire* wire = onlyWire(f.out);
+        wire->setSelected(true);
+        const int wired = f.scene.undoStack()->count();
+
+        f.scene.deleteSelected();
+        CHECK(countWires(f.scene) == 0);
+        CHECK(f.scene.undoStack()->count() == wired + 1);
+
+        f.scene.undoStack()->undo();
+        REQUIRE(countWires(f.scene) == 1);
+        CHECK(onlyWire(f.out)->from() == f.out);
+        CHECK(onlyWire(f.out)->to() == f.in);
+    }
+
+    SECTION("component with wires")
+    {
+        Fixture f;
+        dragView(&f.view, f.out->scenePos(), f.in->scenePos());
+        f.led->setSelected(true);
+        const int wired = f.scene.undoStack()->count();
+        REQUIRE(f.scene.components().size() == 2);
+
+        f.scene.deleteSelected();
+        CHECK(f.scene.components().size() == 1);
+        CHECK(countWires(f.scene) == 0);
+        CHECK(f.scene.undoStack()->count() == wired + 1);
+
+        f.scene.undoStack()->undo();
+        CHECK(f.scene.components().size() == 2);
+        REQUIRE(countWires(f.scene) == 1);
+        CHECK(onlyWire(f.out)->from() == f.out);
+        CHECK(onlyWire(f.out)->to() == f.in);
+    }
+}
+
+TEST_CASE("component drag undo and redo")
+{
+    guiApp();
+    CircuitScene scene {"drag"};
+    auto* led = new QtLed("L");
+    scene.addComponent(led, QPointF(200, 0));
+    CircuitView view(&scene);
+    view.resize(800, 600);
+
+    const QPointF before = led->pos();
+    const int beforeCount = scene.undoStack()->count();
+    // (40,20) is the LED body centre, well away from its input pin at (10,20).
+    dragView(&view, QPointF(240, 20), QPointF(290, 50));
+
+    const QPointF moved = led->pos();
+    CHECK(moved == QPointF(250, 30));
+    CHECK(scene.undoStack()->count() == beforeCount + 1);
+
+    scene.undoStack()->undo();
+    CHECK(led->pos() == before);
+
+    scene.undoStack()->redo();
+    CHECK(led->pos() == moved);
+}
+
+// Exposes the known switch hit-box defect (fixed in Task 04): the tested
+// rect is offset 10px left of the painted body.
+TEST_CASE("switch click toggles painted body only")
+{
+    guiApp();
+
+    SECTION("painted body toggles")
+    {
+        CircuitScene scene {"switch-body"};
+        auto* sw = new QtSwitch("S");
+        scene.addComponent(sw, QPointF(0, 0));
+        CircuitView view(&scene);
+        view.resize(800, 600);
+
+        const int before = scene.undoStack()->count();
+        // The painted body spans local x 10..50; x=45 is inside it.
+        clickView(&view, QPointF(45, 20));
+        CHECK(sw->get_state() == State::ON);
+        CHECK(scene.undoStack()->count() == before + 1);
+    }
+
+    SECTION("left margin outside the painted body does not toggle")
+    {
+        CircuitScene scene {"switch-margin"};
+        auto* sw = new QtSwitch("S");
+        scene.addComponent(sw, QPointF(0, 0));
+        CircuitView view(&scene);
+        view.resize(800, 600);
+
+        const int before = scene.undoStack()->count();
+        // Local x=5 is outside the painted body (which starts at x=10).
+        clickView(&view, QPointF(5, 20));
+        CHECK(sw->get_state() == State::OFF);
+        CHECK(scene.undoStack()->count() == before);
+    }
+
+    SECTION("a drag does not toggle")
+    {
+        CircuitScene scene {"switch-drag"};
+        auto* sw = new QtSwitch("S");
+        scene.addComponent(sw, QPointF(0, 0));
+        CircuitView view(&scene);
+        view.resize(800, 600);
+
+        const int before = scene.undoStack()->count();
+        dragView(&view, QPointF(45, 20), QPointF(85, 20));
+        CHECK(sw->get_state() == State::OFF);
+        CHECK(sw->pos() == QPointF(40, 0));
+        CHECK(scene.undoStack()->count() == before + 1); // the drag only
+    }
+}
+
+TEST_CASE("createSubcircuit replaces selection and preserves boundary wires")
+{
+    guiApp();
+    CollapseFixture f;
+
+    const int before = f.scene.undoStack()->count();
+    f.scene.clearSelection();
+    CHECK_FALSE(f.scene.createSubcircuit("Empty").has_value());
+    CHECK(f.scene.undoStack()->count() == before);
+
+    f.selectBlock();
+    const std::optional<SubcircuitDef> def = f.scene.createSubcircuit("Block");
+    REQUIRE(def.has_value());
+    CHECK(def->name == "Block");
+    CHECK(def->inputs.size() == 1);
+    CHECK(def->outputs.size() == 1);
+    CHECK(def->components.size() == 1);
+    CHECK(f.scene.undoStack()->count() == before + 1); // one macro
+
+    QtCircuit* circ = onlyCircuit(f.scene);
+    CHECK(circ->inputPins().size() == 1);
+    CHECK(circ->outputPins().size() == 1);
+
+    // The three selected components are gone; the outside LED and the new
+    // subcircuit are the two remaining scene components.
+    CHECK(f.scene.components().size() == 2);
+    CHECK(f.sw->scene() == nullptr);
+    CHECK(f.gate->scene() == nullptr);
+    CHECK(f.led->scene() == nullptr);
+    CHECK(f.outside->scene() == &f.scene);
+
+    // The LED's old net is now the circuit output: its outside sibling keeps
+    // reading the same net through the new output pin.
+    QtPin* out = circ->outputPin(0);
+    QtPin* in = f.outside->inputPin(0);
+    REQUIRE(out->wires().size() == 1);
+    CHECK(out->wires().first()->from() == out);
+    CHECK(out->wires().first()->to() == in);
+    CHECK(out->net() == in->net());
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+}
+
+TEST_CASE("createSubcircuit undo and redo restore topology")
+{
+    guiApp();
+    CollapseFixture f;
+
+    const QList<WireEnds> originalWires = allWireEnds(f.scene);
+    REQUIRE(originalWires.size() == 3);
+    const int before = f.scene.undoStack()->count();
+
+    // Selecting the internal wires too exercises the Disconnect commands.
+    f.selectBlock(true);
+    REQUIRE(f.scene.createSubcircuit("Block").has_value());
+    REQUIRE(f.scene.undoStack()->count() == before + 1);
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+
+    f.scene.undoStack()->undo();
+    CHECK(f.scene.components().size() == 4);
+    for (QtComponent* c : {static_cast<QtComponent*>(f.sw),
+                           static_cast<QtComponent*>(f.gate),
+                           static_cast<QtComponent*>(f.led),
+                           static_cast<QtComponent*>(f.outside)})
+        CHECK(c->scene() == &f.scene);
+    CHECK(allWireEnds(f.scene).size() == originalWires.size());
+    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(countWires(f.scene) == 3);
+    CHECK(!hasDanglingWire(f.scene));
+
+    f.scene.undoStack()->redo();
+    CHECK(onlyCircuit(f.scene) != nullptr);
+    CHECK(f.scene.components().size() == 2); // outside LED + subcircuit
+    CHECK(countWires(f.scene) == 1);
+    CHECK(!hasDanglingWire(f.scene));
+    QtPin* out = onlyCircuit(f.scene)->outputPin(0);
+    REQUIRE(out->wires().size() == 1);
+    CHECK(out->wires().first()->to() == f.outside->inputPin(0));
+
+    f.scene.undoStack()->undo();
+    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(!hasDanglingWire(f.scene));
+}
+
+TEST_CASE("subcircuit library places independent instances")
+{
+    guiApp();
+
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 20}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::NOT, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(def));
+    CHECK(library.contains("Inv"));
+    CHECK_FALSE(library.contains("Missing"));
+    CHECK_FALSE(library.add(def)); // duplicates by name are rejected
+    CHECK(library.definitions().size() == 1);
+
+    const SubcircuitDef* stored = library.get("Inv");
+    REQUIRE(stored != nullptr);
+    CHECK(stored->name == "Inv");
+    CHECK(stored->outputs.size() == 1);
+    CHECK(library.get("Missing") == nullptr);
+
+    // Definitions are stored by value, not by reference to the source.
+    def.name = "Changed";
+    CHECK(library.get("Inv") != nullptr);
+    CHECK(library.get("Changed") == nullptr);
+
+    // Placing the same definition twice must produce two distinct items.
+    CircuitScene scene("library");
+    auto* first = new QtCircuit(*stored);
+    auto* second = new QtCircuit(*stored);
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(second, QPointF(200, 0));
+
+    REQUIRE(first != second);
+    CHECK(first->scene() == &scene);
+    CHECK(second->scene() == &scene);
+    CHECK(first->type() == QtCircuit::Type);
+    CHECK(second->type() == QtCircuit::Type);
+    CHECK(first->inputPins().size() == second->inputPins().size());
+    CHECK(first->outputPins().size() == second->outputPins().size());
+    REQUIRE(first->inputPins().size() == 1);
+    REQUIRE(first->outputPins().size() == 1);
+    CHECK(first->inputPin(0) != second->inputPin(0));
+    CHECK(first->outputPin(0) != second->outputPin(0));
+
+    int circuits = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (qgraphicsitem_cast<QtCircuit*>(item))
+            ++circuits;
+    CHECK(circuits == 2);
+}
+
+TEST_CASE("context menu creates a subcircuit from a selection")
+{
+    guiApp();
+    CircuitScene scene("create-menu");
+    auto* sw = new QtSwitch("S");
+    auto* gate = new QtGate(BasicComponents::NOT, "G");
+    auto* led = new QtLed("L");
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(gate, QPointF(200, 0));
+    scene.addComponent(led, QPointF(400, 0));
+    scene.connectPins(sw->outputPin(0), gate->inputPin(0));
+    scene.connectPins(gate->outputPin(0), led->inputPin(0));
+
+    scene.clearSelection();
+    sw->setSelected(true);
+    gate->setSelected(true);
+    led->setSelected(true);
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(gate);
+    QAction* create = gfx_context_test::findAction(menu.get(), "Create Subcircuit");
+    REQUIRE(create != nullptr);
+
+    const int before = scene.undoStack()->count();
+    view.createSubcircuitFromSelection("Block");
+
+    CHECK(scene.undoStack()->count() == before + 1);
+    QtCircuit* circuit = onlyCircuit(scene);
+    CHECK(circuit->inputPins().size() == 1);
+    CHECK(circuit->outputPins().size() == 1);
+    CHECK(view.library().contains("Block"));
+    CHECK(view.library().definitions().size() == 1);
+    CHECK(view.library().get("Block")->name == "Block");
+}
+
+TEST_CASE("context menu rename still works")
+{
+    guiApp();
+    CircuitScene scene("rename-menu");
+    auto* sw = new QtSwitch("S");
+    scene.addComponent(sw, QPointF(0, 0));
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(sw);
+    QAction* rename = gfx_context_test::findAction(menu.get(), "Rename");
+    REQUIRE(rename != nullptr);
+    CHECK(gfx_context_test::findAction(menu.get(), "Create Subcircuit") == nullptr);
+
+    const int before = scene.undoStack()->count();
+    view.renameComponent(sw, "Renamed");
+
+    CHECK(sw->label() == "Renamed");
+    CHECK(scene.undoStack()->count() == before + 1);
+    CHECK(view.library().definitions().empty());
+    CHECK_FALSE(view.library().contains("Renamed"));
+}
+
+TEST_CASE("editing one subcircuit instance rebuilds only that instance")
+{
+    guiApp();
+
+    // The definition a library would hold: a 2-input AND with one inner gate.
+    SubcircuitDef libraryDef;
+    libraryDef.name = "AND2";
+    libraryDef.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    libraryDef.outputs = {{"Y", 80, 20}};
+    libraryDef.components = {{BasicComponents::AND, "G", 40, 20}};
+    libraryDef.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                        {{1, 0, true, false}, {0, 1, false, false}},
+                        {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(libraryDef));
+
+    CircuitScene scene("edit-instance");
+    auto* first = new QtCircuit(libraryDef);
+    auto* sibling = new QtCircuit(libraryDef);
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(sibling, QPointF(200, 0));
+
+    auto* a0 = new QtSwitch("A0");
+    auto* a1 = new QtSwitch("A1");
+    auto* b0 = new QtSwitch("B0");
+    auto* b1 = new QtSwitch("B1");
+    auto* ya = new QtLed("YA");
+    auto* yb = new QtLed("YB");
+    scene.addComponent(a0, QPointF(-200, 0));
+    scene.addComponent(a1, QPointF(-200, 100));
+    scene.addComponent(b0, QPointF(400, 0));
+    scene.addComponent(b1, QPointF(400, 100));
+    scene.addComponent(ya, QPointF(400, 200));
+    scene.addComponent(yb, QPointF(600, 200));
+
+    REQUIRE(scene.connectPins(a0->outputPin(0), first->inputPin(0)));
+    REQUIRE(scene.connectPins(a1->outputPin(0), first->inputPin(1)));
+    REQUIRE(scene.connectPins(b0->outputPin(0), sibling->inputPin(0)));
+    REQUIRE(scene.connectPins(b1->outputPin(0), sibling->inputPin(1)));
+    REQUIRE(scene.connectPins(first->outputPin(0), ya->inputPin(0)));
+    REQUIRE(scene.connectPins(sibling->outputPin(0), yb->inputPin(0)));
+
+    scene.toggleSwitch(a0);
+    scene.toggleSwitch(a1);
+    scene.toggleSwitch(b0);
+    scene.toggleSwitch(b1);
+    scene.simulate();
+    REQUIRE(ya->get_state() == State::ON); // 1 AND 1
+    REQUIRE(yb->get_state() == State::ON);
+
+    // Apply the drill-down edit to one instance: the editor works on a private
+    // copy of definition(), then hands the accepted result to rebuild(). Copy
+    // that definition and change its single inner gate from AND to NOT here,
+    // which is exactly what the editor's definition() would return.
+    SubcircuitDef edited = first->definition();
+    REQUIRE(edited.components[0].kind == BasicComponents::AND);
+    edited.components[0].kind = BasicComponents::NOT;
+    REQUIRE(edited.components[0].kind == BasicComponents::NOT);
+
+    // Preparing the edit has not touched the instance or the library.
+    CHECK(first->definition().components[0].kind == BasicComponents::AND);
+    CHECK(sibling->definition().components[0].kind == BasicComponents::AND);
+    const SubcircuitDef* stored = library.get("AND2");
+    REQUIRE(stored != nullptr);
+    CHECK(stored->components[0].kind == BasicComponents::AND);
+
+    REQUIRE(first->rebuild(edited));
+
+    // Only the edited instance's local definition changes.
+    CHECK(first->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(sibling->definition().components[0].kind == BasicComponents::AND);
+    CHECK(stored->components[0].kind == BasicComponents::AND);
+
+    // Its simulated output changes while the sibling's stays put.
+    scene.simulate();
+    CHECK(ya->get_state() == State::OFF); // NOT(A = 1) = 0
+    CHECK(yb->get_state() == State::ON);  // sibling still ANDs 1 and 1
+
+    // A definition with a different pin count is rejected and leaves the
+    // instance's definition and behaviour untouched.
+    SubcircuitDef wrongPins = edited;
+    wrongPins.inputs.push_back({"C", 0, 50});
+    CHECK_FALSE(first->rebuild(wrongPins));
+    CHECK(first->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(first->definition().inputs.size() == 2);
+    scene.simulate();
+    CHECK(ya->get_state() == State::OFF);
+    CHECK(yb->get_state() == State::ON);
+}
+
+TEST_CASE("subcircuit pins use canonical symmetric layout")
+{
+    guiApp();
+    SubcircuitDef def;
+    def.name = "Layout";
+    def.inputs = {{"A", 137, 263}, {"B", -41.5, 908}};
+    def.outputs = {{"Y", 777, -99}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    auto item = std::make_unique<QtCircuit>(def);
+    REQUIRE(item->inputPins().size() == 2);
+    REQUIRE(item->outputPins().size() == 1);
+    CHECK(item->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(item->inputPin(1)->pos() == QPointF(0, 30));
+    // One output centred between the two inputs: offset (2-1)/2 = 0.5.
+    CHECK(item->outputPin(0)->pos() == QPointF(80, 20));
+
+    // Layout must not rewrite the recorded source coordinates.
+    CHECK(item->definition().inputs[0].x == 137);
+    CHECK(item->definition().inputs[0].y == 263);
+    CHECK(item->definition().inputs[1].x == -41.5);
+    CHECK(item->definition().inputs[1].y == 908);
+    CHECK(item->definition().outputs[0].x == 777);
+    CHECK(item->definition().outputs[0].y == -99);
+}
+
+TEST_CASE("subcircuit rebuild repositions pins and wires")
+{
+    guiApp();
+    CircuitScene scene("pin-layout-rebuild");
+    SubcircuitDef def;
+    def.name = "LayoutRebuild";
+    def.inputs = {{"A", 137, 263}, {"B", -41.5, 908}};
+    def.outputs = {{"Y", 777, -99}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    auto* circuit = new QtCircuit(def);
+    scene.addComponent(circuit, QPointF(100, 40));
+    auto* led = new QtLed("L");
+    scene.addComponent(led, QPointF(400, 40));
+    REQUIRE(scene.connectPins(circuit->outputPin(0), led->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    CHECK(wire->path().elementAt(0) == out->scenePos());
+    CHECK(wire->path().currentPosition() == led->inputPin(0)->scenePos());
+
+    // Stand in for a stale pin left at a raw source coordinate: its wire
+    // keeps the old route until rebuild refreshes it.
+    out->setPos(999, 777);
+    CHECK(wire->path().elementAt(0) != out->scenePos());
+
+    SubcircuitDef edited = def;
+    edited.inputs[0].x = -7;
+    edited.inputs[0].y = 1234;
+    edited.outputs[0].x = 55;
+    edited.outputs[0].y = -456;
+    REQUIRE(circuit->rebuild(edited));
+
+    CHECK(circuit->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(circuit->inputPin(1)->pos() == QPointF(0, 30));
+    CHECK(out->pos() == QPointF(80, 20));
+    CHECK(wire->path().elementAt(0) == out->scenePos());
+    CHECK(wire->path().currentPosition() == led->inputPin(0)->scenePos());
+
+    // The replacement definition still carries the new raw coordinates.
+    CHECK(circuit->definition().inputs[0].x == -7);
+    CHECK(circuit->definition().outputs[0].x == 55);
+}
+
+TEST_CASE("subcircuit output wire updates on creation")
+{
+    guiApp();
+    CollapseFixture f;
+
+    // An external driver feeds the new input port; the outside LED is already
+    // wired to the output port by the collapse's boundary reconnection.
+    auto* driver = new QtSwitch("D");
+    f.scene.addComponent(driver, QPointF(-200, 0));
+
+    f.selectBlock();
+    REQUIRE(f.scene.createSubcircuit("Inv").has_value());
+
+    QtCircuit* circuit = onlyCircuit(f.scene);
+    // AC1: subcircuits are ordinary scene components.
+    REQUIRE(f.scene.components().contains(circuit));
+    REQUIRE(circuit->inputPins().size() == 1);
+    REQUIRE(circuit->outputPins().size() == 1);
+    REQUIRE(f.scene.connectPins(driver->outputPin(0), circuit->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    REQUIRE(wire->to() == f.outside->inputPin(0));
+
+    // Driver OFF -> the inner NOT drives the output port ON. No explicit
+    // scene.simulate() here: the collapse must sync the subcircuit's pins.
+    CHECK(out->state() == State::ON);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+
+    // Driving the input again must also refresh the output pin and wire.
+    f.scene.toggleSwitch(driver);
+    CHECK(out->state() == State::OFF);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+}
+
+TEST_CASE("subcircuit output wire updates after rebuild")
+{
+    guiApp();
+    CollapseFixture f;
+    auto* driver = new QtSwitch("D");
+    f.scene.addComponent(driver, QPointF(-200, 0));
+
+    f.selectBlock();
+    REQUIRE(f.scene.createSubcircuit("Inv").has_value());
+    QtCircuit* circuit = onlyCircuit(f.scene);
+    REQUIRE(f.scene.connectPins(driver->outputPin(0), circuit->inputPin(0)));
+
+    QtPin* out = circuit->outputPin(0);
+    QtWire* wire = onlyWire(out);
+    REQUIRE(out->state() == State::ON); // creation already synced the pin
+
+    SubcircuitDef edited = circuit->definition();
+    REQUIRE(edited.components.size() == 1);
+    REQUIRE(edited.components[0].kind == BasicComponents::NOT);
+    edited.components[0].kind = BasicComponents::BUFFER;
+
+    // This is the same apply step the "Edit Subcircuit" menu action performs
+    // after the editor is accepted; no manual scene.simulate() in the test.
+    REQUIRE(applySubcircuitEdit(circuit, edited));
+
+    CHECK(out->state() == State::OFF); // BUFFER(0) = 0
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+
+    // A later input change still keeps the rebuilt output pin in sync.
+    f.scene.toggleSwitch(driver);
+    CHECK(out->state() == State::ON);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+}
+
+TEST_CASE("selectAllItems selects components and wires only")
+{
+    guiApp();
+    CircuitScene scene("select-all");
+
+    auto* sw = new QtSwitch("S");
+    auto* led = new QtLed("L");
+    scene.addComponent(sw, QPointF(0, 0));
+    scene.addComponent(led, QPointF(200, 0));
+    REQUIRE(scene.connectPins(sw->outputPin(0), led->inputPin(0)));
+
+    // A subcircuit is an ordinary selectable component too.
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 20}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::NOT, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    auto* circuit = new QtCircuit(def);
+    scene.addComponent(circuit, QPointF(400, 0));
+
+    // Preselect one component; the rest are unselected.
+    scene.clearSelection();
+    sw->setSelected(true);
+    REQUIRE(scene.selectedItems().size() == 1);
+
+    const int before = scene.undoStack()->count();
+    scene.selectAllItems();
+
+    // AC3: selecting is not undoable.
+    CHECK(scene.undoStack()->count() == before);
+
+    // AC2: the three components (QtCircuit included) and the single wire are
+    // selected, while pins — which lack ItemIsSelectable — are not.
+    for (QGraphicsItem* item : scene.items())
+    {
+        if (item->flags() & QGraphicsItem::ItemIsSelectable)
+            CHECK(item->isSelected());
+        if (qgraphicsitem_cast<QtPin*>(item))
+            CHECK_FALSE(item->isSelected());
+    }
+    CHECK(scene.selectedItems().size() == 4); // 3 components + 1 wire
+    CHECK(scene.components().contains(circuit));
+    REQUIRE(countWires(scene) == 1);
+}

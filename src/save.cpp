@@ -1,140 +1,263 @@
+/****************************************************************************
+ *
+ * @file save.cpp
+ * @author B. Landis
+ * @date 2026-10-28
+ *
+ * @details
+ * Implements circuitToJson()/circuitFromJson() and the saveCircuit()/
+ * loadCircuit() file wrappers. See save.h for the format.
+ *
+ ****************************************************************************/
 #include "save.h"
 
-#include <fstream>
-#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <optional>
+
+#include <QFile>
+#include <QHash>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include "app/circuitscene/circuitscene.h"
 #include "utils.h"
 
-using json = nlohmann::json;
+namespace
+{
 
-NLOHMANN_JSON_SERIALIZE_ENUM
-(BasicComponents
-  {
-    {BasicComponents::INVALID, "INVALID"},
-    {BasicComponents::AND, "AND"},
-    {BasicComponents::OR, "OR"},
-    {BasicComponents::NOT, "NOT"},
-    {BasicComponents::NAND, "NAND"},
+/****************************************************************************
+ * Names each kind is written as in the file
+ ****************************************************************************/
+const std::pair<BasicComponents, const char *> kKindNames[] = {
     {BasicComponents::LED, "LED"},
     {BasicComponents::SWITCH, "SWITCH"},
+    {BasicComponents::NOT, "NOT"},
     {BasicComponents::BUFFER, "BUFFER"},
     {BasicComponents::CONTROLLED_BUFFER, "CONTROLLED_BUFFER"},
+    {BasicComponents::CONTROLLED_INVERTER, "CONTROLLED_INVERTER"},
+    {BasicComponents::AND, "AND"},
+    {BasicComponents::NAND, "NAND"},
+    {BasicComponents::OR, "OR"},
     {BasicComponents::NOR, "NOR"},
     {BasicComponents::XOR, "XOR"},
     {BasicComponents::XNOR, "XNOR"},
-    {BasicComponents::CONTROLLED_INVERTER, "CONTROLLED_INVERTER"},
     {BasicComponents::EVEN_PARITY, "EVEN_PARITY"},
-    {BasicComponents::ODD_PARITY, "ODD_PARITY"}
-  }
- )
+    {BasicComponents::ODD_PARITY, "ODD_PARITY"},
+};
 
-bool saveCircuit(const CircuitScene &scene, const std::string &path)
+QString kindToString(BasicComponents kind)
 {
-    // init json object
-    json file;
+    for (const auto &[k, name] : kKindNames)
+    {
+        if (k == kind) { return QString::fromLatin1(name); }
+    }
+    return QStringLiteral("INVALID");
+}
 
-    // add header / metadata
-    file["format"] = "logisim-save";
+// std::nullopt for names not in the table (bad data in the file)
+std::optional<BasicComponents> kindFromString(const QString &s)
+{
+    for (const auto &[k, name] : kKindNames)
+    {
+        if (s == QLatin1String(name)) { return k; }
+    }
+    return std::nullopt;
+}
+
+/****************************************************************************
+ * Names each facing is written as in the file
+ ****************************************************************************/
+const std::pair<Facing, const char *> kFacingNames[] = {
+    {Facing::East, "EAST"},
+    {Facing::South, "SOUTH"},
+    {Facing::West, "WEST"},
+    {Facing::North, "NORTH"},
+};
+
+QString facingToString(Facing f)
+{
+    for (const auto &[k, name] : kFacingNames)
+    {
+        if (k == f) { return QString::fromLatin1(name); }
+    }
+    return QStringLiteral("EAST");
+}
+
+// Missing or unknown names load as East, so files saved before facing was
+// added (and damaged files) still open
+Facing facingFromString(const QString &s)
+{
+    for (const auto &[k, name] : kFacingNames)
+    {
+        if (s == QLatin1String(name)) { return k; }
+    }
+    return Facing::East;
+}
+
+/****************************************************************************
+ * One end of a wire: { "comp": index in "components", "pin": pin index }
+ ****************************************************************************/
+QJsonObject pinRef(const QHash<const QtComponent *, int> &index, const QtPin *pin)
+{
+    return QJsonObject
+    {
+        {"comp", index.value(pin->owner(), -1)},
+        {"pin", pin->index()},
+    };
+}
+
+} // namespace
+
+QByteArray circuitToJson(const CircuitScene &scene)
+{
+    QJsonObject file;
+
+    // header / metadata
+    file["format"] = kCircuitFormat;
     file["version"] = 1;
     file["name"] = "main";
 
-    /*
-     * PSEUDOCODE: components
-     *
-     *   comps = scene.components()
-     *   make a map  QtComponent* -> int  (the index each one gets in the file)
-     *   file["components"] = empty json array
-     *
-     *   for i, c in comps:
-     *       map[c] = i
-     *       entry = json object
-     *       entry.kind  = c's kind as a string        (c->kind())
-     *       entry.label = c's label                   (c->label())
-     *       entry.pos   = [x, y]                      (c->pos().x(), c->pos().y())
-     *       if c is a SWITCH:
-     *           entry.on = is c's state ON?           (c->get_state())
-     *       append entry to file["components"]
-     */
-    comps.CircuitScene.QtComponent()
+    // components, remembering the index each one gets in the file
+    // components() is newest first, save oldest first so a loaded file
+    // re-saves in the same order
+    QList<QtComponent *> comps = scene.components();
+    std::reverse(comps.begin(), comps.end());
+    QHash<const QtComponent *, int> index;
+    QJsonArray components;
+
+    for (int i = 0; i < comps.size(); ++i)
     {
+        const QtComponent *c = comps[i];
+        index[c] = i;
 
-   }
+        QJsonObject entry;
+        entry["kind"] = kindToString(c->kind());
+        entry["label"] = QString::fromStdString(c->label());
+        entry["pos"] = QJsonArray{c->pos().x(), c->pos().y()};
+        entry["facing"] = facingToString(c->facing());
+        if (c->kind() == BasicComponents::SWITCH)
+        {
+            entry["on"] = c->get_state() == State::ON;
+        }
 
-    /*
-     * PSEUDOCODE: wires
-     *
-     *   file["wires"] = empty json array
-     *
-     *   for c in comps:
-     *       for out in c's output pins:               (c->outputPins())
-     *           for w in out's wires:                 (out->wires())
-     *               a = w->from(), b = w->to()        (both are QtPin*)
-     *               entry.from = { comp: map[a->owner()], pin: a->index() }
-     *               entry.to   = { comp: map[b->owner()], pin: b->index() }
-     *               append entry to file["wires"]
-     *
-     *   only walk OUTPUT pins: every wire starts at exactly one output pin,
-     *   so each wire is written once
-     */
+        components.append(entry);
+    }
+    file["components"] = components;
 
-    /*
-     * PSEUDOCODE: write the file
-     *
-     *   open an std::ofstream on path
-     *   if it didn't open: return false
-     *   write file.dump(4) to it      (4 = indent, so the file is readable)
-     *   return true
-     */
+    // wires: every wire starts at exactly one output pin, so walking only
+    // output pins writes each wire once
+    QJsonArray wires;
+    for (const QtComponent *c : comps)
+    {
+        for (const QtPin *out : c->outputPins())
+        {
+            for (const QtWire *w : out->wires())
+            {
+                wires.append(QJsonObject
+                {
+                    {"from", pinRef(index, w->from())},
+                    {"to", pinRef(index, w->to())},
+                });
+            }
+        }
+    }
 
-    (void)scene;
-    (void)path;
-    return false;
+    file["wires"] = wires;
+
+    return QJsonDocument(file).toJson(QJsonDocument::Indented);
+}
+
+bool saveCircuit(const CircuitScene &scene, const std::string &path)
+{
+    QFile out(QString::fromStdString(path));
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        return false;
+    }
+    out.write(circuitToJson(scene));
+    return true;
+}
+
+bool circuitFromJson(CircuitScene &scene, const QByteArray &json)
+{
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    {
+        return false;
+    }
+    const QJsonObject file = doc.object();
+    if (file["format"].toString() != QLatin1String(kCircuitFormat))
+    {
+        return false;
+    }
+    // Loading a file is not an undoable edit: wipe the circuit and the undo
+    // history, then rebuild with the raw do*() operations so nothing is
+    // pushed onto the undo stack.
+    scene.resetCircuit();
+
+    // rebuild components, built[i] is the component saved at index i
+    QList<QtComponent *> built;
+
+    for (const QJsonValue &v : file["components"].toArray())
+    {
+        const QJsonObject entry = v.toObject();
+        const std::optional<BasicComponents> kind =
+            kindFromString(entry["kind"].toString());
+        const std::string label = entry["label"].toString().toStdString();
+        const QJsonArray pos = entry["pos"].toArray();
+
+        // keep the slot so later indices still line up with the file
+        if (!kind)
+        {
+            built.append(nullptr);
+            continue;
+        }
+
+        QtComponent *c;
+        if (*kind == BasicComponents::SWITCH)   { c = new QtSwitch(label);      }
+        else if (*kind == BasicComponents::LED) { c = new QtLed(label);         }
+        else                                    { c = new QtGate(*kind, label); }
+
+        c->setFacing(facingFromString(entry["facing"].toString()));
+        scene.doAddComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()));
+        if (entry["on"].toBool())
+        {
+            if (auto *sw = dynamic_cast<QtSwitch *>(c))
+            {
+                scene.doToggleSwitch(sw, State::ON);
+            }
+        }
+        built.append(c);
+    }
+
+    // rebuild wires, skipping any that point outside the file (damaged file)
+    for (const QJsonValue &v : file["wires"].toArray())
+    {
+        const QJsonObject from = v["from"].toObject();
+        const QJsonObject to = v["to"].toObject();
+
+        const QtComponent *a = built.value(from["comp"].toInt(-1));
+        const QtComponent *b = built.value(to["comp"].toInt(-1));
+        if (!a || !b)
+        {
+            continue;
+        }
+        QtPin *out = a->outputPin(from["pin"].toInt());
+        QtPin *inp = b->inputPin(to["pin"].toInt());
+        if (!out || !inp) { continue; }
+        scene.doConnect(out, inp);
+    }
+
+    scene.simulate();
+    return true;
 }
 
 bool loadCircuit(CircuitScene &scene, const std::string &path)
 {
-    /*
-     * PSEUDOCODE: read the file
-     *
-     *   open an std::ifstream on path, return false if it didn't open
-     *   parse it into a json object
-     *       (json::parse throws on bad input; either wrap it in try/catch,
-     *        or call json::parse(in, nullptr, false) and check is_discarded())
-     *   if file["format"] isn't "logisim-save": return false
-     */
+    QFile in(QString::fromStdString(path));
+    if (!in.open(QIODevice::ReadOnly)) { return false; }
 
-    /*
-     * PSEUDOCODE: rebuild components
-     *
-     *   scene.clearCircuit()
-     *   built = empty list of QtComponent*
-     *
-     *   for entry in file["components"]:
-     *       kind  = entry.kind turned back into BasicComponents
-     *       label = entry.label
-     *       if kind is SWITCH:  c = new QtSwitch(label)
-     *       elif kind is LED:   c = new QtLed(label)
-     *       else:               c = new QtComponent(kind, label)
-     *       scene.addComponent(c, QPointF(entry.pos[0], entry.pos[1]))
-     *       if entry has "on" and it is true: c->set(State::ON)
-     *       append c to built      <- built[i] is the component saved at index i
-     */
-
-    /*
-     * PSEUDOCODE: rebuild wires
-     *
-     *   for entry in file["wires"]:
-     *       a = built[entry.from.comp], b = built[entry.to.comp]
-     *       skip if either index is out of range (damaged file)
-     *       scene.connectPins(a->outputPin(entry.from.pin),
-     *                         b->inputPin(entry.to.pin))
-     *
-     *   scene.simulate()
-     *   return true
-     */
-
-    (void)scene;
-    (void)path;
-    return false;
+    return circuitFromJson(scene, in.readAll());
 }

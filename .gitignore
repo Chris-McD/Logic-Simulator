@@ -1,4 +1,5 @@
 build/
+build-mac/
 
 .DS_store
 
@@ -23,13 +24,19 @@ build/
 CMakeFiles/
 CMakeCache.txt
 Makefile
+!/Makefile
 cmake_install.cmake
 CMakeUserPresets.json
 cmake-build-*/
 compile_commands.json
 _deps/
 .clangd/
+.cache/
 .ccls-cache/
 .qt/
 tests_autogen/
 main_autogen/
+
+# builds in case they make it to root folder
+main
+tests

@@ -102,13 +102,13 @@ public:
      * @brief Gets the inputs of this component
      * @return Const reference to the input vector
      ************************************************************************/
-    const std::vector<Component *>& inputs() const  { return p_inputs_; }
+    const std::vector<Component*>& inputs() const  { return p_inputs_; }
 
     /************************************************************************
      * @brief Gets the outputs of this component
      * @return Const reference to the output vector
      ************************************************************************/
-    const std::vector<Component *>& outputs() const { return p_outputs_; }
+    const std::vector<Component*>& outputs() const { return p_outputs_; }
 
     /************************************************************************
      * @brief Gets the name of this component
@@ -130,9 +130,8 @@ public:
      * Same as state(), kept as an alternate name.
      ************************************************************************/
     State get_state() const          { return state_; }
-    void set_state(State s)                { state_ = s; }
-
 protected:
+    void set_state(State s)                { state_ = s; }
     /************************************************************************
      * @brief Logical NOT with U propagation
      * @param[in] a Input state
@@ -201,13 +200,15 @@ protected:
         return State::U;
     }
 
-    std::vector<Component *> p_inputs_;  ///< inputs of this component
-    std::vector<Component *> p_outputs_; ///< outputs of this component
+    // if the component is a Net, all inputs/outputs will be non-Nets
+    // if the component is not a Net, all inputs/outputs will be Nets
+    std::vector<Component*> p_inputs_;  ///< input components/nets of this component
+    std::vector<Component*> p_outputs_; ///< output components/nets of this component
     std::string label_;                  ///< name of this component
     State state_;                        ///< current state of this component
 
-    Scheduler *p_scheduler_     = nullptr; ///< circuits scheduler
-    time_t evaluation_marker_ = -1;      ///< position in queue
+    Scheduler *p_scheduler_ = nullptr;   ///< circuits scheduler
+    sim_time_t evaluation_marker_ = -1;  ///< position in queue
 
     friend class Scheduler;
     friend class Circuit;

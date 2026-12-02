@@ -7,8 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Catch2 3 REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
-find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test WebSockets)
 
 qt_standard_project_setup()
 
@@ -16,39 +15,50 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
 )
 
-qt_add_executable(main ${SOURCES} src/save.cpp)
+qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp src/protocol.cpp)
 
-target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets
-                                   nlohmann_json::nlohmann_json)
+target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
 
-add_executable(tests src/tests.cpp)
+# google ASAN
+target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+
+add_executable(tests tests/tests.cpp)
 
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
-if(MSVC)
-    # MSVC rejects the GCC/Clang flags below; /O2 and ASAN also clash
-    # with the /RTC1 checks a Debug build turns on
-    target_compile_options(main PRIVATE /W4 /utf-8)
-    target_compile_options(tests PRIVATE /W4 /utf-8)
-else()
-    target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
-    target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+# google ASAN
+target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+target_link_options(tests PRIVATE -fsanitize=address)
 
-    # google ASAN
-    target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g )
-    target_link_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
-endif()
+add_executable(tests_gfx
+    src/app/componentlibrary/componentlibrary.cpp
+    src/app/subcircuit-json.cpp
+    tests/tests_gfx_geometry.cpp
+    tests/tests_gfx_interaction.cpp
+    tests/tests_gfx_render.cpp
+    tests/tests_gfx_serialization.cpp
+)
+
+target_link_libraries(tests_gfx PRIVATE
+    Catch2::Catch2WithMain
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test
+)
+
+# google ASAN
+target_compile_options(tests_gfx PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+target_link_options(tests_gfx PRIVATE -fsanitize=address)
 
 add_custom_target(build_all)
-add_dependencies(build_all tests main)
+add_dependencies(build_all tests main tests_gfx)
 
 # run the program after build
-add_custom_command(
-TARGET tests POST_BUILD
-COMMAND "$<TARGET_FILE:tests>"
-)
+#add_custom_command(
+#TARGET tests POST_BUILD
+#COMMAND "$<TARGET_FILE:tests>"
+#)
 
-add_custom_command(
-TARGET main POST_BUILD
-COMMAND "$<TARGET_FILE:main>"
-)
+#add_custom_command(
+#TARGET main POST_BUILD
+#COMMAND "$<TARGET_FILE:main>"
+#)

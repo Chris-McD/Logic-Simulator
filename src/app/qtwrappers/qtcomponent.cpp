@@ -1,43 +1,63 @@
+/****************************************************************************
+ *
+ * @file qtcomponent.cpp
+ * @author Ninjune
+ * @date 2026-10-30
+ *
+ * @details
+ * Defines the QtComponent class implementation of the GUI.
+ * Implements the component drawing, pin creation, net lookup, wire-change
+ * handling, and simulation hook methods used by the scene and pins.
+ *
+ ****************************************************************************/
 // File: qtcomponent.cpp
-#include "qtwrappers.h"
-#include "../circuitscene/circuitscene.h"
-
-#include <QPainter>
 #include <QGraphicsSceneMouseEvent>
+#include <QPainter>
 #include <QPainterPathStroker>
 #include <QStyleOptionGraphicsItem>
 #include <cmath>
+#include "../circuitscene/circuitscene.h"
+#include "qtwrappers.h"
 
 
-std::vector<Component *> QtComponent::makeOutputNets(BasicComponents kind,
-                                                     const std::string &label)
+std::vector<Component*> QtComponent::makeOutputNets(BasicComponents kind,
+                                                    const std::string& label,
+                                                    std::size_t count)
 {
-    std::vector<Component *> nets;
+    std::vector<Component*> nets;
 
-    // Every kind except an LED drives exactly one output net.
-    if(kind != BasicComponents::LED)
-        nets.push_back(new Net(label + ".out"));
+    // An LED drives nothing; other kinds drive `count` nets (one for
+    // ordinary gates, one per declared output for a QtCircuit).
+    if (kind == BasicComponents::LED)
+        return nets;
+
+    for (std::size_t i = 0; i < count; ++i)
+        nets.push_back(new Net(
+            count == 1 ? label + ".out" : label + ".out" + std::to_string(i)));
 
     return nets;
 }
 
+QtComponent::QtComponent(BasicComponents kind, std::string label)
+    : QtComponent(kind, kind == BasicComponents::LED ? 0 : 1, std::move(label))
+{}
 
-QtComponent::QtComponent(BasicComponents kind, std::string label) 
-: BasicComponent(kind, {}, makeOutputNets(kind, label), label)
+QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
+                         std::string label)
+    : BasicComponent(kind, {}, makeOutputNets(kind, label, outputCount), label)
 {
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
     setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
 
-    switch(kind)
+    // A QtCircuit adds one pin per declared port itself; no default pins.
+    if (kind != BasicComponents::QTCIRCUIT)
     {
-        case BasicComponents::LED:
-            addInput({10, 20});
-            break;
+        switch (kind)
+        {
+        case BasicComponents::LED:               addInput({10, 20}); break;
         case BasicComponents::NOT:
-        case BasicComponents::BUFFER:
-            addInput({0, 20});
-            break;
+        case BasicComponents::BUFFER:            addInput({0, 20}); break;
         case BasicComponents::CONTROLLED_BUFFER:
         case BasicComponents::AND:
         case BasicComponents::NAND:
@@ -46,40 +66,58 @@ QtComponent::QtComponent(BasicComponents kind, std::string label)
         case BasicComponents::NOR:
         case BasicComponents::XNOR:
         case BasicComponents::CONTROLLED_INVERTER:
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:
             addInput({0, 10});
             addInput({0, 30});
             break;
-        case BasicComponents::EVEN_PARITY:
-        case BasicComponents::ODD_PARITY:
         case BasicComponents::SWITCH:
-            //TODO: parity gates
+            // TODO: parity gates
             break;
-    }
+        case BasicComponents::QTCIRCUIT: break;
+        }
 
-    if(kind == BasicComponents::SWITCH)
-        addOutput({60, 20});
-    else if(kind != BasicComponents::LED)
-        addOutput({80, 20});
+        if (kind == BasicComponents::SWITCH)
+            addOutput({60, 20});
+        else if (kind != BasicComponents::LED)
+            addOutput({80, 20});
+    }
 
     // BasicComponent registered us as a driver of the nets from
     // makeOutputNets(); we are now the owner of those nets.
-    for (Component *c : p_outputs_)
-    out_nets_.emplace_back(static_cast<Net *>(c));
-    Q_ASSERT(out_nets_.size() == std::size_t(out_pins_.size()));
+    for (Component* c : p_outputs_)
+        out_nets_.emplace_back(static_cast<Net*>(c));
 
-    // An unwired input still needs a net, because evaluate() reads
-    // p_inputs_[i] for every input. A private net that nobody drives stays
-    // U, so an open input behaves as "unknown" rather than crashing.
+    // A single shared net for all unwired input pins: it stays U until a
+    // pin is wired, at which point inputWiresChanged() repoints that pin
+    // at the source net (dropping the load). One net per component, not
+    // one per input pin -- it is not part of any wire group. The component
+    // owns it (deletes it in its destructor, like out_nets_).
+    floating_ = new Net(label_ + ".in");
+    floating_->add_load(this);
+
     for (int i = 0; i < in_pins_.size(); ++i)
-    {
-        auto net = std::make_unique<Net>(label_ + ".in" + std::to_string(i));
-        net->add_load(this);
-        p_inputs_.push_back(net.get());
-        floating_.push_back(std::move(net));
-    }
+        p_inputs_.push_back(floating_);
 
-    // TODO:
-    //setToolTip(kindName(kind) + QStringLiteral(" gate"));
+    setToolTip(QString::fromStdString(label_));
+}
+
+
+// project the circuit into a QtComponent (BasicComponent)
+QtComponent::QtComponent(Circuit* circuit)
+    : BasicComponent(BasicComponents::QTCIRCUIT, circuit->inputs(),
+                     circuit->outputs(), circuit->label())
+{
+    setFlags(ItemIsMovable | ItemIsSelectable | ItemSendsGeometryChanges);
+
+    setToolTip(QString::fromStdString(label_));
+}
+
+
+void QtComponent::setLabel(const QString& label)
+{
+    label_ = label.toStdString();
+    update();
 }
 
 
@@ -89,19 +127,155 @@ QtComponent::~QtComponent()
     // unhooks the simulator nets), so iterate over a copy.
     // Must not touch the scheduler here: during scene teardown it may
     // already be gone. The scene clears the queues before deleting.
-    for (QtPin *pin : pins()) 
+    for (QtPin* pin : pins())
     {
-        const QList<QtWire *> ws = pin->wires();
+        const QList<QtWire*> ws = pin->wires();
         qDeleteAll(ws);
+    }
+    // Own the shared floating net (like out_nets_): release it here, the
+    // pins are already gone so nothing else references it.
+    delete floating_;
+}
+
+// ===========================================================================
+// Properties
+// ===========================================================================
+
+QString QtComponent::typeName() const
+{
+    switch (kind())
+    {
+        case BasicComponents::LED:                 return QStringLiteral("LED");
+        case BasicComponents::SWITCH:              return QStringLiteral("Switch");
+        case BasicComponents::NOT:                 return QStringLiteral("NOT");
+        case BasicComponents::BUFFER:              return QStringLiteral("Buffer");
+        case BasicComponents::CONTROLLED_BUFFER:   return QStringLiteral("Controlled buffer");
+        case BasicComponents::AND:                 return QStringLiteral("AND");
+        case BasicComponents::NAND:                return QStringLiteral("NAND");
+        case BasicComponents::OR:                  return QStringLiteral("OR");
+        case BasicComponents::XOR:                 return QStringLiteral("XOR");
+        case BasicComponents::NOR:                 return QStringLiteral("NOR");
+        case BasicComponents::XNOR:                return QStringLiteral("XNOR");
+        case BasicComponents::CONTROLLED_INVERTER: return QStringLiteral("Controlled inverter");
+        case BasicComponents::EVEN_PARITY:         return QStringLiteral("Even parity");
+        case BasicComponents::ODD_PARITY:          return QStringLiteral("Odd parity");
+        case BasicComponents::QTCIRCUIT:           return QStringLiteral("Circuit");
+    }
+    return QStringLiteral("Component");
+}
+
+int QtComponent::minInputs() const
+{
+    switch (kind())
+    {
+        case BasicComponents::SWITCH:              return 0;
+        case BasicComponents::LED:
+        case BasicComponents::NOT:
+        case BasicComponents::BUFFER:              return 1;
+        default:                                   return 2;
     }
 }
 
+int QtComponent::maxInputs() const
+{
+    switch (kind())
+    {
+        // compute() folds any number of inputs for these
+        case BasicComponents::AND:
+        case BasicComponents::NAND:
+        case BasicComponents::OR:
+        case BasicComponents::NOR:
+        case BasicComponents::XOR:
+        case BasicComponents::XNOR:
+        case BasicComponents::EVEN_PARITY:
+        case BasicComponents::ODD_PARITY:          return 8;
+        default:                                   return minInputs();
+    }
+}
 
-void QtComponent::queueAll(Scheduler *s)
+bool QtComponent::canNegateInputs() const
+{
+    return kind() != BasicComponents::SWITCH && kind() != BasicComponents::LED;
+}
+
+void QtComponent::setInputNegated(int i, bool negated)
+{
+    set_input_negated(std::size_t(i), negated);
+    update();
+}
+
+void QtComponent::setInputCount(int n)
+{
+    n = qBound(minInputs(), n, maxInputs());
+    if (n == in_pins_.size())
+        return;
+
+    prepareGeometryChange(); // the body may grow or shrink with the pins
+
+    // Shrink: park the last pins. The scene already deleted their wires, so
+    // they read the floating net. Their negation is cleared so a later grow
+    // starts clean (SetInputCountCommand restores it on undo).
+    while (in_pins_.size() > n)
+    {
+        QtPin *pin = in_pins_.takeLast();
+        set_input_negated(std::size_t(pin->index()), false);
+        p_inputs_.pop_back();
+        pin->hide();
+        parked_in_pins_.append(pin);
+    }
+
+    // Grow: reuse parked pins (the most recently parked has the lowest
+    // index, which is the next one needed), else make new ones.
+    const double x = in_pins_.isEmpty() ? 0.0 : in_pins_.first()->pos().x();
+    while (in_pins_.size() < n)
+    {
+        QtPin *pin;
+        if (!parked_in_pins_.isEmpty())
+        {
+            pin = parked_in_pins_.takeLast();
+            pin->show();
+            in_pins_.append(pin);
+        }
+        else
+            pin = addInput({x, 0});
+        Q_ASSERT(pin->index() == in_pins_.size() - 1);
+        p_inputs_.push_back(floating_);
+    }
+
+    // Spread the pins 20 apart, centred on the middle of the body (y = 20),
+    // so every pin stays on the grid and the layout stays symmetric.
+    for (int i = 0; i < n; ++i)
+        in_pins_[i]->setPos(x, 20.0 + 20.0 * (i - (n - 1) / 2.0));
+
+    updateWires();
+    update();
+}
+
+void QtComponent::setFacing(Facing f)
+{
+    facing_ = f;
+    // Turn about the snapped centre: every pin offset from it is a
+    // multiple of the grid, so pins stay on grid points after the turn.
+    const QPointF c = boundingRect().center();
+    const double g = Theme::GridSize;
+    setTransformOriginPoint(std::round(c.x() / g) * g, std::round(c.y() / g) * g);
+    setRotation(rotationDegrees(f));
+    updateWires();
+    update();
+}
+
+void QtComponent::updateWires()
+{
+    for (QtPin *pin : pins())
+        for (QtWire *w : pin->wires())
+            w->updatePath();
+}
+
+void QtComponent::queueAll(Scheduler* s)
 {
     s->schedule_eval(this);
-    for (Component *n : p_outputs_)
-    s->mark_dirty(as_net(n));
+    for (Component* n : p_outputs_)
+        s->mark_dirty(as_net(n));
 }
 
 
@@ -117,35 +291,31 @@ void QtComponent::set(State s)
 
 void QtComponent::evaluate()
 {
-    if (kind() == BasicComponents::LED)
-        // BasicComponent has no LED rule, an LED just shows its input net
-        state_ = p_inputs_.empty() ? State::U : p_inputs_[0]->get_state();
-    else
-        BasicComponent::evaluate();
+    BasicComponent::evaluate();
     update();
 }
 
 
-Net* QtComponent::netOf(const QtPin *pin) const
+Net* QtComponent::netOf(const QtPin* pin) const
 {
     const auto i = static_cast<std::size_t>(pin->index());
 
     if (pin->direction() == QtPin::Output)
         return out_nets_[i].get();
 
-    return static_cast<Net *>(as_net(p_inputs_[i]));
+    return static_cast<Net*>(as_net(p_inputs_[i]));
 }
 
 
-void QtComponent::inputWiresChanged(QtPin *pin)
+void QtComponent::inputWiresChanged(QtPin* pin)
 {
     const auto i = static_cast<std::size_t>(pin->index());
 
-    // An input has one source: the first wire, otherwise its floating net.
-    Net *want = pin->wires().isEmpty()
-        ? floating_[i].get()
-        : pin->wires().first()->from()->net();
-    Net *have = static_cast<Net *>(as_net(p_inputs_[i]));
+    // An input has one source: the first wire, otherwise the component's
+    // shared floating net.
+    Net* want = pin->wires().isEmpty() ? floating_
+                                       : pin->wires().first()->from()->net();
+    Net* have = static_cast<Net*>(as_net(p_inputs_[i]));
     if (want == have)
         return;
 
@@ -166,190 +336,98 @@ void QtComponent::syncPins()
 }
 
 
-void QtComponent::requestSimulate()
+QtPin* QtComponent::addInput(const QPointF& pos)
 {
-    if (auto *cs = qobject_cast<CircuitScene *>(scene()))
-        cs->simulate();
-}
-
-
-QRectF QtComponent::boundingRect() const
-{
-    // TODO: Add bounding boxes for each kind
-    switch(kind())
-    {
-        default:
-            return {-8, -8, 96, 56};
-        case BasicComponents::LED:
-        case BasicComponents::SWITCH:
-            return {-8, -22, 76, 70};
-    }
-}
-
-
-QtPin *QtComponent::addInput(const QPointF &pos)
-{
-    auto *p = new QtPin(QtPin::Input, this, pos, int(in_pins_.size()));
+    auto* p = new QtPin(QtPin::Input, this, pos, int(in_pins_.size()));
     in_pins_.append(p);
     return p;
 }
 
-QtPin *QtComponent::addOutput(const QPointF &pos)
+QtPin* QtComponent::addOutput(const QPointF& pos)
 {
-    auto *p = new QtPin(QtPin::Output, this, pos, int(out_pins_.size()));
+    auto* p = new QtPin(QtPin::Output, this, pos, int(out_pins_.size()));
     out_pins_.append(p);
     return p;
 }
 
-QVariant QtComponent::itemChange(GraphicsItemChange change, const QVariant &value)
+QVariant QtComponent::itemChange(GraphicsItemChange change,
+                                 const QVariant& value)
 {
-    if (change == ItemPositionChange && scene()) {
+    if (change == ItemPositionChange && scene())
+    {
         // Snap to grid so pins always land on grid points.
         const QPointF p = value.toPointF();
         const double g = Theme::GridSize;
         return QPointF(std::round(p.x() / g) * g, std::round(p.y() / g) * g);
     }
-
-    if (change == ItemPositionHasChanged) {
-        for (QtPin *pin : pins())
-        for (QtWire *w : pin->wires())
-        w->updatePath();
-    }
+    if (change == ItemPositionHasChanged
+        || change == ItemRotationHasChanged
+        || change == ItemTransformOriginPointHasChanged)
+        updateWires();
 
     return QGraphicsItem::itemChange(change, value);
 }
 
 
-void QtComponent::drawLead(QPainter *p, const QPointF &a, const QPointF &b, State v) const
+void QtComponent::drawLead(QPainter* p, const QPointF& a, const QPointF& b,
+                           State v) const
 {
-    p->setPen(QPen(Theme::stateColor(v), Theme::WireWidth, Qt::SolidLine, Qt::RoundCap));
+    p->setPen(QPen(Theme::stateColor(v), Theme::WireWidth, Qt::SolidLine,
+                   Qt::RoundCap));
     p->drawLine(a, b);
 }
 
-void QtComponent::drawSelection(QPainter *p, const QRectF &r) const
+void QtComponent::setRemoteLock(const QColor &color)
 {
-    if (!isSelected())
+    if (color == lockColor_)
         return;
-    QPen pen(Theme::Accent, 1.2, Qt::DashLine);
+    lockColor_ = color;
+    const bool locked = color.isValid();
+    if (locked)
+        setSelected(false);
+    // Movable too: an unselected item can still be dragged by clicking it
+    setFlag(ItemIsSelectable, !locked);
+    setFlag(ItemIsMovable, !locked);
+    update();
+}
+
+void QtComponent::drawSelection(QPainter* p, const QRectF& r) const
+{
+    if (!isSelected() && !lockColor_.isValid())
+        return;
+    const QColor color = isSelected() ? QColor(Theme::Accent) : lockColor_;
+    QPen pen(color, isSelected() ? 1.2 : 1.6, Qt::DashLine);
     p->setPen(pen);
-    QColor fill = Theme::Accent;
+    QColor fill = color;
     fill.setAlpha(28);
     p->setBrush(fill);
     p->drawRoundedRect(r, 4, 4);
 }
 
-void QtComponent::drawLabel(QPainter *p, const QRectF &r) const
+void QtComponent::drawLabel(QPainter* p, const QRectF& r) const
 {
     if (label_ == "")
         return;
     QFont f = p->font();
+
     f.setPointSizeF(9);
     f.setBold(true);
+
     p->setFont(f);
     p->setPen(Theme::Text);
-    p->drawText(r, Qt::AlignCenter, QString::fromStdString(label_));
+    drawUprightText(p, r, Qt::AlignCenter, QString::fromStdString(label_));
 }
 
-// Body outlines, all inside x ∈ [10, 65], y ∈ [0, 40]
-QPainterPath QtComponent::bodyPath() const
+void QtComponent::drawUprightText(QPainter *p, const QRectF &r, int flags,
+                                  const QString &text) const
 {
-    QPainterPath path;
-    // TOOD: other kinds
-
-    switch (kind()) {
-        case BasicComponents::NOT:
-            path.moveTo(15, 0);
-            path.lineTo(55, 20);
-            path.lineTo(15, 40);
-            path.closeSubpath();
-            break;
-        case BasicComponents::NAND:
-        case BasicComponents::AND:
-            path.moveTo(15, 0);
-            path.lineTo(40, 0);
-            path.arcTo(QRectF(20, 0, 40, 40), 90, -180);
-            path.lineTo(15, 40);
-            path.closeSubpath();
-            break;
-        case BasicComponents::NOR:
-        case BasicComponents::OR:
-            path.moveTo(15, 0);
-            path.quadTo(45, 0, 65, 20);
-            path.quadTo(45, 40, 15, 40);
-            path.quadTo(27, 20, 15, 0);
-            break;
-        case BasicComponents::XOR:
-            path.moveTo(20, 0);
-            path.quadTo(47, 0, 65, 20);
-            path.quadTo(47, 40, 20, 40);
-            path.quadTo(32, 20, 20, 0);
-            break;
-        default:   // TODO: other kinds
-            break;
-    }
-    return path;
-}
-
-// Where input leads meet the curved back of the gate (at y = 10 / 30)
-double QtComponent::inputLeadEnd() const
-{
-    switch (kind()) {
-        case BasicComponents::NOR:  return 19.5;
-        case BasicComponents::OR:  return 19.5;
-        case BasicComponents::XOR: return 17.5;
-        default:  return 15.0;
-    }
-}
-
-double QtComponent::outputLeadStart() const
-{
-    switch (kind()) {
-        case BasicComponents::NAND: return 63.0;
-        case BasicComponents::NOT: return 63.0;   // after the inversion bubble
-        case BasicComponents::AND: return 60.0;
-        default:  return 65.0;
-    }
-}
-
-void QtComponent::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
-{
-    p->setRenderHint(QPainter::Antialiasing);
-
-    drawSelection(p, QRectF(-4, -6, 88, 52));
-
-    for (QtPin *in : in_pins_)
-    drawLead(p, in->pos(), QPointF(inputLeadEnd(), in->pos().y()), in->state());
-
-    QtPin *out = out_pins_.first();
-    drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->state());
-
-    QPen body(Theme::Outline, Theme::BodyPen);
-    body.setJoinStyle(Qt::RoundJoin);
-    p->setPen(body);
-    p->setBrush(Theme::stateColor(get_state()));
-    p->drawPath(bodyPath());
-
-    if (kind() == BasicComponents::XOR) { // extra input curve
-        QPainterPath extra;
-        extra.moveTo(13, 0);
-        extra.quadTo(25, 20, 13, 40);
-        p->setBrush(Qt::NoBrush);
-        p->drawPath(extra);
-    }
-    p->setBrush(Theme::Body);
-    switch(kind())
-    {
-        case BasicComponents::NAND:
-            p->drawEllipse(QPointF(65, 20), 4, 4);
-            break;
-        case BasicComponents::NOR:
-            p->drawEllipse(QPointF(68, 20), 4, 4);
-            break;
-        case BasicComponents::NOT:
-            p->drawEllipse(QPointF(59, 20), 4, 4);
-            break;
-        default:
-            break;
-    }
-    // TODO draw rest of gates
+    // Undo the item's rotation around the box centre so text reads
+    // left-to-right whichever way the component faces.
+    p->save();
+    p->translate(r.center());
+    p->rotate(-rotation());
+    QRectF box(QPointF(0, 0), r.size());
+    box.moveCenter(QPointF(0, 0));
+    p->drawText(box, flags, text);
+    p->restore();
 }
