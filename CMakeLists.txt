@@ -12,25 +12,31 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test WebSockets)
 qt_standard_project_setup()
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/app/*.cpp"
 )
 
+# MAIN
 qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp src/protocol.cpp)
+
+target_include_directories(main PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
 
-# google ASAN
-target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
-target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+# google ASAN, all warnings, extra warnings, O2 (REMOVED ADD IN PROD), 
+#    debugging info (REMOVE IN PROD), catches common undefined behavior
+target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -g -D_GLIBCXX_ASSERTIONS)
 
+target_link_options(main PRIVATE -fsanitize=address)
+
+# TESTS (not qt dependent)
 add_executable(tests tests/tests.cpp)
 
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
-# google ASAN
 target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
 target_link_options(tests PRIVATE -fsanitize=address)
 
+# tests_gfx
 add_executable(tests_gfx
     src/app/componentlibrary/componentlibrary.cpp
     src/app/subcircuit-json.cpp
@@ -51,14 +57,3 @@ target_link_options(tests_gfx PRIVATE -fsanitize=address)
 
 add_custom_target(build_all)
 add_dependencies(build_all tests main tests_gfx)
-
-# run the program after build
-#add_custom_command(
-#TARGET tests POST_BUILD
-#COMMAND "$<TARGET_FILE:tests>"
-#)
-
-#add_custom_command(
-#TARGET main POST_BUILD
-#COMMAND "$<TARGET_FILE:main>"
-#)
