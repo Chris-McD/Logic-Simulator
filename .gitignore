@@ -24,6 +24,7 @@ build-mac/
 CMakeFiles/
 CMakeCache.txt
 Makefile
+!/Makefile
 cmake_install.cmake
 CMakeUserPresets.json
 cmake-build-*/
