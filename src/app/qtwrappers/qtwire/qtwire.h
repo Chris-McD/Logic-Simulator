@@ -80,8 +80,16 @@ public:
      * @param[in] b Point b
      * @return The routed path
      *************************************************************************/
-    static QPainterPath route(const QPointF& a, const QPointF& b);
+    static QPainterPath route(const QPointF &a, const QPointF &b);
+
+    /*************************************************************************
+     * @brief Marks the wire as selected by another collaborator
+     * @param[in] color Their color, or an invalid QColor to unlock
+     *************************************************************************/
+    void setRemoteLock(const QColor &color);
+
 private:
-    QtPin* from_;
-    QtPin* to_;
+    QColor lockColor_;
+    QtPin *from_;
+    QtPin *to_;
 };

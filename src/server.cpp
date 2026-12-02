@@ -60,10 +60,106 @@ void CircuitSyncServer::onCollaboratorJoined()
 
     m_collaborators.append(collaborator);
 
+    // Ids are never reused within a session, so a late message about a user
+    // who left can't be mistaken for someone new. 0 means "not set".
+    if (++m_lastUserId == 0) { ++m_lastUserId; }
+    const quint16 user = m_lastUserId;
+    m_userIds.insert(collaborator, user);
+
     // Bring the new collaborator up to date with the shared circuit
     if (m_hasCircuit)
     {
         collaborator->sendBinaryMessage(proto::encode({proto::MsgType::Ops, 0, snapshot()}));
+    }
+
+    // ...then tell them who they are and where everyone else is
+    proto::Message welcome{proto::MsgType::Welcome, 0, {}};
+    welcome.user = user;
+    send(collaborator, proto::encode(welcome));
+    for (const QByteArray &cursor : std::as_const(m_cursors))
+    {
+        collaborator->sendBinaryMessage(cursor);
+    }
+    for (const proto::Message &sel : std::as_const(m_selections))
+    {
+        send(collaborator, proto::encode(sel));
+    }
+}
+
+void CircuitSyncServer::sendToOthers(QWebSocket *except, const QByteArray &bytes)
+{
+    for (QWebSocket *collaborator : std::as_const(m_collaborators))
+    {
+        if (collaborator != except)
+        {
+            collaborator->sendBinaryMessage(bytes);
+        }
+    }
+}
+
+void CircuitSyncServer::onPresence(QWebSocket *author, proto::Message msg)
+{
+    msg.user = m_userIds.value(author);
+    if (msg.user == 0) { return; }
+
+    if (msg.type == proto::MsgType::Cursor)
+    {
+        const QByteArray bytes = proto::encode(msg);
+        m_cursors.insert(msg.user, bytes);
+        sendToOthers(author, bytes);
+        return;
+    }
+
+    // Select: the sender gets whatever it asked for that nobody else holds.
+    // The rest is left out; when the sender hears who holds it, it deselects
+    // it on its side (CircuitScene::setRemoteSelection).
+    releaseLocks(msg.user);
+
+    proto::Message granted{proto::MsgType::Select, 0, {}};
+    granted.user = msg.user;
+    for (quint64 id : std::as_const(msg.comps))
+    {
+        if (!m_compOwner.contains(id))
+        {
+            m_compOwner.insert(id, msg.user);
+            granted.comps.append(id);
+        }
+    }
+    for (const proto::PinRef &p : std::as_const(msg.wires))
+    {
+        const Pin pin(p.comp, p.pin);
+        if (!m_wireOwner.contains(pin))
+        {
+            m_wireOwner.insert(pin, msg.user);
+            granted.wires.append(p);
+        }
+    }
+
+    if (granted.comps.isEmpty() && granted.wires.isEmpty())
+    {
+        m_selections.remove(msg.user);
+    }
+    else
+    {
+        m_selections.insert(msg.user, granted);
+    }
+
+    const QByteArray bytes = proto::encode(granted);
+    proto::logWire("server ->", QStringLiteral("others"), bytes);
+    sendToOthers(author, bytes);
+}
+
+void CircuitSyncServer::releaseLocks(quint16 user)
+{
+    const proto::Message old = m_selections.take(user);
+    for (quint64 id : old.comps)
+    {
+        if (m_compOwner.value(id) == user) { m_compOwner.remove(id); }
+    }
+    for (const proto::PinRef &p : old.wires)
+    {
+        const Pin pin(p.comp, p.pin);
+        if (m_wireOwner.value(pin) == user) { m_wireOwner.remove(pin); }
     }
 }
 
@@ -73,6 +169,11 @@ void CircuitSyncServer::onMessageReceived(const QByteArray &data)
     if (!author) { return; }
 
     const std::optional<proto::Message> msg = proto::decode(data);
+    if (msg && (msg->type == proto::MsgType::Cursor || msg->type == proto::MsgType::Select))
+    {
+        onPresence(author, *msg);
+        return;
+    }
     if (!msg || msg->type != proto::MsgType::Ops)
     {
         qDebug() << "Rejected invalid message from" << author->peerAddress().toString();
@@ -92,14 +193,7 @@ void CircuitSyncServer::onMessageReceived(const QByteArray &data)
 
     if (relay.ops.isEmpty()) { return; }
 
-    const QByteArray bytes = proto::encode(relay);
-    for (QWebSocket *collaborator : std::as_const(m_collaborators))
-    {
-        if (collaborator != author)
-        {
-            collaborator->sendBinaryMessage(bytes);
-        }
-    }
+    sendToOthers(author, proto::encode(relay));
 }
 
 void CircuitSyncServer::onCollaboratorLeft()
@@ -110,6 +204,16 @@ void CircuitSyncServer::onCollaboratorLeft()
     qDebug() << "Collaborator left:" << collaborator->peerAddress().toString();
     m_collaborators.removeAll(collaborator);
     collaborator->deleteLater();
+
+    // Everyone else drops their cursor and unlocks what they had selected
+    const quint16 user = m_userIds.take(collaborator);
+    if (user == 0) { return; }
+    releaseLocks(user);
+    m_cursors.remove(user);
+
+    proto::Message left{proto::MsgType::Left, 0, {}};
+    left.user = user;
+    sendToOthers(nullptr, proto::encode(left));
 }
 
 bool CircuitSyncServer::apply(const Op &op)
@@ -131,7 +235,8 @@ bool CircuitSyncServer::apply(const Op &op)
         return true;
 
     case OpType::Add:
-        if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY)) { return false; }
+        if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY)
+            || op.facing > proto::kMaxFacing || op.nIn > proto::kMaxInputs) { return false; }
         m_components.insert(op.id, op);
         m_order.append(op.id);
         return true;
@@ -178,6 +283,27 @@ bool CircuitSyncServer::apply(const Op &op)
     case OpType::SetSwitch:
         if (Op *c = find(op.id)) { c->on = op.on; return true; }
         return false;
+
+    case OpType::SetFacing:
+        if (op.facing > proto::kMaxFacing) { return false; }
+        if (Op *c = find(op.id)) { c->facing = op.facing; return true; }
+        return false;
+
+    case OpType::SetInputs:
+    {
+        Op *c = find(op.id);
+        if (!c || op.nIn == 0 || op.nIn > proto::kMaxInputs) { return false; }
+        c->nIn = op.nIn;
+        c->negated = op.negated;
+        // Collaborators delete the wires on removed inputs without a
+        // Disconnect op, so drop them here too
+        for (auto it = m_wires.begin(); it != m_wires.end();)
+        {
+            const bool gone = it.key().first == op.id && it.key().second >= op.nIn;
+            it = gone ? m_wires.erase(it) : std::next(it);
+        }
+        return true;
+    }
     }
     return false;
 }

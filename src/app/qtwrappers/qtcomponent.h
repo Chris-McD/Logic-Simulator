@@ -190,6 +190,16 @@ public:
      *        recolour
      *************************************************************************/
     void syncPins();
+
+    /*************************************************************************
+     * @brief Marks the component as selected by another collaborator
+     * @param[in] color Their color, or an invalid QColor to unlock
+     * @details
+     * A locked component is drawn with a dashed outline in that color and
+     * can't be selected or dragged here.
+     *************************************************************************/
+    void setRemoteLock(const QColor &color);
+    bool isRemotelyLocked() const { return lockColor_.isValid(); }
 protected:
     // Make sure, in all descendencts, this is called
     /*************************************************************************
@@ -291,8 +301,9 @@ private:
         out_nets_;            // one per output pin, driven by this component
     Net* floating_ = nullptr; // shared net all unwired input pins point at
 
-    QPointF dragBefore;
+    QColor lockColor_; // valid while another collaborator has it selected
     quint64 netId_ = 0;
     QList<QtPin *> parked_in_pins_; // /removed inputs
     Facing facing_ = Facing::East;
+    QPointF dragBefore;
 };
