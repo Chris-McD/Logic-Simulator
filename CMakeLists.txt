@@ -20,16 +20,26 @@ qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp src
 target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
 
 # google ASAN
-target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
-target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+if(MSVC)
+    # MSVC rejects the GCC/Clang flags below; /O2 and ASAN also clash
+    # with the /RTC1 checks a Debug build turns on
+    target_compile_options(main PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+    target_link_options(main PRIVATE -fsanitize=address -Wall -Wextra -O2 -g -D_GLIBCXX_ASSERTIONS)
+endif()
 
 add_executable(tests tests/tests.cpp)
 
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
 # google ASAN
-target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
-target_link_options(tests PRIVATE -fsanitize=address)
+if(MSVC)
+    target_compile_options(tests PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(tests PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+    target_link_options(tests PRIVATE -fsanitize=address)
+endif()
 
 add_executable(tests_gfx
     src/app/componentlibrary/componentlibrary.cpp
@@ -46,8 +56,12 @@ target_link_libraries(tests_gfx PRIVATE
 )
 
 # google ASAN
-target_compile_options(tests_gfx PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
-target_link_options(tests_gfx PRIVATE -fsanitize=address)
+if(MSVC)
+    target_compile_options(tests_gfx PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(tests_gfx PRIVATE -fsanitize=address -Wall -Wextra -O2 -g)
+    target_link_options(tests_gfx PRIVATE -fsanitize=address)
+endif()
 
 add_custom_target(build_all)
 add_dependencies(build_all tests main tests_gfx)

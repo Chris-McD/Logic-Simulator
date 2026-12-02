@@ -11,7 +11,15 @@
 #include <QPointF>
 #include <QRectF>
 
+// MSVC ships no LeakSanitizer, so the suppression calls below become no-ops
+#ifdef _MSC_VER
+#define LSAN_DISABLE()
+#define LSAN_ENABLE()
+#else
 #include <sanitizer/lsan_interface.h>
+#define LSAN_DISABLE() __lsan_disable()
+#define LSAN_ENABLE() __lsan_enable()
+#endif
 
 #include "tests_gfx_support.h"
 
@@ -45,7 +53,7 @@ RenderedRegion renderRegion(QGraphicsScene& scene, const QRectF& region)
     // tests_gfx_support.h; the QApplication destructor then repopulates it,
     // which LeakSanitizer reports at process exit. Text rendering is required
     // by REQ-13, so ignore these Qt-internal allocations before drawing.
-    __lsan_disable();
+    LSAN_DISABLE();
 
     QPainter painter(&out.image);
     scene.render(&painter, QRectF(out.image.rect()), region);
@@ -54,7 +62,7 @@ RenderedRegion renderRegion(QGraphicsScene& scene, const QRectF& region)
     // Qt-internal font-cache allocations made during scene.render(). Without
     // this, LSan is disabled process-wide from the first render onward and any
     // genuine leak in a later test (or in production code) goes unreported.
-    __lsan_enable();
+    LSAN_ENABLE();
     return out;
 }
 
