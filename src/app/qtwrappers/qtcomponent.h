@@ -244,9 +244,6 @@ protected:
      *************************************************************************/
     QtPin* addOutput(const QPointF& pos);
 
-    void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
-    void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
-
     QVariant itemChange(GraphicsItemChange change,
                         const QVariant& value) override;
 
@@ -305,5 +302,4 @@ private:
     quint64 netId_ = 0;
     QList<QtPin *> parked_in_pins_; // /removed inputs
     Facing facing_ = Facing::East;
-    QPointF dragBefore;
 };

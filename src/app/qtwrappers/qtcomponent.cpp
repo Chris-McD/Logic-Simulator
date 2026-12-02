@@ -431,17 +431,3 @@ void QtComponent::drawUprightText(QPainter *p, const QRectF &r, int flags,
     p->drawText(box, flags, text);
     p->restore();
 }
-
-void QtComponent::mousePressEvent(QGraphicsSceneMouseEvent* event)
-{
-    dragBefore = scenePos();
-    QGraphicsItem::mousePressEvent(event);
-}
-
-
-void QtComponent::mouseReleaseEvent(QGraphicsSceneMouseEvent* event)
-{
-    if (auto* cs = qobject_cast<CircuitScene*>(scene()))
-        cs->dragComponent(this, dragBefore);
-    QGraphicsItem::mouseReleaseEvent(event);
-}
