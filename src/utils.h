@@ -59,6 +59,7 @@ enum class BasicComponents
     // ? ins 1 out
     EVEN_PARITY,          ///< even parity of its inputs
     ODD_PARITY,           ///< odd parity of its inputs
+    INVALID               ///< used for bad data in JSON
 };
 
 /****************************************************************************
