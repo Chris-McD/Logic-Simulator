@@ -11,7 +11,7 @@
  *
  ****************************************************************************/
 #include "qtgate.h"
-#include "ui/qtwarppers/qtpin/qtpin.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 QtGate::QtGate(BasicComponents kind, std::string label)
     : QtComponent(kind, label)

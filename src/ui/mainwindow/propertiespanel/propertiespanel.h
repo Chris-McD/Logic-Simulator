@@ -17,7 +17,7 @@
 #include <QList>
 #include <QWidget>
 
-#include "/src/ui/circuitscene/circuitscene.h"
+#include "ui/circuitscene/circuitscene.h"
 
 QT_BEGIN_NAMESPACE
 class QCheckBox;

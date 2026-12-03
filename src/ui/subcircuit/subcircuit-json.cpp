@@ -13,7 +13,7 @@
 #include <cstddef>
 #include <limits>
 #include <string>
-#include "qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 
 /****************************************************************************
  * @brief Explicit kind-name table, independent of enum ordering

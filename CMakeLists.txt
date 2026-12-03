@@ -12,11 +12,11 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test WebSockets)
 qt_standard_project_setup()
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
-    "${PROJECT_SOURCE_DIR}/src/app/*.cpp"
+    "${PROJECT_SOURCE_DIR}/src/*.cpp"
 )
 
 # MAIN
-qt_add_executable(main ${SOURCES} src/save.cpp src/server.cpp src/client.cpp src/protocol.cpp)
+qt_add_executable(main ${SOURCES})
 
 target_include_directories(main PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
@@ -48,8 +48,8 @@ endif()
 
 # tests_gfx
 add_executable(tests_gfx
-    src/app/componentlibrary/componentlibrary.cpp
-    src/app/subcircuit-json.cpp
+    src/ui/mainwindow/componentlibrary/componentlibrary.cpp
+    src/ui/subcircuit/subcircuit-json.cpp
     tests/tests_gfx_geometry.cpp
     tests/tests_gfx_interaction.cpp
     tests/tests_gfx_render.cpp

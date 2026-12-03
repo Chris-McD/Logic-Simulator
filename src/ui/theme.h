@@ -13,7 +13,7 @@
 #pragma once
 #include <QColor>
 #include <QString>
-#include "../utils.h"
+#include "core/utils.h"
 
 /*****************************************************************************
  * @brief Theme namespace, central place for GUI rendering constants.
