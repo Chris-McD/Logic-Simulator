@@ -29,10 +29,10 @@
 #include <string>
 #include <vector>
 
-#include "component.h"
-#include "net.h"
-#include "scheduler.h"
-#include "utils.h"   
+#include "core/component.h"
+#include "core/net.h"
+#include "core/scheduler.h"
+#include "core/utils.h"   
 
 /*****************************************************************************
  * @brief BasicComponent Class. Inherits from Component class.

@@ -12,7 +12,7 @@
  *
  ****************************************************************************/
 // File: circuitscene.cpp
-#include "circuitscene.h"
+#include "core/utils.h"
 #include "undocommands.h"
 
 #include <QClipboard>

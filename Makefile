@@ -4,7 +4,10 @@ NINJA ?= ninja
 
 .DEFAULT_GOAL := all
 
-.PHONY: configure all main tests_gfx run test clean help
+.PHONY: format configure all main tests_gfx run test clean help
+
+format:
+	find src/ -type f \( -name '*.c' -o -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.h' -o -name '*.hh' -o -name '*.hpp' \) -print0 | xargs -0 clang-format -i
 
 configure:
 	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja

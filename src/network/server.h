@@ -28,7 +28,7 @@
 #include <QWebSocket>
 #include <QWebSocketServer>
 
-#include "protocol.h"
+#include "network/protocol.h"
 
 class CircuitSyncServer : public QObject
 {

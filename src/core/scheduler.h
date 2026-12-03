@@ -24,9 +24,9 @@
 #include <map>
 #include <vector>
 
-#include "component.h"
-#include "net.h"
-#include "utils.h"
+#include "core/component.h"
+#include "core/net.h"
+#include "core/utils.h"
 
 /*****************************************************************************
  * @brief Scheduler Class. Pass based event scheduler.

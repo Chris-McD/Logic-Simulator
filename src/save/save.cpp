@@ -9,7 +9,9 @@
  * loadCircuit() file wrappers. See save.h for the format.
  *
  ****************************************************************************/
-#include "save.h"
+#include "save/save.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "core/utils.h"
 
 #include <algorithm>
 #include <optional>
@@ -20,8 +22,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
-#include "app/circuitscene/circuitscene.h"
-#include "utils.h"
 
 namespace
 {

@@ -24,8 +24,8 @@
 #include <vector>
 #include <algorithm>
 
-#include "component.h"
-#include "utils.h"
+#include "core/component.h"
+#include "core/utils.h"
 
 /****************************************************************************
  * @brief Net Class. Inherits from Component class.

@@ -12,7 +12,7 @@
  *
  ****************************************************************************/
 // File: main.cpp
-#include "launchwindow/launchwindow.h"
+#include "ui/launchwindow/launchwindow.h"
 #include <QApplication>
 
 /*****************************************************************************

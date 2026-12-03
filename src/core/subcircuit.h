@@ -21,7 +21,8 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "circuit.h"
+
+#include "core/circuit.h"
 
 /****************************************************************************
  * @brief A stored definition value that is also its own const accessor

@@ -8,7 +8,7 @@
  * Implements the binary encoding of collaboration messages. See protocol.h.
  *
  ****************************************************************************/
-#include "protocol.h"
+#include "network/protocol.h"
 
 #include <QDataStream>
 #include <QIODevice>

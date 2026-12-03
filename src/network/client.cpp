@@ -9,11 +9,11 @@
  *
  * *****************************/
 
-#include "client.h"
+#include "network/client.h"
 
 #include <QDebug>
 
-#include "protocol.h"
+#include "network/protocol.h"
 
 CircuitSyncClient::CircuitSyncClient(QObject *parent)
     : QObject(parent)

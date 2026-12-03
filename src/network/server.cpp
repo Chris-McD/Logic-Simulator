@@ -9,8 +9,8 @@
  *
  * *****************************/
 
-#include "server.h"
-#include "utils.h"
+#include "network/server.h"
+#include "core/utils.h"
 
 #include <QDebug>
 

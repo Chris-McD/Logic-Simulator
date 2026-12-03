@@ -22,7 +22,7 @@
 #include <QString>
 #include <QUndoStack>
 #include <optional>
-#include "../../circuit.h"
+#include "core/circuit.h"
 #include "../../subcircuit.h"
 #include "../qtwrappers/facing.h"
 #include "../qtwrappers/qtwrappers.h"

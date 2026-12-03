@@ -14,6 +14,7 @@
 #pragma once
 
 #include "qtcomponent.h"
+#include "qtcircuit/qtcircuit.h"
 #include "qtgate/qtgate.h"
 #include "qtled/qtled.h"
 #include "qtpin/qtpin.h"
