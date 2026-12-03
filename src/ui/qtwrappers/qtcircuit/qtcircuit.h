@@ -10,15 +10,14 @@
  * never share simulation state.
  *
  ****************************************************************************/
-// File: qtcircuit.h
 #pragma once
 
 #include <cstddef>
 #include <memory>
 #include <vector>
-#include "../../../subcircuit.h"
-#include "../qtcomponent.h"
-#include "../qtpin/qtpin.h"
+#include "core/subcircuit.h"
+#include "ui/qtwrappers/qtcomponent.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 class Net;
 class Scheduler;

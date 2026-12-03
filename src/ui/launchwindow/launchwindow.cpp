@@ -20,9 +20,9 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-#include "../collabdialog/collabdialog.h"
-#include "../mainwindow/mainwindow.h"
-#include "../recentprojects/recentprojects.h"
+#include "ui/launchwindow/collabdialog/collabdialog.h"
+#include "ui/mainwindow/mainwindow.h"
+#include "ui/launchwindow/recentprojects/recentprojects.h"
 
 namespace
 {

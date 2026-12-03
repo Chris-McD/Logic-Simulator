@@ -12,9 +12,8 @@
  * index, and the simulator net it reads or drives.
  *
  ****************************************************************************/
-// File: qtpin.h
 #pragma once
-#include "../qtcomponent.h"
+#include "ui/qtwrappers/qtcomponent.h"
 
 /*****************************************************************************
  * @brief QtPin Class. A Qt graphics item for a pin of a component.

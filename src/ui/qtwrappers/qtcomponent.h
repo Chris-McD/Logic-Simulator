@@ -12,7 +12,7 @@
  * and the class owns the simulation hooks the scene uses.
  *
  ****************************************************************************/
-// File: qtcomponent.h
+
 #pragma once
 
 #include <QGraphicsItem>
@@ -25,10 +25,10 @@
 #include <string>
 #include <vector>
 #include "facing.h"
-#include "../../basic-component.h"
-#include "../../net.h"
-#include "../../utils.h"
-#include "../theme.h"
+#include "core/basic-component.h"
+#include "core/net.h"
+#include "core/utils.h"
+#include "ui/theme.h"
 
 class QtWire;
 class CircuitScene;

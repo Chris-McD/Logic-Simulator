@@ -7,7 +7,7 @@
  * Implements the named-definition registry declared in subcircuitlibrary.h.
  *
  ****************************************************************************/
-// File: subcircuitlibrary.cpp
+
 #include "subcircuitlibrary.h"
 
 bool SubcircuitLibrary::add(const SubcircuitDef& def)

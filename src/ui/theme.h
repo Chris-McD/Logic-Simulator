@@ -9,7 +9,7 @@
  * Central place for every colour and size used by the renderer.
  *
  ****************************************************************************/
-// File: theme.h
+
 #pragma once
 #include <QColor>
 #include <QString>

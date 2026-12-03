@@ -7,7 +7,6 @@
  * Implementation of the undo commands declared in undocommands.h.
  *
  ****************************************************************************/
-// File: undocommands.cpp
 #include "undocommands.h"
 #include <QObject> // QObject::tr for command texts
 

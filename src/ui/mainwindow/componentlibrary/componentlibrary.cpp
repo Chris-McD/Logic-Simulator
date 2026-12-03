@@ -7,7 +7,7 @@
  * Implementation of the ComponentLibrary declared in componentlibrary.h.
  *
  ****************************************************************************/
-// File: componentlibrary.cpp
+
 #include "componentlibrary.h"
 
 #include <QHeaderView>

@@ -10,14 +10,14 @@
  * handling, and simulation hook methods used by the scene and pins.
  *
  ****************************************************************************/
-// File: qtcomponent.cpp
+
 #include <QGraphicsSceneMouseEvent>
 #include <QPainter>
 #include <QPainterPathStroker>
 #include <QStyleOptionGraphicsItem>
 #include <cmath>
-#include "../circuitscene/circuitscene.h"
-#include "qtwrappers.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/qtwrappers/qtwrappers.h"
 
 
 std::vector<Component*> QtComponent::makeOutputNets(BasicComponents kind,

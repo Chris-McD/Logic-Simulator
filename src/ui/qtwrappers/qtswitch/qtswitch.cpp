@@ -10,11 +10,10 @@
  * handling that drives the new state onto the net and refreshes the scene.
  *
  ****************************************************************************/
-// File: qtswitch.cpp
 #include "qtswitch.h"
 
 #include <utility>
-#include "../../circuitscene/circuitscene.h"
+#include "ui/circuitscene/circuitscene.h"
 
 /*****************************************************************************
  * @brief QtSwitch constructor, initializes the component with the label

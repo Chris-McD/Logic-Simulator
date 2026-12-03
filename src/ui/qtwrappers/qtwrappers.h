@@ -10,7 +10,7 @@
  * can be used together from the GUI sources.
  *
  ****************************************************************************/
-// File: qtwrappers.h
+
 #pragma once
 
 #include "qtcomponent.h"

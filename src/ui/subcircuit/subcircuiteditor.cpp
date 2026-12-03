@@ -9,5 +9,5 @@
  * directly and would otherwise need this file linked into that binary too.
  *
  ****************************************************************************/
-// File: subcircuiteditor.cpp
+
 #include "subcircuiteditor.h"

@@ -11,7 +11,6 @@
  * of the circuit goes through an undo stack.
  *
  ****************************************************************************/
-// File: circuitscene.cpp
 #include "core/utils.h"
 #include "undocommands.h"
 
@@ -24,7 +23,7 @@
 #include <QRandomGenerator>
 #include <QSignalBlocker>
 #include <cmath>
-#include "../qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 
 
 /*****************************************************************************

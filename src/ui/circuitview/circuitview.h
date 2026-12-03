@@ -11,7 +11,7 @@
  * rubber-band selection.
  *
  ****************************************************************************/
-// File: circuitvew.h
+
 #pragma once
 #include <QContextMenuEvent>
 #include <QGraphicsItem>
@@ -19,7 +19,7 @@
 #include <QHash>
 #include <QTimer>
 #include <memory>
-#include "../circuitscene/circuitscene.h"
+#include "ui/circuitscene/circuitscene.h"
 
 class QMenu;
 class SubcircuitLibrary;

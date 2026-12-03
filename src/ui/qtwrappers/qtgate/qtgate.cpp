@@ -10,9 +10,8 @@
  * a bounding box that grows with the inputs.
  *
  ****************************************************************************/
-// File: qtgate.cpp
 #include "qtgate.h"
-#include "../qtpin/qtpin.h"
+#include "ui/qtwarppers/qtpin/qtpin.h"
 
 QtGate::QtGate(BasicComponents kind, std::string label)
     : QtComponent(kind, label)

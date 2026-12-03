@@ -40,7 +40,7 @@
 #include <QObject>
 #include <QTimer>
 
-#include "../../protocol.h"
+#include "network/protocol.h"
 
 class CircuitScene;
 class CircuitSyncClient;

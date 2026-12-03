@@ -10,9 +10,8 @@
  * currently only declared and not implemented.
  *
  ****************************************************************************/
-// File: qtgate.h
 #pragma once
-#include "../qtcomponent.h"
+#include "ui/qtwrappers/qtcomponent.h"
 
 
 /*****************************************************************************

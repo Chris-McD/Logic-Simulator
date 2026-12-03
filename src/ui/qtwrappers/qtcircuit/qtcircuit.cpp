@@ -8,11 +8,10 @@
  * circuit, non-driving evaluation and scheduler-aware teardown.
  *
  ****************************************************************************/
-// File: qtcircuit.cpp
 #include "qtcircuit.h"
 #include <algorithm>
 #include <utility>
-#include "../qtpin/qtpin.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
     : QtComponent(BasicComponents::QTCIRCUIT, def.outputs.size(), def.name),

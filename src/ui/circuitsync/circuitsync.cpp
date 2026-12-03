@@ -18,8 +18,8 @@
 #include <QDebug>
 #include <QGuiApplication>
 
-#include "../circuitscene/circuitscene.h"
-#include "../../client.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "network/client.h"
 
 using proto::Op;
 using proto::OpType;

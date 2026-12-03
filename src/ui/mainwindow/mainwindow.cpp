@@ -10,23 +10,21 @@
  * actions, starts a demo circuit, and sets the window title and size.
  *
  ****************************************************************************/
-// File: mainwindow.cpp
+
 #include <QtWidgets>
 
 #include <QNetworkInterface>
 #include <utility>
 
 #include "mainwindow.h"
-#include "../qtwrappers/qtcircuit/qtcircuit.h"
-#include "../subcircuitlibrary.h"
-#include "../circuitsync/circuitsync.h"
-#include "../collabdialog/collabdialog.h"
-#include "../recentprojects/recentprojects.h"
-#include "../launchwindow/launchwindow.h"
-#include "../../client.h"
-#include "../../save.h"
-#include "../../server.h"
-
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
+#include "ui/circuitsync/circuitsync.h"
+#include "ui/launchwindow/launchwindow.h"
+#include "ui/launchwindow/recentprojects/recentprojects.h"
+#include "network/client.h"
+#include "network/save.h"
+#include "network/server.h"
 
 /*****************************************************************************
  * @brief MainWindow constructor, initializes the window with the scene and

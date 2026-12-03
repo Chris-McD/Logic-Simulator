@@ -11,13 +11,13 @@
  * it is dropped.
  *
  ****************************************************************************/
-// File: componentlibrary.h
+
 #pragma once
 #include <QIcon>
 #include <QWidget>
 #include <functional>
 
-#include "../../utils.h"
+#include "core/utils.h"
 
 QT_BEGIN_NAMESPACE
 class QLineEdit;

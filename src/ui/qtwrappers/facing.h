@@ -9,7 +9,7 @@
  * side. East is the default (inputs on the left, outputs on the right).
  *
  ****************************************************************************/
-// File: facing.h
+
 #pragma once
 #include <QString>
 

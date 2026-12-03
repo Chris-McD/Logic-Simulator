@@ -9,13 +9,13 @@
  * can clone its own independent instance.
  *
  ****************************************************************************/
-// File: subcircuitlibrary.h
+
 #pragma once
 
 #include <string>
 #include <vector>
 
-#include "../subcircuit.h"
+#include "core/subcircuit.h"
 
 /*****************************************************************************
  * @brief SubcircuitLibrary Class. Registry of named subcircuit definitions.

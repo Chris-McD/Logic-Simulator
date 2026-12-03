@@ -10,10 +10,9 @@
  * input net and turning on/off with the signal.
  *
  ****************************************************************************/
-// File: qtled.h
 #pragma once
-#include "../qtcomponent.h"
-#include "../qtpin/qtpin.h"
+#include "ui/qtwrappers/qtcomponent.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 /*****************************************************************************
  * @brief QtLed Class. A Qt component that renders an LED output.

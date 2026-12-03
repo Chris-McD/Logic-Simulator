@@ -10,15 +10,15 @@
  * actions, and shows a small starter demo circuit on startup.
  *
  ****************************************************************************/
-// File: mainwindow.h
+
 #pragma once
 
 #include <QMainWindow>
-#include "../circuitscene/circuitscene.h"
-#include "../circuitview/circuitview.h"
-#include "../propertiespanel/propertiespanel.h"
-#include "../componentlibrary/componentlibrary.h"
-#include "../collabdialog/collabdialog.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/circuitview.h"
+#include "ui/mainwindow/propertiespanel/propertiespanel.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include "ui/launchwindow/collabdialog/collabdialog.h"
 
 QT_BEGIN_NAMESPACE
 class QAction;

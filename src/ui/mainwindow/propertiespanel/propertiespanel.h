@@ -12,7 +12,7 @@
  * methods, so it can be undone like any other edit.
  *
  ****************************************************************************/
-// File: propertiespanel.h
+
 #pragma once
 #include <QList>
 #include <QWidget>

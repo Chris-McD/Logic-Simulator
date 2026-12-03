@@ -11,7 +11,6 @@
  * goes through an undo stack.
  *
  ****************************************************************************/
-// File: circuitscene.h
 #pragma once
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
@@ -23,9 +22,9 @@
 #include <QUndoStack>
 #include <optional>
 #include "core/circuit.h"
-#include "../../subcircuit.h"
-#include "../qtwrappers/facing.h"
-#include "../qtwrappers/qtwrappers.h"
+#include "core/subcircuit.h"
+#include "ui/qtwrappers/facing.h"
+#include "ui/qtwrappers/qtwrappers.h"
 
 class QGraphicsPathItem;
 

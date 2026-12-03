@@ -10,9 +10,8 @@
  * state, and handles wire attach/detach and hover/highlight updates.
  *
  ****************************************************************************/
-// File: qtpin.cpp
 #include "qtpin.h"
-#include "../qtwire/qtwire.h"
+#include "ui/qtwrappers/qtwire/qtwire.h"
 
 /*****************************************************************************
  * @brief QtPin constructor, creates the pin as a child of the owner

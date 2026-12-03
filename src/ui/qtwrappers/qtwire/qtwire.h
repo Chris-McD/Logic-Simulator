@@ -12,9 +12,8 @@
  * pins are cleaned up.
  *
  ****************************************************************************/
-// File: qtwire.h
 #pragma once
-#include "../qtpin/qtpin.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 /*****************************************************************************
  * @brief QtWire Class. A draggable wire between two pins.

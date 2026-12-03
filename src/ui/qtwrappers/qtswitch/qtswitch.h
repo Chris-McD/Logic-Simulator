@@ -10,9 +10,8 @@
  * state onto the driven net.
  *
  ****************************************************************************/
-// File: qtswitch.h
 #pragma once
-#include "../qtpin/qtpin.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 
 /*****************************************************************************
  * @brief QtSwitch Class. A Qt component that renders an input switch.

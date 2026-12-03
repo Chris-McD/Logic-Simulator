@@ -16,7 +16,7 @@
 #include <optional>
 #include <utility>
 #include <vector>
-#include "../subcircuit.h"
+#include "core/subcircuit.h"
 
 class QtCircuit;
 

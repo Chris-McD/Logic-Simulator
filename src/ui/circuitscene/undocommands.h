@@ -18,13 +18,12 @@
  *    removed it, and is deleted by that command's destructor.
  *
  ****************************************************************************/
-// File: undocommands.h
 #pragma once
 #include <QList>
 #include <QPointF>
 #include <QString>
 #include <QUndoCommand>
-#include "circuitscene.h"
+#include "ui/circuitscene/circuitscene.h"
 
 /*****************************************************************************
  * @brief Adds a component to the scene. Owns the component until the first

@@ -8,7 +8,7 @@
  * Implementation of the PropertiesPanel declared in propertiespanel.h.
  *
  ****************************************************************************/
-// File: propertiespanel.cpp
+
 #include "propertiespanel.h"
 
 #include <QCheckBox>

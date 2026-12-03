@@ -11,7 +11,6 @@
  * the last window is closed.
  *
  ****************************************************************************/
-// File: main.cpp
 #include "ui/launchwindow/launchwindow.h"
 #include <QApplication>
 
@@ -28,7 +27,7 @@ int main(int argc, char** argv)
     QApplication::setOrganizationName(QStringLiteral("LogiSim"));
     QApplication::setApplicationName(QStringLiteral("LogiSim"));
 
-    auto *launcher = new LaunchWindow;   // deletes itself on close
+    auto *launcher = new aunchWindow;   // deletes itself on close
     launcher->show();
 
     return app.exec();

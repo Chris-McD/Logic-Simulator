@@ -9,7 +9,7 @@
  * library entry or any other instance until the caller accepts the result.
  *
  ****************************************************************************/
-// File: subcircuiteditor.h
+
 #pragma once
 
 #include <QComboBox>
@@ -21,7 +21,7 @@
 #include <QVBoxLayout>
 #include <cstddef>
 #include <vector>
-#include "../subcircuit.h"
+#include "core/subcircuit.h"
 
 /*****************************************************************************
  * @brief SubcircuitEditor Class. Modal editor for one instance's gates.

@@ -10,8 +10,9 @@
  * builds the context-menu rename action.
  *
  ****************************************************************************/
-// File: circuitview.cpp
+
 #include "circuitview.h"
+
 #include <QAction>
 #include <QInputDialog>
 #include <QLineEdit>
@@ -23,11 +24,11 @@
 #include <QDropEvent>
 #include <QMimeData>
 
-#include "../qtwrappers/qtwrappers.h"
-#include "../componentlibrary/componentlibrary.h"
-#include "../qtwrappers/qtcircuit/qtcircuit.h"
-#include "../subcircuiteditor.h"
-#include "../subcircuitlibrary.h"
+#include "ui/qtwrappers/qtwrappers.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuiteditor.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 /*****************************************************************************
  * @brief Applies an accepted editor result to one subcircuit instance
