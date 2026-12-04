@@ -114,3 +114,12 @@ simulation logic, adding only Qt graphics behaviour on top.
 - [Collaboration networking](doc/networking.md) — how real-time editing works
   under the hood.
 - [Contributing](CONTRIBUTING.md) — how to build, style and lint the project.
+
+> [!NOTE]
+> We used AI on this project to generate:
+> - Boilerplate
+> - Documentation
+> - Tests
+>
+> However, the design and project architecture was created entirely 
+> by us (Chris, Landis, Ninjune)
