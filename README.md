@@ -94,10 +94,6 @@ Repository layout:
 ├── CMakeLists.txt     # build definition (C++17, Qt6, Catch2)
 ├── Makefile           # thin CMake/Ninja wrapper
 ├── Doxyfile           # Doxygen config, output in doc/
-├── .clang-format      # clang-format style
-├── .clang-tidy        # clang-tidy checks
-├── README.md
-├── CONTRIBUTING.md
 ├── src/
 │   ├── main.cpp
 │   ├── core/          # Component, Net, BasicComponent, Circuit, Scheduler, Subcircuit
@@ -106,8 +102,7 @@ Repository layout:
 │   └── ui/            # Qt views/wrappers, launch window, main window, subcircuits
 ├── tests/             # Catch2 + Qt Test suites
 ├── doc/               # Doxygen output + networking.md
-├── json_creator/      # prototype JSON tooling
-└── build/             # generated CMake/Ninja output
+└── json_creator/      # prototype JSON tooling
 ```
 
 The UI layer stays deliberately thin: `CircuitScene : Circuit` and
