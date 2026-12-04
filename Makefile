@@ -7,7 +7,7 @@ TIDY_SRC := $(addprefix $(CURDIR)/,$(shell git ls-files '*.c' '*.cc' '*.cpp'))
 .DEFAULT_GOAL := all
 
 .PHONY: format tidy tidy-check format-check check-includes lint \
-	configure all main tests_gfx run test clean help
+	configure all main tests tests_gfx run test clean help
 
 format:
 	clang-format -i $(SRC)
@@ -27,7 +27,7 @@ check-includes:
 lint: format-check check-includes tidy-check
 
 configure:
-	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja
+	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_CXX_FLAGS=-I$(CURDIR)/src
 
 all: configure
 	$(NINJA) -C $(BUILD_DIR) build_all
@@ -35,13 +35,17 @@ all: configure
 main: configure
 	$(NINJA) -C $(BUILD_DIR) main
 
+tests: configure
+	$(NINJA) -C $(BUILD_DIR) tests
+
 tests_gfx: configure
 	$(NINJA) -C $(BUILD_DIR) tests_gfx
 
 run: main
 	./$(BUILD_DIR)/main
 
-test: tests_gfx
+test: tests tests_gfx
+	./$(BUILD_DIR)/tests
 	./$(BUILD_DIR)/tests_gfx
 
 clean:
@@ -55,8 +59,9 @@ help:
 	@echo "  configure  - Configure the Ninja build tree"
 	@echo "  all        - Build everything (build_all)"
 	@echo "  main       - Build the main executable"
+	@echo "  tests      - Build the unit tests executable"
 	@echo "  tests_gfx  - Build the graphics tests executable"
 	@echo "  run        - Build and run ./$(BUILD_DIR)/main"
-	@echo "  test       - Build and run ./$(BUILD_DIR)/tests_gfx"
+	@echo "  test       - Build and run ./$(BUILD_DIR)/tests and ./$(BUILD_DIR)/tests_gfx"
 	@echo "  clean      - Remove the $(BUILD_DIR) directory"
 	@echo "  help       - Show this help"

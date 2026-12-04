@@ -1,15 +1,14 @@
 // File: tests.cpp
 #include <algorithm>
+#include <catch2/catch_test_macros.hpp>
 #include <cstdint>
-#include <iomanip>
-#include <iostream>
 #include <random>
 #include <string>
 #include <utility>
 #include <vector>
-#include "../src/circuit.h"
-#include "../src/subcircuit.h"
-#include "../src/utils.h"
+#include "../src/core/circuit.h"
+#include "../src/core/subcircuit.h"
+#include "../src/core/utils.h"
 
 /****************************************************************************
  * @brief One row of a test: values to put on the inputs, values expected
@@ -22,33 +21,26 @@ struct Step
 };
 
 /****************************************************************************
- * @brief Runs a sequence of steps against a circuit and prints a table
- * @param[in] title Name printed above the table
+ * @brief Runs a sequence of steps against a circuit and checks every row
+ * @param[in] title Name of the check, kept for failure diagnostics
  * @param[in] c Circuit under test
  * @param[in] in_names Labels of the input switches, in Step::in order
  * @param[in] out_names Labels of the outputs, in Step::expect order
  * @param[in] steps Rows to run
  * @param[in] reset_each_step true for combinational tests (fresh circuit
  *            every row), false for sequential tests (state carries over)
- * @return Number of failed rows
  ****************************************************************************/
-int run_steps(const std::string& title, Circuit& c,
-              const std::vector<std::string>& in_names,
-              const std::vector<std::string>& out_names,
-              const std::vector<Step>& steps, bool reset_each_step)
+void run_steps(const std::string& title, Circuit& c,
+               const std::vector<std::string>& in_names,
+               const std::vector<std::string>& out_names,
+               const std::vector<Step>& steps, bool reset_each_step)
 {
-    std::cout << "\n+---- TEST " << title << " ----+\n ";
-    for (const auto& n : in_names)
-        std::cout << ' ' << n;
-    std::cout << " |";
-    for (const auto& n : out_names)
-        std::cout << ' ' << n;
-    std::cout << " | expect\n";
+    INFO(title);
 
     if (!reset_each_step)
         c.reset();
 
-    int failures = 0;
+    std::size_t row = 0;
     for (const Step& s : steps)
     {
         if (reset_each_step)
@@ -56,53 +48,52 @@ int run_steps(const std::string& title, Circuit& c,
         for (std::size_t i = 0; i < in_names.size(); ++i)
             c.input(in_names[i])->set(s.in[i]);
 
-        bool settled = c.settle();
-
-        bool pass = settled;
+        const bool settled = c.settle();
+        bool ok = settled;
         for (std::size_t i = 0; i < out_names.size(); ++i)
             if (c.output(out_names[i])->get_state() != s.expect[i])
-                pass = false;
-        if (!pass)
-            ++failures;
+                ok = false;
 
-        std::cout << ' ';
+        INFO("step " << ++row);
         for (std::size_t i = 0; i < in_names.size(); ++i)
-            std::cout << std::string(in_names[i].size(), ' ')
-                      << to_char(s.in[i]);
-        std::cout << " |";
+            INFO(in_names[i] << '=' << to_char(s.in[i]));
         for (std::size_t i = 0; i < out_names.size(); ++i)
-            std::cout << std::string(out_names[i].size(), ' ')
-                      << to_char(c.output(out_names[i])->get_state());
-        std::cout << " | ";
-        for (State e : s.expect)
-            std::cout << to_char(e);
+            INFO(out_names[i] << '='
+                              << to_char(c.output(out_names[i])->get_state())
+                              << " expected " << to_char(s.expect[i]));
         if (!settled)
-            std::cout << "   <-- OSCILLATING";
-        else if (!pass)
-            std::cout << "   <-- FAIL";
-        std::cout << '\n';
+            INFO("oscillating");
+
+        CHECK(ok);
     }
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
+}
+
+/****************************************************************************
+ * @brief Asserts a named check, preserving the original check name
+ ****************************************************************************/
+void check_named(const std::string& name, bool ok)
+{
+    INFO(name);
+    CHECK(ok);
 }
 
 /****************************************************************************
  * @brief NOT gate truth table
  ****************************************************************************/
-int test_not()
+TEST_CASE("test_not")
 {
     Circuit c("test_not");
     c.add_input("A");
     c.add_output("B");
     c.add({c.net("A")}, {c.net("B")}, "NotGate", BasicComponents::NOT);
 
-    const State on = State::ON, OFF = State::OFF;
-    return run_steps("NOT", c, {"A"}, {"B"},
-                     {
-                         {{OFF}, {ON}},
-                         {{ON}, {OFF}},
-                     },
-                     true);
+    const State ON = State::ON, OFF = State::OFF;
+    run_steps("NOT", c, {"A"}, {"B"},
+              {
+                  {{OFF}, {ON}},
+                  {{ON}, {OFF}},
+              },
+              true);
 }
 
 /****************************************************************************
@@ -114,7 +105,7 @@ int test_not()
  * State carries from row to row, so the order of the rows is the test.
  * S = R = 1 is the forbidden input, both outputs go low for a NOR latch.
  ****************************************************************************/
-int test_sr_latch()
+TEST_CASE("test_sr_latch")
 {
     Circuit c("test_sr_latch");
     c.add_input("S");
@@ -126,19 +117,19 @@ int test_sr_latch()
     c.add({c.net("S"), c.net("Q")}, {c.net("Qn")}, "Nor2",
           BasicComponents::NOR);
 
-    const State on = State::ON, OFF = State::OFF, U = State::U;
-    return run_steps("SR LATCH", c, {"S", "R"}, {"Q", "Qn"},
-                     {
-                         //  S    R       Q    Qn
-                         {{OFF, OFF}, {U, U}},    // nothing stored yet
-                         {{ON, OFF}, {ON, OFF}},  // set
-                         {{OFF, OFF}, {ON, OFF}}, // hold 1
-                         {{OFF, ON}, {OFF, ON}},  // reset
-                         {{OFF, OFF}, {OFF, ON}}, // hold 0
-                         {{ON, OFF}, {ON, OFF}},  // set again
-                         {{ON, ON}, {OFF, OFF}},  // forbidden
-                     },
-                     false);
+    const State ON = State::ON, OFF = State::OFF, U = State::U;
+    run_steps("SR LATCH", c, {"S", "R"}, {"Q", "Qn"},
+              {
+                  //  S    R       Q    Qn
+                  {{OFF, OFF}, {U, U}},    // nothing stored yet
+                  {{ON, OFF}, {ON, OFF}},  // set
+                  {{OFF, OFF}, {ON, OFF}}, // hold 1
+                  {{OFF, ON}, {OFF, ON}},  // reset
+                  {{OFF, OFF}, {OFF, ON}}, // hold 0
+                  {{ON, OFF}, {ON, OFF}},  // set again
+                  {{ON, ON}, {OFF, OFF}},  // forbidden
+              },
+              false);
 }
 
 /****************************************************************************
@@ -152,7 +143,7 @@ int test_sr_latch()
  *   Qn = NOR(S, Q)
  * While E is high Q follows D, while E is low Q holds.
  ****************************************************************************/
-int test_d_latch()
+TEST_CASE("test_d_latch")
 {
     Circuit c("test_d_latch");
     c.add_input("E");
@@ -169,19 +160,19 @@ int test_d_latch()
     c.add({r, c.net("Qn")}, {c.net("Q")}, "Nor1", BasicComponents::NOR);
     c.add({s, c.net("Q")}, {c.net("Qn")}, "Nor2", BasicComponents::NOR);
 
-    const State on = State::ON, OFF = State::OFF, U = State::U;
-    return run_steps("D LATCH", c, {"E", "D"}, {"Q", "Qn"},
-                     {
-                         //  E    D       Q    Qn
-                         {{OFF, OFF}, {U, U}},    // nothing stored yet
-                         {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
-                         {{ON, OFF}, {OFF, ON}},  // transparent, Q = 0
-                         {{OFF, ON}, {OFF, ON}},  // latched, D ignored
-                         {{OFF, OFF}, {OFF, ON}}, // still latched
-                         {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
-                         {{OFF, OFF}, {ON, OFF}}, // latched, holds 1
-                     },
-                     false);
+    const State ON = State::ON, OFF = State::OFF, U = State::U;
+    run_steps("D LATCH", c, {"E", "D"}, {"Q", "Qn"},
+              {
+                  //  E    D       Q    Qn
+                  {{OFF, OFF}, {U, U}},    // nothing stored yet
+                  {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
+                  {{ON, OFF}, {OFF, ON}},  // transparent, Q = 0
+                  {{OFF, ON}, {OFF, ON}},  // latched, D ignored
+                  {{OFF, OFF}, {OFF, ON}}, // still latched
+                  {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
+                  {{OFF, OFF}, {ON, OFF}}, // latched, holds 1
+              },
+              false);
 }
 
 /*==========================================================================*
@@ -260,6 +251,130 @@ std::string hex8(int v)
 }
 
 /*==========================================================================*
+ *                       SIMULATOR EDGE CASE TESTS                          *
+ *==========================================================================*/
+
+/****************************************************************************
+ * @brief Small circuits aimed at the corners of the simulator itself
+ *
+ * @details
+ *   - ring oscillator: settle() must report false, not hang or lie
+ *   - bus contention: ON vs OFF on one net gives U and sets conflict()
+ *   - floating bus: no enabled driver leaves the net at Z
+ *   - U handling: a controlling value must win over U (0 AND U = 0)
+ *   - deep chain: one gate level per pass, so a long chain needs
+ *     about as many passes as it is deep
+ ****************************************************************************/
+TEST_CASE("test_edge_cases")
+{
+    // ring oscillator: NAND(EN, X3) -> X1 -> NOT -> X2 -> NOT -> X3
+    {
+        Circuit c("ring");
+        c.add_input("EN");
+        c.add_output("X1");
+        Net *x2 = c.add_net("X2"), *x3 = c.add_net("X3");
+        c.add({c.net("EN"), x3}, {c.net("X1")}, "nand", BC::NAND);
+        c.add({c.net("X1")}, {x2}, "n1", BC::NOT);
+        c.add({x2}, {x3}, "n2", BC::NOT);
+
+        c.reset();
+        c.input("EN")->set(State::OFF);
+        check_named("ring, EN=0 settles with X1=1",
+                    c.settle() && read_bit(c, "X1") == 1);
+        c.input("EN")->set(State::ON);
+        check_named("ring, EN=1 reports oscillation", !c.settle());
+    }
+
+    // two tri-state buffers fighting over one net
+    {
+        Circuit c("contention");
+        c.add_input("D1");
+        c.add_input("E1");
+        c.add_input("D2");
+        c.add_input("E2");
+        c.add_output("Y");
+        Net* y = c.net("Y");
+        c.add({c.net("D1"), c.net("E1")}, {y}, "t1", BC::CONTROLLED_BUFFER);
+        c.add({c.net("D2"), c.net("E2")}, {y}, "t2", BC::CONTROLLED_BUFFER);
+
+        auto run = [&](State d1, State e1, State d2, State e2) {
+            c.reset();
+            c.input("D1")->set(d1);
+            c.input("E1")->set(e1);
+            c.input("D2")->set(d2);
+            c.input("E2")->set(e2);
+            return c.settle();
+        };
+        const State ON = State::ON, OFF = State::OFF;
+
+        bool s = run(ON, ON, OFF, ON);
+        check_named("contention, 1 vs 0 gives U + conflict",
+                    s && c.output("Y")->get_state() == State::U &&
+                        y->conflict());
+        s = run(ON, ON, ON, ON);
+        check_named("contention, 1 vs 1 gives 1, no conflict",
+                    s && read_bit(c, "Y") == 1 && !y->conflict());
+        s = run(ON, ON, OFF, OFF);
+        check_named("one driver enabled gives its value",
+                    s && read_bit(c, "Y") == 1 && !y->conflict());
+        s = run(ON, OFF, OFF, OFF);
+        check_named("no driver enabled leaves bus at Z",
+                    s && c.output("Y")->get_state() == State::Z);
+    }
+
+    // controlling values must beat U
+    {
+        Circuit c("unknowns");
+        c.add_input("A");
+        c.add_input("B");
+        c.add_output("AND");
+        c.add_output("OR");
+        c.add_output("XOR");
+        c.add({c.net("A"), c.net("B")}, {c.net("AND")}, "g1", BC::AND);
+        c.add({c.net("A"), c.net("B")}, {c.net("OR")}, "g2", BC::OR);
+        c.add({c.net("A"), c.net("B")}, {c.net("XOR")}, "g3", BC::XOR);
+
+        c.reset();
+        c.input("A")->set(State::U);
+        c.input("B")->set(State::OFF);
+        c.settle();
+        check_named("0 AND U = 0", read_bit(c, "AND") == 0);
+        check_named("0 OR U = U", c.output("OR")->get_state() == State::U);
+        c.input("B")->set(State::ON);
+        c.settle();
+        check_named("1 OR U = 1", read_bit(c, "OR") == 1);
+        check_named("1 XOR U = U", c.output("XOR")->get_state() == State::U);
+    }
+
+    // deep buffer chain
+    {
+        const int depth = 64;
+        Circuit c("chain");
+        c.add_input("IN");
+        c.add_output("OUT");
+        Net* prev = c.net("IN");
+        for (int i = 0; i < depth; ++i)
+        {
+            Net* next = (i == depth - 1) ? c.net("OUT")
+                                         : c.add_net("w" + std::to_string(i));
+            c.add({prev}, {next}, "buf" + std::to_string(i), BC::BUFFER);
+            prev = next;
+        }
+
+        c.reset();
+        c.input("IN")->set(State::ON);
+        int p = settle_count(c, 1000);
+        check_named("64 buffer chain settles and passes the value",
+                    p > 0 && read_bit(c, "OUT") == 1);
+
+        c.reset();
+        c.input("IN")->set(State::OFF);
+        check_named("chain with too few passes reports not settled",
+                    !c.settle(depth / 2));
+    }
+}
+
+/*==========================================================================*
  *                         HIERARCHICAL BUILDERS                            *
  *==========================================================================*/
 
@@ -330,7 +445,7 @@ Circuit* build_adder8(Circuit& parent, const std::vector<Net*>& a,
  *   2. a random sample with reset before each case (settling from U)
  * Also reports the most passes any case needed.
  ****************************************************************************/
-int test_adder8()
+TEST_CASE("test_adder8")
 {
     Circuit c("test_adder8");
     std::vector<Net*> a, b, s;
@@ -347,31 +462,21 @@ int test_adder8()
     c.add_output("Cout");
     build_adder8(c, a, b, c.net("Cin"), s, c.net("Cout"), "adder");
 
-    std::cout << "\n+---- TEST 8 BIT ADDER ----+\n";
-
-    int failures = 0, shown = 0, max_passes = 0;
     auto check = [&](unsigned x, unsigned y, unsigned ci, const char* mode) {
         set_bus(c, "A", 8, x);
         set_bus(c, "B", 8, y);
         c.input("Cin")->set(ci ? State::ON : State::OFF);
-        int p = settle_count(c);
-        if (p > max_passes)
-            max_passes = p;
+        const int p = settle_count(c);
 
-        unsigned full = x + y + ci;
-        int got_s = read_bus(c, "S", 8);
-        int got_c = read_bit(c, "Cout");
-        bool ok = p > 0 && got_s == int(full & 0xFF) && got_c == int(full >> 8);
-        if (!ok)
-        {
-            ++failures;
-            if (shown++ < 10)
-                std::cout << "  " << mode << ": " << hex8(x) << " + " << hex8(y)
-                          << " + " << ci << " = " << hex8(got_s) << " c"
-                          << got_c << ", expected " << hex8(full & 0xFF) << " c"
-                          << (full >> 8) << (p < 0 ? "  (did not settle)" : "")
-                          << '\n';
-        }
+        const unsigned full = x + y + ci;
+        const int got_s = read_bus(c, "S", 8);
+        const int got_c = read_bit(c, "Cout");
+        INFO(mode << ": " << hex8(x) << " + " << hex8(y) << " + " << ci << " = "
+                  << hex8(got_s) << " c" << got_c << ", expected "
+                  << hex8(full & 0xFF) << " c" << (full >> 8));
+        if (p < 0)
+            INFO("did not settle");
+        CHECK((p > 0 && got_s == int(full & 0xFF) && got_c == int(full >> 8)));
     };
 
     // 1. exhaustive, state carried over from the previous case
@@ -388,12 +493,6 @@ int test_adder8()
         c.reset();
         check(rng() & 0xFF, rng() & 0xFF, rng() & 1, "from-reset");
     }
-
-    std::cout << "  cases: 131072 exhaustive + 2000 from reset\n"
-              << "  most passes needed: " << max_passes << " (limit 100)\n"
-              << (failures ? "FAILED (" + std::to_string(failures) + ")\n"
-                           : "all passed\n");
-    return failures;
 }
 
 /*==========================================================================*
@@ -583,47 +682,37 @@ void build_alu(Circuit& c)
  *   3. 1000 random cases from a fresh reset
  * Each case also checks that no result bus net saw a driver conflict.
  ****************************************************************************/
-int test_alu()
+TEST_CASE("test_alu")
 {
     Circuit c("test_alu");
     build_alu(c);
 
-    std::cout << "\n+---- TEST 8 BIT ALU ----+\n";
-
-    int failures = 0, shown = 0, max_passes = 0, cases = 0;
     auto check = [&](unsigned op, unsigned x, unsigned y, const char* mode) {
-        ++cases;
         set_bus(c, "A", 8, x);
         set_bus(c, "B", 8, y);
         set_bus(c, "OP", 3, op);
-        int p = settle_count(c);
-        if (p > max_passes)
-            max_passes = p;
+        const int p = settle_count(c);
 
-        AluResult want = alu_model(op, x, y);
-        int r = read_bus(c, "R", 8);
-        int fc = read_bit(c, "C"), fz = read_bit(c, "Z");
-        int fn = read_bit(c, "N"), fv = read_bit(c, "V");
+        const AluResult want = alu_model(op, x, y);
+        const int r = read_bus(c, "R", 8);
+        const int fc = read_bit(c, "C"), fz = read_bit(c, "Z");
+        const int fn = read_bit(c, "N"), fv = read_bit(c, "V");
 
         bool conflict = false;
         for (int i = 0; i < 8; ++i)
             if (c.net("R" + std::to_string(i))->conflict())
                 conflict = true;
 
-        bool ok = p > 0 && !conflict && r == int(want.r) && fc == int(want.c) &&
-                  fz == int(want.z) && fn == int(want.n) && fv == int(want.v);
-        if (!ok)
-        {
-            ++failures;
-            if (shown++ < 10)
-                std::cout << "  " << mode << ": " << alu_op_name[op] << ' '
-                          << hex8(x) << ", " << hex8(y) << " -> " << hex8(r)
-                          << " CZNV=" << fc << fz << fn << fv << ", expected "
-                          << hex8(want.r) << " CZNV=" << want.c << want.z
-                          << want.n << want.v
-                          << (p < 0 ? "  (did not settle)" : "")
-                          << (conflict ? "  (bus conflict)" : "") << '\n';
-        }
+        INFO(mode << ": " << alu_op_name[op] << ' ' << hex8(x) << ", "
+                  << hex8(y) << " -> " << hex8(r) << " CZNV=" << fc << fz << fn
+                  << fv << ", expected " << hex8(want.r) << " CZNV=" << want.c
+                  << want.z << want.n << want.v);
+        if (p < 0)
+            INFO("did not settle");
+        if (conflict)
+            INFO("bus conflict");
+        CHECK((p > 0 && !conflict && r == int(want.r) && fc == int(want.c) &&
+               fz == int(want.z) && fn == int(want.n) && fv == int(want.v)));
     };
 
     const unsigned edges[] = {0x00, 0x01, 0x7F, 0x80, 0xFF, 0x55, 0xAA};
@@ -643,150 +732,6 @@ int test_alu()
         c.reset();
         check(rng() & 7, rng() & 0xFF, rng() & 0xFF, "from-reset");
     }
-
-    std::cout << "  cases: " << cases << '\n'
-              << "  most passes needed: " << max_passes << " (limit 100)\n"
-              << (failures ? "FAILED (" + std::to_string(failures) + ")\n"
-                           : "all passed\n");
-    return failures;
-}
-
-/*==========================================================================*
- *                       SIMULATOR EDGE CASE TESTS                          *
- *==========================================================================*/
-
-/****************************************************************************
- * @brief Small circuits aimed at the corners of the simulator itself
- *
- * @details
- *   - ring oscillator: settle() must report false, not hang or lie
- *   - bus contention: ON vs OFF on one net gives U and sets conflict()
- *   - floating bus: no enabled driver leaves the net at Z
- *   - U handling: a controlling value must win over U (0 AND U = 0)
- *   - deep chain: one gate level per pass, so a long chain needs
- *     about as many passes as it is deep
- ****************************************************************************/
-int test_edge_cases()
-{
-    std::cout << "\n+---- TEST SIMULATOR EDGE CASES ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(48) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-
-    // ring oscillator: NAND(EN, X3) -> X1 -> NOT -> X2 -> NOT -> X3
-    {
-        Circuit c("ring");
-        c.add_input("EN");
-        c.add_output("X1");
-        Net *x2 = c.add_net("X2"), *x3 = c.add_net("X3");
-        c.add({c.net("EN"), x3}, {c.net("X1")}, "nand", BC::NAND);
-        c.add({c.net("X1")}, {x2}, "n1", BC::NOT);
-        c.add({x2}, {x3}, "n2", BC::NOT);
-
-        c.reset();
-        c.input("EN")->set(State::OFF);
-        report("ring, EN=0 settles with X1=1",
-               c.settle() && read_bit(c, "X1") == 1);
-        c.input("EN")->set(State::ON);
-        report("ring, EN=1 reports oscillation", !c.settle());
-    }
-
-    // two tri-state buffers fighting over one net
-    {
-        Circuit c("contention");
-        c.add_input("D1");
-        c.add_input("E1");
-        c.add_input("D2");
-        c.add_input("E2");
-        c.add_output("Y");
-        Net* y = c.net("Y");
-        c.add({c.net("D1"), c.net("E1")}, {y}, "t1", BC::CONTROLLED_BUFFER);
-        c.add({c.net("D2"), c.net("E2")}, {y}, "t2", BC::CONTROLLED_BUFFER);
-
-        auto run = [&](State d1, State e1, State d2, State e2) {
-            c.reset();
-            c.input("D1")->set(d1);
-            c.input("E1")->set(e1);
-            c.input("D2")->set(d2);
-            c.input("E2")->set(e2);
-            return c.settle();
-        };
-        const State on = State::ON, OFF = State::OFF;
-
-        bool s = run(ON, ON, OFF, ON);
-        report("contention, 1 vs 0 gives U + conflict",
-               s && c.output("Y")->get_state() == State::U && y->conflict());
-        s = run(ON, ON, ON, ON);
-        report("contention, 1 vs 1 gives 1, no conflict",
-               s && read_bit(c, "Y") == 1 && !y->conflict());
-        s = run(ON, ON, OFF, OFF);
-        report("one driver enabled gives its value",
-               s && read_bit(c, "Y") == 1 && !y->conflict());
-        s = run(ON, OFF, OFF, OFF);
-        report("no driver enabled leaves bus at Z",
-               s && c.output("Y")->get_state() == State::Z);
-    }
-
-    // controlling values must beat U
-    {
-        Circuit c("unknowns");
-        c.add_input("A");
-        c.add_input("B");
-        c.add_output("AND");
-        c.add_output("OR");
-        c.add_output("XOR");
-        c.add({c.net("A"), c.net("B")}, {c.net("AND")}, "g1", BC::AND);
-        c.add({c.net("A"), c.net("B")}, {c.net("OR")}, "g2", BC::OR);
-        c.add({c.net("A"), c.net("B")}, {c.net("XOR")}, "g3", BC::XOR);
-
-        c.reset();
-        c.input("A")->set(State::U);
-        c.input("B")->set(State::OFF);
-        c.settle();
-        report("0 AND U = 0", read_bit(c, "AND") == 0);
-        report("0 OR U = U", c.output("OR")->get_state() == State::U);
-        c.input("B")->set(State::ON);
-        c.settle();
-        report("1 OR U = 1", read_bit(c, "OR") == 1);
-        report("1 XOR U = U", c.output("XOR")->get_state() == State::U);
-    }
-
-    // deep buffer chain
-    {
-        const int depth = 64;
-        Circuit c("chain");
-        c.add_input("IN");
-        c.add_output("OUT");
-        Net* prev = c.net("IN");
-        for (int i = 0; i < depth; ++i)
-        {
-            Net* next = (i == depth - 1) ? c.net("OUT")
-                                         : c.add_net("w" + std::to_string(i));
-            c.add({prev}, {next}, "buf" + std::to_string(i), BC::BUFFER);
-            prev = next;
-        }
-
-        c.reset();
-        c.input("IN")->set(State::ON);
-        int p = settle_count(c, 1000);
-        report("64 buffer chain settles and passes the value",
-               p > 0 && read_bit(c, "OUT") == 1);
-        std::cout << "    (needed " << p
-                  << " passes, so a chain deeper than "
-                     "about 99 gates fails the default settle())\n";
-
-        c.reset();
-        c.input("IN")->set(State::OFF);
-        report("chain with too few passes reports not settled",
-               !c.settle(depth / 2));
-    }
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
 }
 
 /*==========================================================================*
@@ -968,17 +913,9 @@ bool run_shift(Circuit& c, const std::vector<int>& bits, std::string& trace,
     return ok;
 }
 
-int test_races()
+TEST_CASE("test_races")
 {
-    std::cout << "\n+---- TEST RACES AND TIMING ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(60) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-    const State on = State::ON, OFF = State::OFF;
+    const State ON = State::ON, OFF = State::OFF;
     const std::vector<int> pattern = {1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0};
 
     /*----------------------------------------------------------------------
@@ -1008,9 +945,9 @@ int test_races()
             if (t != ref_trace)
                 ++mismatches;
         }
-        report("shift register works", ref_ok);
-        report("50 shuffled build orders give identical traces",
-               mismatches == 0);
+        check_named("shift register works", ref_ok);
+        check_named("50 shuffled build orders give identical traces",
+                    mismatches == 0);
     }
 
     /*----------------------------------------------------------------------
@@ -1057,21 +994,18 @@ int test_races()
         bool y_ok = c.net("Y")->get_state() == ON;
         bool latch_clear = p > 0 && c.net("Q")->get_state() == OFF;
 
-        std::cout << "    Y Q Qn per pass while S falls"
-                  << (fixed ? " (fixed)" : "") << ": " << trace
-                  << (p < 0 ? "..." : "") << '\n';
         if (!fixed)
         {
-            report("hazard: Y ends at 1", y_ok);
-            report("hazard: Y glitches low for a pass", glitched);
-            report("hazard: 1-pass glitch throws catch latch into "
-                   "oscillation",
-                   p < 0);
+            check_named("hazard: Y ends at 1", y_ok);
+            check_named("hazard: Y glitches low for a pass", glitched);
+            check_named("hazard: 1-pass glitch throws catch latch into "
+                        "oscillation",
+                        p < 0);
         }
         else
         {
-            report("consensus term: no glitch, latch stays clear",
-                   y_ok && !glitched && latch_clear);
+            check_named("consensus term: no glitch, latch stays clear",
+                        y_ok && !glitched && latch_clear);
         }
     }
 
@@ -1098,9 +1032,7 @@ int test_races()
         c.input("R")->set(OFF);
         std::string trace;
         int p = traced_settle(c, {"Q", "Qn"}, trace, 8);
-        std::cout << "    Q Qn per pass after S=R=1 -> 0 together: " << trace
-                  << "...\n";
-        report("simultaneous release oscillates", p < 0);
+        check_named("simultaneous release oscillates", p < 0);
 
         c.input("S")->set(ON);
         c.input("R")->set(ON);
@@ -1109,16 +1041,15 @@ int test_races()
         c.step();
         c.input("S")->set(OFF);
         bool settled = c.settle();
-        report("release R one pass early: settles with Q = 1",
-               settled && c.net("Q")->get_state() == ON &&
-                   c.net("Qn")->get_state() == OFF);
+        check_named("release R one pass early: settles with Q = 1",
+                    settled && c.net("Q")->get_state() == ON &&
+                        c.net("Qn")->get_state() == OFF);
 
         /*------------------------------------------------------------------
          * Minimum pulse width. A latch only sets cleanly if S stays high
          * long enough to get around its two gate feedback loop. Shorter
          * pulses are the unit delay version of a metastable latch.
          *----------------------------------------------------------------*/
-        std::cout << "    SR latch, width of a set pulse in passes:\n";
         bool one_osc = false, two_sets = false;
         for (int w = 1; w <= 3; ++w)
         {
@@ -1134,18 +1065,13 @@ int test_races()
             c.input("S")->set(OFF);
             int pw = settle_count(c, 50);
             bool set = pw > 0 && c.net("Q")->get_state() == ON;
-            std::cout << "      " << w << " : "
-                      << (pw < 0 ? "oscillates"
-                          : set  ? "sets cleanly"
-                                 : "no effect")
-                      << '\n';
             if (w == 1)
                 one_osc = pw < 0;
             if (w == 2)
                 two_sets = set;
         }
-        report("1-pass set pulse: latch oscillates", one_osc);
-        report("2-pass set pulse: latch sets cleanly", two_sets);
+        check_named("1-pass set pulse: latch oscillates", one_osc);
+        check_named("2-pass set pulse: latch sets cleanly", two_sets);
     }
 
     /*----------------------------------------------------------------------
@@ -1158,8 +1084,6 @@ int test_races()
     {
         std::vector<Gate> g;
         add_d_latch(g, "l_", "D", "E", "Q", "Qn");
-        std::cout << "    D latch, passes between D falling and E falling:\n"
-                  << "      k : result\n";
         std::string first, last;
         int min_capture = -1;
         bool monotonic = true;
@@ -1182,7 +1106,6 @@ int test_races()
                             : q == OFF ? "captured new value 0"
                             : q == ON  ? "held old value 1"
                                        : "unknown";
-            std::cout << "      " << k << " : " << r << '\n';
             if (k == 0)
                 first = r;
             last = r;
@@ -1191,10 +1114,12 @@ int test_races()
             if (min_capture >= 0 && !(q == OFF && p > 0))
                 monotonic = false;
         }
-        report("E falls with D: old value held", first == "held old value 1");
-        report("enough setup time: new value captured",
-               last == "captured new value 0");
-        report("once captured, more setup time keeps capturing", monotonic);
+        check_named("E falls with D: old value held",
+                    first == "held old value 1");
+        check_named("enough setup time: new value captured",
+                    last == "captured new value 0");
+        check_named("once captured, more setup time keeps capturing",
+                    monotonic);
     }
 
     /*----------------------------------------------------------------------
@@ -1206,7 +1131,6 @@ int test_races()
      *    be hiding a real race.
      *--------------------------------------------------------------------*/
     {
-        std::cout << "    shift register, buffers of clock skew per stage:\n";
         int first_fail = -1;
         bool zero_ok = false;
         for (int skew = 0; skew <= 6; ++skew)
@@ -1216,19 +1140,15 @@ int test_races()
                           shift_register_gates(skew));
             std::string t, err;
             bool ok = run_shift(c, pattern, t, &err);
-            std::cout << "      " << skew << " : "
-                      << (ok ? "shifts correctly" : "RACE: " + err) << '\n';
             if (skew == 0)
                 zero_ok = ok;
             if (!ok && first_fail < 0)
                 first_fail = skew;
         }
-        report("no clock skew: shifts correctly", zero_ok);
-        report("enough clock skew: race-through is reproduced", first_fail > 0);
+        check_named("no clock skew: shifts correctly", zero_ok);
+        check_named("enough clock skew: race-through is reproduced",
+                    first_fail > 0);
     }
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
 }
 
 /*==========================================================================*
@@ -1258,17 +1178,9 @@ std::string pulse_trace(Circuit& c, int width, int total)
     return t;
 }
 
-int test_delays()
+TEST_CASE("test_delays")
 {
-    std::cout << "\n+---- TEST GATE DELAYS ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(60) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-    const State on = State::ON, OFF = State::OFF;
+    const State ON = State::ON, OFF = State::OFF;
 
     /*----------------------------------------------------------------------
      * 1. A NOT gate with delay d changes its output exactly d passes after
@@ -1302,8 +1214,9 @@ int test_delays()
                 settle_ok = false;
         }
         std::string name = m == DelayModel::INERTIAL ? "inertial" : "transport";
-        report(name + ": output changes exactly d passes later", timing_ok);
-        report(name + ": settle() waits out the delay", settle_ok);
+        check_named(name + ": output changes exactly d passes later",
+                    timing_ok);
+        check_named(name + ": settle() waits out the delay", settle_ok);
     }
 
     /*----------------------------------------------------------------------
@@ -1312,8 +1225,6 @@ int test_delays()
      *    passes every pulse through unchanged.
      *--------------------------------------------------------------------*/
     {
-        std::cout << "    NOT with delay 3, Y per pass for an input pulse "
-                     "w passes wide:\n";
         bool inertial_ok = true, transport_ok = true;
         for (DelayModel m : {DelayModel::INERTIAL, DelayModel::TRANSPORT})
         {
@@ -1323,18 +1234,16 @@ int test_delays()
             {
                 std::string t = pulse_trace(c, w, 10);
                 int low = int(std::count(t.begin(), t.end(), '0'));
-                std::cout << "      "
-                          << (m == DelayModel::INERTIAL ? "inertial "
-                                                        : "transport")
-                          << " w=" << w << " : " << t << '\n';
                 if (m == DelayModel::INERTIAL && low != (w < 3 ? 0 : w))
                     inertial_ok = false;
                 if (m == DelayModel::TRANSPORT && low != w)
                     transport_ok = false;
             }
         }
-        report("inertial: pulses under 3 passes are swallowed", inertial_ok);
-        report("transport: every pulse gets through, same width", transport_ok);
+        check_named("inertial: pulses under 3 passes are swallowed",
+                    inertial_ok);
+        check_named("transport: every pulse gets through, same width",
+                    transport_ok);
     }
 
     /*----------------------------------------------------------------------
@@ -1360,9 +1269,9 @@ int test_delays()
         c.input("S")->set(OFF);
         std::string t;
         int p = traced_settle(c, {"Y"}, t, 20);
-        report("hazard: OR delay 2 filters the glitch, latch stays clear",
-               p > 0 && t.find('0') == std::string::npos &&
-                   c.net("Q")->get_state() == OFF);
+        check_named("hazard: OR delay 2 filters the glitch, latch stays clear",
+                    p > 0 && t.find('0') == std::string::npos &&
+                        c.net("Q")->get_state() == OFF);
     }
 
     /*----------------------------------------------------------------------
@@ -1384,9 +1293,9 @@ int test_delays()
         c.input("S")->set(OFF);
         c.input("R")->set(OFF);
         bool settled = c.settle();
-        report("SR release race: unequal delays resolve it (Q = 1)",
-               settled && c.net("Q")->get_state() == ON &&
-                   c.net("Qn")->get_state() == OFF);
+        check_named("SR release race: unequal delays resolve it (Q = 1)",
+                    settled && c.net("Q")->get_state() == ON &&
+                        c.net("Qn")->get_state() == OFF);
     }
 
     /*----------------------------------------------------------------------
@@ -1420,7 +1329,7 @@ int test_delays()
         for (std::size_t i = 1; i < edges.size(); ++i)
             if (edges[i] - edges[i - 1] != 9)
                 ok = false;
-        report("ring oscillator half period = sum of delays (9)", ok);
+        check_named("ring oscillator half period = sum of delays (9)", ok);
     }
 
     /*----------------------------------------------------------------------
@@ -1454,12 +1363,9 @@ int test_delays()
             if (t != ref_trace)
                 ++mismatches;
         }
-        report("mixed delays: 30 shuffled build orders, identical traces",
-               mismatches == 0);
+        check_named("mixed delays: 30 shuffled build orders, identical traces",
+                    mismatches == 0);
     }
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
 }
 
 /*==========================================================================*
@@ -1476,17 +1382,8 @@ int test_delays()
  *     only wake up that adder, not the other 31
  *   - setting an input to the value it already has costs nothing
  ****************************************************************************/
-int test_active_set()
+TEST_CASE("test_active_set")
 {
-    std::cout << "\n+---- TEST ACTIVE SET ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(60) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-
     // ALU work per case
     {
         Circuit c("alu_work");
@@ -1507,11 +1404,8 @@ int test_active_set()
             full += std::uint64_t(p) * c.leaf_count();
         }
         double ratio = double(done) / double(full);
-        std::cout << "    ALU (" << c.leaf_count() << " gates): " << done / 5000
-                  << " evaluations per case vs " << full / 5000
-                  << " for a full sweep every pass (" << int(ratio * 100 + 0.5)
-                  << "%)\n";
-        report("ALU does under half the work of a full sweep", ratio < 0.5);
+        check_named("ALU does under half the work of a full sweep",
+                    ratio < 0.5);
     }
 
     // locality
@@ -1552,23 +1446,16 @@ int test_active_set()
         int p = settle_count(c);
         std::uint64_t used = c.evaluations() - before;
         std::size_t per_adder = c.leaf_count() / copies;
-        std::cout << "    32 adders (" << c.leaf_count() << " gates), one "
-                  << "carry-in flipped: " << used << " evaluations over " << p
-                  << " passes (a full sweep would be "
-                  << std::uint64_t(p) * c.leaf_count() << ")\n";
-        report("only the adder whose input changed does any work",
-               used <= per_adder * 2 && read_bus(c, "x0_S", 8) == 0 &&
-                   read_bit(c, "x0_Cout") == 1);
+        check_named("only the adder whose input changed does any work",
+                    used <= per_adder * 2 && read_bus(c, "x0_S", 8) == 0 &&
+                        read_bit(c, "x0_Cout") == 1);
 
         before = c.evaluations();
         c.input("x5_A3")->set(State::ON); // already ON
         p = settle_count(c);
-        report("setting an input to its current value costs nothing",
-               c.evaluations() == before && p == 1);
+        check_named("setting an input to its current value costs nothing",
+                    c.evaluations() == before && p == 1);
     }
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
 }
 
 /*==========================================================================*
@@ -1597,7 +1484,7 @@ void build_instance(Circuit& c, const SubcircuitDef& def,
         outNets.push_back(n);
         leds.push_back(c.add({n}, {}, def.outputs[i].label + "_led", BC::LED));
     }
-    instantiate(def, inNets, outNets, c);
+    instantiate(def, in_nets, outNets, c);
 }
 
 /****************************************************************************
@@ -1657,17 +1544,8 @@ Extraction make_xor_def()
 /****************************************************************************
  * @brief AC1: switches/LEDs become pins ordered ascending by (y, then x)
  ****************************************************************************/
-int test_subcircuit_extract_pins()
+TEST_CASE("test_subcircuit_extract_pins")
 {
-    std::cout << "\n+---- TEST SUBCIRCUIT PIN ORDERING ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(56) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-
     Circuit c("pin_order");
     auto sw = [&](const std::string& l, double x, double y) {
         Net* n = c.add_net(l + "_net");
@@ -1690,20 +1568,20 @@ int test_subcircuit_extract_pins()
     Extraction ex = extract_definition(sel, "Ordered");
     const SubcircuitDef& d = ex.def;
 
-    report("definition keeps its name", d.name == "Ordered");
+    check_named("definition keeps its name", d.name == "Ordered");
 
     const std::vector<std::string> want_in = {"C", "B", "D", "A"};
     const std::vector<std::string> want_out = {"Y0", "Y1"};
-    bool in_ok = d.inputs.size() == wantIn.size();
-    bool out_ok = d.outputs.size() == wantOut.size();
+    bool in_ok = d.inputs.size() == want_in.size();
+    bool out_ok = d.outputs.size() == want_out.size();
     for (std::size_t i = 0; in_ok && i < want_in.size(); ++i)
-        if (d.inputs[i].label != wantIn[i])
+        if (d.inputs[i].label != want_in[i])
             in_ok = false;
     for (std::size_t i = 0; out_ok && i < want_out.size(); ++i)
-        if (d.outputs[i].label != wantOut[i])
+        if (d.outputs[i].label != want_out[i])
             out_ok = false;
-    report("inputs ordered (y, x) with matching labels", in_ok);
-    report("outputs ordered (y, x) with matching labels", out_ok);
+    check_named("inputs ordered (y, x) with matching labels", in_ok);
+    check_named("outputs ordered (y, x) with matching labels", out_ok);
 
     bool pos_ok = in_ok && out_ok;
     if (pos_ok)
@@ -1715,38 +1593,27 @@ int test_subcircuit_extract_pins()
                  d.outputs[0].y == 20 && d.outputs[0].x == 100 &&
                  d.outputs[1].y == 50 && d.outputs[1].x == 400;
     }
-    report("pin positions match their source components", pos_ok);
+    check_named("pin positions match their source components", pos_ok);
 
     bool comp_ok =
         d.components.size() == 1 && d.components[0].kind == BC::NOT &&
         d.components[0].label == "Gate" && d.components[0].state == State::ON;
-    report("other selected gate becomes a SubComponent", comp_ok);
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
+    check_named("other selected gate becomes a SubComponent", comp_ok);
 }
 
 /****************************************************************************
  * @brief AC2: instantiated NOT / AND / XOR match their truth tables
  ****************************************************************************/
-int test_subcircuit_instantiate_truth_tables()
+TEST_CASE("test_subcircuit_instantiate_truth_tables")
 {
-    std::cout << "\n+---- TEST SUBCIRCUIT TRUTH TABLES ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(56) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-    const State on = State::ON, OFF = State::OFF;
+    const State ON = State::ON, OFF = State::OFF;
 
     // NOT
     {
         Extraction ex = make_not_def();
         if (ex.def.inputs.size() != 1 || ex.def.outputs.size() != 1)
         {
-            report("instantiated NOT inverts every input", false);
+            check_named("instantiated NOT inverts every input", false);
         }
         else
         {
@@ -1763,7 +1630,7 @@ int test_subcircuit_instantiate_truth_tables()
                 if (led[0]->get_state() != row.second)
                     ok = false;
             }
-            report("instantiated NOT inverts every input", ok);
+            check_named("instantiated NOT inverts every input", ok);
         }
     }
 
@@ -1772,7 +1639,7 @@ int test_subcircuit_instantiate_truth_tables()
         Extraction ex = make_and_def();
         if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
         {
-            report("instantiated AND matches its truth table", false);
+            check_named("instantiated AND matches its truth table", false);
         }
         else
         {
@@ -1793,7 +1660,7 @@ int test_subcircuit_instantiate_truth_tables()
                 if (led[0]->get_state() != want)
                     ok = false;
             }
-            report("instantiated AND matches its truth table", ok);
+            check_named("instantiated AND matches its truth table", ok);
         }
     }
 
@@ -1802,7 +1669,7 @@ int test_subcircuit_instantiate_truth_tables()
         Extraction ex = make_xor_def();
         if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
         {
-            report("instantiated XOR matches its truth table", false);
+            check_named("instantiated XOR matches its truth table", false);
         }
         else
         {
@@ -1823,42 +1690,30 @@ int test_subcircuit_instantiate_truth_tables()
                 if (led[0]->get_state() != want)
                     ok = false;
             }
-            report("instantiated XOR matches its truth table", ok);
+            check_named("instantiated XOR matches its truth table", ok);
         }
     }
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
 }
 
 /****************************************************************************
  * @brief AC3: two instances of one definition are identical yet independent
  ****************************************************************************/
-int test_subcircuit_independent_instances()
+TEST_CASE("test_subcircuit_independent_instances")
 {
-    std::cout << "\n+---- TEST SUBCIRCUIT INSTANCE INDEPENDENCE ----+\n";
-    int failures = 0;
-    auto report = [&](const std::string& name, bool ok) {
-        if (!ok)
-            ++failures;
-        std::cout << "  " << std::left << std::setw(56) << name
-                  << (ok ? "ok" : "FAIL") << '\n';
-    };
-    const State on = State::ON, OFF = State::OFF;
+    const State ON = State::ON, OFF = State::OFF;
 
     Extraction ex = make_xor_def();
     if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
     {
-        report("two instances can be built", false);
-        std::cout << "FAILED\n";
-        return 1;
+        check_named("two instances can be built", false);
+        return;
     }
 
     Circuit a("inst_a"), b("inst_b");
     std::vector<BasicComponent*> sa, la, sb, lb;
     build_instance(a, ex.def, sa, la);
     build_instance(b, ex.def, sb, lb);
-    report("two instances can be built", true);
+    check_named("two instances can be built", true);
 
     // Identical inputs must give identical outputs.
     bool same = true;
@@ -1879,7 +1734,7 @@ int test_subcircuit_independent_instances()
             la[0]->get_state() != lb[0]->get_state())
             same = false;
     }
-    report("identical inputs give identical outputs", same);
+    check_named("identical inputs give identical outputs", same);
 
     // Different inputs: changing one instance must not disturb the other.
     a.reset();
@@ -1902,21 +1757,16 @@ int test_subcircuit_independent_instances()
     independent =
         independent && lb[0]->get_state() == ON && la[0]->get_state() == OFF;
 
-    report("changing one instance leaves the other unchanged", independent);
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
+    check_named("changing one instance leaves the other unchanged",
+                independent);
 }
 
 /****************************************************************************
  * @brief Reports one named check of the Subcircuit class API
  ****************************************************************************/
-void check_api(const std::string& name, bool ok, int& failures)
+void check_api(const std::string& name, bool ok)
 {
-    std::cout << "  " << std::left << std::setw(56) << name
-              << (ok ? "ok" : "FAIL") << '\n';
-    if (!ok)
-        ++failures;
+    check_named(name, ok);
 }
 
 /****************************************************************************
@@ -1941,17 +1791,15 @@ void build_class_instance(Circuit& c, const Subcircuit& def,
         leds.push_back(
             c.add({n}, {}, def.outputs()[i].label + "_led", BC::LED));
     }
-    def.instantiate(std::move(inNets), std::move(outNets), c);
+    def.instantiate(std::move(in_nets), std::move(outNets), c);
 }
 
 /****************************************************************************
  * @brief REQ-13: extract/clone/instantiate on the class preserve REQ-1..REQ-3
  ****************************************************************************/
-int test_subcircuit_class_api()
+TEST_CASE("test_subcircuit_class_api")
 {
-    std::cout << "\n+---- TEST SUBCIRCUIT CLASS API ----+\n";
-    int failures = 0;
-    const State on = State::ON, OFF = State::OFF;
+    const State ON = State::ON, OFF = State::OFF;
 
     // REQ-1: switches and LEDs become ordered pins, gates become components.
     Circuit source("class_api_source");
@@ -1959,34 +1807,30 @@ int test_subcircuit_class_api()
         *netY = source.add_net("Y");
     std::vector<SelectedComponent> selected = {
         {source.add({}, {netB}, "B", BC::SWITCH, State::OFF), 0, 20},
-        {source.add({}, {netA}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {source.add({}, {net_a}, "A", BC::SWITCH, State::OFF), 0, 0},
         {source.add({netY}, {}, "Y", BC::LED), 80, 10},
-        {source.add({netA, netB}, {netY}, "AndGate", BC::AND), 40, 10},
+        {source.add({net_a, netB}, {netY}, "AndGate", BC::AND), 40, 10},
     };
 
     Subcircuit::Extraction ex = Subcircuit::extract(selected, "ClassAnd");
     const Subcircuit& def = ex.def;
 
-    check_api("extract() keeps the definition name", def.name() == "ClassAnd",
-              failures);
+    check_api("extract() keeps the definition name", def.name() == "ClassAnd");
     check_api("extract() makes one pin per switch and LED",
-              def.inputs().size() == 2 && def.outputs().size() == 1, failures);
+              def.inputs().size() == 2 && def.outputs().size() == 1);
     check_api("pins are sorted by (y, x) with source labels",
               def.inputs().size() == 2 && def.outputs().size() == 1 &&
                   def.inputs()[0].label == "A" &&
-                  def.inputs()[1].label == "B" && def.outputs()[0].label == "Y",
-              failures);
+                  def.inputs()[1].label == "B" &&
+                  def.outputs()[0].label == "Y");
     check_api("pin positions come from the source components",
               def.inputs().size() == 2 && def.outputs().size() == 1 &&
                   def.inputs()[0].y == 0 && def.inputs()[1].y == 20 &&
-                  def.outputs()[0].x == 80 && def.outputs()[0].y == 10,
-              failures);
+                  def.outputs()[0].x == 80 && def.outputs()[0].y == 10);
     check_api("gate definition and internal wires are captured",
               def.components().size() == 1 &&
-                  def.components()[0].kind == BC::AND && !def.wires().empty(),
-              failures);
-    check_api("closed selection has no boundary wires", ex.boundary().empty(),
-              failures);
+                  def.components()[0].kind == BC::AND && !def.wires().empty());
+    check_api("closed selection has no boundary wires", ex.boundary().empty());
 
     // clone() is an independent value copy of the definition.
     Subcircuit copy = def.clone();
@@ -1995,11 +1839,9 @@ int test_subcircuit_class_api()
                   copy.inputs().size() == def.inputs().size() &&
                   copy.outputs().size() == def.outputs().size() &&
                   copy.components().size() == def.components().size() &&
-                  copy.wires().size() == def.wires().size(),
-              failures);
+                  copy.wires().size() == def.wires().size());
     check_api("clone() does not share storage",
-              &copy.name() != &def.name() && &copy.inputs() != &def.inputs(),
-              failures);
+              &copy.name() != &def.name() && &copy.inputs() != &def.inputs());
 
     // REQ-2: the member instantiate() reproduces the original truth table.
     Circuit c("class_api_and");
@@ -2022,7 +1864,7 @@ int test_subcircuit_class_api()
                 truth = false;
         }
     }
-    check_api("instantiate() reproduces the AND truth table", truth, failures);
+    check_api("instantiate() reproduces the AND truth table", truth);
 
     // REQ-3: two instances built from the same definition stay independent.
     Circuit a("class_api_a"), b("class_api_b");
@@ -2054,72 +1896,5 @@ int test_subcircuit_class_api()
         b.settle();
         independent = independent && lb[0]->get_state() == ON;
     }
-    check_api("cloned instances simulate independently", independent, failures);
-
-    std::cout << (failures ? "FAILED\n" : "all passed\n");
-    return failures;
+    check_api("cloned instances simulate independently", independent);
 }
-
-int main()
-{
-    int failures = 0;
-    failures += test_not();
-    failures += test_sr_latch();
-    failures += test_d_latch();
-    failures += test_edge_cases();
-    failures += test_adder8();
-    failures += test_alu();
-    failures += test_races();
-    failures += test_delays();
-    failures += test_active_set();
-    failures += test_subcircuit_extract_pins();
-    failures += test_subcircuit_instantiate_truth_tables();
-    failures += test_subcircuit_independent_instances();
-    failures += test_subcircuit_class_api();
-    std::cout << '\n'
-              << (failures ? "SOME TESTS FAILED\n" : "ALL TESTS PASSED\n");
-    return failures ? 1 : 0;
-}
-// // File: tests.cpp
-// #include <iostream>
-// #include "circuit.h"
-// #include "utils.h"
-
-
-// int main()
-// {
-//     Circuit test_not("test_not");
-//     BasicComponent *a = test_not.add_input("A");
-//     BasicComponent *b = test_not.add_output("B");
-//     test_not.add({test_not.net("A")},
-//                  {test_not.net("B")},
-//                  "NotGate",
-//                  BasicComponents::NOT);
-
-//     const State not_table[2][2] =
-//         {
-//             {State::OFF, State::ON},
-//             {State::ON,  State::OFF}
-//         };
-
-//     int failures = 0;
-//     std::cout << "+----TEST NOT----+\n"
-//               << "  A | B | EXPECT\n"
-//               << "+---+---+--------+\n";
-
-//     for (const auto &row : not_table)
-//     {
-//         test_not.reset();
-//         a->set(row[0]);
-//         test_not.settle();
-
-//         bool pass = b->get_state() == row[1];
-//         if (!pass) ++failures;
-
-//         std::cout << "  "  << to_char(row[0])
-//                   << "   " << to_char(b->get_state())
-//                   << "   " << to_char(row[1])
-//                   << (pass ? "" : "   <-- FAIL") << '\n';
-//     }
-//     std::cout << (failures ? "FAILED\n" : "all passed\n");
-// }
