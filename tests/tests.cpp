@@ -117,17 +117,17 @@ TEST_CASE("test_sr_latch")
     c.add({c.net("S"), c.net("Q")}, {c.net("Qn")}, "Nor2",
           BasicComponents::NOR);
 
-    const State ON = State::ON, OFF = State::OFF, U = State::U;
+    const State on = State::ON, off = State::OFF, u = State::U;
     run_steps("SR LATCH", c, {"S", "R"}, {"Q", "Qn"},
               {
                   //  S    R       Q    Qn
-                  {{OFF, OFF}, {U, U}},    // nothing stored yet
-                  {{ON, OFF}, {ON, OFF}},  // set
-                  {{OFF, OFF}, {ON, OFF}}, // hold 1
-                  {{OFF, ON}, {OFF, ON}},  // reset
-                  {{OFF, OFF}, {OFF, ON}}, // hold 0
-                  {{ON, OFF}, {ON, OFF}},  // set again
-                  {{ON, ON}, {OFF, OFF}},  // forbidden
+                  {{off, off}, {u, u}},    // nothing stored yet
+                  {{on, off}, {on, off}},  // set
+                  {{off, off}, {on, off}}, // hold 1
+                  {{off, on}, {off, on}},  // reset
+                  {{off, off}, {off, on}}, // hold 0
+                  {{on, off}, {on, off}},  // set again
+                  {{on, on}, {off, off}},  // forbidden
               },
               false);
 }
@@ -160,17 +160,17 @@ TEST_CASE("test_d_latch")
     c.add({r, c.net("Qn")}, {c.net("Q")}, "Nor1", BasicComponents::NOR);
     c.add({s, c.net("Q")}, {c.net("Qn")}, "Nor2", BasicComponents::NOR);
 
-    const State ON = State::ON, OFF = State::OFF, U = State::U;
+    const State on = State::ON, off = State::OFF, u = State::U;
     run_steps("D LATCH", c, {"E", "D"}, {"Q", "Qn"},
               {
                   //  E    D       Q    Qn
-                  {{OFF, OFF}, {U, U}},    // nothing stored yet
-                  {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
-                  {{ON, OFF}, {OFF, ON}},  // transparent, Q = 0
-                  {{OFF, ON}, {OFF, ON}},  // latched, D ignored
-                  {{OFF, OFF}, {OFF, ON}}, // still latched
-                  {{ON, ON}, {ON, OFF}},   // transparent, Q = 1
-                  {{OFF, OFF}, {ON, OFF}}, // latched, holds 1
+                  {{off, off}, {u, u}},    // nothing stored yet
+                  {{on, on}, {on, off}},   // transparent, Q = 1
+                  {{on, off}, {off, on}},  // transparent, Q = 0
+                  {{off, on}, {off, on}},  // latched, D ignored
+                  {{off, off}, {off, on}}, // still latched
+                  {{on, on}, {on, off}},   // transparent, Q = 1
+                  {{off, off}, {on, off}}, // latched, holds 1
               },
               false);
 }
@@ -305,19 +305,19 @@ TEST_CASE("test_edge_cases")
             c.input("E2")->set(e2);
             return c.settle();
         };
-        const State ON = State::ON, OFF = State::OFF;
+        const State on = State::ON, off = State::OFF;
 
-        bool s = run(ON, ON, OFF, ON);
+        bool s = run(on, on, off, on);
         check_named("contention, 1 vs 0 gives U + conflict",
                     s && c.output("Y")->get_state() == State::U &&
                         y->conflict());
-        s = run(ON, ON, ON, ON);
+        s = run(on, on, on, on);
         check_named("contention, 1 vs 1 gives 1, no conflict",
                     s && read_bit(c, "Y") == 1 && !y->conflict());
-        s = run(ON, ON, OFF, OFF);
+        s = run(on, on, off, off);
         check_named("one driver enabled gives its value",
                     s && read_bit(c, "Y") == 1 && !y->conflict());
-        s = run(ON, OFF, OFF, OFF);
+        s = run(on, off, off, off);
         check_named("no driver enabled leaves bus at Z",
                     s && c.output("Y")->get_state() == State::Z);
     }
@@ -510,7 +510,7 @@ TEST_CASE("test_adder8")
  *    1   0  |  0x00   |  1    INC  A + 1
  *    1   1  |  0xFF   |  0    DEC  A - 1
  ****************************************************************************/
-enum AluOp : unsigned { ADD, SUB, INC, DEC, AND_, OR_, XOR_, NOTA };
+enum AluOp : unsigned { ADD, SUB, INC, DEC, AND, OR, XOR, NOTA };
 const char* alu_op_name[8] = {"ADD", "SUB", "INC", "DEC",
                               "AND", "OR ", "XOR", "NOT"};
 
@@ -539,9 +539,9 @@ AluResult alu_model(unsigned op, unsigned a, unsigned b)
     }
     else
     {
-        out.r = (op == AND_)   ? (a & b)
-                : (op == OR_)  ? (a | b)
-                : (op == XOR_) ? (a ^ b)
+        out.r = (op == AND)   ? (a & b)
+                : (op == OR)  ? (a | b)
+                : (op == XOR) ? (a ^ b)
                                : (~a & 0xFF);
     }
     out.z = out.r == 0;
@@ -658,7 +658,8 @@ void build_alu(Circuit& c)
 
     // flags
     std::vector<Component*> rbits;
-    for (int i = 0; i < 8; ++i)
+    rbits.reserve(8);
+for (int i = 0; i < 8; ++i)
         rbits.push_back(c.net(idx("R", i)));
     c.add(rbits, {c.net("Z")}, "zero", BC::NOR);
     c.add({c.net("R7")}, {c.net("N")}, "neg", BC::BUFFER);
@@ -786,7 +787,8 @@ void build_netlist(Circuit& c, const std::vector<std::string>& inputs,
     for (const Gate& g : gates)
     {
         std::vector<Component*> in;
-        for (const auto& l : g.in)
+        in.reserve(g.in.size());
+for (const auto& l : g.in)
             in.push_back(get_net(c, l));
         c.add(in, {get_net(c, g.out)}, "g_" + g.out, g.id)
             ->set_delay(g.delay, g.model);
@@ -915,7 +917,7 @@ bool run_shift(Circuit& c, const std::vector<int>& bits, std::string& trace,
 
 TEST_CASE("test_races")
 {
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
     const std::vector<int> pattern = {1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0};
 
     /*----------------------------------------------------------------------
@@ -976,23 +978,23 @@ TEST_CASE("test_races")
         Circuit c(fixed ? "hazard_fixed" : "hazard");
         build_netlist(c, {"A", "B", "S", "R"}, {"Y", "Q"}, g);
         c.reset();
-        c.input("A")->set(ON);
-        c.input("B")->set(ON);
-        c.input("S")->set(ON);
-        c.input("R")->set(ON); // clear the catch latch
+        c.input("A")->set(on);
+        c.input("B")->set(on);
+        c.input("S")->set(on);
+        c.input("R")->set(on); // clear the catch latch
         c.settle();
-        c.input("R")->set(OFF);
+        c.input("R")->set(off);
         c.settle();
 
-        c.input("S")->set(OFF);
+        c.input("S")->set(off);
         std::string trace;
         int p = traced_settle(c, {"Y", "Q", "Qn"}, trace, 10);
         bool glitched = false;
         for (std::size_t i = 0; i < trace.size(); i += 4)
             if (trace[i] == '0')
                 glitched = true;
-        bool y_ok = c.net("Y")->get_state() == ON;
-        bool latch_clear = p > 0 && c.net("Q")->get_state() == OFF;
+        bool y_ok = c.net("Y")->get_state() == on;
+        bool latch_clear = p > 0 && c.net("Q")->get_state() == off;
 
         if (!fixed)
         {
@@ -1025,25 +1027,25 @@ TEST_CASE("test_races")
         build_netlist(c, {"S", "R"}, {"Q", "Qn"}, g);
 
         c.reset();
-        c.input("S")->set(ON);
-        c.input("R")->set(ON);
+        c.input("S")->set(on);
+        c.input("R")->set(on);
         c.settle();
-        c.input("S")->set(OFF);
-        c.input("R")->set(OFF);
+        c.input("S")->set(off);
+        c.input("R")->set(off);
         std::string trace;
         int p = traced_settle(c, {"Q", "Qn"}, trace, 8);
         check_named("simultaneous release oscillates", p < 0);
 
-        c.input("S")->set(ON);
-        c.input("R")->set(ON);
+        c.input("S")->set(on);
+        c.input("R")->set(on);
         c.settle();
-        c.input("R")->set(OFF);
+        c.input("R")->set(off);
         c.step();
-        c.input("S")->set(OFF);
+        c.input("S")->set(off);
         bool settled = c.settle();
         check_named("release R one pass early: settles with Q = 1",
-                    settled && c.net("Q")->get_state() == ON &&
-                        c.net("Qn")->get_state() == OFF);
+                    settled && c.net("Q")->get_state() == on &&
+                        c.net("Qn")->get_state() == off);
 
         /*------------------------------------------------------------------
          * Minimum pulse width. A latch only sets cleanly if S stays high
@@ -1054,17 +1056,17 @@ TEST_CASE("test_races")
         for (int w = 1; w <= 3; ++w)
         {
             c.reset();
-            c.input("S")->set(OFF);
-            c.input("R")->set(ON);
+            c.input("S")->set(off);
+            c.input("R")->set(on);
             c.settle();
-            c.input("R")->set(OFF);
+            c.input("R")->set(off);
             c.settle();
-            c.input("S")->set(ON);
+            c.input("S")->set(on);
             for (int i = 0; i < w; ++i)
                 c.step();
-            c.input("S")->set(OFF);
+            c.input("S")->set(off);
             int pw = settle_count(c, 50);
-            bool set = pw > 0 && c.net("Q")->get_state() == ON;
+            bool set = pw > 0 && c.net("Q")->get_state() == on;
             if (w == 1)
                 one_osc = pw < 0;
             if (w == 2)
@@ -1092,26 +1094,26 @@ TEST_CASE("test_races")
             Circuit c("setup");
             build_netlist(c, {"D", "E"}, {"Q", "Qn"}, g);
             c.reset();
-            c.input("E")->set(ON);
-            c.input("D")->set(ON);
+            c.input("E")->set(on);
+            c.input("D")->set(on);
             c.settle();
-            c.input("D")->set(OFF);
+            c.input("D")->set(off);
             for (int i = 0; i < k; ++i)
                 c.step();
-            c.input("E")->set(OFF);
+            c.input("E")->set(off);
             int p = settle_count(c, 50);
             State q = c.net("Q")->get_state();
 
             std::string r = p < 0      ? "oscillates (runt pulse)"
-                            : q == OFF ? "captured new value 0"
-                            : q == ON  ? "held old value 1"
+                            : q == off ? "captured new value 0"
+                            : q == on  ? "held old value 1"
                                        : "unknown";
             if (k == 0)
                 first = r;
             last = r;
-            if (q == OFF && p > 0 && min_capture < 0)
+            if (q == off && p > 0 && min_capture < 0)
                 min_capture = k;
-            if (min_capture >= 0 && !(q == OFF && p > 0))
+            if (min_capture >= 0 && !(q == off && p > 0))
                 monotonic = false;
         }
         check_named("E falls with D: old value held",
@@ -1180,7 +1182,7 @@ std::string pulse_trace(Circuit& c, int width, int total)
 
 TEST_CASE("test_delays")
 {
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
 
     /*----------------------------------------------------------------------
      * 1. A NOT gate with delay d changes its output exactly d passes after
@@ -1195,21 +1197,21 @@ TEST_CASE("test_delays")
             Circuit c("delay");
             build_netlist(c, {"A"}, {"Y"}, {{BC::NOT, {"A"}, "Y", d, m}});
             c.reset();
-            c.input("A")->set(OFF);
+            c.input("A")->set(off);
             c.settle(200);
 
-            c.input("A")->set(ON);
+            c.input("A")->set(on);
             int changed_at = -1;
             for (int p = 1; p <= 40 && changed_at < 0; ++p)
             {
                 c.step();
-                if (c.net("Y")->get_state() == OFF)
+                if (c.net("Y")->get_state() == off)
                     changed_at = p;
             }
             if (changed_at != int(d))
                 timing_ok = false;
 
-            c.input("A")->set(OFF);
+            c.input("A")->set(off);
             if (settle_count(c, 200) != int(d) + 1)
                 settle_ok = false;
         }
@@ -1262,16 +1264,16 @@ TEST_CASE("test_delays")
         build_netlist(c, {"A", "B", "S", "R"}, {"Y", "Q"}, g);
         c.reset();
         for (const char* l : {"A", "B", "S", "R"})
-            c.input(l)->set(ON);
+            c.input(l)->set(on);
         c.settle();
-        c.input("R")->set(OFF);
+        c.input("R")->set(off);
         c.settle();
-        c.input("S")->set(OFF);
+        c.input("S")->set(off);
         std::string t;
         int p = traced_settle(c, {"Y"}, t, 20);
         check_named("hazard: OR delay 2 filters the glitch, latch stays clear",
                     p > 0 && t.find('0') == std::string::npos &&
-                        c.net("Q")->get_state() == OFF);
+                        c.net("Q")->get_state() == off);
     }
 
     /*----------------------------------------------------------------------
@@ -1287,15 +1289,15 @@ TEST_CASE("test_delays")
         Circuit c("sr_delay");
         build_netlist(c, {"S", "R"}, {"Q", "Qn"}, g);
         c.reset();
-        c.input("S")->set(ON);
-        c.input("R")->set(ON);
+        c.input("S")->set(on);
+        c.input("R")->set(on);
         c.settle();
-        c.input("S")->set(OFF);
-        c.input("R")->set(OFF);
+        c.input("S")->set(off);
+        c.input("R")->set(off);
         bool settled = c.settle();
         check_named("SR release race: unequal delays resolve it (Q = 1)",
-                    settled && c.net("Q")->get_state() == ON &&
-                        c.net("Qn")->get_state() == OFF);
+                    settled && c.net("Q")->get_state() == on &&
+                        c.net("Qn")->get_state() == off);
     }
 
     /*----------------------------------------------------------------------
@@ -1311,9 +1313,9 @@ TEST_CASE("test_delays")
         Circuit c("ring_delay");
         build_netlist(c, {"EN"}, {"X1"}, g);
         c.reset();
-        c.input("EN")->set(OFF);
+        c.input("EN")->set(off);
         c.settle();
-        c.input("EN")->set(ON);
+        c.input("EN")->set(on);
 
         std::vector<int> edges;
         State last = c.net("X1")->get_state();
@@ -1470,21 +1472,21 @@ void build_instance(Circuit& c, const SubcircuitDef& def,
                     std::vector<BasicComponent*>& switches,
                     std::vector<BasicComponent*>& leds)
 {
-    std::vector<Component*> in_nets, outNets;
-    for (std::size_t i = 0; i < def.inputs.size(); ++i)
+    std::vector<Component*> in_nets, out_nets;
+    for (const auto & input : def.inputs)
     {
-        Net* n = c.add_net("in_" + def.inputs[i].label);
+        Net* n = c.add_net("in_" + input.label);
         in_nets.push_back(n);
-        switches.push_back(c.add({}, {n}, def.inputs[i].label + "_drv",
+        switches.push_back(c.add({}, {n}, input.label + "_drv",
                                  BC::SWITCH, State::OFF));
     }
-    for (std::size_t i = 0; i < def.outputs.size(); ++i)
+    for (const auto & output : def.outputs)
     {
-        Net* n = c.add_net("out_" + def.outputs[i].label);
-        outNets.push_back(n);
-        leds.push_back(c.add({n}, {}, def.outputs[i].label + "_led", BC::LED));
+        Net* n = c.add_net("out_" + output.label);
+        out_nets.push_back(n);
+        leds.push_back(c.add({n}, {}, output.label + "_led", BC::LED));
     }
-    instantiate(def, in_nets, outNets, c);
+    instantiate(def, in_nets, out_nets, c);
 }
 
 /****************************************************************************
@@ -1606,7 +1608,7 @@ TEST_CASE("test_subcircuit_extract_pins")
  ****************************************************************************/
 TEST_CASE("test_subcircuit_instantiate_truth_tables")
 {
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
 
     // NOT
     {
@@ -1621,8 +1623,8 @@ TEST_CASE("test_subcircuit_instantiate_truth_tables")
             std::vector<BasicComponent*> sw, led;
             build_instance(c, ex.def, sw, led);
             bool ok = true;
-            for (auto row : {std::pair<State, State> {OFF, ON},
-                             std::pair<State, State> {ON, OFF}})
+            for (auto row : {std::pair<State, State> {off, on},
+                             std::pair<State, State> {on, off}})
             {
                 c.reset();
                 sw[0]->set(row.first);
@@ -1647,16 +1649,16 @@ TEST_CASE("test_subcircuit_instantiate_truth_tables")
             std::vector<BasicComponent*> sw, led;
             build_instance(c, ex.def, sw, led);
             bool ok = true;
-            for (auto row : {std::pair<State, State> {OFF, OFF},
-                             std::pair<State, State> {OFF, ON},
-                             std::pair<State, State> {ON, OFF},
-                             std::pair<State, State> {ON, ON}})
+            for (auto row : {std::pair<State, State> {off, off},
+                             std::pair<State, State> {off, on},
+                             std::pair<State, State> {on, off},
+                             std::pair<State, State> {on, on}})
             {
                 c.reset();
                 sw[0]->set(row.first);
                 sw[1]->set(row.second);
                 c.settle();
-                State want = (row.first == ON && row.second == ON) ? ON : OFF;
+                State want = (row.first == on && row.second == on) ? on : off;
                 if (led[0]->get_state() != want)
                     ok = false;
             }
@@ -1677,16 +1679,16 @@ TEST_CASE("test_subcircuit_instantiate_truth_tables")
             std::vector<BasicComponent*> sw, led;
             build_instance(c, ex.def, sw, led);
             bool ok = true;
-            for (auto row : {std::pair<State, State> {OFF, OFF},
-                             std::pair<State, State> {OFF, ON},
-                             std::pair<State, State> {ON, OFF},
-                             std::pair<State, State> {ON, ON}})
+            for (auto row : {std::pair<State, State> {off, off},
+                             std::pair<State, State> {off, on},
+                             std::pair<State, State> {on, off},
+                             std::pair<State, State> {on, on}})
             {
                 c.reset();
                 sw[0]->set(row.first);
                 sw[1]->set(row.second);
                 c.settle();
-                State want = (row.first == row.second) ? OFF : ON;
+                State want = (row.first == row.second) ? off : on;
                 if (led[0]->get_state() != want)
                     ok = false;
             }
@@ -1700,7 +1702,7 @@ TEST_CASE("test_subcircuit_instantiate_truth_tables")
  ****************************************************************************/
 TEST_CASE("test_subcircuit_independent_instances")
 {
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
 
     Extraction ex = make_xor_def();
     if (ex.def.inputs.size() != 2 || ex.def.outputs.size() != 1)
@@ -1718,8 +1720,8 @@ TEST_CASE("test_subcircuit_independent_instances")
     // Identical inputs must give identical outputs.
     bool same = true;
     for (auto row :
-         {std::pair<State, State> {OFF, OFF}, std::pair<State, State> {OFF, ON},
-          std::pair<State, State> {ON, OFF}, std::pair<State, State> {ON, ON}})
+         {std::pair<State, State> {off, off}, std::pair<State, State> {off, on},
+          std::pair<State, State> {on, off}, std::pair<State, State> {on, on}})
     {
         a.reset();
         b.reset();
@@ -1729,7 +1731,7 @@ TEST_CASE("test_subcircuit_independent_instances")
         sb[1]->set(row.second);
         a.settle();
         b.settle();
-        State want = (row.first == row.second) ? OFF : ON;
+        State want = (row.first == row.second) ? off : on;
         if (la[0]->get_state() != want || lb[0]->get_state() != want ||
             la[0]->get_state() != lb[0]->get_state())
             same = false;
@@ -1739,23 +1741,23 @@ TEST_CASE("test_subcircuit_independent_instances")
     // Different inputs: changing one instance must not disturb the other.
     a.reset();
     b.reset();
-    sa[0]->set(ON);
-    sa[1]->set(OFF); // XOR -> 1
-    sb[0]->set(OFF);
-    sb[1]->set(OFF); // XOR -> 0
+    sa[0]->set(on);
+    sa[1]->set(off); // XOR -> 1
+    sb[0]->set(off);
+    sb[1]->set(off); // XOR -> 0
     a.settle();
     b.settle();
-    bool split = la[0]->get_state() == ON && lb[0]->get_state() == OFF;
+    bool split = la[0]->get_state() == on && lb[0]->get_state() == off;
 
-    sa[0]->set(OFF); // a now -> 0
+    sa[0]->set(off); // a now -> 0
     a.settle();
     bool independent =
-        split && la[0]->get_state() == OFF && lb[0]->get_state() == OFF;
+        split && la[0]->get_state() == off && lb[0]->get_state() == off;
 
-    sb[0]->set(ON); // b now -> 1, a stays 0
+    sb[0]->set(on); // b now -> 1, a stays 0
     b.settle();
     independent =
-        independent && lb[0]->get_state() == ON && la[0]->get_state() == OFF;
+        independent && lb[0]->get_state() == on && la[0]->get_state() == off;
 
     check_named("changing one instance leaves the other unchanged",
                 independent);
@@ -1776,22 +1778,22 @@ void build_class_instance(Circuit& c, const Subcircuit& def,
                           std::vector<BasicComponent*>& switches,
                           std::vector<BasicComponent*>& leds)
 {
-    std::vector<Component*> in_nets, outNets;
-    for (std::size_t i = 0; i < def.inputs().size(); ++i)
+    std::vector<Component*> in_nets, out_nets;
+    for (const auto & i : def.inputs)
     {
-        Net* n = c.add_net("cin_" + def.inputs()[i].label);
+        Net* n = c.add_net("cin_" + i.label);
         in_nets.push_back(n);
-        switches.push_back(c.add({}, {n}, def.inputs()[i].label + "_drv",
+        switches.push_back(c.add({}, {n}, i.label + "_drv",
                                  BC::SWITCH, State::OFF));
     }
-    for (std::size_t i = 0; i < def.outputs().size(); ++i)
+    for (const auto & i : def.outputs)
     {
-        Net* n = c.add_net("cout_" + def.outputs()[i].label);
-        outNets.push_back(n);
+        Net* n = c.add_net("cout_" + i.label);
+        out_nets.push_back(n);
         leds.push_back(
-            c.add({n}, {}, def.outputs()[i].label + "_led", BC::LED));
+            c.add({n}, {}, i.label + "_led", BC::LED));
     }
-    def.instantiate(std::move(in_nets), std::move(outNets), c);
+    def.instantiate(std::move(in_nets), std::move(out_nets), c);
 }
 
 /****************************************************************************
@@ -1799,17 +1801,17 @@ void build_class_instance(Circuit& c, const Subcircuit& def,
  ****************************************************************************/
 TEST_CASE("test_subcircuit_class_api")
 {
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
 
     // REQ-1: switches and LEDs become ordered pins, gates become components.
     Circuit source("class_api_source");
-    Net *net_a = source.add_net("A"), *netB = source.add_net("B"),
-        *netY = source.add_net("Y");
+    Net *net_a = source.add_net("A"), *net_b = source.add_net("B"),
+        *net_y = source.add_net("Y");
     std::vector<SelectedComponent> selected = {
-        {source.add({}, {netB}, "B", BC::SWITCH, State::OFF), 0, 20},
+        {source.add({}, {net_b}, "B", BC::SWITCH, State::OFF), 0, 20},
         {source.add({}, {net_a}, "A", BC::SWITCH, State::OFF), 0, 0},
-        {source.add({netY}, {}, "Y", BC::LED), 80, 10},
-        {source.add({net_a, netB}, {netY}, "AndGate", BC::AND), 40, 10},
+        {source.add({net_y}, {}, "Y", BC::LED), 80, 10},
+        {source.add({net_a, net_b}, {net_y}, "AndGate", BC::AND), 40, 10},
     };
 
     Subcircuit::Extraction ex = Subcircuit::extract(selected, "ClassAnd");
@@ -1850,16 +1852,16 @@ TEST_CASE("test_subcircuit_class_api")
     bool truth = sw.size() == 2 && led.size() == 1;
     if (truth)
     {
-        for (auto row : {std::pair<State, State> {OFF, OFF},
-                         std::pair<State, State> {OFF, ON},
-                         std::pair<State, State> {ON, OFF},
-                         std::pair<State, State> {ON, ON}})
+        for (auto row : {std::pair<State, State> {off, off},
+                         std::pair<State, State> {off, on},
+                         std::pair<State, State> {on, off},
+                         std::pair<State, State> {on, on}})
         {
             c.reset();
             sw[0]->set(row.first);
             sw[1]->set(row.second);
             c.settle();
-            State want = (row.first == ON && row.second == ON) ? ON : OFF;
+            State want = (row.first == on && row.second == on) ? on : off;
             if (led[0]->get_state() != want)
                 truth = false;
         }
@@ -1877,24 +1879,24 @@ TEST_CASE("test_subcircuit_class_api")
     {
         a.reset();
         b.reset();
-        sa[0]->set(ON);
-        sa[1]->set(OFF); // AND -> 0
-        sb[0]->set(OFF);
-        sb[1]->set(OFF); // AND -> 0
+        sa[0]->set(on);
+        sa[1]->set(off); // AND -> 0
+        sb[0]->set(off);
+        sb[1]->set(off); // AND -> 0
         a.settle();
         b.settle();
-        independent = la[0]->get_state() == OFF && lb[0]->get_state() == OFF;
+        independent = la[0]->get_state() == off && lb[0]->get_state() == off;
 
-        sa[0]->set(ON);
-        sa[1]->set(ON); // a -> 1
+        sa[0]->set(on);
+        sa[1]->set(on); // a -> 1
         a.settle();
-        independent = independent && la[0]->get_state() == ON &&
-                      lb[0]->get_state() == OFF;
+        independent = independent && la[0]->get_state() == on &&
+                      lb[0]->get_state() == off;
 
-        sb[0]->set(ON);
-        sb[1]->set(ON); // b -> 1, a stays 1
+        sb[0]->set(on);
+        sb[1]->set(on); // b -> 1, a stays 1
         b.settle();
-        independent = independent && lb[0]->get_state() == ON;
+        independent = independent && lb[0]->get_state() == on;
     }
     check_api("cloned instances simulate independently", independent);
 }

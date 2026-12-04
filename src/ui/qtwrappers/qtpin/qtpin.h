@@ -27,8 +27,8 @@
 class QtPin : public QGraphicsItem
 {
 public:
-    enum Direction { Input, Output };
-    enum { Type = UserType + 1 };
+    enum Direction { INPUT, OUTPUT };
+    enum { TYPE = UserType + 1 };
 
     /*************************************************************************
      * @brief QtPin constructor, creates the pin as a child of the owner
@@ -42,7 +42,7 @@ public:
      *************************************************************************/
     QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index);
 
-    [[nodiscard]] int type() const override { return Type; }
+    [[nodiscard]] int type() const override { return TYPE; }
     [[nodiscard]] QRectF boundingRect() const override
     {
         return {-8, -8, 16, 16};

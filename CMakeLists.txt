@@ -59,7 +59,7 @@ add_executable(tests_gfx
 
 target_link_libraries(tests_gfx PRIVATE
     Catch2::Catch2WithMain
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Qt6::WebSockets
 )
 
 # google ASAN

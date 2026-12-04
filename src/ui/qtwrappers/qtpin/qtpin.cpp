@@ -33,7 +33,7 @@ QtPin::QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index)
     setAcceptHoverEvents(true);
     setZValue(1);
     setCursor(Qt::CrossCursor);
-    setToolTip(dir == Input ? QStringLiteral("Input pin")
+    setToolTip(dir == INPUT ? QStringLiteral("Input pin")
                             : QStringLiteral("Output pin"));
 }
 
@@ -69,7 +69,7 @@ void QtPin::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
         p->drawEllipse(QPointF(0, 0), 6.5, 6.5);
     }
 
-    const bool filled = dir_ == Output || !wires_.isEmpty();
+    const bool filled = dir_ == OUTPUT || !wires_.isEmpty();
     p->setPen(QPen(c, 1.5));
     p->setBrush(filled ? c : Theme::BACKGROUND);
     p->drawEllipse(QPointF(0, 0), 3.5, 3.5);
@@ -116,7 +116,7 @@ void QtPin::addWire(QtWire* w)
     if (!wires_.contains(w))
         wires_.append(w);
     update();
-    if (dir_ == Input && owner_)
+    if (dir_ == INPUT && owner_)
         owner_->inputWiresChanged(this); // wire added -> read its net
 }
 
@@ -131,7 +131,7 @@ void QtPin::removeWire(QtWire* w)
 {
     wires_.removeAll(w);
     update();
-    if (dir_ == Input && owner_)
+    if (dir_ == INPUT && owner_)
         owner_->inputWiresChanged(this); // wire removed -> back to floating
 }
 

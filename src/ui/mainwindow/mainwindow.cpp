@@ -548,11 +548,11 @@ void MainWindow::updateSimStatus()
     QString state;
     switch (circuitscene_->simStatus())
     {
-    case CircuitScene::SimStatus::Settled: state = tr("Stable"); break;
-    case CircuitScene::SimStatus::Pending:
+    case CircuitScene::SimStatus::SETTLED: state = tr("Stable"); break;
+    case CircuitScene::SimStatus::PENDING:
         state = tr("Changes pending: Step (F10) or Run (F5)");
         break;
-    case CircuitScene::SimStatus::Unstable:
+    case CircuitScene::SimStatus::UNSTABLE:
         state = tr("Did not settle: oscillating?");
         break;
     }
@@ -823,7 +823,7 @@ void MainWindow::startSession()
 bool MainWindow::beginSession(CollabDialog::SessionRole role,
                               const QString& host, quint16 port)
 {
-    if (role == CollabDialog::SessionRole::Host)
+    if (role == CollabDialog::SessionRole::HOST)
     {
         sync_server_ = new CircuitSyncServer(port, this);
         if (!sync_server_->isListening())

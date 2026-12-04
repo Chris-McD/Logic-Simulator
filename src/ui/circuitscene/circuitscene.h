@@ -212,9 +212,9 @@ public:
      * @brief Where the simulation stands, for the status bar
      *************************************************************************/
     enum class SimStatus {
-        Settled, ///< nothing changing, nothing waiting
-        Pending, ///< work queued: step or run to see it propagate
-        Unstable ///< settle() hit its pass limit (oscillation?)
+        SETTLED, ///< nothing changing, nothing waiting
+        PENDING, ///< work queued: step or run to see it propagate
+        UNSTABLE ///< settle() hit its pass limit (oscillation?)
     };
 
     /*************************************************************************
@@ -430,7 +430,7 @@ private:
                                       const std::string& label);
 
     bool auto_run_ = true;
-    SimStatus sim_status_ = SimStatus::Settled;
+    SimStatus sim_status_ = SimStatus::SETTLED;
     QtPin* drag_pin_ = nullptr; // pin where the wire drag started
     QtPin* target_ = nullptr;   // valid pin under cursor while dragging
     QGraphicsPathItem* wire_preview_ = nullptr;

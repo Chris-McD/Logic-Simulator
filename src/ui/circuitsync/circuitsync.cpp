@@ -31,10 +31,10 @@ CircuitSync::CircuitSync(CircuitScene* scene, CircuitSyncClient* client,
             &CircuitSync::onComponentRemoved);
     connect(
         scene, &CircuitScene::wireConnected, this,
-        [this](QtPin* out, QtPin* in) { onWire(OpType::Connect, out, in); });
+        [this](QtPin* out, QtPin* in) { onWire(OpType::CONNECT, out, in); });
     connect(
         scene, &CircuitScene::wireDisconnected, this,
-        [this](QtPin* out, QtPin* in) { onWire(OpType::Disconnect, out, in); });
+        [this](QtPin* out, QtPin* in) { onWire(OpType::DISCONNECT, out, in); });
     connect(scene, &CircuitScene::componentMoved, this,
             &CircuitSync::onComponentMoved);
     connect(scene, &CircuitScene::labelChanged, this,
@@ -91,7 +91,7 @@ void CircuitSync::shareCircuit()
     for (const QtComponent* c : comps)
         for (QtPin* out : c->outputPins())
             for (const QtWire* w : out->wires())
-                onWire(OpType::Connect, w->from(), w->to());
+                onWire(OpType::CONNECT, w->from(), w->to());
 }
 
 void CircuitSync::reset()
@@ -144,13 +144,13 @@ void CircuitSync::flush()
     const quint32 seq = ++last_seq_;
     in_flight_.insert(seq, std::exchange(outgoing_keys_, {}));
     client_->sendMessage(proto::encode(
-        {proto::MsgType::Ops, seq, std::exchange(outgoing_, {})}));
+        {proto::MsgType::OPS, seq, std::exchange(outgoing_, {})}));
 }
 
 Op CircuitSync::addOp(const QtComponent* c)
 {
     Op op;
-    op.type = OpType::Add;
+    op.type = OpType::ADD;
     op.id = c->netId();
     op.kind = quint8(c->kind());
     op.nIn = quint8(c->inputPins().size());
@@ -187,7 +187,7 @@ void CircuitSync::onComponentAdded(QtComponent* c)
 void CircuitSync::onComponentRemoved(quint64 id)
 {
     Op op;
-    op.type = OpType::Remove;
+    op.type = OpType::REMOVE;
     op.id = id;
     queueOp(op);
 }
@@ -204,7 +204,7 @@ void CircuitSync::onWire(OpType type, QtPin* out, QtPin* in)
 void CircuitSync::onComponentMoved(QtComponent* c)
 {
     Op op;
-    op.type = OpType::Move;
+    op.type = OpType::MOVE;
     op.id = c->netId();
     op.pos = c->pos();
     queueOp(op);
@@ -213,7 +213,7 @@ void CircuitSync::onComponentMoved(QtComponent* c)
 void CircuitSync::onLabelChanged(QtComponent* c)
 {
     Op op;
-    op.type = OpType::SetLabel;
+    op.type = OpType::SET_LABEL;
     op.id = c->netId();
     op.label = QString::fromStdString(c->label());
     queueOp(op);
@@ -222,7 +222,7 @@ void CircuitSync::onLabelChanged(QtComponent* c)
 void CircuitSync::onFacingChanged(QtComponent* c)
 {
     Op op;
-    op.type = OpType::SetFacing;
+    op.type = OpType::SET_FACING;
     op.id = c->netId();
     op.facing = quint8(c->facing());
     queueOp(op);
@@ -231,7 +231,7 @@ void CircuitSync::onFacingChanged(QtComponent* c)
 void CircuitSync::onInputsChanged(QtComponent* c)
 {
     Op op;
-    op.type = OpType::SetInputs;
+    op.type = OpType::SET_INPUTS;
     op.id = c->netId();
     op.nIn = quint8(c->inputPins().size());
     op.negated = negatedMask(c);
@@ -241,7 +241,7 @@ void CircuitSync::onInputsChanged(QtComponent* c)
 void CircuitSync::onSwitchChanged(QtSwitch* sw)
 {
     Op op;
-    op.type = OpType::SetSwitch;
+    op.type = OpType::SET_SWITCH;
     op.id = sw->netId();
     op.on = sw->get_state() == State::ON;
     queueOp(op);
@@ -295,7 +295,7 @@ void CircuitSync::processIncoming()
     bool changed = false;
     for (const proto::Message& msg : std::exchange(incoming_, {}))
     {
-        changed |= msg.type == proto::MsgType::Ops;
+        changed |= msg.type == proto::MsgType::OPS;
         handle(msg);
     }
 
@@ -305,7 +305,7 @@ void CircuitSync::processIncoming()
 
 void CircuitSync::handle(const proto::Message& msg)
 {
-    if (msg.type == proto::MsgType::Ack)
+    if (msg.type == proto::MsgType::ACK)
     {
         for (const proto::Key& k : in_flight_.take(msg.seq))
         {
@@ -345,9 +345,9 @@ void CircuitSync::applyRemote(const Op& op)
 
     switch (op.type)
     {
-    case OpType::Reset: applyRemoteReset(); break;
+    case OpType::RESET: applyRemoteReset(); break;
 
-    case OpType::Add:
+    case OpType::ADD:
     {
         if (c || op.kind > quint8(BasicComponents::ODD_PARITY) ||
             op.facing > proto::K_MAX_FACING)
@@ -372,12 +372,12 @@ void CircuitSync::applyRemote(const Op& op)
         break;
     }
 
-    case OpType::Remove:
+    case OpType::REMOVE:
         if (c)
             removeRemote({c});
         break;
 
-    case OpType::Connect:
+    case OpType::CONNECT:
     {
         const auto [out, in] = pins_of(op);
         if (out && in)
@@ -385,7 +385,7 @@ void CircuitSync::applyRemote(const Op& op)
         break;
     }
 
-    case OpType::Disconnect:
+    case OpType::DISCONNECT:
     {
         const auto [out, in] = pins_of(op);
         if (out && in)
@@ -393,27 +393,27 @@ void CircuitSync::applyRemote(const Op& op)
         break;
     }
 
-    case OpType::Move:
+    case OpType::MOVE:
         if (c)
             scene_->doDragComponent(c, op.pos);
         break;
 
-    case OpType::SetLabel:
+    case OpType::SET_LABEL:
         if (c)
             scene_->doSetLabel(c, op.label);
         break;
 
-    case OpType::SetSwitch:
+    case OpType::SET_SWITCH:
         if (auto* sw = dynamic_cast<QtSwitch*>(c))
             scene_->doToggleSwitch(sw, op.on ? State::ON : State::OFF);
         break;
 
-    case OpType::SetFacing:
+    case OpType::SET_FACING:
         if (c && op.facing <= proto::K_MAX_FACING)
             scene_->doSetFacing(c, Facing(op.facing));
         break;
 
-    case OpType::SetInputs:
+    case OpType::SET_INPUTS:
         if (c && op.nIn > 0 && op.nIn <= proto::K_MAX_INPUTS)
             applyRemoteInputs(c, op.nIn, op.negated);
         break;
@@ -451,7 +451,7 @@ void CircuitSync::applyRemoteReset()
 {
     QList<QtComponent*> doomed;
     for (QtComponent* c : scene_->components())
-        if (!pending_.contains(proto::key(c->netId(), proto::Field::Exists)))
+        if (!pending_.contains(proto::key(c->netId(), proto::Field::EXISTS)))
             doomed << c;
 
     if (doomed.size() == scene_->components().size())
@@ -491,20 +491,20 @@ void CircuitSync::handlePresence(const proto::Message& msg)
 {
     switch (msg.type)
     {
-    case proto::MsgType::Welcome:
+    case proto::MsgType::WELCOME:
         my_id_ = msg.user;
         emit userIdAssigned(my_id_);
         sendSelection(); // the host may join with something selected
         break;
 
-    case proto::MsgType::Cursor:
+    case proto::MsgType::CURSOR:
         if (msg.visible)
             emit remoteCursorMoved(msg.user, msg.cursor, userColor(msg.user));
         else
             emit remoteCursorHidden(msg.user);
         break;
 
-    case proto::MsgType::Select:
+    case proto::MsgType::SELECT:
     {
         QList<CircuitScene::WireKey> wires;
         wires.reserve(msg.wires.size());
@@ -515,7 +515,7 @@ void CircuitSync::handlePresence(const proto::Message& msg)
         break;
     }
 
-    case proto::MsgType::Left:
+    case proto::MsgType::LEFT:
         emit remoteCursorHidden(msg.user);
         scene_->setRemoteSelection(msg.user, {}, {}, {});
         break;
@@ -561,7 +561,7 @@ void CircuitSync::flushCursor()
         return;
     cursor_dirty_ = false;
 
-    proto::Message msg {proto::MsgType::Cursor, 0, {}};
+    proto::Message msg {proto::MsgType::CURSOR, 0, {}};
     msg.visible = cursor_visible_;
     msg.cursor = cursor_pos_;
     client_->sendMessage(proto::encode(msg));
@@ -573,7 +573,7 @@ void CircuitSync::sendSelection()
     if (!client_->inSession())
         return;
 
-    proto::Message msg {proto::MsgType::Select, 0, {}};
+    proto::Message msg {proto::MsgType::SELECT, 0, {}};
     for (QGraphicsItem* it : scene_->selectedItems())
     {
         if (auto* c = qgraphicsitem_cast<QtComponent*>(it))

@@ -20,10 +20,10 @@
  * rotationDegrees(f) == 90 * int(f).
  *****************************************************************************/
 enum class Facing {
-    East = 0,  ///< outputs right (default)
-    South = 1, ///< outputs down
-    West = 2,  ///< outputs left
-    North = 3  ///< outputs up
+    EAST = 0,  ///< outputs right (default)
+    SOUTH = 1, ///< outputs down
+    WEST = 2,  ///< outputs left
+    NORTH = 3  ///< outputs up
 };
 
 /*****************************************************************************
@@ -41,10 +41,10 @@ inline QString facingName(Facing f)
 {
     switch (f)
     {
-    case Facing::East:  return QStringLiteral("East (→)");
-    case Facing::South: return QStringLiteral("South (↓)");
-    case Facing::West:  return QStringLiteral("West (←)");
-    case Facing::North: return QStringLiteral("North (↑)");
+    case Facing::EAST:  return QStringLiteral("East (→)");
+    case Facing::SOUTH: return QStringLiteral("South (↓)");
+    case Facing::WEST:  return QStringLiteral("West (←)");
+    case Facing::NORTH: return QStringLiteral("North (↑)");
     }
     return QStringLiteral("East (→)");
 }

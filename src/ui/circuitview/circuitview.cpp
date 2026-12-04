@@ -165,7 +165,7 @@ void CircuitView::drawForeground(QPainter* p, const QRectF& rect)
     p->setFont(f);
     const QFontMetrics fm(f);
 
-    static const QPointF arrow[] = {{0, 0},   {0, 16},   {4.5, 12.5}, {7.5, 19},
+    static const QPointF ARROW[] = {{0, 0},   {0, 16},   {4.5, 12.5}, {7.5, 19},
                                     {10, 18}, {7, 11.5}, {12, 11.5}};
 
     for (auto it = cursors_.cbegin(); it != cursors_.cend(); ++it)
@@ -175,7 +175,7 @@ void CircuitView::drawForeground(QPainter* p, const QRectF& rect)
 
         p->setPen(QPen(Qt::white, 1.2));
         p->setBrush(it->color);
-        p->drawPolygon(arrow, std::size(arrow));
+        p->drawPolygon(ARROW, std::size(ARROW));
 
         const QString name = tr("User %1").arg(it.key());
         const QRectF tag(10, 18, fm.horizontalAdvance(name) + 10,

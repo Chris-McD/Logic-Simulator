@@ -59,7 +59,7 @@ CollabDialog::CollabDialog(QWidget* parent)
 
 CollabDialog::SessionRole CollabDialog::sessionRole() const
 {
-    return host_radio_->isChecked() ? SessionRole::Host : SessionRole::Join;
+    return host_radio_->isChecked() ? SessionRole::HOST : SessionRole::JOIN;
 }
 
 namespace
@@ -82,7 +82,7 @@ QUrl parseAddress(const QString& typed)
 
 QString CollabDialog::hostAddress() const
 {
-    if (sessionRole() == SessionRole::Host)
+    if (sessionRole() == SessionRole::HOST)
         return QStringLiteral("localhost");
     return parseAddress(address_edit_->text()).host();
 }
@@ -90,7 +90,7 @@ QString CollabDialog::hostAddress() const
 quint16 CollabDialog::port() const
 {
     // a port typed in the address ("host:4000") wins over the spin box
-    if (sessionRole() == SessionRole::Join)
+    if (sessionRole() == SessionRole::JOIN)
     {
         const int typed_port = parseAddress(address_edit_->text()).port();
         if (typed_port > 0)
@@ -101,7 +101,7 @@ quint16 CollabDialog::port() const
 
 void CollabDialog::updateForRole()
 {
-    const bool joining = sessionRole() == SessionRole::Join;
+    const bool joining = sessionRole() == SessionRole::JOIN;
     address_edit_->setEnabled(joining);
     start_button_->setText(joining ? tr("Join") : tr("Host"));
 

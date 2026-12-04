@@ -91,7 +91,7 @@ private:
      *************************************************************************/
     static const std::vector<BasicComponents>& gateKinds()
     {
-        static const std::vector<BasicComponents> kinds {
+        static const std::vector<BasicComponents> KINDS {
             BasicComponents::NOT,
             BasicComponents::BUFFER,
             BasicComponents::AND,
@@ -104,7 +104,7 @@ private:
             BasicComponents::CONTROLLED_INVERTER,
             BasicComponents::EVEN_PARITY,
             BasicComponents::ODD_PARITY};
-        return kinds;
+        return KINDS;
     }
 
     /*************************************************************************

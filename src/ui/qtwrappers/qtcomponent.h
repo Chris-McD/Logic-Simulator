@@ -48,7 +48,7 @@ class QtComponent : public QGraphicsItem, public BasicComponent
 public:
     // Needed by qgraphicsitem_cast<QtComponent *>. Without its own value the
     // cast matches EVERY item (pins and wires too).
-    enum { Type = UserType + 2 };
+    enum { TYPE = UserType + 2 };
 
     /*************************************************************************
      * @brief QtComponent destructor, cleans up wires and the shared net
@@ -58,7 +58,7 @@ public:
      *************************************************************************/
     ~QtComponent() override;
 
-    [[nodiscard]] int type() const override { return Type; }
+    [[nodiscard]] int type() const override { return TYPE; }
 
     // Changes the component's label (drawn as the label).
     /*************************************************************************
@@ -307,5 +307,5 @@ private:
     QColor lock_color_; // valid while another collaborator has it selected
     quint64 net_id_ = 0;
     QList<QtPin*> parked_in_pins_;
-    Facing facing_ = Facing::East;
+    Facing facing_ = Facing::EAST;
 };

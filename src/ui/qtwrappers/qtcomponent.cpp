@@ -302,7 +302,7 @@ Net* QtComponent::netOf(const QtPin* pin) const
 {
     const auto i = static_cast<std::size_t>(pin->index());
 
-    if (pin->direction() == QtPin::Output)
+    if (pin->direction() == QtPin::OUTPUT)
         return out_nets_[i].get();
 
     return static_cast<Net*>(as_net(p_inputs_[i]));
@@ -340,14 +340,14 @@ void QtComponent::syncPins()
 
 QtPin* QtComponent::addInput(const QPointF& pos)
 {
-    auto* p = new QtPin(QtPin::Input, this, pos, int(in_pins_.size()));
+    auto* p = new QtPin(QtPin::INPUT, this, pos, int(in_pins_.size()));
     in_pins_.append(p);
     return p;
 }
 
 QtPin* QtComponent::addOutput(const QPointF& pos)
 {
-    auto* p = new QtPin(QtPin::Output, this, pos, int(out_pins_.size()));
+    auto* p = new QtPin(QtPin::OUTPUT, this, pos, int(out_pins_.size()));
     out_pins_.append(p);
     return p;
 }

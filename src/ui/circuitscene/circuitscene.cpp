@@ -122,8 +122,8 @@ bool CircuitScene::connectPins(QtPin* a, QtPin* b)
     if (!a || !a->canConnectTo(b))
         return false;
 
-    QtPin* out = a->direction() == QtPin::Output ? a : b;
-    QtPin* in = a->direction() == QtPin::Input ? a : b;
+    QtPin* out = a->direction() == QtPin::OUTPUT ? a : b;
+    QtPin* in = a->direction() == QtPin::INPUT ? a : b;
 
     // An input can only be driven by one wire. Remember who drove it so
     // undo can put that wire back.
@@ -216,7 +216,7 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     centre /= (float)comps.size();
 
     // Read the net graph while the selection is still intact.
-    Extraction ex = extract_definition(std::move(selected), name);
+    Extraction ex = extract_definition(selected, name);
 
     undo_stk_.beginMacro(tr("Create subcircuit"));
 
@@ -416,7 +416,7 @@ void CircuitScene::paste()
             c = new QtGate(kind, label);
 
         const int facing = e["facing"].toInt();
-        if (facing >= 0 && facing <= int(Facing::North))
+        if (facing >= 0 && facing <= int(Facing::NORTH))
             c->setFacing(
                 Facing(facing)); // before adding, so pins start in place
 
@@ -614,9 +614,9 @@ void CircuitScene::doAddComponent(QtComponent* c, const QPointF& pos)
     // number per run in the high half, a counter in the low half
     if (c->netId() == 0)
     {
-        static const quint64 run_prefix =
+        static const quint64 RUN_PREFIX =
             quint64(QRandomGenerator::global()->generate() | 1u) << 32;
-        c->setNetId(run_prefix | ++next_id_);
+        c->setNetId(RUN_PREFIX | ++next_id_);
     }
     by_id_.insert(c->netId(), c);
 
@@ -840,7 +840,7 @@ void CircuitScene::afterEdit()
         simulate();
         return;
     }
-    sim_status_ = SimStatus::Pending;
+    sim_status_ = SimStatus::PENDING;
     refreshPins(); // show what changed at once (a switch's own net, say)
 }
 
@@ -868,7 +868,7 @@ void CircuitScene::refreshPins()
 bool CircuitScene::simulate()
 {
     const bool settled = settle();
-    sim_status_ = settled ? SimStatus::Settled : SimStatus::Unstable;
+    sim_status_ = settled ? SimStatus::SETTLED : SimStatus::UNSTABLE;
     refreshPins();
     return settled;
 }
@@ -880,7 +880,7 @@ bool CircuitScene::simulate()
 bool CircuitScene::stepSimulation()
 {
     const bool more = step();
-    sim_status_ = more ? SimStatus::Pending : SimStatus::Settled;
+    sim_status_ = more ? SimStatus::PENDING : SimStatus::SETTLED;
     refreshPins();
     return more;
 }
@@ -1012,7 +1012,7 @@ void CircuitScene::updatePreview(const QPointF& scene_pos)
     const QPointF start = drag_pin_->scenePos();
     const QPointF end = target_ ? target_->scenePos() : scene_pos;
 
-    wire_preview_->setPath(drag_pin_->direction() == QtPin::Output
+    wire_preview_->setPath(drag_pin_->direction() == QtPin::OUTPUT
                                ? QtWire::route(start, end)
                                : QtWire::route(end, start));
 }

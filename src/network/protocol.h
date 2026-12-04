@@ -65,31 +65,31 @@ inline constexpr qint64 K_MAX_MESSAGE_BYTES =
     static_cast<const qint64>(8 * 1024 * 1024);
 
 enum class MsgType : quint8 {
-    Ops = 1,     ///< a batch of edits
-    Ack = 2,     ///< server -> author: your message `seq` has been ordered
-    Welcome = 3, ///< server -> new client: `user` is your id
-    Cursor = 4,  ///< where `user`'s mouse is (`visible`, `cursor`)
-    Select = 5,  ///< what `user` has selected (`comps`, `wires`); every
+    OPS = 1,     ///< a batch of edits
+    ACK = 2,     ///< server -> author: your message `seq` has been ordered
+    WELCOME = 3, ///< server -> new client: `user` is your id
+    CURSOR = 4,  ///< where `user`'s mouse is (`visible`, `cursor`)
+    SELECT = 5,  ///< what `user` has selected (`comps`, `wires`); every
                  ///< item in it is locked for everyone else
-    Left = 6,    ///< server -> clients: `user` left the session
+    LEFT = 6,    ///< server -> clients: `user` left the session
 };
 
 inline bool isPresence(MsgType t)
 {
-    return t >= MsgType::Welcome;
+    return t >= MsgType::WELCOME;
 }
 
 enum class OpType : quint8 {
-    Reset,      ///< delete everything
-    Add,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated
-    Remove,     ///< id (its wires go with it)
-    Connect,    ///< out, in (replaces whatever drove `in`)
-    Disconnect, ///< out, in
-    Move,       ///< id, pos
-    SetLabel,   ///< id, label
-    SetSwitch,  ///< id, on
-    SetFacing,  ///< id, facing
-    SetInputs,  ///< id, nIn, negated (input count and inverted inputs)
+    RESET,      ///< delete everything
+    ADD,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated
+    REMOVE,     ///< id (its wires go with it)
+    CONNECT,    ///< out, in (replaces whatever drove `in`)
+    DISCONNECT, ///< out, in
+    MOVE,       ///< id, pos
+    SET_LABEL,   ///< id, label
+    SET_SWITCH,  ///< id, on
+    SET_FACING,  ///< id, facing
+    SET_INPUTS,  ///< id, nIn, negated (input count and inverted inputs)
 };
 
 /****************************************************************************
@@ -116,7 +116,7 @@ struct PinRef
  ****************************************************************************/
 struct Op
 {
-    OpType type = OpType::Reset;
+    OpType type = OpType::RESET;
     quint64 id = 0;
     quint8 kind = 0; // BasicComponents value
     quint8 nIn = 0;  // pin counts, so the server can check Connect ops
@@ -137,7 +137,7 @@ struct Message
         : type(type), seq(seq), ops(std::move(ops))
     {}
 
-    MsgType type = MsgType::Ops;
+    MsgType type = MsgType::OPS;
     quint32 seq = 0; // client -> server: numbers the batch for its Ack
     QList<Op> ops;
 
@@ -167,14 +167,14 @@ std::optional<Message> decode(const QByteArray& bytes);
 // the server, so ours wins and theirs is skipped (see circuitsync.cpp).
 
 enum class Field : quint8 {
-    Exists,
-    Pos,
-    Label,
-    Switch,
-    Driver,
-    Everything,
-    Facing,
-    Inputs
+    EXISTS,
+    POS,
+    LABEL,
+    SWITCH,
+    DRIVER,
+    EVERYTHING,
+    FACING,
+    INPUTS
 };
 
 /// (component id, field << 8 | pin index)

@@ -30,11 +30,11 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
         p_in_slots_.push_back(net->add_driver(this));
         p_inputs_.push_back(net.get());
         p_in_nets_.push_back(std::move(net));
-        addInput(canonicalPinPos(QtPin::Input, i, def.inputs.size(),
+        addInput(canonicalPinPos(QtPin::INPUT, i, def.inputs.size(),
                                  def.outputs.size()));
     }
     for (std::size_t j = 0; j < def.outputs.size(); ++j)
-        addOutput(canonicalPinPos(QtPin::Output, j, def.inputs.size(),
+        addOutput(canonicalPinPos(QtPin::OUTPUT, j, def.inputs.size(),
                                   def.outputs.size()));
 
     setToolTip(QString::fromStdString(def.name));
@@ -47,7 +47,7 @@ QPointF QtCircuit::canonicalPinPos(QtPin::Direction dir, std::size_t index,
                                    std::size_t input_count,
                                    std::size_t output_count)
 {
-    if (dir == QtPin::Input)
+    if (dir == QtPin::INPUT)
         return {0, 10 + 20 * static_cast<double>(index)};
 
     // Centre a smaller output set against the taller input column.
@@ -68,10 +68,10 @@ void QtCircuit::applyCanonicalLayout()
     const std::size_t outputs = p_def_.outputs.size();
     for (int i = 0; i < in_pins_.size(); ++i)
         in_pins_[i]->setPos(
-            canonicalPinPos(QtPin::Input, std::size_t(i), inputs, outputs));
+            canonicalPinPos(QtPin::INPUT, std::size_t(i), inputs, outputs));
     for (int j = 0; j < out_pins_.size(); ++j)
         out_pins_[j]->setPos(
-            canonicalPinPos(QtPin::Output, std::size_t(j), inputs, outputs));
+            canonicalPinPos(QtPin::OUTPUT, std::size_t(j), inputs, outputs));
     for (QtPin* pin : pins())
         pin->refreshWires();
 }

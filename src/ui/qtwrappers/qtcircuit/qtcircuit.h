@@ -33,7 +33,7 @@ class Scheduler;
 class QtCircuit : public QtComponent
 {
 public:
-    enum { Type = UserType + 4 };
+    enum { TYPE = UserType + 4 };
 
     /*************************************************************************
      * @brief Builds a subcircuit item with one pin per declared port
@@ -48,7 +48,7 @@ public:
      *************************************************************************/
     ~QtCircuit() override;
 
-    [[nodiscard]] int type() const override { return Type; }
+    [[nodiscard]] int type() const override { return TYPE; }
 
     /*************************************************************************
      * @brief Definition this instance was built from

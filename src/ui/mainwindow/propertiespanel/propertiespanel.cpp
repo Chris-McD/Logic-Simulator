@@ -57,7 +57,7 @@ PropertiesPanel::PropertiesPanel(CircuitScene* scene, QWidget* parent)
     form_->addRow(tr("&Label:"), label_edit_);
 
     facing_box_ = new QComboBox;
-    for (Facing f : {Facing::East, Facing::South, Facing::West, Facing::North})
+    for (Facing f : {Facing::EAST, Facing::SOUTH, Facing::WEST, Facing::NORTH})
         facing_box_->addItem(facingName(f), static_cast<int>(f));
     form_->addRow(tr("&Facing:"), facing_box_);
 

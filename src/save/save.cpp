@@ -73,10 +73,10 @@ std::optional<BasicComponents> kindFromString(const QString& s)
  * Names each facing is written as in the file
  ****************************************************************************/
 const std::pair<Facing, const char*> K_FACING_NAMES[] = {
-    {Facing::East, "EAST"},
-    {Facing::South, "SOUTH"},
-    {Facing::West, "WEST"},
-    {Facing::North, "NORTH"},
+    {Facing::EAST, "EAST"},
+    {Facing::SOUTH, "SOUTH"},
+    {Facing::WEST, "WEST"},
+    {Facing::NORTH, "NORTH"},
 };
 
 QString facingToString(Facing f)
@@ -102,7 +102,7 @@ Facing facingFromString(const QString& s)
             return k;
         }
     }
-    return Facing::East;
+    return Facing::EAST;
 }
 
 /****************************************************************************

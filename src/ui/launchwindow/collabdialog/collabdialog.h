@@ -31,7 +31,7 @@ class CollabDialog : public QDialog
 {
     Q_OBJECT
 public:
-    enum class SessionRole { Host, Join };
+    enum class SessionRole { HOST, JOIN };
 
     /*************************************************************************
      * @brief Port used when the user doesn't pick one

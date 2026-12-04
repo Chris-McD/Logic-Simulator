@@ -79,11 +79,11 @@ void CircuitSyncServer::onCollaboratorJoined()
     if (has_circuit_)
     {
         collaborator->sendBinaryMessage(
-            proto::encode({proto::MsgType::Ops, 0, snapshot()}));
+            proto::encode({proto::MsgType::OPS, 0, snapshot()}));
     }
 
     // ...then tell them who they are and where everyone else is
-    proto::Message welcome {proto::MsgType::Welcome, 0, {}};
+    proto::Message welcome {proto::MsgType::WELCOME, 0, {}};
     welcome.user = user;
     send(collaborator, proto::encode(welcome));
     for (const QByteArray& cursor : std::as_const(cursors_))
@@ -116,7 +116,7 @@ void CircuitSyncServer::onPresence(QWebSocket* author, proto::Message msg)
         return;
     }
 
-    if (msg.type == proto::MsgType::Cursor)
+    if (msg.type == proto::MsgType::CURSOR)
     {
         const QByteArray bytes = proto::encode(msg);
         cursors_.insert(msg.user, bytes);
@@ -129,7 +129,7 @@ void CircuitSyncServer::onPresence(QWebSocket* author, proto::Message msg)
     // it on its side (CircuitScene::setRemoteSelection).
     releaseLocks(msg.user);
 
-    proto::Message granted {proto::MsgType::Select, 0, {}};
+    proto::Message granted {proto::MsgType::SELECT, 0, {}};
     granted.user = msg.user;
     for (quint64 id : std::as_const(msg.comps))
     {
@@ -192,13 +192,13 @@ void CircuitSyncServer::onMessageReceived(const QByteArray& data)
     }
 
     const std::optional<proto::Message> msg = proto::decode(data);
-    if (msg && (msg->type == proto::MsgType::Cursor ||
-                msg->type == proto::MsgType::Select))
+    if (msg && (msg->type == proto::MsgType::CURSOR ||
+                msg->type == proto::MsgType::SELECT))
     {
         onPresence(author, *msg);
         return;
     }
-    if (!msg || msg->type != proto::MsgType::Ops)
+    if (!msg || msg->type != proto::MsgType::OPS)
     {
         qDebug() << "Rejected invalid message from"
                  << author->peerAddress().toString();
@@ -206,7 +206,7 @@ void CircuitSyncServer::onMessageReceived(const QByteArray& data)
     }
 
     // Ops that change nothing are dropped here instead of being relayed
-    proto::Message relay {proto::MsgType::Ops, 0, {}};
+    proto::Message relay {proto::MsgType::OPS, 0, {}};
     for (const Op& op : msg->ops)
     {
         if (apply(op))
@@ -218,7 +218,7 @@ void CircuitSyncServer::onMessageReceived(const QByteArray& data)
     // The ack must go out before anything relayed later, so the author knows
     // which ops from others were ordered before its batch and which after
     author->sendBinaryMessage(
-        proto::encode({proto::MsgType::Ack, msg->seq, {}}));
+        proto::encode({proto::MsgType::ACK, msg->seq, {}}));
 
     if (relay.ops.isEmpty())
     {
@@ -249,7 +249,7 @@ void CircuitSyncServer::onCollaboratorLeft()
     releaseLocks(user);
     cursors_.remove(user);
 
-    proto::Message left {proto::MsgType::Left, 0, {}};
+    proto::Message left {proto::MsgType::LEFT, 0, {}};
     left.user = user;
     sendToOthers(nullptr, proto::encode(left));
 }
@@ -265,14 +265,14 @@ bool CircuitSyncServer::apply(const Op& op)
 
     switch (op.type)
     {
-    case OpType::Reset:
+    case OpType::RESET:
         components_.clear();
         order_.clear();
         wires_.clear();
         has_circuit_ = true;
         return true;
 
-    case OpType::Add:
+    case OpType::ADD:
         if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY) ||
             op.facing > proto::K_MAX_FACING || op.nIn > proto::K_MAX_INPUTS)
         {
@@ -282,7 +282,7 @@ bool CircuitSyncServer::apply(const Op& op)
         order_.append(op.id);
         return true;
 
-    case OpType::Remove:
+    case OpType::REMOVE:
         if (!find(op.id))
         {
             return false;
@@ -297,7 +297,7 @@ bool CircuitSyncServer::apply(const Op& op)
         }
         return true;
 
-    case OpType::Connect:
+    case OpType::CONNECT:
     {
         const Op* from = find(op.out.comp);
         const Op* to = find(op.in.comp);
@@ -310,7 +310,7 @@ bool CircuitSyncServer::apply(const Op& op)
         return true;
     }
 
-    case OpType::Disconnect:
+    case OpType::DISCONNECT:
     {
         const auto it = wires_.constFind(Pin(op.in.comp, op.in.pin));
         if (it == wires_.cend() || it.value() != Pin(op.out.comp, op.out.pin))
@@ -321,7 +321,7 @@ bool CircuitSyncServer::apply(const Op& op)
         return true;
     }
 
-    case OpType::Move:
+    case OpType::MOVE:
         if (Op* c = find(op.id))
         {
             c->pos = op.pos;
@@ -329,7 +329,7 @@ bool CircuitSyncServer::apply(const Op& op)
         }
         return false;
 
-    case OpType::SetLabel:
+    case OpType::SET_LABEL:
         if (Op* c = find(op.id))
         {
             c->label = op.label;
@@ -337,7 +337,7 @@ bool CircuitSyncServer::apply(const Op& op)
         }
         return false;
 
-    case OpType::SetSwitch:
+    case OpType::SET_SWITCH:
         if (Op* c = find(op.id))
         {
             c->on = op.on;
@@ -345,7 +345,7 @@ bool CircuitSyncServer::apply(const Op& op)
         }
         return false;
 
-    case OpType::SetFacing:
+    case OpType::SET_FACING:
         if (op.facing > proto::K_MAX_FACING)
         {
             return false;
@@ -357,7 +357,7 @@ bool CircuitSyncServer::apply(const Op& op)
         }
         return false;
 
-    case OpType::SetInputs:
+    case OpType::SET_INPUTS:
     {
         Op* c = find(op.id);
         if (!c || op.nIn == 0 || op.nIn > proto::K_MAX_INPUTS)
@@ -394,7 +394,7 @@ QList<Op> CircuitSyncServer::snapshot() const
     for (auto it = wires_.cbegin(); it != wires_.cend(); ++it)
     {
         Op wire;
-        wire.type = OpType::Connect;
+        wire.type = OpType::CONNECT;
         wire.out = {it.value().first, it.value().second};
         wire.in = {it.key().first, it.key().second};
         ops.append(wire);

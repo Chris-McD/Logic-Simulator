@@ -35,22 +35,22 @@ void writeOp(QDataStream& s, const Op& op)
     s << quint8(op.type);
     switch (op.type)
     {
-    case OpType::Reset: break;
-    case OpType::Add:
+    case OpType::RESET: break;
+    case OpType::ADD:
         s << op.id << op.kind << op.nIn << op.nOut << op.pos.x() << op.pos.y()
           << op.label.toUtf8() << op.on << op.facing << op.negated;
         break;
-    case OpType::Remove: s << op.id; break;
-    case OpType::Connect:
-    case OpType::Disconnect:
+    case OpType::REMOVE: s << op.id; break;
+    case OpType::CONNECT:
+    case OpType::DISCONNECT:
         writePin(s, op.out);
         writePin(s, op.in);
         break;
-    case OpType::Move:      s << op.id << op.pos.x() << op.pos.y(); break;
-    case OpType::SetLabel:  s << op.id << op.label.toUtf8(); break;
-    case OpType::SetSwitch: s << op.id << op.on; break;
-    case OpType::SetFacing: s << op.id << op.facing; break;
-    case OpType::SetInputs: s << op.id << op.nIn << op.negated; break;
+    case OpType::MOVE:      s << op.id << op.pos.x() << op.pos.y(); break;
+    case OpType::SET_LABEL:  s << op.id << op.label.toUtf8(); break;
+    case OpType::SET_SWITCH: s << op.id << op.on; break;
+    case OpType::SET_FACING: s << op.id << op.facing; break;
+    case OpType::SET_INPUTS: s << op.id << op.nIn << op.negated; break;
     }
 }
 
@@ -59,7 +59,7 @@ bool readOp(QDataStream& s, Op& op)
 {
     quint8 type = 0;
     s >> type;
-    if (type > quint8(OpType::SetInputs))
+    if (type > quint8(OpType::SET_INPUTS))
         return false;
     op.type = OpType(type);
 
@@ -67,22 +67,22 @@ bool readOp(QDataStream& s, Op& op)
     QByteArray label;
     switch (op.type)
     {
-    case OpType::Reset: break;
-    case OpType::Add:
+    case OpType::RESET: break;
+    case OpType::ADD:
         s >> op.id >> op.kind >> op.nIn >> op.nOut >> x >> y >> label >>
             op.on >> op.facing >> op.negated;
         break;
-    case OpType::Remove: s >> op.id; break;
-    case OpType::Connect:
-    case OpType::Disconnect:
+    case OpType::REMOVE: s >> op.id; break;
+    case OpType::CONNECT:
+    case OpType::DISCONNECT:
         readPin(s, op.out);
         readPin(s, op.in);
         break;
-    case OpType::Move:      s >> op.id >> x >> y; break;
-    case OpType::SetLabel:  s >> op.id >> label; break;
-    case OpType::SetSwitch: s >> op.id >> op.on; break;
-    case OpType::SetFacing: s >> op.id >> op.facing; break;
-    case OpType::SetInputs: s >> op.id >> op.nIn >> op.negated; break;
+    case OpType::MOVE:      s >> op.id >> x >> y; break;
+    case OpType::SET_LABEL:  s >> op.id >> label; break;
+    case OpType::SET_SWITCH: s >> op.id >> op.on; break;
+    case OpType::SET_FACING: s >> op.id >> op.facing; break;
+    case OpType::SET_INPUTS: s >> op.id >> op.nIn >> op.negated; break;
     }
     op.pos = QPointF(x, y);
     op.label = QString::fromUtf8(label);
@@ -100,19 +100,19 @@ QByteArray encode(const Message& msg)
     s << K_VERSION << quint8(msg.type);
     switch (msg.type)
     {
-    case MsgType::Ops:
-    case MsgType::Ack:
+    case MsgType::OPS:
+    case MsgType::ACK:
         s << msg.seq;
         for (const Op& op : msg.ops)
             writeOp(s, op);
         break;
-    case MsgType::Welcome:
-    case MsgType::Left:    s << msg.user; break;
-    case MsgType::Cursor:
+    case MsgType::WELCOME:
+    case MsgType::LEFT:    s << msg.user; break;
+    case MsgType::CURSOR:
         s << msg.user << msg.visible << qint32(qRound(msg.cursor.x()))
           << qint32(qRound(msg.cursor.y()));
         break;
-    case MsgType::Select:
+    case MsgType::SELECT:
         s << msg.user << quint32(msg.comps.size());
         for (quint64 id : msg.comps)
             s << id;
@@ -133,7 +133,7 @@ std::optional<Message> decode(const QByteArray& bytes)
     Message msg;
     s >> version >> type;
     if (s.status() != QDataStream::Ok || version != K_VERSION ||
-        type < quint8(MsgType::Ops) || type > quint8(MsgType::Left))
+        type < quint8(MsgType::OPS) || type > quint8(MsgType::LEFT))
         return std::nullopt;
     msg.type = MsgType(type);
 
@@ -146,14 +146,14 @@ std::optional<Message> decode(const QByteArray& bytes)
 
     switch (msg.type)
     {
-    case MsgType::Ops:
-    case MsgType::Ack: s >> msg.seq; break;
-    case MsgType::Welcome:
-    case MsgType::Left:
+    case MsgType::OPS:
+    case MsgType::ACK: s >> msg.seq; break;
+    case MsgType::WELCOME:
+    case MsgType::LEFT:
         s >> msg.user;
         return s.status() == QDataStream::Ok ? std::optional(msg)
                                              : std::nullopt;
-    case MsgType::Cursor:
+    case MsgType::CURSOR:
     {
         qint32 x = 0, y = 0;
         s >> msg.user >> msg.visible >> x >> y;
@@ -161,7 +161,7 @@ std::optional<Message> decode(const QByteArray& bytes)
         return s.status() == QDataStream::Ok ? std::optional(msg)
                                              : std::nullopt;
     }
-    case MsgType::Select:
+    case MsgType::SELECT:
     {
         quint32 n = 0;
         s >> msg.user;
@@ -196,19 +196,19 @@ QList<Key> writes(const Op& op)
 {
     switch (op.type)
     {
-    case OpType::Reset: return {key(0, Field::Everything)};
-    case OpType::Add:
-        return {key(op.id, Field::Exists), key(op.id, Field::Pos),
-                key(op.id, Field::Label),  key(op.id, Field::Switch),
-                key(op.id, Field::Facing), key(op.id, Field::Inputs)};
-    case OpType::Remove:     return {key(op.id, Field::Exists)};
-    case OpType::Connect:
-    case OpType::Disconnect: return {key(op.in.comp, Field::Driver, op.in.pin)};
-    case OpType::Move:       return {key(op.id, Field::Pos)};
-    case OpType::SetLabel:   return {key(op.id, Field::Label)};
-    case OpType::SetSwitch:  return {key(op.id, Field::Switch)};
-    case OpType::SetFacing:  return {key(op.id, Field::Facing)};
-    case OpType::SetInputs:  return {key(op.id, Field::Inputs)};
+    case OpType::RESET: return {key(0, Field::EVERYTHING)};
+    case OpType::ADD:
+        return {key(op.id, Field::EXISTS), key(op.id, Field::POS),
+                key(op.id, Field::LABEL),  key(op.id, Field::SWITCH),
+                key(op.id, Field::FACING), key(op.id, Field::INPUTS)};
+    case OpType::REMOVE:     return {key(op.id, Field::EXISTS)};
+    case OpType::CONNECT:
+    case OpType::DISCONNECT: return {key(op.in.comp, Field::DRIVER, op.in.pin)};
+    case OpType::MOVE:       return {key(op.id, Field::POS)};
+    case OpType::SET_LABEL:   return {key(op.id, Field::LABEL)};
+    case OpType::SET_SWITCH:  return {key(op.id, Field::SWITCH)};
+    case OpType::SET_FACING:  return {key(op.id, Field::FACING)};
+    case OpType::SET_INPUTS:  return {key(op.id, Field::INPUTS)};
     }
     return {};
 }
@@ -218,19 +218,19 @@ QList<Key> touches(const Op& op)
     QList<Key> keys = writes(op);
     switch (op.type)
     {
-    case OpType::Connect:
-    case OpType::Disconnect:
-        keys << key(op.out.comp, Field::Exists)
-             << key(op.in.comp, Field::Exists);
+    case OpType::CONNECT:
+    case OpType::DISCONNECT:
+        keys << key(op.out.comp, Field::EXISTS)
+             << key(op.in.comp, Field::EXISTS);
         break;
-    case OpType::Move:
-    case OpType::SetLabel:
-    case OpType::SetSwitch:
-    case OpType::SetFacing:
-    case OpType::SetInputs: keys << key(op.id, Field::Exists); break;
+    case OpType::MOVE:
+    case OpType::SET_LABEL:
+    case OpType::SET_SWITCH:
+    case OpType::SET_FACING:
+    case OpType::SET_INPUTS: keys << key(op.id, Field::EXISTS); break;
     default:                break;
     }
-    keys << key(0, Field::Everything); // our own pending Reset beats anything
+    keys << key(0, Field::EVERYTHING); // our own pending Reset beats anything
     return keys;
 }
 
@@ -244,34 +244,34 @@ QDebug operator<<(QDebug d, const Op& op)
 
     switch (op.type)
     {
-    case OpType::Reset: d << "Reset"; break;
-    case OpType::Add:
+    case OpType::RESET: d << "Reset"; break;
+    case OpType::ADD:
         d << "Add id=" << op.id << " kind=" << int(op.kind)
           << " in=" << int(op.nIn) << " out=" << int(op.nOut)
           << " pos=" << op.pos << " label=" << op.label << " on=" << op.on
           << " facing=" << int(op.facing) << " negated=0x"
           << QByteArray::number(op.negated, 16).constData();
         break;
-    case OpType::Remove: d << "Remove id=" << op.id; break;
-    case OpType::Connect:
+    case OpType::REMOVE: d << "Remove id=" << op.id; break;
+    case OpType::CONNECT:
         d << "Connect " << pin(op.out).toUtf8().constData() << " -> "
           << pin(op.in).toUtf8().constData();
         break;
-    case OpType::Disconnect:
+    case OpType::DISCONNECT:
         d << "Disconnect " << pin(op.out).toUtf8().constData() << " -x "
           << pin(op.in).toUtf8().constData();
         break;
-    case OpType::Move: d << "Move id=" << op.id << " pos=" << op.pos; break;
-    case OpType::SetLabel:
+    case OpType::MOVE: d << "Move id=" << op.id << " pos=" << op.pos; break;
+    case OpType::SET_LABEL:
         d << "SetLabel id=" << op.id << " label=" << op.label;
         break;
-    case OpType::SetSwitch:
+    case OpType::SET_SWITCH:
         d << "SetSwitch id=" << op.id << " on=" << op.on;
         break;
-    case OpType::SetFacing:
+    case OpType::SET_FACING:
         d << "SetFacing id=" << op.id << " facing=" << int(op.facing);
         break;
-    case OpType::SetInputs:
+    case OpType::SET_INPUTS:
         d << "SetInputs id=" << op.id << " in=" << int(op.nIn) << " negated=0x"
           << QByteArray::number(op.negated, 16).constData();
         break;
@@ -286,19 +286,19 @@ QDebug operator<<(QDebug d, const Message& msg)
     d.nospace();
     switch (msg.type)
     {
-    case MsgType::Welcome: d << "Welcome user=" << msg.user; return d;
-    case MsgType::Left:    d << "Left user=" << msg.user; return d;
-    case MsgType::Cursor:
+    case MsgType::WELCOME: d << "Welcome user=" << msg.user; return d;
+    case MsgType::LEFT:    d << "Left user=" << msg.user; return d;
+    case MsgType::CURSOR:
         d << "Cursor user=" << msg.user << " visible=" << msg.visible
           << " pos=" << msg.cursor;
         return d;
-    case MsgType::Select:
+    case MsgType::SELECT:
         d << "Select user=" << msg.user << " comps=" << msg.comps.size()
           << " wires=" << msg.wires.size();
         return d;
     default: break;
     }
-    d << (msg.type == MsgType::Ack ? "Ack" : "Ops") << " seq=" << msg.seq
+    d << (msg.type == MsgType::ACK ? "Ack" : "Ops") << " seq=" << msg.seq
       << " (" << msg.ops.size() << " ops)";
     for (const Op& op : msg.ops)
     {
@@ -317,7 +317,7 @@ void logWire(const char* direction, const QString& peer,
     }
     if (const auto msg = decode(bytes))
     {
-        if (msg->type == MsgType::Cursor)
+        if (msg->type == MsgType::CURSOR)
         {
             return;
         } // ~30 a second: too chatty
