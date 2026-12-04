@@ -74,7 +74,7 @@ public:
      * @brief The undo stack, for creating the Undo/Redo actions and a
      *        QUndoView. Use createUndoAction()/createRedoAction() on it.
      *************************************************************************/
-    QUndoStack* undoStack() { return &undoStk; }
+    QUndoStack* undoStack() { return &undo_stk_; }
 
     // ----- Undoable edits (call these from the UI) -------------------------
 
@@ -161,7 +161,7 @@ public:
      * @param[in] c Component, already at its new position
      * @param[in] before Where it was when the drag started
      *************************************************************************/
-    void dragComponent(QtComponent *c, QPointF before);
+    void dragComponent(QtComponent* c, QPointF before);
     /*************************************************************************
      * @brief Turns a component to face a new direction (undoable)
      * @param[in] c Component
@@ -195,7 +195,7 @@ public:
     /*************************************************************************
      * @brief Every QtComponent in the scene (not their pins or wires)
      *************************************************************************/
-    QList<QtComponent*> components() const;
+    [[nodiscard]] QList<QtComponent*> components() const;
 
     /*************************************************************************
      * @brief Selects every selectable item in the scene (Ctrl+A)
@@ -220,7 +220,7 @@ public:
     /*************************************************************************
      * @brief Whether edits are simulated right away (default on)
      *************************************************************************/
-    bool autoRun() const { return autoRun_; }
+    [[nodiscard]] bool autoRun() const { return auto_run_; }
 
     /*************************************************************************
      * @brief Turns AutoRun on or off. Turning it on runs the simulation.
@@ -233,7 +233,10 @@ public:
     /*************************************************************************
      * @brief The component in the scene with this netId(), or nullptr
      *************************************************************************/
-    QtComponent* componentById(quint64 id) const { return byId.value(id); }
+    [[nodiscard]] QtComponent* componentById(quint64 id) const
+    {
+        return by_id_.value(id);
+    }
 
     // ----- Collaboration: what other people have selected -------------------
 
@@ -249,9 +252,9 @@ public:
      * and wires created later (remote edits, undo/redo). Anything we had
      * selected that they now hold is deselected.
      *************************************************************************/
-    void setRemoteSelection(quint16 user, const QColor &color,
-                            const QList<quint64> &comps,
-                            const QList<WireKey> &wires);
+    void setRemoteSelection(quint16 user, const QColor& color,
+                            const QList<quint64>& comps,
+                            const QList<WireKey>& wires);
 
     /*************************************************************************
      * @brief Unlocks everything (the session ended)
@@ -261,7 +264,7 @@ public:
     /*************************************************************************
      * @brief The wire driving an input pin, or nullptr
      *************************************************************************/
-    QtWire *wireAt(const WireKey &key) const;
+    [[nodiscard]] QtWire* wireAt(const WireKey& key) const;
 
     /*************************************************************************
      * @brief Runs the simulator until the circuit settles, then syncs pins
@@ -287,7 +290,7 @@ public:
      *************************************************************************/
     void resetSimulation();
 
-    SimStatus simStatus() const { return simStatus_; }
+    [[nodiscard]] SimStatus simStatus() const { return sim_status_; }
 
     // ----- Raw operations, called by the undo commands only ----------------
 
@@ -348,13 +351,13 @@ signals:
     // turns them into network ops.
     void componentAdded(QtComponent* c);
     void componentRemoved(quint64 id);
-    void wireConnected(QtPin *out, QtPin *in);
-    void wireDisconnected(QtPin *out, QtPin *in);
-    void componentMoved(QtComponent *c);
-    void labelChanged(QtComponent *c);
-    void facingChanged(QtComponent *c);
-    void inputsChanged(QtComponent *c);   // input count or negation
-    void switchChanged(QtSwitch *sw);
+    void wireConnected(QtPin* out, QtPin* in);
+    void wireDisconnected(QtPin* out, QtPin* in);
+    void componentMoved(QtComponent* c);
+    void labelChanged(QtComponent* c);
+    void facingChanged(QtComponent* c);
+    void inputsChanged(QtComponent* c); // input count or negation
+    void switchChanged(QtSwitch* sw);
     void circuitReset();
 
     /*************************************************************************
@@ -384,7 +387,7 @@ private:
      * @param[in] scenePos Clicked position
      * @return The pin at the position scenePos or nullptr.
      *************************************************************************/
-    [[nodiscard]] QtPin* pinAt(const QPointF& scenePos) const;
+    [[nodiscard]] QtPin* pinAt(const QPointF& scene_pos) const;
 
     /*************************************************************************
      * @brief Finds the wire joining two pins
@@ -396,7 +399,7 @@ private:
      * @brief Updates the preview of where a wire will go
      * @param[in] scenePos Mouse position
      *************************************************************************/
-    void updatePreview(const QPointF& scenePos);
+    void updatePreview(const QPointF& scene_pos);
     void setTarget(QtPin* p);
 
     /*************************************************************************
@@ -418,7 +421,7 @@ private:
     /*************************************************************************
      * @brief deleteSelected() with the undo text given
      *************************************************************************/
-    void deleteSelectedAs(const QString& undoText);
+    void deleteSelectedAs(const QString& undo_text);
 
     /*************************************************************************
      * @brief Makes a new, unplaced component of the right class for a kind
@@ -426,23 +429,23 @@ private:
     static QtComponent* makeComponent(BasicComponents kind,
                                       const std::string& label);
 
-    bool autoRun_ = true;
-    SimStatus simStatus_ = SimStatus::Settled;
-    QtPin* dragPin = nullptr; // pin where the wire drag started
-    QtPin* target = nullptr;  // valid pin under cursor while dragging
-    QGraphicsPathItem* wirePreview = nullptr;
-    QUndoStack undoStk;
-    QHash<quint64, QtComponent *> byId; // components in the scene by netId()
-    quint64 nextId = 0;                 // low half of the next new netId()
-    int pasteCount = 0;                 // pastes since the last copy
+    bool auto_run_ = true;
+    SimStatus sim_status_ = SimStatus::Settled;
+    QtPin* drag_pin_ = nullptr; // pin where the wire drag started
+    QtPin* target_ = nullptr;   // valid pin under cursor while dragging
+    QGraphicsPathItem* wire_preview_ = nullptr;
+    QUndoStack undo_stk_;
+    QHash<quint64, QtComponent*> by_id_; // components in the scene by netId()
+    quint64 next_id_ = 0;                // low half of the next new netId()
+    int paste_count_ = 0;                // pastes since the last copy
     struct RemoteSelection
     {
         QList<quint64> comps;
         QList<WireKey> wires;
     };
-    QHash<quint16, RemoteSelection> remoteSel; // user -> what they hold
-    QHash<quint64, QColor> compLock;           // locked component -> color
-    QHash<WireKey, QColor> wireLock;           // locked wire -> color
-    QHash<quint64, QPointF> dragStart;  // netId -> pos of each component
-                                        // being dragged, at mouse press
+    QHash<quint16, RemoteSelection> remote_sel_; // user -> what they hold
+    QHash<quint64, QColor> comp_lock_;           // locked component -> color
+    QHash<WireKey, QColor> wire_lock_;           // locked wire -> color
+    QHash<quint64, QPointF> drag_start_; // netId -> pos of each component
+                                         // being dragged, at mouse press
 };

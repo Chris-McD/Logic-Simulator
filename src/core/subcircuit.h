@@ -21,7 +21,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
 #include "core/circuit.h"
 
 /****************************************************************************
@@ -156,8 +155,8 @@ public:
      * with target.add_net(). Gates are then created with target.add(), so
      * every instance owns its own nets and gates.
      ************************************************************************/
-    void instantiate(std::vector<Component*> inNets,
-                     std::vector<Component*> outNets, Circuit& target) const;
+    void instantiate(std::vector<Component*> in_nets,
+                     std::vector<Component*> out_nets, Circuit& target) const;
 
     /************************************************************************
      * @brief Deep-copies this definition
@@ -257,14 +256,14 @@ private:
     static std::pair<int, int> pinCounts(BasicComponents kind);
     static EndpointKey keyOf(const Endpoint& e);
     static Endpoint endpointFor(Component* c, Net* net, bool driver,
-                                const std::map<Component*, int>& inIndex,
-                                const std::map<Component*, int>& outIndex,
-                                const std::map<Component*, int>& compIndex);
+                                const std::map<Component*, int>& in_index,
+                                const std::map<Component*, int>& out_index,
+                                const std::map<Component*, int>& comp_index);
     static void collectNet(Component* p, std::vector<Net*>& nets,
                            std::set<Net*>& seen);
     static void captureBoundary(Extraction& result, Component* outside,
-                                Net* net, bool driver, bool outputSide,
-                                int subPinIndex);
+                                Net* net, bool driver, bool output_side,
+                                int sub_pin_index);
 };
 
 /****************************************************************************
@@ -336,26 +335,26 @@ inline Subcircuit::EndpointKey Subcircuit::keyOf(const Endpoint& e)
  ****************************************************************************/
 inline Subcircuit::Endpoint Subcircuit::endpointFor(
     Component* c, Net* net, bool driver,
-    const std::map<Component*, int>& inIndex,
-    const std::map<Component*, int>& outIndex,
-    const std::map<Component*, int>& compIndex)
+    const std::map<Component*, int>& in_index,
+    const std::map<Component*, int>& out_index,
+    const std::map<Component*, int>& comp_index)
 {
     if (driver)
     {
-        auto it = inIndex.find(c);
-        if (it != inIndex.end())
+        auto it = in_index.find(c);
+        if (it != in_index.end())
             return Endpoint {it->second, 0, true, false};
-        auto jt = compIndex.find(c);
-        if (jt != compIndex.end())
+        auto jt = comp_index.find(c);
+        if (jt != comp_index.end())
             return Endpoint {jt->second, pinOf(c->outputs(), net), false, true};
     }
     else
     {
-        auto it = outIndex.find(c);
-        if (it != outIndex.end())
+        auto it = out_index.find(c);
+        if (it != out_index.end())
             return Endpoint {it->second, 0, true, true};
-        auto jt = compIndex.find(c);
-        if (jt != compIndex.end())
+        auto jt = comp_index.find(c);
+        if (jt != comp_index.end())
             return Endpoint {jt->second, pinOf(c->inputs(), net), false, false};
     }
     return Endpoint {}; // belongs to an unselected component
@@ -376,15 +375,15 @@ inline void Subcircuit::collectNet(Component* p, std::vector<Net*>& nets,
  * @brief Records a wire crossing the selection boundary
  ****************************************************************************/
 inline void Subcircuit::captureBoundary(Extraction& result, Component* outside,
-                                        Net* net, bool driver, bool outputSide,
-                                        int subPinIndex)
+                                        Net* net, bool driver, bool output_side,
+                                        int sub_pin_index)
 {
     BoundaryWire bw;
     bw.outside = outside;
     bw.outsidePin =
         driver ? pinOf(outside->outputs(), net) : pinOf(outside->inputs(), net);
-    bw.subPinIndex = subPinIndex;
-    bw.isOutput = outputSide;
+    bw.subPinIndex = sub_pin_index;
+    bw.isOutput = output_side;
     result.boundary.push_back(bw);
 }
 
@@ -399,44 +398,44 @@ inline Subcircuit::Extraction Subcircuit::extract(
     def.name = std::move(name);
 
     // Gather pins in creation order, then sort them (stably) by (y, x).
-    std::vector<SelectedComponent> inCands, outCands;
+    std::vector<SelectedComponent> in_cands, out_cands;
     for (const SelectedComponent& sc : selected)
     {
         auto* bc = dynamic_cast<BasicComponent*>(sc.component);
         if (!bc)
             continue;
         if (bc->kind() == BasicComponents::SWITCH)
-            inCands.push_back(sc);
+            in_cands.push_back(sc);
         else if (bc->kind() == BasicComponents::LED)
-            outCands.push_back(sc);
+            out_cands.push_back(sc);
     }
-    std::stable_sort(inCands.begin(), inCands.end(), byPosition);
-    std::stable_sort(outCands.begin(), outCands.end(), byPosition);
+    std::stable_sort(in_cands.begin(), in_cands.end(), byPosition);
+    std::stable_sort(out_cands.begin(), out_cands.end(), byPosition);
 
-    for (const SelectedComponent& c : inCands)
+    for (const SelectedComponent& c : in_cands)
     {
         auto* bc = dynamic_cast<BasicComponent*>(c.component);
         def.inputs.push_back(Pin {bc->label(), c.x, c.y});
     }
-    for (const SelectedComponent& c : outCands)
+    for (const SelectedComponent& c : out_cands)
     {
         auto* bc = dynamic_cast<BasicComponent*>(c.component);
         def.outputs.push_back(Pin {bc->label(), c.x, c.y});
     }
 
-    std::map<Component*, int> inIndex, outIndex, compIndex;
-    for (int i = 0; i < static_cast<int>(inCands.size()); ++i)
-        inIndex[inCands[i].component] = i;
-    for (int i = 0; i < static_cast<int>(outCands.size()); ++i)
-        outIndex[outCands[i].component] = i;
+    std::map<Component*, int> in_index, out_index, comp_index;
+    for (int i = 0; i < static_cast<int>(in_cands.size()); ++i)
+        in_index[in_cands[i].component] = i;
+    for (int i = 0; i < static_cast<int>(out_cands.size()); ++i)
+        out_index[out_cands[i].component] = i;
 
-    std::map<Component*, bool> isSelected;
+    std::map<Component*, bool> is_selected;
     for (const SelectedComponent& sc : selected)
-        isSelected[sc.component] = true;
+        is_selected[sc.component] = true;
 
     for (const SelectedComponent& sc : selected)
     {
-        BasicComponent* bc = dynamic_cast<BasicComponent*>(sc.component);
+        auto* bc = dynamic_cast<BasicComponent*>(sc.component);
         if (!bc || bc->kind() == BasicComponents::SWITCH ||
             bc->kind() == BasicComponents::LED)
             continue;
@@ -446,21 +445,21 @@ inline Subcircuit::Extraction Subcircuit::extract(
         sub.x = sc.x;
         sub.y = sc.y;
         sub.state = bc->state();
-        compIndex[bc] = static_cast<int>(def.components.size());
+        comp_index[bc] = static_cast<int>(def.components.size());
         def.components.push_back(sub);
     }
 
     // Nets are discovered from the pins of the selected components.
     std::vector<Net*> nets;
-    std::set<Net*> seenNet;
+    std::set<Net*> seen_net;
     for (const SelectedComponent& sc : selected)
     {
         if (!sc.component)
             continue;
         for (Component* p : sc.component->inputs())
-            collectNet(p, nets, seenNet);
+            collectNet(p, nets, seen_net);
         for (Component* p : sc.component->outputs())
-            collectNet(p, nets, seenNet);
+            collectNet(p, nets, seen_net);
     }
 
     for (Net* n : nets)
@@ -468,13 +467,15 @@ inline Subcircuit::Extraction Subcircuit::extract(
         std::vector<Endpoint> drivers, loads;
         for (Component* d : n->inputs())
         {
-            Endpoint e = endpointFor(d, n, true, inIndex, outIndex, compIndex);
+            Endpoint e =
+                endpointFor(d, n, true, in_index, out_index, comp_index);
             if (e.component >= 0)
                 drivers.push_back(e);
         }
         for (Component* l : n->outputs())
         {
-            Endpoint e = endpointFor(l, n, false, inIndex, outIndex, compIndex);
+            Endpoint e =
+                endpointFor(l, n, false, in_index, out_index, comp_index);
             if (e.component >= 0)
                 loads.push_back(e);
         }
@@ -482,29 +483,29 @@ inline Subcircuit::Extraction Subcircuit::extract(
             for (const Endpoint& l : loads)
                 def.wires.push_back(Wire {d, l});
 
-        int inSub = -1, outSub = -1;
+        int in_sub = -1, out_sub = -1;
         for (const Endpoint& e : drivers)
             if (e.isSubPin && !e.isOutput)
-                inSub = e.component;
+                in_sub = e.component;
         for (const Endpoint& e : loads)
             if (e.isSubPin && e.isOutput)
-                outSub = e.component;
+                out_sub = e.component;
 
         for (Component* d : n->inputs())
-            if (!isSelected.count(d))
+            if (!is_selected.count(d))
             {
-                if (inSub >= 0)
-                    captureBoundary(result, d, n, true, false, inSub);
-                else if (outSub >= 0)
-                    captureBoundary(result, d, n, true, true, outSub);
+                if (in_sub >= 0)
+                    captureBoundary(result, d, n, true, false, in_sub);
+                else if (out_sub >= 0)
+                    captureBoundary(result, d, n, true, true, out_sub);
             }
         for (Component* l : n->outputs())
-            if (!isSelected.count(l))
+            if (!is_selected.count(l))
             {
-                if (inSub >= 0)
-                    captureBoundary(result, l, n, false, false, inSub);
-                else if (outSub >= 0)
-                    captureBoundary(result, l, n, false, true, outSub);
+                if (in_sub >= 0)
+                    captureBoundary(result, l, n, false, false, in_sub);
+                else if (out_sub >= 0)
+                    captureBoundary(result, l, n, false, true, out_sub);
             }
     }
 
@@ -514,8 +515,8 @@ inline Subcircuit::Extraction Subcircuit::extract(
 /****************************************************************************
  * @brief Builds a fresh instance of this definition inside target
  ****************************************************************************/
-inline void Subcircuit::instantiate(std::vector<Component*> inNets,
-                                    std::vector<Component*> outNets,
+inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
+                                    std::vector<Component*> out_nets,
                                     Circuit& target) const
 {
     const Subcircuit def = clone();
@@ -525,12 +526,12 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
         nodes.join(w.from, w.to);
     const std::map<int, std::vector<Endpoint>> groups = nodes.groups();
 
-    std::vector<int> nIn(def.components.size()), nOut(def.components.size());
+    std::vector<int> n_in(def.components.size()), n_out(def.components.size());
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
         auto counts = pinCounts(def.components[j].kind);
-        nIn[j] = counts.first;
-        nOut[j] = counts.second;
+        n_in[j] = counts.first;
+        n_out[j] = counts.second;
     }
     for (const auto& group : groups)
         for (const Endpoint& e : group.second)
@@ -539,9 +540,9 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
                 e.component >= static_cast<int>(def.components.size()))
                 continue;
             if (e.isOutput)
-                nOut[e.component] = std::max(nOut[e.component], e.pin + 1);
+                n_out[e.component] = std::max(n_out[e.component], e.pin + 1);
             else
-                nIn[e.component] = std::max(nIn[e.component], e.pin + 1);
+                n_in[e.component] = std::max(n_in[e.component], e.pin + 1);
         }
 
     // A serial keeps internal net labels unique across calls on one target.
@@ -552,10 +553,10 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
     std::vector<std::vector<Component*>> outs(def.components.size());
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
-        for (int k = 0; k < nIn[j]; ++k)
+        for (int k = 0; k < n_in[j]; ++k)
             ins[j].push_back(target.add_net(prefix + "c" + std::to_string(j) +
                                             "i" + std::to_string(k)));
-        for (int k = 0; k < nOut[j]; ++k)
+        for (int k = 0; k < n_out[j]; ++k)
             outs[j].push_back(target.add_net(prefix + "c" + std::to_string(j) +
                                              "o" + std::to_string(k)));
     }
@@ -564,29 +565,29 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
     for (const auto& group : groups)
     {
         const std::vector<Endpoint>& ends = group.second;
-        int inSub = -1, outSub = -1;
+        int in_sub = -1, out_sub = -1;
         for (const Endpoint& e : ends)
         {
             if (!e.isSubPin)
                 continue;
             if (e.isOutput)
-                outSub = e.component;
+                out_sub = e.component;
             else
-                inSub = e.component;
+                in_sub = e.component;
         }
 
         Component* net = nullptr;
-        if (inSub >= 0 && inSub < static_cast<int>(inNets.size()))
-            net = inNets[inSub];
-        else if (outSub >= 0 && outSub < static_cast<int>(outNets.size()))
-            net = outNets[outSub];
+        if (in_sub >= 0 && in_sub < static_cast<int>(in_nets.size()))
+            net = in_nets[in_sub];
+        else if (out_sub >= 0 && out_sub < static_cast<int>(out_nets.size()))
+            net = out_nets[out_sub];
         else
             net = target.add_net(prefix + "n" + std::to_string(anonymous++));
 
         // A port-to-port wire becomes a buffer between the two port nets.
-        if (inSub >= 0 && inSub < static_cast<int>(inNets.size()) &&
-            outSub >= 0 && outSub < static_cast<int>(outNets.size()))
-            target.add({inNets[inSub]}, {outNets[outSub]},
+        if (in_sub >= 0 && in_sub < static_cast<int>(in_nets.size()) &&
+            out_sub >= 0 && out_sub < static_cast<int>(out_nets.size()))
+            target.add({in_nets[in_sub]}, {out_nets[out_sub]},
                        prefix + "pass" + std::to_string(anonymous++),
                        BasicComponents::BUFFER);
 
@@ -595,9 +596,9 @@ inline void Subcircuit::instantiate(std::vector<Component*> inNets,
             if (e.isSubPin || e.component < 0 ||
                 e.component >= static_cast<int>(def.components.size()))
                 continue;
-            auto& portNets = e.isOutput ? outs[e.component] : ins[e.component];
-            if (e.pin >= 0 && e.pin < static_cast<int>(portNets.size()))
-                portNets[e.pin] = net;
+            auto& port_nets = e.isOutput ? outs[e.component] : ins[e.component];
+            if (e.pin >= 0 && e.pin < static_cast<int>(port_nets.size()))
+                port_nets[e.pin] = net;
         }
     }
 
@@ -620,18 +621,18 @@ using Extraction = Subcircuit::Extraction;
 /****************************************************************************
  * @brief Extracts a definition (compatibility wrapper)
  ****************************************************************************/
-inline Extraction extract_definition(std::vector<SelectedComponent> selected,
-                                     std::string name)
+inline Extraction extract_definition(
+    const std::vector<SelectedComponent>& selected, std::string name)
 {
-    return Subcircuit::extract(std::move(selected), std::move(name));
+    return Subcircuit::extract(selected, std::move(name));
 }
 
 /****************************************************************************
  * @brief Instantiates a definition (compatibility wrapper)
  ****************************************************************************/
 inline void instantiate(const SubcircuitDef& definition,
-                        std::vector<Component*> inNets,
-                        std::vector<Component*> outNets, Circuit& target)
+                        std::vector<Component*> in_nets,
+                        std::vector<Component*> out_nets, Circuit& target)
 {
-    definition.instantiate(std::move(inNets), std::move(outNets), target);
+    definition.instantiate(std::move(in_nets), std::move(out_nets), target);
 }

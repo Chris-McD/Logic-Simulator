@@ -46,7 +46,7 @@ QtWire::~QtWire()
 
 static double snap(double v)
 {
-    return std::round(v / Theme::GridSize) * Theme::GridSize;
+    return std::round(v / Theme::GRID_SIZE) * Theme::GRID_SIZE;
 }
 
 /*****************************************************************************
@@ -63,17 +63,17 @@ QPainterPath QtWire::route(const QPointF& a, const QPointF& b)
     if (b.x() >= a.x() + stub)
     {
         // Normal left-to-right: out, across at the midpoint, in.
-        const double midX = snap((a.x() + b.x()) / 2);
-        path.lineTo(midX, a.y());
-        path.lineTo(midX, b.y());
+        const double mid_x = snap((a.x() + b.x()) / 2);
+        path.lineTo(mid_x, a.y());
+        path.lineTo(mid_x, b.y());
     }
     else
     {
         // Target is behind the source: loop around.
-        const double midY = snap((a.y() + b.y()) / 2);
+        const double mid_y = snap((a.y() + b.y()) / 2);
         path.lineTo(a.x() + stub, a.y());
-        path.lineTo(a.x() + stub, midY);
-        path.lineTo(b.x() - stub, midY);
+        path.lineTo(a.x() + stub, mid_y);
+        path.lineTo(b.x() - stub, mid_y);
         path.lineTo(b.x() - stub, b.y());
     }
     path.lineTo(b);
@@ -90,11 +90,11 @@ void QtWire::updatePath()
         sibling->update();
 }
 
-void QtWire::setRemoteLock(const QColor &color)
+void QtWire::setRemoteLock(const QColor& color)
 {
-    if (color == lockColor_)
+    if (color == lock_color_)
         return;
-    lockColor_ = color;
+    lock_color_ = color;
     if (color.isValid())
         setSelected(false);
     setFlag(ItemIsSelectable, !color.isValid());
@@ -128,12 +128,14 @@ void QtWire::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 
     if (isSelected())
     {
-        QColor halo = Theme::Accent;
+        QColor halo = Theme::ACCENT;
         halo.setAlpha(120);
         p->setPen(QPen(halo, 8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         p->drawPath(path());
-    } else if (lockColor_.isValid()) {
-        QColor halo = lockColor_;
+    }
+    else if (lock_color_.isValid())
+    {
+        QColor halo = lock_color_;
         halo.setAlpha(150);
         p->setPen(QPen(halo, 7, Qt::DashLine, Qt::FlatCap, Qt::RoundJoin));
         p->drawPath(path());
@@ -142,7 +144,7 @@ void QtWire::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     const QColor c = Theme::stateColor(from_->state());
 
     p->setPen(
-        QPen(c, Theme::WireWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        QPen(c, Theme::WIRE_WIDTH, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p->drawPath(path());
 
     // Junction dots: where wires fanning out from_ the same output share a
@@ -152,24 +154,24 @@ void QtWire::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 
     if (from_->wires().size() < 2 || b.x() < a.x() + 20)
         return;
-    const double midX = snap((a.x() + b.x()) / 2);
+    const double mid_x = snap((a.x() + b.x()) / 2);
 
-    double yMin = a.y(), yMax = a.y();
+    double y_min = a.y(), y_max = a.y();
     for (QtWire* w : from_->wires())
     {
         const QPointF wb = w->to_->scenePos();
         if (wb.x() < a.x() + 20 ||
-            !qFuzzyCompare(snap((a.x() + wb.x()) / 2) + 1, midX + 1))
+            !qFuzzyCompare(snap((a.x() + wb.x()) / 2) + 1, mid_x + 1))
             continue;
-        yMin = qMin(yMin, wb.y());
-        yMax = qMax(yMax, wb.y());
+        y_min = qMin(y_min, wb.y());
+        y_max = qMax(y_max, wb.y());
     }
 
     p->setPen(Qt::NoPen);
     p->setBrush(c);
 
-    if (b.y() > yMin && b.y() < yMax)
-        p->drawEllipse(QPointF(midX, b.y()), 4, 4);
-    if (a.y() > yMin && a.y() < yMax)
-        p->drawEllipse(QPointF(midX, a.y()), 4, 4);
+    if (b.y() > y_min && b.y() < y_max)
+        p->drawEllipse(QPointF(mid_x, b.y()), 4, 4);
+    if (a.y() > y_min && a.y() < y_max)
+        p->drawEllipse(QPointF(mid_x, a.y()), 4, 4);
 }

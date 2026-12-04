@@ -34,12 +34,11 @@
 
 #include <QByteArray>
 #include <QColor>
-#include <QPointF>
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QPointF>
 #include <QTimer>
-
 #include "network/protocol.h"
 
 class CircuitScene;
@@ -55,8 +54,8 @@ public:
     /*************************************************************************
      * @brief Watches @p scene and talks to the session through @p client
      *************************************************************************/
-    CircuitSync(CircuitScene *scene, CircuitSyncClient *client,
-                QObject *parent = nullptr);
+    CircuitSync(CircuitScene* scene, CircuitSyncClient* client,
+                QObject* parent = nullptr);
 
     /*************************************************************************
      * @brief Sends the whole local circuit (Reset + Add/Connect ops), so the
@@ -74,7 +73,7 @@ public:
      * @brief Our mouse is at @p scenePos (sent at most every
      *        kCursorIntervalMs)
      *************************************************************************/
-    void sendCursor(const QPointF &scenePos);
+    void sendCursor(const QPointF& scene_pos);
 
     /*************************************************************************
      * @brief Our mouse left the canvas
@@ -90,7 +89,7 @@ public:
     /*************************************************************************
      * @brief Our id in the session, 0 until the server has sent it
      *************************************************************************/
-    quint16 userId() const { return myId; }
+    [[nodiscard]] quint16 userId() const { return my_id_; }
 
 signals:
     /*************************************************************************
@@ -101,7 +100,8 @@ signals:
     /*************************************************************************
      * @brief Another collaborator's mouse moved, in scene coordinates
      *************************************************************************/
-    void remoteCursorMoved(quint16 user, const QPointF &scenePos, const QColor &color);
+    void remoteCursorMoved(quint16 user, const QPointF& scene_pos,
+                           const QColor& color);
 
     /*************************************************************************
      * @brief Another collaborator's mouse left the canvas, or they left
@@ -117,62 +117,61 @@ signals:
      * @brief The server told us our id (and so our color)
      *************************************************************************/
     void userIdAssigned(quint16 user);
-
 private:
     // ----- outgoing --------------------------------------------------------
-    void queueOp(const proto::Op &op);
+    void queueOp(const proto::Op& op);
     void flush();
-    void onComponentAdded(QtComponent *c);
+    void onComponentAdded(QtComponent* c);
     void onComponentRemoved(quint64 id);
-    void onWire(proto::OpType type, QtPin *out, QtPin *in);
-    void onComponentMoved(QtComponent *c);
-    void onLabelChanged(QtComponent *c);
-    void onFacingChanged(QtComponent *c);
-    void onInputsChanged(QtComponent *c);
-    void onSwitchChanged(QtSwitch *sw);
+    void onWire(proto::OpType type, QtPin* out, QtPin* in);
+    void onComponentMoved(QtComponent* c);
+    void onLabelChanged(QtComponent* c);
+    void onFacingChanged(QtComponent* c);
+    void onInputsChanged(QtComponent* c);
+    void onSwitchChanged(QtSwitch* sw);
     void onCircuitReset();
-    static proto::Op addOp(const QtComponent *c);
-    static proto::PinRef pinRef(const QtPin *p);
-    static quint64 negatedMask(const QtComponent *c);
+    static proto::Op addOp(const QtComponent* c);
+    static proto::PinRef pinRef(const QtPin* p);
+    static quint64 negatedMask(const QtComponent* c);
 
     // ----- incoming --------------------------------------------------------
-    void onMessageReceived(const QByteArray &bytes);
+    void onMessageReceived(const QByteArray& bytes);
     void processIncoming();
-    void handle(const proto::Message &msg);
-    bool isPending(const proto::Op &op) const;
-    void applyRemote(const proto::Op &op);
+    void handle(const proto::Message& msg);
+    [[nodiscard]] bool isPending(const proto::Op& op) const;
+    void applyRemote(const proto::Op& op);
     void applyRemoteReset();
-    void applyRemoteInputs(QtComponent *c, int nIn, quint64 negated);
-    void removeRemote(const QList<QtComponent *> &comps);
+    void applyRemoteInputs(QtComponent* c, int n_in, quint64 negated);
+    void removeRemote(const QList<QtComponent*>& comps);
 
     // ----- presence --------------------------------------------------------
-    void handlePresence(const proto::Message &msg);
-    void setCursor(bool visible, const QPointF &scenePos);
+    void handlePresence(const proto::Message& msg);
+    void setCursor(bool visible, const QPointF& scene_pos);
     void flushCursor();
     void sendSelection();
 
-    static constexpr int kCursorIntervalMs = 33;   // ~30 updates a second
+    static constexpr int K_CURSOR_INTERVAL_MS = 33; // ~30 updates a second
 
-    bool sending() const;
+    [[nodiscard]] bool sending() const;
 
-    CircuitScene *scene;
-    CircuitSyncClient *client;
+    CircuitScene* scene_;
+    CircuitSyncClient* client_;
 
-    QList<proto::Op> outgoing;               // ops for the next batch
-    QList<proto::Key> outgoingKeys;          // what they overwrite
-    QTimer flushTimer;                       // 0 ms: end of this event pass
-    quint32 lastSeq = 0;
-    QHash<quint32, QList<proto::Key>> inFlight; // sent, not yet acked
-    QHash<proto::Key, int> pending;          // key -> number of pending ops
+    QList<proto::Op> outgoing_;       // ops for the next batch
+    QList<proto::Key> outgoing_keys_; // what they overwrite
+    QTimer flush_timer_;              // 0 ms: end of this event pass
+    quint32 last_seq_ = 0;
+    QHash<quint32, QList<proto::Key>> in_flight_; // sent, not yet acked
+    QHash<proto::Key, int> pending_; // key -> number of pending ops
 
-    QList<proto::Message> incoming;          // received, not yet applied
-    QTimer retryTimer;                       // waits out a held mouse button
-    bool applyingRemote = false;             // mutes the outgoing side
+    QList<proto::Message> incoming_; // received, not yet applied
+    QTimer retry_timer_;             // waits out a held mouse button
+    bool applying_remote_ = false;   // mutes the outgoing side
 
-    quint16 myId = 0;
-    QTimer cursorTimer;                      // limits how often we send it
-    QPointF cursorPos;
-    bool cursorVisible = false;
-    bool cursorDirty = false;                // changed since last sent
-    QTimer selectTimer;                      // 0 ms: one Select per change
+    quint16 my_id_ = 0;
+    QTimer cursor_timer_; // limits how often we send it
+    QPointF cursor_pos_;
+    bool cursor_visible_ = false;
+    bool cursor_dirty_ = false; // changed since last sent
+    QTimer select_timer_;       // 0 ms: one Select per change
 };

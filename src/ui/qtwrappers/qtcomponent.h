@@ -24,10 +24,10 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "facing.h"
 #include "core/basic-component.h"
 #include "core/net.h"
 #include "core/utils.h"
+#include "facing.h"
 #include "ui/theme.h"
 
 class QtWire;
@@ -71,8 +71,8 @@ public:
      * @brief Id that names this component on every collaborator's machine.
      *        0 until the scene assigns one; kept across undo/redo.
      *************************************************************************/
-    quint64 netId() const { return netId_; }
-    void setNetId(quint64 id) { netId_ = id; }
+    [[nodiscard]] quint64 netId() const { return net_id_; }
+    void setNetId(quint64 id) { net_id_ = id; }
 
     [[nodiscard]] QList<QtPin*> pins() const { return in_pins_ + out_pins_; }
     [[nodiscard]] const QList<QtPin*>& inputPins() const { return in_pins_; }
@@ -83,10 +83,10 @@ public:
     }
     [[nodiscard]] QtPin* outputPin(int i) const { return out_pins_.value(i); }
 
-        /*************************************************************************
+    /*************************************************************************
      * @brief Display name of this component's kind ("AND", "Switch", ...)
      *************************************************************************/
-    QString typeName() const;
+    [[nodiscard]] QString typeName() const;
 
     /*************************************************************************
      * @brief Fewest / most inputs this kind can have
@@ -94,8 +94,8 @@ public:
      * Equal for kinds with a fixed count (NOT, LED, controlled buffers);
      * both 0 for a switch.
      *************************************************************************/
-    int minInputs() const;
-    int maxInputs() const;
+    [[nodiscard]] int minInputs() const;
+    [[nodiscard]] int maxInputs() const;
 
     /*************************************************************************
      * @brief Changes how many input pins this component has
@@ -112,12 +112,15 @@ public:
     /*************************************************************************
      * @brief Whether inputs of this kind can be negated (not a switch or LED)
      *************************************************************************/
-    bool canNegateInputs() const;
+    [[nodiscard]] bool canNegateInputs() const;
 
     /*************************************************************************
      * @brief Whether input i is inverted before the gate sees it
      *************************************************************************/
-    bool isInputNegated(int i) const { return input_negated(std::size_t(i)); }
+    [[nodiscard]] bool isInputNegated(int i) const
+    {
+        return input_negated(std::size_t(i));
+    }
 
     /*************************************************************************
      * @brief Inverts (or stops inverting) input i. The caller queues an
@@ -128,14 +131,14 @@ public:
     /*************************************************************************
      * @brief Which way this component's outputs point
      *************************************************************************/
-    Facing facing() const { return facing_; }
+    [[nodiscard]] Facing facing() const { return facing_; }
 
     /*************************************************************************
      * @brief Turns the component about its centre and re-routes its wires
      * @param[in] f New facing
      *************************************************************************/
     void setFacing(Facing f);
-    
+
     /* Simulator hooks ---------------------------------------------------- */
 
     // Joins the scheduler of the circuit this component was placed in.
@@ -198,10 +201,13 @@ public:
      * A locked component is drawn with a dashed outline in that color and
      * can't be selected or dragged here.
      *************************************************************************/
-    void setRemoteLock(const QColor &color);
-    bool isRemotelyLocked() const { return lockColor_.isValid(); }
+    void setRemoteLock(const QColor& color);
+    [[nodiscard]] bool isRemotelyLocked() const
+    {
+        return lock_color_.isValid();
+    }
 protected:
-    // Make sure, in all descendencts, this is called
+    // Make sure, in all descendants, this is called
     /*************************************************************************
      * @brief QtComponent constructor, initializes the component and pins
      * @param[in] kind Which basic component this is (not, and, or, etc)
@@ -211,7 +217,7 @@ protected:
      * then adds the input/output pins for the kind. Registers as a driver
      * of the output nets and as a load of the shared floating net.
      *************************************************************************/
-    explicit QtComponent(BasicComponents kind, std::string label = "");
+    explicit QtComponent(BasicComponents kind, const std::string& label = "");
 
     /*************************************************************************
      * @brief QtComponent constructor with an explicit output-net count
@@ -224,8 +230,8 @@ protected:
      * constructor to build one net (and, via addOutput, one pin) per declared
      * subcircuit output. No default pins are created for QTCIRCUIT.
      *************************************************************************/
-    explicit QtComponent(BasicComponents kind, std::size_t outputCount,
-                         std::string label = "");
+    explicit QtComponent(BasicComponents kind, std::size_t output_count,
+                         const std::string& label = "");
 
     // for circuits only
     explicit QtComponent(Circuit* sub);
@@ -298,8 +304,8 @@ private:
         out_nets_;            // one per output pin, driven by this component
     Net* floating_ = nullptr; // shared net all unwired input pins point at
 
-    QColor lockColor_; // valid while another collaborator has it selected
-    quint64 netId_ = 0;
-    QList<QtPin *> parked_in_pins_; // /removed inputs
+    QColor lock_color_; // valid while another collaborator has it selected
+    quint64 net_id_ = 0;
+    QList<QtPin*> parked_in_pins_;
     Facing facing_ = Facing::East;
 };

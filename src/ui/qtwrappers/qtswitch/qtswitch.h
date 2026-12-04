@@ -27,7 +27,7 @@ public:
      * @brief QtSwitch constructor, initializes the component with the label
      * @param[in] label Label for the switch
      *************************************************************************/
-    explicit QtSwitch(std::string label);
+    explicit QtSwitch(const std::string& label);
 
     /*************************************************************************
      * @brief QtSwitch paint, draws the switch body, label, and indicator
@@ -37,7 +37,10 @@ public:
      *************************************************************************/
     void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
-    QRectF boundingRect() const override { return {-8, -22, 76, 70}; }
+    [[nodiscard]] QRectF boundingRect() const override
+    {
+        return {-8, -22, 76, 70};
+    }
 protected:
     /*************************************************************************
      * @brief QtSwitch mouse press, records the press position

@@ -39,10 +39,10 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtComponent* comp;
-    QPointF pos;
-    bool owned; // true while the component is outside the scene
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    QPointF pos_;
+    bool owned_ {true}; // true while the component is outside the scene
 };
 
 /*****************************************************************************
@@ -58,11 +58,11 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtComponent* comp;
-    QPointF pos;
-    QList<WireEnds> wires; // wires that were attached when removed
-    bool owned;            // true while the component is outside the scene
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    QPointF pos_;
+    QList<WireEnds> wires_; // wires that were attached when removed
+    bool owned_ {false};    // true while the component is outside the scene
 };
 
 /*****************************************************************************
@@ -74,15 +74,15 @@ class ConnectCommand : public QUndoCommand
 public:
     /// @param replacedOut Output pin that used to drive @p in, or nullptr
     ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
-                   QtPin* replacedOut);
+                   QtPin* replaced_out);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtPin* out;
-    QtPin* in;
-    QtPin* replacedOut;
+    CircuitScene* scene_;
+    QtPin* out_;
+    QtPin* in_;
+    QtPin* replaced_out_;
 };
 
 /*****************************************************************************
@@ -97,9 +97,9 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtPin* out;
-    QtPin* in;
+    CircuitScene* scene_;
+    QtPin* out_;
+    QtPin* in_;
 };
 
 /*****************************************************************************
@@ -113,9 +113,9 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtSwitch* sw;
-    State before;
+    CircuitScene* scene_;
+    QtSwitch* sw_;
+    State before_;
 };
 
 /*****************************************************************************
@@ -130,10 +130,10 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtComponent* comp;
-    QString before;
-    QString after;
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    QString before_;
+    QString after_;
 };
 
 /*****************************************************************************
@@ -148,10 +148,10 @@ public:
     void undo() override;
     void redo() override;
 private:
-    CircuitScene* scene;
-    QtComponent* comp;
-    QPointF before;
-    QPointF after;
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    QPointF before_;
+    QPointF after_;
 };
 
 
@@ -161,16 +161,16 @@ private:
 class SetFacingCommand : public QUndoCommand
 {
 public:
-    SetFacingCommand(CircuitScene *scene, QtComponent *comp,
-                     Facing before, Facing after);
+    SetFacingCommand(CircuitScene* scene, QtComponent* comp, Facing before,
+                     Facing after);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
-    Facing before;
-    Facing after;
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    Facing before_;
+    Facing after_;
 };
 
 /*****************************************************************************
@@ -180,18 +180,18 @@ private:
 class SetInputCountCommand : public QUndoCommand
 {
 public:
-    SetInputCountCommand(CircuitScene *scene, QtComponent *comp,
-                         int before, int after);
+    SetInputCountCommand(CircuitScene* scene, QtComponent* comp, int before,
+                         int after);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
-    int before;
-    int after;
-    QList<WireEnds> wires;  // wires on the removed inputs
-    QList<bool> negated;    // negation of the removed inputs, from index after
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    int before_;
+    int after_;
+    QList<WireEnds> wires_; // wires on the removed inputs
+    QList<bool> negated_;   // negation of the removed inputs, from index after
 };
 
 /*****************************************************************************
@@ -200,14 +200,14 @@ private:
 class SetInputNegatedCommand : public QUndoCommand
 {
 public:
-    SetInputNegatedCommand(CircuitScene *scene, QtComponent *comp,
-                           int index, bool negated);
+    SetInputNegatedCommand(CircuitScene* scene, QtComponent* comp, int index,
+                           bool negated);
 
     void undo() override;
     void redo() override;
 private:
-    CircuitScene *scene;
-    QtComponent *comp;
-    int index;
-    bool negated;
+    CircuitScene* scene_;
+    QtComponent* comp_;
+    int index_;
+    bool negated_;
 };

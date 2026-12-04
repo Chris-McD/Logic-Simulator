@@ -11,7 +11,6 @@
  *
  ****************************************************************************/
 #include "qtswitch.h"
-
 #include <utility>
 #include "ui/circuitscene/circuitscene.h"
 
@@ -19,8 +18,8 @@
  * @brief QtSwitch constructor, initializes the component with the label
  * @param[in] label Label for the switch
  *****************************************************************************/
-QtSwitch::QtSwitch(std::string label)
-    : QtComponent(BasicComponents::SWITCH, std::move(label))
+QtSwitch::QtSwitch(const std::string& label)
+    : QtComponent(BasicComponents::SWITCH, label)
 {
     setToolTip(QStringLiteral("Switch — click to toggle"));
     setCursor(Qt::PointingHandCursor);
@@ -37,23 +36,23 @@ void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     p->setRenderHint(QPainter::Antialiasing);
     QRectF r = bodyRect();
     r = r.translated(10, 0);
-    QColor fillColor = get_state() == State::ON ? Theme::On : Theme::Background;
-    QColor indicatorColor = Theme::stateColor(get_state());
+    QColor fill_color =
+        get_state() == State::ON ? Theme::ON : Theme::BACKGROUND;
+    QColor indicator_color = Theme::stateColor(get_state());
 
     drawSelection(p, QRectF(-4, -20, 72, 64));
     drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
     drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
-    // drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
 
     // Square body
-    p->setPen(QPen(indicatorColor, Theme::BodyPen));
-    p->setBrush(Theme::Body);
+    p->setPen(QPen(indicator_color, Theme::BODY_PEN));
+    p->setBrush(Theme::BODY);
     p->drawRoundedRect(r, 5, 5);
 
     // Inner indicator
     const QRectF inner = r.adjusted(7, 7, -7, -7);
     p->setPen(Qt::NoPen);
-    p->setBrush(fillColor);
+    p->setBrush(fill_color);
     p->drawRoundedRect(inner, 3, 3);
 
     // Text
@@ -61,8 +60,8 @@ void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     f.setPointSizeF(12);
     f.setBold(true);
     p->setFont(f);
-    p->setPen(Theme::Text);
-    drawUprightText(p, inner,Qt::AlignCenter, Theme::stateText(get_state()));
+    p->setPen(Theme::TEXT);
+    drawUprightText(p, inner, Qt::AlignCenter, Theme::stateText(get_state()));
 }
 
 /*****************************************************************************

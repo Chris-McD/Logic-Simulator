@@ -1,21 +1,17 @@
 // subcircuit.h is Qt free; the serialization header includes it before Qt.
-#include "../src/app/subcircuit-json.h"
-
-#include <catch2/catch_test_macros.hpp>
-
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QPointF>
 #include <QString>
+#include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
-
-#include "tests_gfx_support.h"
-
 #include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
+#include "../src/app/subcircuit-json.h"
+#include "tests_gfx_support.h"
 
 /****************************************************************************
  * @brief A definition with 2 inputs, 1 output, 3 gates and 4 wires
@@ -68,18 +64,18 @@ static void definitionsEqual(const SubcircuitDef& a, const SubcircuitDef& b)
     REQUIRE(a.wires().size() == b.wires().size());
     for (std::size_t i = 0; i < a.wires().size(); ++i)
     {
-        const Subcircuit::Endpoint& fromA = a.wires()[i].from;
-        const Subcircuit::Endpoint& fromB = b.wires()[i].from;
-        REQUIRE(fromA.component == fromB.component);
-        REQUIRE(fromA.pin == fromB.pin);
-        REQUIRE(fromA.isSubPin == fromB.isSubPin);
-        REQUIRE(fromA.isOutput == fromB.isOutput);
-        const Subcircuit::Endpoint& toA = a.wires()[i].to;
-        const Subcircuit::Endpoint& toB = b.wires()[i].to;
-        REQUIRE(toA.component == toB.component);
-        REQUIRE(toA.pin == toB.pin);
-        REQUIRE(toA.isSubPin == toB.isSubPin);
-        REQUIRE(toA.isOutput == toB.isOutput);
+        const Subcircuit::Endpoint& from_a = a.wires()[i].from;
+        const Subcircuit::Endpoint& from_b = b.wires()[i].from;
+        REQUIRE(from_a.component == fromB.component);
+        REQUIRE(from_a.pin == fromB.pin);
+        REQUIRE(from_a.isSubPin == fromB.isSubPin);
+        REQUIRE(from_a.isOutput == fromB.isOutput);
+        const Subcircuit::Endpoint& to_a = a.wires()[i].to;
+        const Subcircuit::Endpoint& to_b = b.wires()[i].to;
+        REQUIRE(to_a.component == toB.component);
+        REQUIRE(to_a.pin == toB.pin);
+        REQUIRE(to_a.isSubPin == toB.isSubPin);
+        REQUIRE(to_a.isOutput == toB.isOutput);
     }
 }
 
@@ -104,16 +100,16 @@ static QJsonObject withComponentField(const QJsonObject& root, int index,
  * @brief Returns a JSON copy with one field of a pin removed
  ****************************************************************************/
 static QJsonObject withoutPinField(const QJsonObject& root,
-                                   const QString& arrayName, int index,
+                                   const QString& array_name, int index,
                                    const QString& key)
 {
     QJsonObject out = root;
-    QJsonArray pins = out.value(arrayName).toArray();
+    QJsonArray pins = out.value(array_name).toArray();
     REQUIRE(pins.size() > index);
     QJsonObject pin = pins.at(index).toObject();
     pin.remove(key);
     pins.replace(index, pin);
-    out.insert(arrayName, pins);
+    out.insert(array_name, pins);
     return out;
 }
 
@@ -147,10 +143,18 @@ TEST_CASE("SubcircuitDef JSON round-trip")
     CHECK(json.value("outputs").toArray().size() == 1);
     CHECK(json.value("components").toArray().size() == 3);
     CHECK(json.value("wires").toArray().size() == 4);
-    CHECK(json.value("components").toArray().at(0).toObject()
-              .value("kind").toString() == QString("NOT"));
-    CHECK(json.value("components").toArray().at(0).toObject()
-              .value("state").toString() == QString("ON"));
+    CHECK(json.value("components")
+              .toArray()
+              .at(0)
+              .toObject()
+              .value("kind")
+              .toString() == QString("NOT"));
+    CHECK(json.value("components")
+              .toArray()
+              .at(0)
+              .toObject()
+              .value("state")
+              .toString() == QString("ON"));
 
     const std::optional<SubcircuitDef> decoded = subcircuitFromJson(json);
     REQUIRE(decoded.has_value());
@@ -194,26 +198,23 @@ TEST_CASE("SubcircuitDef JSON rejects malformed input")
     }
     SECTION("pin missing a coordinate")
     {
-        const QJsonObject bad =
-            withoutPinField(good, "inputs", 0, "x");
+        const QJsonObject bad = withoutPinField(good, "inputs", 0, "x");
         CHECK_FALSE(subcircuitFromJson(bad).has_value());
     }
     SECTION("endpoint missing its sub-pin flag")
     {
-        const QJsonObject bad = withEndpointField(good, 0, "from",
-                                                  "sub_pin", QJsonValue());
+        const QJsonObject bad =
+            withEndpointField(good, 0, "from", "sub_pin", QJsonValue());
         CHECK_FALSE(subcircuitFromJson(bad).has_value());
     }
     SECTION("endpoint component index out of range")
     {
-        const QJsonObject bad =
-            withEndpointField(good, 0, "from", "comp", 99);
+        const QJsonObject bad = withEndpointField(good, 0, "from", "comp", 99);
         CHECK_FALSE(subcircuitFromJson(bad).has_value());
     }
     SECTION("endpoint pin is not a number")
     {
-        const QJsonObject bad =
-            withEndpointField(good, 0, "to", "pin", "zero");
+        const QJsonObject bad = withEndpointField(good, 0, "to", "pin", "zero");
         CHECK_FALSE(subcircuitFromJson(bad).has_value());
     }
     SECTION("empty object")
@@ -245,14 +246,14 @@ TEST_CASE("subcircuit instance list JSON round-trip")
 
     SECTION("malformed entries are skipped")
     {
-        QJsonArray withBad = json;
-        withBad.append(QJsonObject {});
-        CHECK(subcircuitInstancesFromJson(withBad).size() == 2);
+        QJsonArray with_bad = json;
+        with_bad.append(QJsonObject {});
+        CHECK(subcircuitInstancesFromJson(with_bad).size() == 2);
     }
     SECTION("null items are not serialized")
     {
-        std::vector<const QtCircuit*> withNull {first.get(), nullptr,
-                                                second.get()};
+        std::vector<const QtCircuit*> with_null {first.get(), nullptr,
+                                                 second.get()};
         CHECK(subcircuitInstancesToJson(withNull).size() == 2);
     }
 }

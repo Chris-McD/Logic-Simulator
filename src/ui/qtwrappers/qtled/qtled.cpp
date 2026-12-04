@@ -11,12 +11,13 @@
  *
  ****************************************************************************/
 #include "qtled.h"
+#include <utility>
 
 /*****************************************************************************
  * @brief QtLed constructor, initializes the component with the label
  * @param[in] label Label for the LED
  *****************************************************************************/
-QtLed::QtLed(std::string label)
+QtLed::QtLed(const std::string& label)
     : QtComponent(BasicComponents::LED, label)
 {
     setToolTip(QStringLiteral("LED"));
@@ -41,7 +42,7 @@ void QtLed::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     if (false)
     { // soft glow
         QRadialGradient glow(center, r + 10);
-        QColor g = Theme::On;
+        QColor g = Theme::ON;
         g.setAlpha(110);
         glow.setColorAt(0.55, g);
         g.setAlpha(0);
@@ -60,7 +61,7 @@ void QtLed::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     f.setPointSizeF(12);
     f.setBold(true);
     p->setFont(f);
-    p->setPen(Theme::Text);
+    p->setPen(Theme::TEXT);
     p->drawText(QRectF(center.x() - r, center.y() - r, 2 * r, 2 * r),
                 Qt::AlignCenter, Theme::stateText(get_state()));
 }

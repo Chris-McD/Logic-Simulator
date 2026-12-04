@@ -32,9 +32,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-
-#include "core/component.h"
 #include "core/basic-component.h"
+#include "core/component.h"
 #include "core/net.h"
 #include "core/scheduler.h"
 #include "core/utils.h"
@@ -53,7 +52,7 @@ class Net;
  ****************************************************************************/
 class Circuit : public Component
 {
-  public:
+public:
     /************************************************************************
      * @brief Circuit constructor, initialized with...
      * @param[in] in Inputs which this circuit has
@@ -65,12 +64,9 @@ class Circuit : public Component
      * Utilizes std::move for vector in/out ownership. For a nested circuit
      * the in and out vectors hold the nets the parent passes in as ports.
      ************************************************************************/
-    Circuit(std::vector<Component *> in,
-            std::vector<Component *> out,
-            std::string label,
-            State state = State::U)
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state),
+    Circuit(std::vector<Component*> in, std::vector<Component*> out,
+            std::string label, State state = State::U)
+        : Component(std::move(in), std::move(out), std::move(label), state),
           p_scheduler_owner_(std::make_shared<Scheduler>())
     {
         p_scheduler_ = p_scheduler_owner_.get();
@@ -84,7 +80,7 @@ class Circuit : public Component
      * registered with the parent's scheduler. Marking it nested keeps set()
      * from clearing that shared scheduler.
      ************************************************************************/
-    void attachScheduler(Scheduler *s)
+    void attachScheduler(Scheduler* s)
     {
         p_scheduler_ = s;
         nested_ = true;
@@ -107,15 +103,15 @@ class Circuit : public Component
      * Throws InvalidArgumentError if the label is empty or if this
      * circuit already has a net with the same label.
      *******************************p*****************************************/
-    Net *add_net(const std::string &label)
+    Net* add_net(const std::string& label)
     {
         if (label.empty() || nets_by_label_.count(label))
             throw InvalidArgumentError();
 
         p_nets_.push_back(std::make_unique<Net>(label));
-        Net *ret = p_nets_.back().get();
+        Net* ret = p_nets_.back().get();
         nets_by_label_[label] = ret;
-        static_cast<Component *>(ret)->p_scheduler_ = p_scheduler_;
+        static_cast<Component*>(ret)->p_scheduler_ = p_scheduler_;
         p_scheduler_->mark_dirty(ret);
 
         return ret;
@@ -126,7 +122,7 @@ class Circuit : public Component
      * @param[in] label Name of the net to find
      * @return Pointer to the net, or nullptr if there is none
      ************************************************************************/
-    Net *net(const std::string &label) const
+    [[nodiscard]] Net* net(const std::string& label) const
     {
         auto ret = nets_by_label_.find(label);
         return (ret == nets_by_label_.end() ? nullptr : ret->second);
@@ -147,13 +143,11 @@ class Circuit : public Component
      * simulation can recurse into it every pass.
      ************************************************************************/
     template <typename T>
-    T* add(std::vector<Component *> in,
-           std::vector<Component *> out,
-           std::string label,
-           State state = State::U)
+    T* add(std::vector<Component*> in, std::vector<Component*> out,
+           std::string label, State state = State::U)
     {
-        return adopt(new T(std::move(in), std::move(out),
-                           std::move(label), state));
+        return adopt(
+            new T(std::move(in), std::move(out), std::move(label), state));
     }
 
     /************************************************************************
@@ -165,10 +159,8 @@ class Circuit : public Component
      * @param[in] state State of the component, defaults to State::U
      * @return Pointer to the new BasicComponent, owned by this circuit
      ************************************************************************/
-    BasicComponent *add(std::vector<Component *> in,
-                        std::vector<Component *> out,
-                        std::string label,
-                        BasicComponents id,
+    BasicComponent* add(std::vector<Component*> in, std::vector<Component*> out,
+                        std::string label, BasicComponents id,
                         State state = State::U)
     {
         return adopt(new BasicComponent(id, std::move(in), std::move(out),
@@ -185,16 +177,15 @@ class Circuit : public Component
      * Creates a net with the same label and a Pin that drives it. The pin
      * can be found again later with input().
      ************************************************************************/
-    BasicComponent *add_input(const std::string &label, State state = State::U)
+    BasicComponent* add_input(const std::string& label, State state = State::U)
     {
-        Net *n = add_net(label);
-        BasicComponent *ret = add({}, {n}, label,
-                                  BasicComponents::SWITCH,
-                                  state);
+        Net* n = add_net(label);
+        BasicComponent* ret =
+            add({}, {n}, label, BasicComponents::SWITCH, state);
         input_switches_[label] = ret;
         return ret;
     }
-    
+
 
     /************************************************************************
      * @brief Gets an input pin by label
@@ -204,7 +195,7 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if no input pin has that label.
      ************************************************************************/
-    BasicComponent *input(const std::string &label) const
+    [[nodiscard]] BasicComponent* input(const std::string& label) const
     {
         return input_switches_.at(label);
     }
@@ -220,12 +211,11 @@ class Circuit : public Component
      * itself is labeled with "_out" appended. It can be found again later
      * with output().
      ************************************************************************/
-    BasicComponent *add_output(const std::string &label,
-                               State state = State::U)
+    BasicComponent* add_output(const std::string& label, State state = State::U)
     {
-        Net *n = add_net(label);
-        BasicComponent *ret = add({n}, {}, label + "_out",
-                                  BasicComponents::SWITCH, state);
+        Net* n = add_net(label);
+        BasicComponent* ret =
+            add({n}, {}, label + "_out", BasicComponents::SWITCH, state);
         output_switches_[label] = ret;
         return ret;
     }
@@ -238,7 +228,7 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if no output pin has that label.
      ************************************************************************/
-    BasicComponent *output(const std::string &label) const
+    [[nodiscard]] BasicComponent* output(const std::string& label) const
     {
         return output_switches_.at(label);
     }
@@ -250,9 +240,8 @@ class Circuit : public Component
      * @param[in] label Name of the nested circuit
      * @return Pointer to the new circuit, owned by this circuit
      ************************************************************************/
-    Circuit *add_circuit(std::vector<Component *> in,
-                         std::vector<Component *> out,
-                         std::string label)
+    Circuit* add_circuit(std::vector<Component*> in,
+                         std::vector<Component*> out, std::string label)
     {
         return add<Circuit>(std::move(in), std::move(out), std::move(label));
     }
@@ -283,7 +272,8 @@ class Circuit : public Component
     bool settle(int max_passes = 100)
     {
         for (int passes = 0; passes < max_passes; ++passes)
-            if (!step()) return true;
+            if (!step())
+                return true;
         return false;
     }
 
@@ -305,21 +295,21 @@ class Circuit : public Component
      *************************************************************************/
     void set(State state) override
     {
-        if (!nested_) 
+        if (!nested_)
             p_scheduler_->clear();
 
-        for (auto &n : p_nets_)
+        for (auto& n : p_nets_)
         {
             n->set(state);
             p_scheduler_->mark_dirty(n.get());
         }
 
-        for (auto &c : p_components_) 
+        for (auto& c : p_components_)
             c->set(state);
 
         state_ = state;
     }
-        
+
     /************************************************************************
      * @brief Resets this circuit to its starting state
      *
@@ -327,36 +317,36 @@ class Circuit : public Component
      * Overrides Component::reset(). Resets every net and every owned
      * component, then sets this circuit's own state to State::U.
      ************************************************************************/
-    void reset() override
-    {
-        set(State::U);
-    }
+    void reset() override { set(State::U); }
 
     /*************************************************************************
      * @brief Current simulation time
      *************************************************************************/
-    sim_time_t time() const { return p_scheduler_->now(); }
-    
+    [[nodiscard]] sim_time_t time() const { return p_scheduler_->now(); }
+
     /*************************************************************************
      * @brief Number of evaluations run on this circuit, for testing
      *************************************************************************/
-    std::uint64_t evaluations() const { return p_scheduler_->evaluations(); }
-    
+    [[nodiscard]] std::uint64_t evaluations() const
+    {
+        return p_scheduler_->evaluations();
+    }
+
     /*************************************************************************
      * @brief Number of BasicComponent objects in circuit, inc. contents
      *        of subcircuits
      *************************************************************************/
-    std::size_t leaf_count() const
+    [[nodiscard]] std::size_t leaf_count() const
     {
         std::size_t ret = 0;
-        for (const auto &c: p_components_)
+        for (const auto& c : p_components_)
         {
-            const Circuit *s = subcircuit_of(c.get());
+            const Circuit* s = subcircuit_of(c.get());
             ret += s ? s->leaf_count() : 1;
         }
         return ret;
     }
-    
+
     /************************************************************************
      * @brief Gets an input port of a nested circuit
      * @param[in] i Index into the input vector
@@ -365,7 +355,10 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if i is past the end of the input vector.
      ************************************************************************/
-    Net *port_in(std::size_t i) const  { return as_net(p_inputs_.at(i)); }
+    [[nodiscard]] Net* port_in(std::size_t i) const
+    {
+        return as_net(p_inputs_.at(i));
+    }
 
     /************************************************************************
      * @brief Gets an output port of a nested circuit
@@ -375,8 +368,11 @@ class Circuit : public Component
      * @details
      * Throws std::out_of_range if i is past the end of the output vector.
      ************************************************************************/
-    Net *port_out(std::size_t i) const { return as_net(p_outputs_.at(i)); }
-  private:
+    [[nodiscard]] Net* port_out(std::size_t i) const
+    {
+        return as_net(p_outputs_.at(i));
+    }
+private:
     /************************************************************************
      * @brief Takes ownership of a new component
      * @tparam T Type of the component
@@ -390,11 +386,10 @@ class Circuit : public Component
      * queued for evaluation so a freshly built circuit computes its
      * outputs on the first pass even without a reset.
      ************************************************************************/
-    template <typename T>
-    T *adopt(T *c)
+    template <typename T> T* adopt(T* c)
     {
         p_components_.emplace_back(c);
-        static_cast<Component *>(c)->p_scheduler_ = p_scheduler_;
+        static_cast<Component*>(c)->p_scheduler_ = p_scheduler_;
 
         // check if is sub-circuit
         if constexpr (std::is_base_of_v<Circuit, T>)
@@ -413,20 +408,24 @@ class Circuit : public Component
      * @brief Checks if circuit c is a subcircuit
      * @return C as nested circuit or nullptr
      *************************************************************************/
-    const Circuit *subcircuit_of(const Component *c) const
+    const Circuit* subcircuit_of(const Component* c) const
     {
-        for (const Circuit *s : p_subcircuits_) 
-            if (s == c) 
-                return s; 
+        for (const Circuit* s : p_subcircuits_)
+            if (s == c)
+                return s;
         return nullptr;
     }
-    
+
     std::shared_ptr<Scheduler> p_scheduler_owner_; ///< Shared by hierarchy
-    bool nested_ = false; ///< true inside parent
+    bool nested_ = false;                          ///< true inside parent
     std::vector<std::unique_ptr<Net>> p_nets_; ///< nets owned by this circuit
-    std::vector<std::unique_ptr<Component>> p_components_; ///< components owned by this circuit
-    std::vector<Circuit *> p_subcircuits_; ///< nested circuits, also in p_components_
-    std::map<std::string, Net *> nets_by_label_; ///< net lookup by label
-    std::map<std::string, BasicComponent*> input_switches_;         ///< input pin lookup by label
-    std::map<std::string, BasicComponent*> output_switches_;        ///< output pin lookup by label
+    std::vector<std::unique_ptr<Component>>
+        p_components_; ///< components owned by this circuit
+    std::vector<Circuit*>
+        p_subcircuits_; ///< nested circuits, also in p_components_
+    std::map<std::string, Net*> nets_by_label_; ///< net lookup by label
+    std::map<std::string, BasicComponent*>
+        input_switches_; ///< input pin lookup by label
+    std::map<std::string, BasicComponent*>
+        output_switches_; ///< output pin lookup by label
 };

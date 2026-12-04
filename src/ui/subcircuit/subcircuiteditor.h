@@ -46,9 +46,8 @@ public:
         auto* layout = new QVBoxLayout(this);
         layout->addWidget(new QLabel(QString::fromStdString(def.name), this));
 
-        for (std::size_t i = 0; i < p_def_.components.size(); ++i)
+        for (const auto& comp : p_def_.components)
         {
-            const SubComponent& comp = p_def_.components[i];
             auto* row = new QHBoxLayout();
             row->addWidget(
                 new QLabel(QString::fromStdString(comp.label), this));
@@ -61,7 +60,7 @@ public:
             }
             row->addWidget(box);
             layout->addLayout(row);
-            p_kindBoxes_.push_back(box);
+            p_kind_boxes_.push_back(box);
         }
 
         auto* buttons = new QDialogButtonBox(
@@ -81,9 +80,9 @@ public:
     {
         SubcircuitDef edited = p_def_;
         for (std::size_t i = 0;
-             i < p_kindBoxes_.size() && i < edited.components.size(); ++i)
+             i < p_kind_boxes_.size() && i < edited.components.size(); ++i)
             edited.components[i].kind = gateKinds().at(
-                static_cast<std::size_t>(p_kindBoxes_[i]->currentIndex()));
+                static_cast<std::size_t>(p_kind_boxes_[i]->currentIndex()));
         return edited;
     }
 private:
@@ -134,6 +133,6 @@ private:
         return QStringLiteral("BUFFER");
     }
 
-    SubcircuitDef p_def_;                 ///< Private copy being edited
-    std::vector<QComboBox*> p_kindBoxes_; ///< One per internal component
+    SubcircuitDef p_def_;                  ///< Private copy being edited
+    std::vector<QComboBox*> p_kind_boxes_; ///< One per internal component
 };

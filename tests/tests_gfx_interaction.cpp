@@ -1,23 +1,19 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
 #include <QMenu>
 #include <QPoint>
 #include <QPointF>
-#include <QtTest/QTest>
 #include <QWidget>
+#include <QtTest/QTest>
+#include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <optional>
-
-#include "tests_gfx_support.h"
-
-#include "../src/app/circuitview/circuitview.h"
 #include "../src/app/circuitscene/circuitscene.h"
+#include "../src/app/circuitview/circuitview.h"
+#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
 #include "../src/app/qtwrappers/qtwrappers.h"
 #include "../src/app/theme.h"
-
-#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
+#include "tests_gfx_support.h"
 
 // tests_gfx compiles this registry's implementation into the test binary
 // directly (CMake only lists the test sources for this target).
@@ -54,14 +50,14 @@ QtWire* onlyWire(QtPin* out)
 
 // QGraphicsView maps its viewport mouse coordinates to scene coordinates, so
 // assertions can be written in scene space while events go to the viewport.
-QPoint toViewport(CircuitView* view, const QPointF& scenePos)
+QPoint toViewport(CircuitView* view, const QPointF& scene_pos)
 {
-    return view->mapFromScene(scenePos);
+    return view->mapFromScene(scene_pos);
 }
 
-void clickView(CircuitView* view, const QPointF& scenePos)
+void clickView(CircuitView* view, const QPointF& scene_pos)
 {
-    view->centerOn(scenePos);
+    view->centerOn(scene_pos);
     QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier,
                       toViewport(view, scenePos));
 }
@@ -121,13 +117,13 @@ struct CollapseFixture
         scene.connectPins(gate->outputPin(0), outside->inputPin(0));
     }
 
-    void selectBlock(bool includeWires = false)
+    void selectBlock(bool include_wires = false)
     {
         scene.clearSelection();
         sw->setSelected(true);
         gate->setSelected(true);
         led->setSelected(true);
-        if (includeWires)
+        if (include_wires)
         {
             // Both wires completely inside the selection. The gate-to-outside
             // wire crosses the boundary and is deliberately left unselected.
@@ -173,11 +169,11 @@ bool hasDanglingWire(const QGraphicsScene& scene)
     for (QGraphicsItem* item : scene.items())
         if (auto* w = qgraphicsitem_cast<QtWire*>(item))
         {
-            if (!w->from() || !w->to() || !w->from()->owner()
-                || !w->to()->owner())
+            if (!w->from() || !w->to() || !w->from()->owner() ||
+                !w->to()->owner())
                 return true;
-            if (w->from()->owner()->scene() != &scene
-                || w->to()->owner()->scene() != &scene)
+            if (w->from()->owner()->scene() != &scene ||
+                w->to()->owner()->scene() != &scene)
                 return true;
         }
     return false;
@@ -204,8 +200,8 @@ namespace gfx_context_test
 class MenuView : public CircuitView
 {
 public:
-    using CircuitView::CircuitView;
     using CircuitView::buildContextMenu;
+    using CircuitView::CircuitView;
 };
 
 QAction* findAction(const QMenu* menu, const QString& text)
@@ -324,8 +320,8 @@ TEST_CASE("rewire undo restores the original driver")
     CircuitView view(&scene);
     view.resize(800, 600);
 
-    QtPin* outA = first->outputPin(0);
-    QtPin* outB = second->outputPin(0);
+    QtPin* out_a = first->outputPin(0);
+    QtPin* out_b = second->outputPin(0);
     QtPin* in = led->inputPin(0);
     dragView(&view, outA->scenePos(), in->scenePos());
     REQUIRE(countWires(scene) == 1);
@@ -425,13 +421,13 @@ TEST_CASE("component drag undo and redo")
     view.resize(800, 600);
 
     const QPointF before = led->pos();
-    const int beforeCount = scene.undoStack()->count();
+    const int before_count = scene.undoStack()->count();
     // (40,20) is the LED body centre, well away from its input pin at (10,20).
     dragView(&view, QPointF(240, 20), QPointF(290, 50));
 
     const QPointF moved = led->pos();
     CHECK(moved == QPointF(250, 30));
-    CHECK(scene.undoStack()->count() == beforeCount + 1);
+    CHECK(scene.undoStack()->count() == before_count + 1);
 
     scene.undoStack()->undo();
     CHECK(led->pos() == before);
@@ -540,8 +536,8 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
     guiApp();
     CollapseFixture f;
 
-    const QList<WireEnds> originalWires = allWireEnds(f.scene);
-    REQUIRE(originalWires.size() == 3);
+    const QList<WireEnds> original_wires = allWireEnds(f.scene);
+    REQUIRE(original_wires.size() == 3);
     const int before = f.scene.undoStack()->count();
 
     // Selecting the internal wires too exercises the Disconnect commands.
@@ -553,10 +549,10 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
 
     f.scene.undoStack()->undo();
     CHECK(f.scene.components().size() == 4);
-    for (QtComponent* c : {static_cast<QtComponent*>(f.sw),
-                           static_cast<QtComponent*>(f.gate),
-                           static_cast<QtComponent*>(f.led),
-                           static_cast<QtComponent*>(f.outside)})
+    for (QtComponent* c :
+         {static_cast<QtComponent*>(f.sw), static_cast<QtComponent*>(f.gate),
+          static_cast<QtComponent*>(f.led),
+          static_cast<QtComponent*>(f.outside)})
         CHECK(c->scene() == &f.scene);
     CHECK(allWireEnds(f.scene).size() == originalWires.size());
     CHECK(sameWires(allWireEnds(f.scene), originalWires));
@@ -654,7 +650,8 @@ TEST_CASE("context menu creates a subcircuit from a selection")
     view.resize(800, 600);
 
     std::unique_ptr<QMenu> menu = view.buildContextMenu(gate);
-    QAction* create = gfx_context_test::findAction(menu.get(), "Create Subcircuit");
+    QAction* create =
+        gfx_context_test::findAction(menu.get(), "Create Subcircuit");
     REQUIRE(create != nullptr);
 
     const int before = scene.undoStack()->count();
@@ -681,7 +678,8 @@ TEST_CASE("context menu rename still works")
     std::unique_ptr<QMenu> menu = view.buildContextMenu(sw);
     QAction* rename = gfx_context_test::findAction(menu.get(), "Rename");
     REQUIRE(rename != nullptr);
-    CHECK(gfx_context_test::findAction(menu.get(), "Create Subcircuit") == nullptr);
+    CHECK(gfx_context_test::findAction(menu.get(), "Create Subcircuit") ==
+          nullptr);
 
     const int before = scene.undoStack()->count();
     view.renameComponent(sw, "Renamed");
@@ -697,14 +695,14 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
     guiApp();
 
     // The definition a library would hold: a 2-input AND with one inner gate.
-    SubcircuitDef libraryDef;
-    libraryDef.name = "AND2";
-    libraryDef.inputs = {{"A", 0, 10}, {"B", 0, 30}};
-    libraryDef.outputs = {{"Y", 80, 20}};
+    SubcircuitDef library_def;
+    library_def.name = "AND2";
+    library_def.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    library_def.outputs = {{"Y", 80, 20}};
     libraryDef.components = {{BasicComponents::AND, "G", 40, 20}};
-    libraryDef.wires = {{{0, 0, true, false}, {0, 0, false, false}},
-                        {{1, 0, true, false}, {0, 1, false, false}},
-                        {{0, 0, false, true}, {0, 0, true, true}}};
+    library_def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                         {{1, 0, true, false}, {0, 1, false, false}},
+                         {{0, 0, false, true}, {0, 0, true, true}}};
 
     SubcircuitLibrary library;
     REQUIRE(library.add(libraryDef));
@@ -773,8 +771,8 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
 
     // A definition with a different pin count is rejected and leaves the
     // instance's definition and behaviour untouched.
-    SubcircuitDef wrongPins = edited;
-    wrongPins.inputs.push_back({"C", 0, 50});
+    SubcircuitDef wrong_pins = edited;
+    wrong_pins.inputs.push_back({"C", 0, 50});
     CHECK_FALSE(first->rebuild(wrongPins));
     CHECK(first->definition().components[0].kind == BasicComponents::NOT);
     CHECK(first->definition().inputs.size() == 2);

@@ -23,7 +23,6 @@
 #include <cstdint>
 #include <map>
 #include <vector>
-
 #include "core/component.h"
 #include "core/net.h"
 #include "core/utils.h"
@@ -40,29 +39,30 @@ public:
     /*************************************************************************
      * @brief Current simulation time
      *************************************************************************/
-    sim_time_t now() const { return now_; }
+    [[nodiscard]] sim_time_t now() const { return now_; }
 
     /*************************************************************************
      * @brief Total number of component evaluations used for testing
      *************************************************************************/
-    std::uint64_t evaluations() const { return evaluations_; }
-    
+    [[nodiscard]] std::uint64_t evaluations() const { return evaluations_; }
+
     /*************************************************************************
      * @brief Adds a component to the evaluation queue for next pass
      * @param[in] Component to be added into queue
      * @details
      * If a component has already been added, it is skipped during the pass
      *************************************************************************/
-    void schedule_eval(Component *c)
+    void schedule_eval(Component* c)
     {
         // Get current time + 1
-        sim_time_t target = now_ + 1;             
+        sim_time_t target = now_ + 1;
 
         // Check if component is already in queue, return if yes
-        if (c->evaluation_marker_ == target) return;
-        
+        if (c->evaluation_marker_ == target)
+            return;
+
         // Add component to queue if no
-        c->evaluation_marker_ = target;              
+        c->evaluation_marker_ = target;
         next_eval_.push_back(c);
     }
 
@@ -72,7 +72,7 @@ public:
      * @param[in] Delay time for component to be added at
      * @param[in] Event tag
      *************************************************************************/
-    void schedule_delay(Component *c, sim_time_t delay, std::uint64_t tag)
+    void schedule_delay(Component* c, sim_time_t delay, std::uint64_t tag)
     {
         wheel_[delay].push_back({c, tag});
     }
@@ -81,38 +81,41 @@ public:
      * @brief Puts a value into a 'drive' slot, queues net to commit
      * @param[in] Net to be driven
      * @param[in] Index of drive slot
-     * @param[in] State to be commited
+     * @param[in] State to be committed
      *************************************************************************/
-    void drive(Net *n, std::size_t i, State s)
+    void drive(Net* n, std::size_t i, State s)
     {
-        if (n->drive(i, s)) dirty_.push_back(n);
+        if (n->drive(i, s))
+            dirty_.push_back(n);
     }
 
     /*************************************************************************
      * @brief Adds an altered net to the queue
      * @param[in] Net to be added
      *************************************************************************/
-    void mark_dirty(Net *n)
+    void mark_dirty(Net* n)
     {
-        if (n->mark_dirty()) dirty_.push_back(n);
+        if (n->mark_dirty())
+            dirty_.push_back(n);
     }
 
     /*************************************************************************
      * @brief Commits a net right away, outside of the queue
-     * @param[in] Net to be commited
+     * @param[in] Net to be committed
      * @details
      * When an input switch is added or changed, the net is changed
      * right away. The loads will then be updated at the next pass
      *************************************************************************/
-    void commit_now(Net *n)
+    void commit_now(Net* n)
     {
-        if (n->commit()) queue_loads(n);
+        if (n->commit())
+            queue_loads(n);
     }
 
     /*************************************************************************
      * @brief Returns true if there is any work waiting
      *************************************************************************/
-    bool busy() const
+    [[nodiscard]] bool busy() const
     {
         return !next_eval_.empty() || !wheel_.empty() || !dirty_.empty();
     }
@@ -131,7 +134,7 @@ public:
         current_eval_.swap(next_eval_);
         next_eval_.clear();
         // evaluate new items
-        for (Component *c : current_eval_)
+        for (Component* c : current_eval_)
         {
             ++evaluations_;
             c->evaluate();
@@ -149,7 +152,8 @@ public:
             events.swap(due->second);
             wheel_.erase(due);
             // evaluate delayed events,
-            for (const Event &e : events) e.c->evaluate_delay(e.tag);
+            for (const Event& e : events)
+                e.c->evaluate_delay(e.tag);
         }
 
         // get changed nets from queue and move to working vector
@@ -157,7 +161,7 @@ public:
         committing_.swap(dirty_);
         dirty_.clear();
         // evaluate changed nets
-        for (Net *n : committing_)
+        for (Net* n : committing_)
         {
             // if a net changes on commit, queue its outputs
             if (n->commit())
@@ -178,30 +182,32 @@ public:
      ************************************************************************/
     void clear()
     {
-        for (Component *c : next_eval_) c->evaluation_marker_ = -1;
+        for (Component* c : next_eval_)
+            c->evaluation_marker_ = -1;
         next_eval_.clear();
-        for (Net *n : dirty_) n->clean();
+        for (Net* n : dirty_)
+            n->clean();
         dirty_.clear();
         wheel_.clear();
     }
-
 private:
     struct Event
     {
-        Component *c;
+        Component* c;
         std::uint64_t tag;
     };
 
-    void queue_loads(Net *n)
+    void queue_loads(Net* n)
     {
-        for (Component *load : n->outputs()) schedule_eval(load);
+        for (Component* load : n->outputs())
+            schedule_eval(load);
     }
-    
+
     sim_time_t now_ = 0;                             ///< passes run so far
-    std::uint64_t evaluations_ = 0;              ///< work counter
-    std::vector<Component *> next_eval_;         ///< next evaluation pass
-    std::vector<Component *> current_eval_;      ///< work for step()
-    std::vector<Net *> dirty_;                   ///< nets to commit
-    std::vector<Net *> committing_;              ///< work for step()
+    std::uint64_t evaluations_ = 0;                  ///< work counter
+    std::vector<Component*> next_eval_;              ///< next evaluation pass
+    std::vector<Component*> current_eval_;           ///< work for step()
+    std::vector<Net*> dirty_;                        ///< nets to commit
+    std::vector<Net*> committing_;                   ///< work for step()
     std::map<sim_time_t, std::vector<Event>> wheel_; ///< delayed outputs
 };

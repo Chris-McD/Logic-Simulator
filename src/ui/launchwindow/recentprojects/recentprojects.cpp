@@ -9,44 +9,44 @@
  *
  ****************************************************************************/
 #include "recentprojects.h"
-
 #include <QFileInfo>
 #include <QSettings>
 
 namespace
 {
-constexpr char kKey[] = "recentProjects";
+constexpr char K_KEY[] = "recentProjects";
 
-void store(const QStringList &paths)
+void store(const QStringList& paths)
 {
-    QSettings().setValue(kKey, paths);
+    QSettings().setValue(K_KEY, paths);
 }
 
-QString normalized(const QString &path)
+QString normalized(const QString& path)
 {
     return QFileInfo(path).absoluteFilePath();
 }
 } // namespace
 
-namespace RecentProjects {
+namespace RecentProjects
+{
 
 QStringList list()
 {
-    return QSettings().value(kKey).toStringList();
+    return QSettings().value(K_KEY).toStringList();
 }
 
-void add(const QString &path)
+void add(const QString& path)
 {
     const QString p = normalized(path);
     QStringList paths = list();
     paths.removeAll(p);
     paths.prepend(p);
-    while (paths.size() > kMaxEntries)
+    while (paths.size() > K_MAX_ENTRIES)
         paths.removeLast();
     store(paths);
 }
 
-void remove(const QString &path)
+void remove(const QString& path)
 {
     QStringList paths = list();
     paths.removeAll(normalized(path));

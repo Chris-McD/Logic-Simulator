@@ -14,7 +14,6 @@
 
 #include <string>
 #include <vector>
-
 #include "core/subcircuit.h"
 
 /*****************************************************************************
@@ -36,18 +35,18 @@ public:
     /*************************************************************************
      * @brief All registered definitions, in insertion order
      *************************************************************************/
-    const std::vector<SubcircuitDef>& definitions() const;
+    [[nodiscard]] const std::vector<SubcircuitDef>& definitions() const;
 
     /*************************************************************************
      * @brief Looks up a definition by name
      * @return Pointer to the stored definition, or nullptr when absent
      *************************************************************************/
-    const SubcircuitDef* get(const std::string& name) const;
+    [[nodiscard]] const SubcircuitDef* get(const std::string& name) const;
 
     /*************************************************************************
      * @brief Tests whether a name is already registered
      *************************************************************************/
-    bool contains(const std::string& name) const;
+    [[nodiscard]] bool contains(const std::string& name) const;
 private:
     std::vector<SubcircuitDef> p_definitions_;
 };

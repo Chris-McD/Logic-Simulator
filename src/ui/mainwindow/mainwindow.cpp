@@ -11,20 +11,18 @@
  *
  ****************************************************************************/
 
-#include <QtWidgets>
-
-#include <QNetworkInterface>
-#include <utility>
-
 #include "mainwindow.h"
-#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
-#include "ui/subcircuit/subcircuitlibrary.h"
-#include "ui/circuitsync/circuitsync.h"
-#include "ui/launchwindow/launchwindow.h"
-#include "ui/launchwindow/recentprojects/recentprojects.h"
+#include <QNetworkInterface>
+#include <QtWidgets>
+#include <utility>
 #include "network/client.h"
 #include "network/server.h"
 #include "save/save.h"
+#include "ui/circuitsync/circuitsync.h"
+#include "ui/launchwindow/launchwindow.h"
+#include "ui/launchwindow/recentprojects/recentprojects.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 /*****************************************************************************
  * @brief MainWindow constructor, initializes the window with the scene and
@@ -35,26 +33,26 @@
  *****************************************************************************/
 MainWindow::MainWindow()
 {
-    QWidget* centralWidget = new QWidget;
-    setCentralWidget(centralWidget);
+    auto* central_widget = new QWidget;
+    setCentralWidget(central_widget);
 
     // QWidget *topFiller = new QWidget;
     // topFiller->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    circuitscene =
+    circuitscene_ =
         new CircuitScene("main", this); // parented so it is freed on exit
-    circuitview = new CircuitView(circuitscene);
+    circuitview_ = new CircuitView(circuitscene_);
 
-    createActions();   
+    createActions();
     buildToolbar();
-    connect(circuitview, &CircuitView::subcircuitAdded, this,
+    connect(circuitview_, &CircuitView::subcircuitAdded, this,
             &MainWindow::refreshSubcircuits);
     refreshSubcircuits();
 
-    QVBoxLayout* layout = new QVBoxLayout;
+    auto* layout = new QVBoxLayout;
     layout->setContentsMargins(5, 5, 5, 5);
-    layout->addWidget(circuitview);
-    centralWidget->setLayout(layout);
+    layout->addWidget(circuitview_);
+    central_widget->setLayout(layout);
 
     createLibraryDock();
     createPropertiesDock();
@@ -63,27 +61,39 @@ MainWindow::MainWindow()
 
     // Collaboration: CircuitSync sends each edit of the scene as it happens
     // and applies the edits of the other collaborators
-    syncClient = new CircuitSyncClient(this);
-    connect(syncClient, &CircuitSyncClient::sessionJoined, this, &MainWindow::onSessionJoined);
-    connect(syncClient, &CircuitSyncClient::sessionLeft, this, &MainWindow::onSessionLeft);
-    connect(syncClient, &CircuitSyncClient::sessionError, this, &MainWindow::onSessionError);
+    sync_client_ = new CircuitSyncClient(this);
+    connect(sync_client_, &CircuitSyncClient::sessionJoined, this,
+            &MainWindow::onSessionJoined);
+    connect(sync_client_, &CircuitSyncClient::sessionLeft, this,
+            &MainWindow::onSessionLeft);
+    connect(sync_client_, &CircuitSyncClient::sessionError, this,
+            &MainWindow::onSessionError);
 
-    circuitSync = new CircuitSync(circuitscene, syncClient, this);
-    connect(circuitSync, &CircuitSync::remoteEditsApplied, this, &MainWindow::recountLabels);
+    circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this);
+    connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
+            &MainWindow::recountLabels);
 
     // Presence: our cursor goes out, everyone else's is drawn on the canvas
-    connect(circuitview, &CircuitView::cursorMoved, circuitSync, &CircuitSync::sendCursor);
-    connect(circuitview, &CircuitView::cursorLeft, circuitSync, &CircuitSync::hideCursor);
-    connect(circuitSync, &CircuitSync::remoteCursorMoved, circuitview, &CircuitView::setRemoteCursor);
-    connect(circuitSync, &CircuitSync::remoteCursorHidden, circuitview, &CircuitView::removeRemoteCursor);
-    connect(circuitSync, &CircuitSync::presenceCleared, circuitview, &CircuitView::clearRemoteCursors);
-    connect(circuitSync, &CircuitSync::userIdAssigned, this, [this](quint16 user) {
-        updateSessionUi(tr("%1 · You are User %2").arg(statusBar()->currentMessage()).arg(user));
-    });
+    connect(circuitview_, &CircuitView::cursorMoved, circuit_sync_,
+            &CircuitSync::sendCursor);
+    connect(circuitview_, &CircuitView::cursorLeft, circuit_sync_,
+            &CircuitSync::hideCursor);
+    connect(circuit_sync_, &CircuitSync::remoteCursorMoved, circuitview_,
+            &CircuitView::setRemoteCursor);
+    connect(circuit_sync_, &CircuitSync::remoteCursorHidden, circuitview_,
+            &CircuitView::removeRemoteCursor);
+    connect(circuit_sync_, &CircuitSync::presenceCleared, circuitview_,
+            &CircuitView::clearRemoteCursors);
+    connect(circuit_sync_, &CircuitSync::userIdAssigned, this,
+            [this](quint16 user) {
+                updateSessionUi(tr("%1 · You are User %2")
+                                    .arg(statusBar()->currentMessage())
+                                    .arg(user));
+            });
 
     updateSessionUi(tr("Not in a session"));
 
-    QTimer::singleShot(0, circuitview, &CircuitView::fitCircuit);
+    QTimer::singleShot(0, circuitview_, &CircuitView::fitCircuit);
 
     setProjectPath({});
     setMinimumSize(160, 160);
@@ -115,25 +125,26 @@ void MainWindow::contextMenuEvent(QContextMenuEvent* event)
  *****************************************************************************/
 void MainWindow::newFile()
 {
-    const bool inSession = leaveSessionAct->isEnabled();
-    if (!circuitscene->components().isEmpty() || inSession)
+    const bool in_session = leave_session_act_->isEnabled();
+    if (!circuitscene_->components().isEmpty() || in_session)
     {
         QString text = tr("Close this project and start a new one? "
                           "Anything not saved will be lost.");
-        if (inSession)
+        if (in_session)
             text += tr("\n\nThis will also leave the collaboration session.");
-        if (QMessageBox::question(this, tr("New Project"), text) != QMessageBox::Yes)
+        if (QMessageBox::question(this, tr("New Project"), text) !=
+            QMessageBox::Yes)
             return;
     }
 
-    if (inSession)
+    if (in_session)
         leaveSession();
 
     // Show the launcher before closing, so the app never has zero windows
     // (which would quit it)
-    auto *launcher = new LaunchWindow;   // deletes itself on close
+    auto* launcher = new LaunchWindow; // deletes itself on close
     launcher->show();
-    close();   // MainWindow is deleted on close
+    close(); // MainWindow is deleted on close
 }
 
 /*****************************************************************************
@@ -142,12 +153,14 @@ void MainWindow::newFile()
 void MainWindow::open()
 {
     const QString path = QFileDialog::getOpenFileName(
-        this, tr("Open Circuit"), QFileInfo(projectPath).absolutePath(),
+        this, tr("Open Circuit"), QFileInfo(project_path_).absolutePath(),
         tr("Logic circuit (*.json)"));
-    if (path.isEmpty()) return;   // cancelled
+    if (path.isEmpty())
+        return; // cancelled
 
     if (!openProject(path))
-        QMessageBox::warning(this, tr("Open"), tr("Could not read %1").arg(path));
+        QMessageBox::warning(this, tr("Open"),
+                             tr("Could not read %1").arg(path));
 }
 
 /*****************************************************************************
@@ -156,13 +169,13 @@ void MainWindow::open()
  * Resets the switch/LED counters so new names don't collide with the loaded
  * ones. In a session, CircuitSync queues the loaded circuit for the others.
  *****************************************************************************/
-bool MainWindow::openProject(const QString &path)
+bool MainWindow::openProject(const QString& path)
 {
-    if (!loadCircuit(*circuitscene, path.toStdString()))
+    if (!loadCircuit(*circuitscene_, path.toStdString()))
         return false;
 
     recountLabels();
-    circuitview->fitCircuit();
+    circuitview_->fitCircuit();
     setProjectPath(path);
     return true;
 }
@@ -172,23 +185,23 @@ bool MainWindow::openProject(const QString &path)
  *****************************************************************************/
 void MainWindow::loadDemo()
 {
-    circuitscene->clearCircuit();
-    inputCount = outputCount = placeCount = 0;
+    circuitscene_->clearCircuit();
+    input_count_ = output_count_ = place_count_ = 0;
     buildDemo();
-    circuitview->fitCircuit();
+    circuitview_->fitCircuit();
     setProjectPath({});
 }
 
 /*****************************************************************************
  * @brief MainWindow setProjectPath tracks the open file and the title
  *****************************************************************************/
-void MainWindow::setProjectPath(const QString &path)
+void MainWindow::setProjectPath(const QString& path)
 {
-    projectPath = path;
-    const QString name = path.isEmpty() ? tr("Untitled")
-                                        : QFileInfo(path).completeBaseName();
+    project_path_ = path;
+    const QString name =
+        path.isEmpty() ? tr("Untitled") : QFileInfo(path).completeBaseName();
     setWindowTitle(tr("%1 - LogiSim").arg(name));
-    setWindowFilePath(path);   // macOS proxy icon in the title bar
+    setWindowFilePath(path); // macOS proxy icon in the title bar
 
     if (!path.isEmpty())
         RecentProjects::add(path);
@@ -202,11 +215,13 @@ void MainWindow::setProjectPath(const QString &path)
  *****************************************************************************/
 void MainWindow::recountLabels()
 {
-    inputCount = outputCount = placeCount = 0;
-    for (QtComponent *c : circuitscene->components())
+    input_count_ = output_count_ = place_count_ = 0;
+    for (QtComponent* c : circuitscene_->components())
     {
-        if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
-        if (dynamic_cast<QtLed *>(c))   ++outputCount;
+        if (dynamic_cast<QtSwitch*>(c))
+            ++input_count_;
+        if (dynamic_cast<QtLed*>(c))
+            ++output_count_;
     }
 }
 
@@ -216,12 +231,14 @@ void MainWindow::recountLabels()
 void MainWindow::save()
 {
     const QString path = QFileDialog::getSaveFileName(
-        this, tr("Save Circuit"), projectPath, tr("Logic circuit (*.json)"));
-    if (path.isEmpty()) return;   // cancelled
+        this, tr("Save Circuit"), project_path_, tr("Logic circuit (*.json)"));
+    if (path.isEmpty())
+        return; // cancelled
 
-    if (!saveCircuit(*circuitscene, path.toStdString()))
+    if (!saveCircuit(*circuitscene_, path.toStdString()))
     {
-        QMessageBox::warning(this, tr("Save"), tr("Could not write %1").arg(path));
+        QMessageBox::warning(this, tr("Save"),
+                             tr("Could not write %1").arg(path));
         return;
     }
     setProjectPath(path);
@@ -249,169 +266,185 @@ void MainWindow::aboutQt()
 
 void MainWindow::createActions()
 {
-    newAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentNew),
-                         tr("&New Project..."), this);
-    newAct->setShortcuts(QKeySequence::New);
-    newAct->setStatusTip(tr("Close this project and return to the start screen"));
-    connect(newAct, &QAction::triggered, this, &MainWindow::newFile);
+    new_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentNew),
+                           tr("&New Project..."), this);
+    new_act_->setShortcuts(QKeySequence::New);
+    new_act_->setStatusTip(
+        tr("Close this project and return to the start screen"));
+    connect(new_act_, &QAction::triggered, this, &MainWindow::newFile);
 
-    openAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen),
-                          tr("&Open..."), this);
-    openAct->setShortcuts(QKeySequence::Open);
-    openAct->setStatusTip(tr("Open an existing file"));
-    connect(openAct, &QAction::triggered, this, &MainWindow::open);
+    open_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen),
+                            tr("&Open..."), this);
+    open_act_->setShortcuts(QKeySequence::Open);
+    open_act_->setStatusTip(tr("Open an existing file"));
+    connect(open_act_, &QAction::triggered, this, &MainWindow::open);
 
-    saveAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentSave),
-                          tr("&Save"), this);
-    saveAct->setShortcuts(QKeySequence::Save);
-    saveAct->setStatusTip(tr("Save the document to disk"));
-    connect(saveAct, &QAction::triggered, this, &MainWindow::save);
+    save_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentSave),
+                            tr("&Save"), this);
+    save_act_->setShortcuts(QKeySequence::Save);
+    save_act_->setStatusTip(tr("Save the document to disk"));
+    connect(save_act_, &QAction::triggered, this, &MainWindow::save);
 
-    exitAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ApplicationExit),
-                          tr("E&xit"), this);
-    exitAct->setShortcuts(QKeySequence::Quit);
-    exitAct->setStatusTip(tr("Exit the application"));
-    connect(exitAct, &QAction::triggered, this, &QWidget::close);
+    exit_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ApplicationExit),
+                            tr("E&xit"), this);
+    exit_act_->setShortcuts(QKeySequence::Quit);
+    exit_act_->setStatusTip(tr("Exit the application"));
+    connect(exit_act_, &QAction::triggered, this, &QWidget::close);
 
-    undoAct = circuitscene->undoStack()->createUndoAction(this, tr("&Undo"));
-    undoAct->setShortcuts(QKeySequence::Undo);
-    undoAct->setStatusTip(tr("Undo the last operation"));
+    undo_act_ = circuitscene_->undoStack()->createUndoAction(this, tr("&Undo"));
+    undo_act_->setShortcuts(QKeySequence::Undo);
+    undo_act_->setStatusTip(tr("Undo the last operation"));
 
-    redoAct = circuitscene->undoStack()->createRedoAction(this, tr("&Redo"));
-    redoAct->setShortcuts(QKeySequence::Redo);
-    redoAct->setStatusTip(tr("Redo the last operation"));
+    redo_act_ = circuitscene_->undoStack()->createRedoAction(this, tr("&Redo"));
+    redo_act_->setShortcuts(QKeySequence::Redo);
+    redo_act_->setStatusTip(tr("Redo the last operation"));
 
-    selectAllAct = new QAction(tr("Select &All"), this);
-    selectAllAct->setShortcuts(QKeySequence::SelectAll);
-    selectAllAct->setStatusTip(tr("Select every component and wire"));
-    connect(selectAllAct, &QAction::triggered, circuitscene,
+    select_all_act_ = new QAction(tr("Select &All"), this);
+    select_all_act_->setShortcuts(QKeySequence::SelectAll);
+    select_all_act_->setStatusTip(tr("Select every component and wire"));
+    connect(select_all_act_, &QAction::triggered, circuitscene_,
             &CircuitScene::selectAllItems);
 
-    cutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),
-                         tr("Cu&t"), this);
-    cutAct->setShortcuts(QKeySequence::Cut);
-    cutAct->setStatusTip(tr("Cut the selected components to the clipboard"));
-    connect(cutAct, &QAction::triggered, circuitscene, &CircuitScene::cutSelection);
+    cut_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),
+                           tr("Cu&t"), this);
+    cut_act_->setShortcuts(QKeySequence::Cut);
+    cut_act_->setStatusTip(tr("Cut the selected components to the clipboard"));
+    connect(cut_act_, &QAction::triggered, circuitscene_,
+            &CircuitScene::cutSelection);
 
-    copyAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),
-                          tr("&Copy"), this);
-    copyAct->setShortcuts(QKeySequence::Copy);
-    copyAct->setStatusTip(tr("Copy the selected components to the clipboard"));
-    connect(copyAct, &QAction::triggered, circuitscene, &CircuitScene::copySelection);
+    copy_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),
+                            tr("&Copy"), this);
+    copy_act_->setShortcuts(QKeySequence::Copy);
+    copy_act_->setStatusTip(
+        tr("Copy the selected components to the clipboard"));
+    connect(copy_act_, &QAction::triggered, circuitscene_,
+            &CircuitScene::copySelection);
 
-    pasteAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),
-                           tr("&Paste"), this);
-    pasteAct->setShortcuts(QKeySequence::Paste);
-    pasteAct->setStatusTip(tr("Paste components from the clipboard"));
-    connect(pasteAct, &QAction::triggered, circuitscene, &CircuitScene::paste);
+    paste_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),
+                             tr("&Paste"), this);
+    paste_act_->setShortcuts(QKeySequence::Paste);
+    paste_act_->setStatusTip(tr("Paste components from the clipboard"));
+    connect(paste_act_, &QAction::triggered, circuitscene_,
+            &CircuitScene::paste);
 
     // Cut/Copy need a selected component, Paste needs copied components
-    auto updateClipboardActions = [this] {
-        bool anyComp = false;
-        for (QGraphicsItem *it : circuitscene->selectedItems())
-            if (qgraphicsitem_cast<QtComponent *>(it)) { anyComp = true; break; }
-        cutAct->setEnabled(anyComp);
-        copyAct->setEnabled(anyComp);
-        pasteAct->setEnabled(CircuitScene::canPaste());
+    auto update_clipboard_actions = [this] {
+        bool any_comp = false;
+        for (QGraphicsItem* it : circuitscene_->selectedItems())
+            if (qgraphicsitem_cast<QtComponent*>(it))
+            {
+                any_comp = true;
+                break;
+            }
+        cut_act_->setEnabled(any_comp);
+        copy_act_->setEnabled(any_comp);
+        paste_act_->setEnabled(CircuitScene::canPaste());
     };
-    connect(circuitscene, &QGraphicsScene::selectionChanged, this, updateClipboardActions);
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, updateClipboardActions);
-    updateClipboardActions();
+    connect(circuitscene_, &QGraphicsScene::selectionChanged, this,
+            update_clipboard_actions);
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this,
+            update_clipboard_actions);
+    update_clipboard_actions();
 
     // ----- Simulator --------------------------------------------------------
-    autoRunAct = new QAction(tr("&AutoRun"), this);
-    autoRunAct->setCheckable(true);
-    autoRunAct->setChecked(circuitscene->autoRun());
-    autoRunAct->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
-    autoRunAct->setStatusTip(tr("Simulate after every change. Turn off to "
-                                "run or step the simulation by hand"));
-    connect(autoRunAct, &QAction::toggled, this, [this](bool on) {
-        circuitscene->setAutoRun(on);
+    auto_run_act_ = new QAction(tr("&AutoRun"), this);
+    auto_run_act_->setCheckable(true);
+    auto_run_act_->setChecked(circuitscene_->autoRun());
+    auto_run_act_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
+    auto_run_act_->setStatusTip(tr("Simulate after every change. Turn off to "
+                                   "run or step the simulation by hand"));
+    connect(auto_run_act_, &QAction::toggled, this, [this](bool on) {
+        circuitscene_->setAutoRun(on);
         updateActions();
     });
 
-    runAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart),
-                         tr("&Run Simulation"), this);
-    runAct->setShortcut(QKeySequence(Qt::Key_F5));
-    runAct->setStatusTip(tr("Run until the circuit settles"));
-    connect(runAct, &QAction::triggered, this,
-            [this] { circuitscene->simulate(); });
+    run_act_ =
+        new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart),
+                    tr("&Run Simulation"), this);
+    run_act_->setShortcut(QKeySequence(Qt::Key_F5));
+    run_act_->setStatusTip(tr("Run until the circuit settles"));
+    connect(run_act_, &QAction::triggered, this,
+            [this] { circuitscene_->simulate(); });
 
-    stepAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),
-                          tr("&Step Simulation"), this);
-    stepAct->setShortcut(QKeySequence(Qt::Key_F10));
-    stepAct->setStatusTip(tr("Run one simulation pass"));
-    connect(stepAct, &QAction::triggered, this,
-            [this] { circuitscene->stepSimulation(); });
+    step_act_ =
+        new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),
+                    tr("&Step Simulation"), this);
+    step_act_->setShortcut(QKeySequence(Qt::Key_F10));
+    step_act_->setStatusTip(tr("Run one simulation pass"));
+    connect(step_act_, &QAction::triggered, this,
+            [this] { circuitscene_->stepSimulation(); });
 
-    resetSimAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
-                              tr("R&eset Simulation"), this);
-    resetSimAct->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
-    resetSimAct->setStatusTip(tr("Set every signal back to unknown (U); "
-                                 "switches keep their positions"));
-    connect(resetSimAct, &QAction::triggered,
-            circuitscene, &CircuitScene::resetSimulation);
+    reset_sim_act_ =
+        new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
+                    tr("R&eset Simulation"), this);
+    reset_sim_act_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    reset_sim_act_->setStatusTip(tr("Set every signal back to unknown (U); "
+                                    "switches keep their positions"));
+    connect(reset_sim_act_, &QAction::triggered, circuitscene_,
+            &CircuitScene::resetSimulation);
 
     updateActions();
 
-    aboutAct = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
-                           tr("&About"), this);
-    aboutAct->setStatusTip(tr("Show the application's About box"));
-    connect(aboutAct, &QAction::triggered, this, &MainWindow::about);
+    about_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
+                             tr("&About"), this);
+    about_act_->setStatusTip(tr("Show the application's About box"));
+    connect(about_act_, &QAction::triggered, this, &MainWindow::about);
 
-    startSessionAct = new QAction(tr("&Host or Join Session..."), this);
-    startSessionAct->setStatusTip(tr("Work on this circuit together with others"));
-    connect(startSessionAct, &QAction::triggered, this, &MainWindow::startSession);
+    start_session_act_ = new QAction(tr("&Host or Join Session..."), this);
+    start_session_act_->setStatusTip(
+        tr("Work on this circuit together with others"));
+    connect(start_session_act_, &QAction::triggered, this,
+            &MainWindow::startSession);
 
-    leaveSessionAct = new QAction(tr("&Leave Session"), this);
-    leaveSessionAct->setStatusTip(tr("Stop sharing this circuit"));
-    connect(leaveSessionAct, &QAction::triggered, this, &MainWindow::confirmLeaveSession);
+    leave_session_act_ = new QAction(tr("&Leave Session"), this);
+    leave_session_act_->setStatusTip(tr("Stop sharing this circuit"));
+    connect(leave_session_act_, &QAction::triggered, this,
+            &MainWindow::confirmLeaveSession);
 
-    aboutQtAct = new QAction(tr("About &Qt"), this);
-    aboutQtAct->setStatusTip(tr("Show the Qt library's About box"));
-    connect(aboutQtAct, &QAction::triggered, qApp, &QApplication::aboutQt);
-    connect(aboutQtAct, &QAction::triggered, this, &MainWindow::aboutQt);
-    
+    about_qt_act_ = new QAction(tr("About &Qt"), this);
+    about_qt_act_->setStatusTip(tr("Show the Qt library's About box"));
+    connect(about_qt_act_, &QAction::triggered, qApp, &QApplication::aboutQt);
+    connect(about_qt_act_, &QAction::triggered, this, &MainWindow::aboutQt);
 }
 
 void MainWindow::createMenus()
 {
-    fileMenu = menuBar()->addMenu(tr("&File"));
-    fileMenu->addAction(newAct);
-    fileMenu->addAction(openAct);
-    fileMenu->addAction(saveAct);
-    fileMenu->addSeparator();
-    fileMenu->addAction(exitAct);
+    file_menu_ = menuBar()->addMenu(tr("&File"));
+    file_menu_->addAction(new_act_);
+    file_menu_->addAction(open_act_);
+    file_menu_->addAction(save_act_);
+    file_menu_->addSeparator();
+    file_menu_->addAction(exit_act_);
 
-    editMenu = menuBar()->addMenu(tr("&Edit"));
-    editMenu->addAction(undoAct);
-    editMenu->addAction(redoAct);
-    editMenu->addSeparator();
-    editMenu->addAction(cutAct);
-    editMenu->addAction(copyAct);
-    editMenu->addAction(pasteAct);
-    editMenu->addSeparator();
-    editMenu->addAction(selectAllAct);
+    edit_menu_ = menuBar()->addMenu(tr("&Edit"));
+    edit_menu_->addAction(undo_act_);
+    edit_menu_->addAction(redo_act_);
+    edit_menu_->addSeparator();
+    edit_menu_->addAction(cut_act_);
+    edit_menu_->addAction(copy_act_);
+    edit_menu_->addAction(paste_act_);
+    edit_menu_->addSeparator();
+    edit_menu_->addAction(select_all_act_);
 
-    collabMenu = menuBar()->addMenu(tr("&Collaborate"));
-    collabMenu->addAction(startSessionAct);
-    collabMenu->addAction(leaveSessionAct);
+    collab_menu_ = menuBar()->addMenu(tr("&Collaborate"));
+    collab_menu_->addAction(start_session_act_);
+    collab_menu_->addAction(leave_session_act_);
 
-    viewMenu = menuBar()->addMenu(tr("&View"));
-    viewMenu->addAction(libraryDock->toggleViewAction());
-    viewMenu->addAction(propertiesDock->toggleViewAction());
+    view_menu_ = menuBar()->addMenu(tr("&View"));
+    view_menu_->addAction(library_dock_->toggleViewAction());
+    view_menu_->addAction(properties_dock_->toggleViewAction());
 
-    simMenu = menuBar()->addMenu(tr("&Simulator"));
-    simMenu->addAction(autoRunAct);
-    simMenu->addSeparator();
-    simMenu->addAction(runAct);
-    simMenu->addAction(stepAct);
-    simMenu->addSeparator();
-    simMenu->addAction(resetSimAct);
+    sim_menu_ = menuBar()->addMenu(tr("&Simulator"));
+    sim_menu_->addAction(auto_run_act_);
+    sim_menu_->addSeparator();
+    sim_menu_->addAction(run_act_);
+    sim_menu_->addAction(step_act_);
+    sim_menu_->addSeparator();
+    sim_menu_->addAction(reset_sim_act_);
 
-    helpMenu = menuBar()->addMenu(tr("&Help"));
-    helpMenu->addAction(aboutAct);
-    helpMenu->addAction(aboutQtAct);
+    help_menu_ = menuBar()->addMenu(tr("&Help"));
+    help_menu_->addAction(about_act_);
+    help_menu_->addAction(about_qt_act_);
 }
 
 /*****************************************************************************
@@ -423,25 +456,25 @@ void MainWindow::createMenus()
  *****************************************************************************/
 void MainWindow::createLibraryDock()
 {
-    componentLibrary = new ComponentLibrary(
+    component_library_ = new ComponentLibrary(
         [this](BasicComponents kind) { return iconFor(kind); });
 
-    libraryDock = new QDockWidget(tr("Components"), this);
-    libraryDock->setObjectName(QStringLiteral("ComponentsDock"));
-    libraryDock->setAllowedAreas(Qt::LeftDockWidgetArea
-                                 | Qt::RightDockWidgetArea);
-    libraryDock->setWidget(componentLibrary);
-    libraryDock->setMinimumWidth(200);
-    addDockWidget(Qt::LeftDockWidgetArea, libraryDock);
+    library_dock_ = new QDockWidget(tr("Components"), this);
+    library_dock_->setObjectName(QStringLiteral("ComponentsDock"));
+    library_dock_->setAllowedAreas(Qt::LeftDockWidgetArea |
+                                   Qt::RightDockWidgetArea);
+    library_dock_->setWidget(component_library_);
+    library_dock_->setMinimumWidth(200);
+    addDockWidget(Qt::LeftDockWidgetArea, library_dock_);
 
-    QAction *toggle = libraryDock->toggleViewAction();
+    QAction* toggle = library_dock_->toggleViewAction();
     toggle->setShortcut(QKeySequence(Qt::ALT | Qt::Key_L));
     toggle->setStatusTip(tr("Show or hide the component library"));
 
-    connect(componentLibrary, &ComponentLibrary::placeRequested, this,
+    connect(component_library_, &ComponentLibrary::placeRequested, this,
             [this](BasicComponents kind) { place(makeNew(kind)); });
-    connect(circuitview, &CircuitView::componentDropped, this,
-            [this](BasicComponents kind, const QPointF &pos) {
+    connect(circuitview_, &CircuitView::componentDropped, this,
+            [this](BasicComponents kind, const QPointF& pos) {
                 placeAt(makeNew(kind), pos);
             });
 }
@@ -456,25 +489,25 @@ void MainWindow::createLibraryDock()
  *****************************************************************************/
 void MainWindow::createPropertiesDock()
 {
-    propertiesPanel = new PropertiesPanel(circuitscene);
+    properties_panel_ = new PropertiesPanel(circuitscene_);
 
-    propertiesDock = new QDockWidget(tr("Properties"), this);
-    propertiesDock->setObjectName(QStringLiteral("PropertiesDock"));
-    propertiesDock->setAllowedAreas(Qt::LeftDockWidgetArea
-                                    | Qt::RightDockWidgetArea);
-    propertiesDock->setWidget(propertiesPanel);
-    propertiesDock->setMinimumWidth(220);
-    addDockWidget(Qt::LeftDockWidgetArea, propertiesDock);
+    properties_dock_ = new QDockWidget(tr("Properties"), this);
+    properties_dock_->setObjectName(QStringLiteral("PropertiesDock"));
+    properties_dock_->setAllowedAreas(Qt::LeftDockWidgetArea |
+                                      Qt::RightDockWidgetArea);
+    properties_dock_->setWidget(properties_panel_);
+    properties_dock_->setMinimumWidth(220);
+    addDockWidget(Qt::LeftDockWidgetArea, properties_dock_);
 
-    splitDockWidget(libraryDock, propertiesDock, Qt::Vertical);
-    resizeDocks({libraryDock, propertiesDock}, {380, 240}, Qt::Vertical);
-    
-    QAction *toggle = propertiesDock->toggleViewAction();
+    splitDockWidget(library_dock_, properties_dock_, Qt::Vertical);
+    resizeDocks({library_dock_, properties_dock_}, {380, 240}, Qt::Vertical);
+
+    QAction* toggle = properties_dock_->toggleViewAction();
     toggle->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Return));
     toggle->setStatusTip(tr("Show or hide the properties panel"));
 
-    connect(circuitview, &CircuitView::propertiesRequested,
-            this, &MainWindow::showProperties);
+    connect(circuitview_, &CircuitView::propertiesRequested, this,
+            &MainWindow::showProperties);
 }
 
 /*****************************************************************************
@@ -482,15 +515,15 @@ void MainWindow::createPropertiesDock()
  *        properties panel on it, with the label ready to edit
  * @param[in] c Component
  *****************************************************************************/
-void MainWindow::showProperties(QtComponent *c)
+void MainWindow::showProperties(QtComponent* c)
 {
     if (!c)
         return;
-    circuitscene->clearSelection();
+    circuitscene_->clearSelection();
     c->setSelected(true);
-    propertiesDock->show();
-    propertiesDock->raise();
-    propertiesPanel->focusLabel();
+    properties_dock_->show();
+    properties_dock_->raise();
+    properties_panel_->focusLabel();
 }
 
 /*****************************************************************************
@@ -500,10 +533,10 @@ void MainWindow::showProperties(QtComponent *c)
  *****************************************************************************/
 void MainWindow::createStatusBar()
 {
-    simStatusLabel = new QLabel;
-    statusBar()->addPermanentWidget(simStatusLabel);
-    connect(circuitscene, &CircuitScene::simulationChanged,
-            this, &MainWindow::updateSimStatus);
+    sim_status_label_ = new QLabel;
+    statusBar()->addPermanentWidget(sim_status_label_);
+    connect(circuitscene_, &CircuitScene::simulationChanged, this,
+            &MainWindow::updateSimStatus);
     updateSimStatus();
 }
 
@@ -513,22 +546,21 @@ void MainWindow::createStatusBar()
 void MainWindow::updateSimStatus()
 {
     QString state;
-    switch (circuitscene->simStatus())
+    switch (circuitscene_->simStatus())
     {
-        case CircuitScene::SimStatus::Settled:
-            state = tr("Stable");
-            break;
-        case CircuitScene::SimStatus::Pending:
-            state = tr("Changes pending: Step (F10) or Run (F5)");
-            break;
-        case CircuitScene::SimStatus::Unstable:
-            state = tr("Did not settle: oscillating?");
-            break;
+    case CircuitScene::SimStatus::Settled: state = tr("Stable"); break;
+    case CircuitScene::SimStatus::Pending:
+        state = tr("Changes pending: Step (F10) or Run (F5)");
+        break;
+    case CircuitScene::SimStatus::Unstable:
+        state = tr("Did not settle: oscillating?");
+        break;
     }
-    simStatusLabel->setText(tr("%1  |  Time %2  |  %3")
-        .arg(circuitscene->autoRun() ? tr("AutoRun") : tr("Manual"))
-        .arg(circuitscene->time())
-        .arg(state));
+    sim_status_label_->setText(
+        tr("%1  |  Time %2  |  %3")
+            .arg(circuitscene_->autoRun() ? tr("AutoRun") : tr("Manual"))
+            .arg(circuitscene_->time())
+            .arg(state));
 }
 
 /*****************************************************************************
@@ -539,7 +571,7 @@ void MainWindow::updateSimStatus()
  *****************************************************************************/
 void MainWindow::updateActions()
 {
-    runAct->setEnabled(!circuitscene->autoRun());
+    run_act_->setEnabled(!circuitscene_->autoRun());
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.
@@ -564,12 +596,14 @@ QIcon MainWindow::iconFor(BasicComponents kind) const
     return {pm};
 }
 
-void MainWindow::addTool(QToolBar* tb, const QString& text, BasicComponents kind)
+void MainWindow::addTool(QToolBar* tb, const QString& text,
+                         BasicComponents kind)
 {
     QAction* a = tb->addAction(iconFor(kind), text);
     a->setToolTip(QStringLiteral("Add %1").arg(text));
     a->setData(static_cast<int>(kind));
-    connect(a, &QAction::triggered, this, &MainWindow::onComponentToolTriggered);
+    connect(a, &QAction::triggered, this,
+            &MainWindow::onComponentToolTriggered);
 }
 
 void MainWindow::onComponentToolTriggered()
@@ -585,8 +619,8 @@ void MainWindow::buildToolbar()
     tb->setIconSize(QSize(48, 32));
     tb->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-    tb->addAction(openAct);
-    tb->addAction(saveAct);
+    tb->addAction(open_act_);
+    tb->addAction(save_act_);
     tb->addSeparator();
 
     addTool(tb, QStringLiteral("Input"), BasicComponents::SWITCH);
@@ -604,45 +638,45 @@ void MainWindow::buildToolbar()
 
     QAction* del = tb->addAction(QStringLiteral("Delete"));
     del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    connect(del, &QAction::triggered, circuitscene,
+    connect(del, &QAction::triggered, circuitscene_,
             &CircuitScene::deleteSelected);
 
     QAction* clear = tb->addAction(QStringLiteral("Clear"));
     connect(clear, &QAction::triggered, this, [this] {
-        circuitscene->clearCircuit();
-        inputCount = outputCount = placeCount = 0;
+        circuitscene_->clearCircuit();
+        input_count_ = output_count_ = place_count_ = 0;
     });
 
     QAction* fit = tb->addAction(QStringLiteral("Fit"));
     fit->setShortcut(QKeySequence(Qt::Key_F));
-    connect(fit, &QAction::triggered, circuitview, &CircuitView::fitCircuit);
+    connect(fit, &QAction::triggered, circuitview_, &CircuitView::fitCircuit);
 
-    tb->addAction(selectAllAct);
+    tb->addAction(select_all_act_);
 
     auto* zin = new QAction(this);
     zin->setShortcut(QKeySequence::ZoomIn);
     zin->setShortcut(QKeySequence(Qt::Key_Equal));
-    connect(zin, &QAction::triggered, circuitview, &CircuitView::zoomIn);
+    connect(zin, &QAction::triggered, circuitview_, &CircuitView::zoomIn);
 
     auto* zout = new QAction(this);
     zout->setShortcut(QKeySequence::ZoomOut);
     zout->setShortcut(QKeySequence(Qt::Key_Minus));
-    connect(zout, &QAction::triggered, circuitview, &CircuitView::zoomOut);
+    connect(zout, &QAction::triggered, circuitview_, &CircuitView::zoomOut);
 
-    addActions({zin, zout, undoAct, redoAct});
+    addActions({zin, zout, undo_act_, redo_act_});
 
-    QToolBar* subTB = addToolBar(QStringLiteral("Subcircuits"));
-    subTB->setMovable(false);
-    subcircuitCombo = new QComboBox(subTB);
-    subcircuitCombo->setObjectName(QStringLiteral("subcircuitCombo"));
-    subcircuitCombo->setMinimumWidth(120);
-    subTB->addWidget(subcircuitCombo);
+    QToolBar* sub_tb = addToolBar(QStringLiteral("Subcircuits"));
+    sub_tb->setMovable(false);
+    subcircuit_combo_ = new QComboBox(sub_tb);
+    subcircuit_combo_->setObjectName(QStringLiteral("subcircuitCombo"));
+    subcircuit_combo_->setMinimumWidth(120);
+    sub_tb->addWidget(subcircuit_combo_);
 
-    QAction* placeSub = subTB->addAction(QStringLiteral("Place"));
-    placeSub->setObjectName(QStringLiteral("placeSubcircuit"));
-    placeSub->setToolTip(QStringLiteral("Place the selected subcircuit"));
-    connect(placeSub, &QAction::triggered, this, &MainWindow::placeSubcircuit);
-    connect(subcircuitCombo, &QComboBox::textActivated, this,
+    QAction* place_sub = sub_tb->addAction(QStringLiteral("Place"));
+    place_sub->setObjectName(QStringLiteral("placeSubcircuit"));
+    place_sub->setToolTip(QStringLiteral("Place the selected subcircuit"));
+    connect(place_sub, &QAction::triggered, this, &MainWindow::placeSubcircuit);
+    connect(subcircuit_combo_, &QComboBox::textActivated, this,
             &MainWindow::placeSubcircuit);
 }
 
@@ -651,16 +685,16 @@ void MainWindow::buildToolbar()
  *****************************************************************************/
 void MainWindow::refreshSubcircuits(const QString& preferred)
 {
-    if (!subcircuitCombo)
+    if (!subcircuit_combo_)
         return;
-    subcircuitCombo->clear();
-    for (const SubcircuitDef& def : circuitview->library().definitions())
-        subcircuitCombo->addItem(QString::fromStdString(def.name));
+    subcircuit_combo_->clear();
+    for (const SubcircuitDef& def : circuitview_->library().definitions())
+        subcircuit_combo_->addItem(QString::fromStdString(def.name));
     if (!preferred.isEmpty())
     {
-        const int index = subcircuitCombo->findText(preferred);
+        const int index = subcircuit_combo_->findText(preferred);
         if (index >= 0)
-            subcircuitCombo->setCurrentIndex(index);
+            subcircuit_combo_->setCurrentIndex(index);
     }
 }
 
@@ -670,26 +704,25 @@ void MainWindow::refreshSubcircuits(const QString& preferred)
  *****************************************************************************/
 void MainWindow::placeSubcircuit()
 {
-    if (!subcircuitCombo || subcircuitCombo->currentIndex() < 0)
+    if (!subcircuit_combo_ || subcircuit_combo_->currentIndex() < 0)
         return;
-    const SubcircuitDef* def = circuitview->library().get(
-        subcircuitCombo->currentText().toStdString());
+    const SubcircuitDef* def = circuitview_->library().get(
+        subcircuit_combo_->currentText().toStdString());
     if (!def)
         return;
     place(new QtCircuit(*def));
 }
 
 // Make a new component of a kind, named the way the toolbar names them.
-QtComponent *MainWindow::makeNew(BasicComponents kind) const
+QtComponent* MainWindow::makeNew(BasicComponents kind) const
 {
     switch (kind)
     {
-        case BasicComponents::SWITCH:
-            return new QtSwitch(std::string(1, 'A' + (inputCount % 26)));
-        case BasicComponents::LED:
-            return new QtLed("Q" + std::to_string(outputCount));
-        default:
-            return new QtGate(kind);
+    case BasicComponents::SWITCH:
+        return new QtSwitch(std::string(1, 'A' + (input_count_ % 26)));
+    case BasicComponents::LED:
+        return new QtLed("Q" + std::to_string(output_count_));
+    default: return new QtGate(kind);
     }
 }
 
@@ -698,21 +731,23 @@ QtComponent *MainWindow::makeNew(BasicComponents kind) const
 void MainWindow::place(QtComponent* c)
 {
     const QPointF centre =
-        circuitview->mapToScene(circuitview->viewport()->rect().center());
-    const QPointF offset(20 * (placeCount % 6), 20 * (placeCount % 6));
-    ++placeCount;
+        circuitview_->mapToScene(circuitview_->viewport()->rect().center());
+    const QPointF offset(20 * (place_count_ % 6), 20 * (place_count_ % 6));
+    ++place_count_;
     placeAt(c, centre + offset);
 }
 
 // Place a new component centred on scenePos (snapped to the grid by
 // QtComponent) and select it.
-void MainWindow::placeAt(QtComponent *c, const QPointF &scenePos)
+void MainWindow::placeAt(QtComponent* c, const QPointF& scene_pos)
 {
-    if (dynamic_cast<QtSwitch *>(c)) ++inputCount;
-    if (dynamic_cast<QtLed *>(c))   ++outputCount;
+    if (dynamic_cast<QtSwitch*>(c))
+        ++input_count_;
+    if (dynamic_cast<QtLed*>(c))
+        ++output_count_;
 
-    circuitscene->clearSelection();
-    circuitscene->addComponent(c, scenePos - c->boundingRect().center());
+    circuitscene_->clearSelection();
+    circuitscene_->addComponent(c, scene_pos - c->boundingRect().center());
     c->setSelected(true);
 }
 
@@ -721,9 +756,9 @@ void MainWindow::buildDemo()
 {
     auto* a = new QtSwitch("A");
     auto* b = new QtSwitch("B");
-    circuitscene->addComponent(a, {-20, 0});
-    circuitscene->addComponent(b, {0, 100});
-    inputCount = 2;
+    circuitscene_->addComponent(a, {-20, 0});
+    circuitscene_->addComponent(b, {0, 100});
+    input_count_ = 2;
 
     struct Row
     {
@@ -745,20 +780,20 @@ void MainWindow::buildDemo()
     {
         auto* g = new QtGate(r.kind);
         auto* led = new QtLed(r.label);
-        circuitscene->addComponent(g, {200, r.y});
-        circuitscene->addComponent(led, {360, r.y});
+        circuitscene_->addComponent(g, {200, r.y});
+        circuitscene_->addComponent(led, {360, r.y});
 
-        circuitscene->connectPins(a->outputPin(0), g->inputPin(0));
+        circuitscene_->connectPins(a->outputPin(0), g->inputPin(0));
 
         if (g->inputPins().size() > 1)
-            circuitscene->connectPins(b->outputPin(0), g->inputPin(1));
+            circuitscene_->connectPins(b->outputPin(0), g->inputPin(1));
 
-        circuitscene->connectPins(g->outputPin(0), led->inputPin(0));
+        circuitscene_->connectPins(g->outputPin(0), led->inputPin(0));
     }
-    outputCount = 2;
+    output_count_ = 2;
 
     a->set(State::ON); // drives A's net (set_state would not)
-    circuitscene->simulate();
+    circuitscene_->simulate();
 }
 
 
@@ -785,42 +820,43 @@ void MainWindow::startSession()
 /*****************************************************************************
  * @brief MainWindow beginSession hosts or joins with already-chosen settings
  *****************************************************************************/
-bool MainWindow::beginSession(CollabDialog::SessionRole role, const QString &host,
-                              quint16 port)
+bool MainWindow::beginSession(CollabDialog::SessionRole role,
+                              const QString& host, quint16 port)
 {
     if (role == CollabDialog::SessionRole::Host)
     {
-        syncServer = new CircuitSyncServer(port, this);
-        if (!syncServer->isListening())
+        sync_server_ = new CircuitSyncServer(port, this);
+        if (!sync_server_->isListening())
         {
             QMessageBox::warning(this, tr("Host Session"),
                                  tr("Could not host on port %1: %2")
                                      .arg(port)
-                                     .arg(syncServer->errorString()));
-            delete syncServer;
-            syncServer = nullptr;
+                                     .arg(sync_server_->errorString()));
+            delete sync_server_;
+            sync_server_ = nullptr;
             return false;
         }
 
         // Show an address others on the network can type into "Join"
-        QString lanAddress = QStringLiteral("localhost");
-        for (const QHostAddress &a : QNetworkInterface::allAddresses())
-            if (a.protocol() == QAbstractSocket::IPv4Protocol && !a.isLoopback())
+        QString lan_address = QStringLiteral("localhost");
+        for (const QHostAddress& a : QNetworkInterface::allAddresses())
+            if (a.protocol() == QAbstractSocket::IPv4Protocol &&
+                !a.isLoopback())
             {
-                lanAddress = a.toString();
+                lan_address = a.toString();
                 break;
             }
-        sessionAddress = QStringLiteral("%1:%2").arg(lanAddress).arg(port);
+        session_address_ = QStringLiteral("%1:%2").arg(lan_address).arg(port);
     }
     else
     {
-        sessionAddress = QStringLiteral("%1:%2").arg(host).arg(port);
+        session_address_ = QStringLiteral("%1:%2").arg(host).arg(port);
     }
 
-    updateSessionUi(tr("Connecting to %1...").arg(sessionAddress));
-    startSessionAct->setEnabled(false);
-    leaveSessionAct->setEnabled(true);   // lets the user cancel a slow connect
-    syncClient->joinSession(host, port);
+    updateSessionUi(tr("Connecting to %1...").arg(session_address_));
+    start_session_act_->setEnabled(false);
+    leave_session_act_->setEnabled(true); // lets the user cancel a slow connect
+    sync_client_->joinSession(host, port);
     return true;
 }
 
@@ -830,8 +866,8 @@ bool MainWindow::beginSession(CollabDialog::SessionRole role, const QString &hos
  *****************************************************************************/
 void MainWindow::leaveSession()
 {
-    syncClient->leaveSession();
-    onSessionLeft();   // safe to run twice; covers a connect that never finished
+    sync_client_->leaveSession();
+    onSessionLeft(); // safe to run twice; covers a connect that never finished
 }
 
 /*****************************************************************************
@@ -840,16 +876,18 @@ void MainWindow::leaveSession()
  *****************************************************************************/
 void MainWindow::confirmLeaveSession()
 {
-    if (syncServer)
+    if (sync_server_)
     {
         // The host is connected to its own server, so don't count it
-        const int others = syncServer->connectionCount() - (syncClient->inSession() ? 1 : 0);
+        const int others = sync_server_->connectionCount() -
+                           (sync_client_->inSession() ? 1 : 0);
         if (others > 0)
         {
             const auto answer = QMessageBox::question(
                 this, tr("End Session"),
                 tr("%n collaborator(s) still connected. Ending the session "
-                   "will disconnect them.\n\nEnd the session anyway?", "", others),
+                   "will disconnect them.\n\nEnd the session anyway?",
+                   "", others),
                 QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
             if (answer != QMessageBox::Yes)
                 return;
@@ -864,14 +902,14 @@ void MainWindow::confirmLeaveSession()
  *****************************************************************************/
 void MainWindow::onSessionJoined()
 {
-    if (syncServer)
+    if (sync_server_)
     {
-        updateSessionUi(tr("Hosting at %1").arg(sessionAddress));
-        circuitSync->shareCircuit();
+        updateSessionUi(tr("Hosting at %1").arg(session_address_));
+        circuit_sync_->shareCircuit();
     }
     else
     {
-        updateSessionUi(tr("Joined session at %1").arg(sessionAddress));
+        updateSessionUi(tr("Joined session at %1").arg(session_address_));
     }
 }
 
@@ -881,12 +919,12 @@ void MainWindow::onSessionJoined()
  *****************************************************************************/
 void MainWindow::onSessionLeft()
 {
-    circuitSync->reset();
+    circuit_sync_->reset();
 
-    if (syncServer)
+    if (sync_server_)
     {
-        syncServer->deleteLater();   // disconnects the other collaborators
-        syncServer = nullptr;
+        sync_server_->deleteLater(); // disconnects the other collaborators
+        sync_server_ = nullptr;
     }
 
     updateSessionUi(tr("Not in a session"));
@@ -896,10 +934,11 @@ void MainWindow::onSessionLeft()
  * @brief MainWindow onSessionError tells the user and ends the session
  * @param[in] message Error text from the socket
  *****************************************************************************/
-void MainWindow::onSessionError(const QString &message)
+void MainWindow::onSessionError(const QString& message)
 {
     QMessageBox::warning(this, tr("Collaboration"),
-                         tr("Connection to %1 lost or failed: %2").arg(sessionAddress, message));
+                         tr("Connection to %1 lost or failed: %2")
+                             .arg(session_address_, message));
     leaveSession();
 }
 
@@ -907,10 +946,10 @@ void MainWindow::onSessionError(const QString &message)
  * @brief MainWindow updateSessionUi shows the session state
  * @param[in] status Text for the status bar
  *****************************************************************************/
-void MainWindow::updateSessionUi(const QString &status)
+void MainWindow::updateSessionUi(const QString& status)
 {
-    const bool active = syncClient->inSession() || syncServer;
-    startSessionAct->setEnabled(!active);
-    leaveSessionAct->setEnabled(active);
+    const bool active = sync_client_->inSession() || sync_server_;
+    start_session_act_->setEnabled(!active);
+    leave_session_act_->setEnabled(active);
     statusBar()->showMessage(status);
 }

@@ -17,7 +17,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
 #include "core/utils.h"
 
 class Scheduler;
@@ -45,12 +44,12 @@ public:
      * Utilizes std::move for vector in/out ownership.
      ************************************************************************/
     explicit Component(std::vector<Component*> in = {},
-                       std::vector<Component*> out = {},
-                       std::string label = "",
-                       State state = State::U
-                       )
-        : p_inputs_(std::move(in)), p_outputs_(std::move(out)),
-          label_(std::move(label)), state_(state)
+                       std::vector<Component*> out = {}, std::string label = "",
+                       State state = State::U)
+        : p_inputs_(std::move(in)),
+          p_outputs_(std::move(out)),
+          label_(std::move(label)),
+          state_(state)
     {}
 
     /************************************************************************
@@ -87,8 +86,8 @@ public:
     /*************************************************************************
      * @brief Forces a component to this state
      *************************************************************************/
-    virtual void set(State state) = 0; 
-    
+    virtual void set(State state) = 0;
+
     /************************************************************************
      * @brief Resets this component to its starting state
      *
@@ -102,25 +101,31 @@ public:
      * @brief Gets the inputs of this component
      * @return Const reference to the input vector
      ************************************************************************/
-    const std::vector<Component*>& inputs() const  { return p_inputs_; }
+    [[nodiscard]] const std::vector<Component*>& inputs() const
+    {
+        return p_inputs_;
+    }
 
     /************************************************************************
      * @brief Gets the outputs of this component
      * @return Const reference to the output vector
      ************************************************************************/
-    const std::vector<Component*>& outputs() const { return p_outputs_; }
+    [[nodiscard]] const std::vector<Component*>& outputs() const
+    {
+        return p_outputs_;
+    }
 
     /************************************************************************
      * @brief Gets the name of this component
      * @return Const reference to the label
      ************************************************************************/
-    const std::string &label() const { return label_; }
+    [[nodiscard]] const std::string& label() const { return label_; }
 
     /************************************************************************
      * @brief Gets the current state of this component
      * @return The state
      ************************************************************************/
-    State state() const              { return state_; }
+    [[nodiscard]] State state() const { return state_; }
 
     /************************************************************************
      * @brief Gets the current state of this component
@@ -129,9 +134,9 @@ public:
      * @details
      * Same as state(), kept as an alternate name.
      ************************************************************************/
-    State get_state() const          { return state_; }
+    [[nodiscard]] State get_state() const { return state_; }
 protected:
-    void set_state(State s)                { state_ = s; }
+    void set_state(State s) { state_ = s; }
     /************************************************************************
      * @brief Logical NOT with U propagation
      * @param[in] a Input state
@@ -143,8 +148,10 @@ protected:
      ************************************************************************/
     static State logical_not(State a)
     {
-        if (a == State::ON)  return State::OFF;
-        if (a == State::OFF) return State::ON;
+        if (a == State::ON)
+            return State::OFF;
+        if (a == State::OFF)
+            return State::ON;
         return State::U;
     }
 
@@ -159,8 +166,10 @@ protected:
      ************************************************************************/
     static State logical_and(State a, State b)
     {
-        if (a == State::OFF || b == State::OFF) return State::OFF;
-        if (a == State::ON  && b == State::ON)  return State::ON;
+        if (a == State::OFF || b == State::OFF)
+            return State::OFF;
+        if (a == State::ON && b == State::ON)
+            return State::ON;
         return State::U;
     }
 
@@ -175,8 +184,10 @@ protected:
      ************************************************************************/
     static State logical_or(State a, State b)
     {
-        if (a == State::ON  || b == State::ON)  return State::ON;
-        if (a == State::OFF && b == State::OFF) return State::OFF;
+        if (a == State::ON || b == State::ON)
+            return State::ON;
+        if (a == State::OFF && b == State::OFF)
+            return State::OFF;
         return State::U;
     }
 
@@ -193,22 +204,28 @@ protected:
      ************************************************************************/
     static State logical_xor(State a, State b)
     {
-        if (a == State::ON  && b == State::ON)  return State::OFF;
-        if (a == State::OFF && b == State::OFF) return State::OFF;
-        if (a == State::ON  && b == State::OFF) return State::ON;
-        if (a == State::OFF && b == State::ON)  return State::ON;
+        if (a == State::ON && b == State::ON)
+            return State::OFF;
+        if (a == State::OFF && b == State::OFF)
+            return State::OFF;
+        if (a == State::ON && b == State::OFF)
+            return State::ON;
+        if (a == State::OFF && b == State::ON)
+            return State::ON;
         return State::U;
     }
 
     // if the component is a Net, all inputs/outputs will be non-Nets
     // if the component is not a Net, all inputs/outputs will be Nets
-    std::vector<Component*> p_inputs_;  ///< input components/nets of this component
-    std::vector<Component*> p_outputs_; ///< output components/nets of this component
-    std::string label_;                  ///< name of this component
-    State state_;                        ///< current state of this component
+    std::vector<Component*>
+        p_inputs_; ///< input components/nets of this component
+    std::vector<Component*>
+        p_outputs_;     ///< output components/nets of this component
+    std::string label_; ///< name of this component
+    State state_;       ///< current state of this component
 
-    Scheduler *p_scheduler_ = nullptr;   ///< circuits scheduler
-    sim_time_t evaluation_marker_ = -1;  ///< position in queue
+    Scheduler* p_scheduler_ = nullptr;  ///< circuits scheduler
+    sim_time_t evaluation_marker_ = -1; ///< position in queue
 
     friend class Scheduler;
     friend class Circuit;

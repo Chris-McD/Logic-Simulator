@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 AddComponentCommand::AddComponentCommand(CircuitScene* scene, QtComponent* comp,
                                          const QPointF& pos)
-    : scene(scene), comp(comp), pos(pos), owned(true)
+    : scene_(scene), comp_(comp), pos_(pos)
 {
     setText(QObject::tr("Add component"));
 }
@@ -23,18 +23,18 @@ AddComponentCommand::AddComponentCommand(CircuitScene* scene, QtComponent* comp,
 AddComponentCommand::~AddComponentCommand()
 {
     if (owned)
-        delete comp;
+        delete comp_;
 }
 
 void AddComponentCommand::redo()
 {
-    scene->doAddComponent(comp, pos);
+    scene_->doAddComponent(comp_, pos_);
     owned = false;
 }
 
 void AddComponentCommand::undo()
 {
-    scene->doRemoveComponent(comp); // later commands were already undone
+    scene_->doRemoveComponent(comp_); // later commands were already undone
     owned = true;
 }
 
@@ -43,7 +43,7 @@ void AddComponentCommand::undo()
 // ---------------------------------------------------------------------------
 RemoveComponentCommand::RemoveComponentCommand(CircuitScene* scene,
                                                QtComponent* comp)
-    : scene(scene), comp(comp), owned(false)
+    : scene_(scene), comp_(comp)
 {
     setText(QObject::tr("Delete component"));
 }
@@ -51,13 +51,13 @@ RemoveComponentCommand::RemoveComponentCommand(CircuitScene* scene,
 RemoveComponentCommand::~RemoveComponentCommand()
 {
     if (owned)
-        delete comp;
+        delete comp_;
 }
 
 void RemoveComponentCommand::redo()
 {
-    pos = comp->pos();
-    wires = scene->doRemoveComponent(comp);
+    pos_ = comp_->pos();
+    wires_ = scene_->doRemoveComponent(comp_);
     owned = true;
 }
 
@@ -66,52 +66,52 @@ void RemoveComponentCommand::undo()
     // The component first, so its pins exist again, then its wires. The far
     // end of every wire still exists: commands are undone newest-first, so
     // whatever removed it was already undone.
-    scene->doAddComponent(comp, pos);
+    scene_->doAddComponent(comp_, pos_);
     owned = false;
-    for (const WireEnds& e : wires)
-        scene->doConnect(e.out, e.in);
+    for (const WireEnds& e : wires_)
+        scene_->doConnect(e.out, e.in);
 }
 
 // ---------------------------------------------------------------------------
 // ConnectCommand
 // ---------------------------------------------------------------------------
 ConnectCommand::ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
-                               QtPin* replacedOut)
-    : scene(scene), out(out), in(in), replacedOut(replacedOut)
+                               QtPin* replaced_out)
+    : scene_(scene), out_(out), in_(in), replaced_out_(replaced_out)
 {
     setText(QObject::tr("Connect pins"));
 }
 
 void ConnectCommand::redo()
 {
-    scene->doConnect(out, in);
+    scene_->doConnect(out_, in_);
 }
 
 void ConnectCommand::undo()
 {
-    if (replacedOut)
-        scene->doConnect(replacedOut, in); // swaps the old wire back in
+    if (replaced_out_)
+        scene_->doConnect(replaced_out_, in_); // swaps the old wire back in
     else
-        scene->doDisconnect(out, in);
+        scene_->doDisconnect(out_, in_);
 }
 
 // ---------------------------------------------------------------------------
 // DisconnectCommand
 // ---------------------------------------------------------------------------
 DisconnectCommand::DisconnectCommand(CircuitScene* scene, QtPin* out, QtPin* in)
-    : scene(scene), out(out), in(in)
+    : scene_(scene), out_(out), in_(in)
 {
     setText(QObject::tr("Delete wire"));
 }
 
 void DisconnectCommand::redo()
 {
-    scene->doDisconnect(out, in);
+    scene_->doDisconnect(out_, in_);
 }
 
 void DisconnectCommand::undo()
 {
-    scene->doConnect(out, in);
+    scene_->doConnect(out_, in_);
 }
 
 // ---------------------------------------------------------------------------
@@ -119,19 +119,19 @@ void DisconnectCommand::undo()
 // ---------------------------------------------------------------------------
 ToggleSwitchCommand::ToggleSwitchCommand(CircuitScene* scene, QtSwitch* sw,
                                          State before)
-    : scene(scene), sw(sw), before(before)
+    : scene_(scene), sw_(sw), before_(before)
 {
     setText(QObject::tr("Toggle switch"));
 }
 
 void ToggleSwitchCommand::redo()
 {
-    scene->doToggleSwitch(sw, before == State::ON ? State::OFF : State::ON);
+    scene_->doToggleSwitch(sw_, before_ == State::ON ? State::OFF : State::ON);
 }
 
 void ToggleSwitchCommand::undo()
 {
-    scene->doToggleSwitch(sw, before);
+    scene_->doToggleSwitch(sw_, before_);
 }
 
 // ---------------------------------------------------------------------------
@@ -140,19 +140,19 @@ void ToggleSwitchCommand::undo()
 RenameLabelCommand::RenameLabelCommand(CircuitScene* scene, QtComponent* comp,
                                        const QString& before,
                                        const QString& after)
-    : scene(scene), comp(comp), before(before), after(after)
+    : scene_(scene), comp_(comp), before_(before), after_(after)
 {
-    setText(QObject::tr("Rename \"%1\" to \"%2\"").arg(before, after));
+    setText(QObject::tr(R"(Rename "%1" to "%2")").arg(before, after));
 }
 
 void RenameLabelCommand::redo()
 {
-    scene->doSetLabel(comp, after);
+    scene_->doSetLabel(comp_, after_);
 }
 
 void RenameLabelCommand::undo()
 {
-    scene->doSetLabel(comp, before);
+    scene_->doSetLabel(comp_, before_);
 }
 
 // ---------------------------------------------------------------------------
@@ -162,48 +162,48 @@ void RenameLabelCommand::undo()
 // ---------------------------------------------------------------------------
 DragCommand::DragCommand(CircuitScene* scene, QtComponent* comp,
                          const QPointF& before, const QPointF& after)
-    : scene(scene), comp(comp), before(before), after(after)
+    : scene_(scene), comp_(comp), before_(before), after_(after)
 {
     setText(QObject::tr("Drag Component"));
 }
 
 void DragCommand::redo()
 {
-    scene->doDragComponent(comp, after);
+    scene_->doDragComponent(comp_, after_);
 }
 
 void DragCommand::undo()
 {
-    scene->doDragComponent(comp, before);
+    scene_->doDragComponent(comp_, before_);
 }
 
 // ---------------------------------------------------------------------------
 // SetFacingCommand
 // ---------------------------------------------------------------------------
-SetFacingCommand::SetFacingCommand(CircuitScene *scene, QtComponent *comp,
+SetFacingCommand::SetFacingCommand(CircuitScene* scene, QtComponent* comp,
                                    Facing before, Facing after)
-    : scene(scene), comp(comp), before(before), after(after)
+    : scene_(scene), comp_(comp), before_(before), after_(after)
 {
     setText(QObject::tr("Turn component to %1").arg(facingName(after)));
 }
 
 void SetFacingCommand::redo()
 {
-    scene->doSetFacing(comp, after);
+    scene_->doSetFacing(comp_, after_);
 }
 
 void SetFacingCommand::undo()
 {
-    scene->doSetFacing(comp, before);
+    scene_->doSetFacing(comp_, before_);
 }
 
 // ---------------------------------------------------------------------------
 // SetInputCountCommand
 // ---------------------------------------------------------------------------
-SetInputCountCommand::SetInputCountCommand(CircuitScene *scene,
-                                           QtComponent *comp,
-                                           int before, int after)
-    : scene(scene), comp(comp), before(before), after(after)
+SetInputCountCommand::SetInputCountCommand(CircuitScene* scene,
+                                           QtComponent* comp, int before,
+                                           int after)
+    : scene_(scene), comp_(comp), before_(before), after_(after)
 {
     setText(QObject::tr("Set inputs to %1").arg(after));
 }
@@ -211,11 +211,11 @@ SetInputCountCommand::SetInputCountCommand(CircuitScene *scene,
 void SetInputCountCommand::redo()
 {
     // Remember the negation of inputs about to go, so undo can restore it.
-    negated.clear();
-    for (int i = after; i < before; ++i)
-        negated << comp->isInputNegated(i);
+    negated_.clear();
+    for (int i = after_; i < before_; ++i)
+        negated_ << comp_->isInputNegated(i);
 
-    wires = scene->doSetInputCount(comp, after);
+    wires_ = scene_->doSetInputCount(comp_, after_);
 }
 
 void SetInputCountCommand::undo()
@@ -223,21 +223,21 @@ void SetInputCountCommand::undo()
     // Inputs first, so the pins exist again, then their negation and wires.
     // The far end of every wire still exists: commands are undone
     // newest-first.
-    scene->doSetInputCount(comp, before);
-    for (int i = 0; i < negated.size(); ++i)
-        if (negated[i])
-            scene->doSetInputNegated(comp, after + i, true);
-    for (const WireEnds &e : wires)
-        scene->doConnect(e.out, e.in);
+    scene_->doSetInputCount(comp_, before_);
+    for (int i = 0; i < negated_.size(); ++i)
+        if (negated_[i])
+            scene_->doSetInputNegated(comp_, after_ + i, true);
+    for (const WireEnds& e : wires_)
+        scene_->doConnect(e.out, e.in);
 }
 
 // ---------------------------------------------------------------------------
 // SetInputNegatedCommand
 // ---------------------------------------------------------------------------
-SetInputNegatedCommand::SetInputNegatedCommand(CircuitScene *scene,
-                                               QtComponent *comp,
-                                               int index, bool negated)
-    : scene(scene), comp(comp), index(index), negated(negated)
+SetInputNegatedCommand::SetInputNegatedCommand(CircuitScene* scene,
+                                               QtComponent* comp, int index,
+                                               bool negated)
+    : scene_(scene), comp_(comp), index_(index), negated_(negated)
 {
     setText(negated ? QObject::tr("Negate input %1").arg(index + 1)
                     : QObject::tr("Un-negate input %1").arg(index + 1));
@@ -245,10 +245,10 @@ SetInputNegatedCommand::SetInputNegatedCommand(CircuitScene *scene,
 
 void SetInputNegatedCommand::redo()
 {
-    scene->doSetInputNegated(comp, index, negated);
+    scene_->doSetInputNegated(comp_, index_, negated_);
 }
 
 void SetInputNegatedCommand::undo()
 {
-    scene->doSetInputNegated(comp, index, !negated);
+    scene_->doSetInputNegated(comp_, index_, !negated_);
 }

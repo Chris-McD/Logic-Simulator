@@ -30,32 +30,30 @@ QT_END_NAMESPACE
 class CollabDialog : public QDialog
 {
     Q_OBJECT
-
 public:
     enum class SessionRole { Host, Join };
 
     /*************************************************************************
      * @brief Port used when the user doesn't pick one
      *************************************************************************/
-    static constexpr quint16 kDefaultPort = 12345;
+    static constexpr quint16 K_DEFAULT_PORT = 12345;
 
-    explicit CollabDialog(QWidget *parent = nullptr);
+    explicit CollabDialog(QWidget* parent = nullptr);
 
     /*************************************************************************
      * @brief Whether the user chose to host or join
      *************************************************************************/
-    SessionRole sessionRole() const;
+    [[nodiscard]] SessionRole sessionRole() const;
 
     /*************************************************************************
      * @brief Address to join; "localhost" when hosting
      *************************************************************************/
-    QString hostAddress() const;
+    [[nodiscard]] QString hostAddress() const;
 
     /*************************************************************************
      * @brief Port to host on or join
      *************************************************************************/
-    quint16 port() const;
-
+    [[nodiscard]] quint16 port() const;
 private:
     /*************************************************************************
      * @brief Enables the address field and relabels the OK button to match
@@ -63,9 +61,9 @@ private:
      *************************************************************************/
     void updateForRole();
 
-    QRadioButton *hostRadio;
-    QRadioButton *joinRadio;
-    QLineEdit *addressEdit;
-    QSpinBox *portSpin;
-    QPushButton *startButton;
+    QRadioButton* host_radio_;
+    QRadioButton* join_radio_;
+    QLineEdit* address_edit_;
+    QSpinBox* port_spin_;
+    QPushButton* start_button_;
 };
