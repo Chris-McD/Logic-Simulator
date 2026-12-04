@@ -8,25 +8,11 @@
 #include <QtGlobal>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
-#include "../src/app/circuitscene/circuitscene.h"
-#include "../src/app/circuitview/circuitview.h"
-#include "../src/app/qtwrappers/qtwrappers.h"
-#include "../src/app/theme.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/circuitview.h"
+#include "ui/qtwrappers/qtwrappers.h"
+#include "ui/theme.h"
 #include "tests_gfx_support.h"
-
-// The tests_gfx target links Qt and Catch2 but not the app sources (and the
-// build files are out of scope for these tests). Pull the implementation units
-// needed by the geometry/state cases into this one translation unit so the
-// public APIs below resolve without changing the build.
-#include "../src/app/circuitscene/circuitscene.cpp"
-#include "../src/app/circuitscene/undocommands.cpp"
-#include "../src/app/circuitview/circuitview.cpp"
-#include "../src/app/qtwrappers/qtcomponent.cpp"
-#include "../src/app/qtwrappers/qtgate/qtgate.cpp"
-#include "../src/app/qtwrappers/qtled/qtled.cpp"
-#include "../src/app/qtwrappers/qtpin/qtpin.cpp"
-#include "../src/app/qtwrappers/qtswitch/qtswitch.cpp"
-#include "../src/app/qtwrappers/qtwire/qtwire.cpp"
 
 namespace
 {
@@ -101,7 +87,7 @@ TEST_CASE("wire route stays Manhattan and snapped")
     const double turn_x = path.elementAt(1).x;
     REQUIRE(same(turn_x, 50.0));
     REQUIRE(
-        same(turn_x, std::round(turnX / Theme::GridSize) * Theme::GridSize));
+        same(turn_x, std::round(turn_x / Theme::GRID_SIZE) * Theme::GRID_SIZE));
     REQUIRE(same(path.elementAt(1).y, a.y()));
     REQUIRE(same(path.elementAt(2).x, turn_x));
     REQUIRE(same(path.elementAt(2).y, b.y()));
@@ -122,7 +108,7 @@ TEST_CASE("wire route loops around a pin behind the source")
 
     const double mid_y = path.elementAt(2).y;
     REQUIRE(same(mid_y, 40.0));
-    REQUIRE(same(mid_y, std::round(midY / Theme::GridSize) * Theme::GridSize));
+    REQUIRE(same(mid_y, std::round(mid_y / Theme::GRID_SIZE) * Theme::GRID_SIZE));
     REQUIRE(same(path.elementAt(1).x, a.x() + 20)); // out stub
     REQUIRE(same(path.elementAt(1).y, a.y()));
     REQUIRE(same(path.elementAt(3).x, b.x() - 20)); // in stub
@@ -263,17 +249,12 @@ TEST_CASE("view zoom stays within limits")
 TEST_CASE("theme maps every logic state")
 {
     guiApp();
-    REQUIRE(colorsClose(Theme::stateColor(State::ON), Theme::On));
+    REQUIRE(colorsClose(Theme::stateColor(State::ON), Theme::ON));
     REQUIRE(Theme::stateText(State::ON) == "1");
-    REQUIRE(colorsClose(Theme::stateColor(State::OFF), Theme::Off));
+    REQUIRE(colorsClose(Theme::stateColor(State::OFF), Theme::OFF));
     REQUIRE(Theme::stateText(State::OFF) == "0");
     REQUIRE(colorsClose(Theme::stateColor(State::Z), Theme::Z));
     REQUIRE(Theme::stateText(State::Z) == "Z");
     REQUIRE(colorsClose(Theme::stateColor(State::U), Theme::U));
     REQUIRE(Theme::stateText(State::U) == "U");
 }
-
-// CircuitScene and CircuitView carry Q_OBJECT; make AUTOMOC emit their
-// metaobjects into this target (no build-file edits needed).
-#include "../src/app/circuitscene/moc_circuitscene.cpp"
-#include "../src/app/circuitview/moc_circuitview.cpp"

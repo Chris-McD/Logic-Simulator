@@ -9,8 +9,8 @@
 #include <optional>
 #include <utility>
 #include <vector>
-#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
-#include "../src/app/subcircuit-json.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuit-json.h"
 #include "tests_gfx_support.h"
 
 /****************************************************************************
@@ -66,16 +66,16 @@ static void definitionsEqual(const SubcircuitDef& a, const SubcircuitDef& b)
     {
         const Subcircuit::Endpoint& from_a = a.wires()[i].from;
         const Subcircuit::Endpoint& from_b = b.wires()[i].from;
-        REQUIRE(from_a.component == fromB.component);
-        REQUIRE(from_a.pin == fromB.pin);
-        REQUIRE(from_a.isSubPin == fromB.isSubPin);
-        REQUIRE(from_a.isOutput == fromB.isOutput);
+        REQUIRE(from_a.component == from_b.component);
+        REQUIRE(from_a.pin == from_b.pin);
+        REQUIRE(from_a.isSubPin == from_b.isSubPin);
+        REQUIRE(from_a.isOutput == from_b.isOutput);
         const Subcircuit::Endpoint& to_a = a.wires()[i].to;
         const Subcircuit::Endpoint& to_b = b.wires()[i].to;
-        REQUIRE(to_a.component == toB.component);
-        REQUIRE(to_a.pin == toB.pin);
-        REQUIRE(to_a.isSubPin == toB.isSubPin);
-        REQUIRE(to_a.isOutput == toB.isOutput);
+        REQUIRE(to_a.component == to_b.component);
+        REQUIRE(to_a.pin == to_b.pin);
+        REQUIRE(to_a.isSubPin == to_b.isSubPin);
+        REQUIRE(to_a.isOutput == to_b.isOutput);
     }
 }
 
@@ -254,6 +254,6 @@ TEST_CASE("subcircuit instance list JSON round-trip")
     {
         std::vector<const QtCircuit*> with_null {first.get(), nullptr,
                                                  second.get()};
-        CHECK(subcircuitInstancesToJson(withNull).size() == 2);
+        CHECK(subcircuitInstancesToJson(with_null).size() == 2);
     }
 }

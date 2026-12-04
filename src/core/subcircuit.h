@@ -316,7 +316,7 @@ inline std::pair<int, int> Subcircuit::pinCounts(BasicComponents kind)
     case BasicComponents::NOT:
     case BasicComponents::BUFFER:              return {1, 1};
     case BasicComponents::CONTROLLED_BUFFER:
-    case BasicComponents::CONTROLLED_INVERTER: return {2, 1};
+    case BasicComponents::CONTROLLED_INVERTER:
     default:                                   return {2, 1};
     }
 }

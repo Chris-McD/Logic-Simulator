@@ -48,6 +48,7 @@ endif()
 
 # tests_gfx
 add_executable(tests_gfx
+    ${SOURCES}
     src/ui/mainwindow/componentlibrary/componentlibrary.cpp
     src/ui/subcircuit/subcircuit-json.cpp
     tests/tests_gfx_geometry.cpp

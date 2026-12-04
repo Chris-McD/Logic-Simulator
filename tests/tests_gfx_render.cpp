@@ -7,7 +7,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <catch2/catch_test_macros.hpp>
-#include "../src/subcircuit.h"
+#include "core/subcircuit.h"
 
 // MSVC ships no LeakSanitizer, so the suppression calls below become no-ops
 #ifdef _MSC_VER
@@ -19,15 +19,11 @@
 #define LSAN_ENABLE() __lsan_enable()
 #endif
 
-#include "../src/app/circuitscene/circuitscene.h"
-#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
-#include "../src/app/qtwrappers/qtwrappers.h"
-#include "../src/app/theme.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtwrappers.h"
+#include "ui/theme.h"
 #include "tests_gfx_support.h"
-
-// tests_gfx links the GUI .cpp files into the test binary directly; QtCircuit
-// is not in qtwrappers.h yet, so pull its implementation in explicitly.
-#include "../src/app/qtwrappers/qtcircuit/qtcircuit.cpp"
 
 namespace
 {
@@ -44,11 +40,11 @@ RenderedRegion renderRegion(QGraphicsScene& scene, const QRectF& region)
     RenderedRegion out {QImage(int(region.width()), int(region.height()),
                                QImage::Format_ARGB32),
                         region};
-    out.image.fill(Theme::Background);
+    out.image.fill(Theme::BACKGROUND);
 
     // Qt tears down its font cache before the shared static QApplication in
     // tests_gfx_support.h; the QApplication destructor then repopulates it,
-    // which LeakSanitizer reports at process exit. Text rendering is required
+    // which LeakSanitizer reports at process exit. TEXT rendering is required
     // by REQ-13, so ignore these Qt-internal allocations before drawing.
     LSAN_DISABLE();
 
@@ -87,7 +83,7 @@ QColor sampledPixel(const RenderedRegion& r, const QPointF& scene_pos)
 // result can be compared with the same +/-12 tolerance as solid colours.
 QColor overBackground(const QColor& foreground)
 {
-    const QColor bg = Theme::Background;
+    const QColor bg = Theme::BACKGROUND;
     const int a = foreground.alpha();
     return {(foreground.red() * a + bg.red() * (255 - a)) / 255,
             (foreground.green() * a + bg.green() * (255 - a)) / 255,
@@ -158,7 +154,7 @@ TEST_CASE("led renders state colour and text")
     guiApp();
     CircuitScene scene {"render-led"};
     auto* sw = new QtSwitch("S");
-    auto* led = new QtLed(""); // no label: only the state text uses Theme::Text
+    auto* led = new QtLed(""); // no label: only the state text uses Theme::TEXT
     scene.addComponent(sw, QPointF(0, 0));
     scene.addComponent(led, QPointF(200, 0));
     REQUIRE(scene.connectPins(sw->outputPin(0), led->inputPin(0)));
@@ -191,7 +187,7 @@ TEST_CASE("led renders state colour and text")
     REQUIRE(led->get_state() == expected);
     const RenderedRegion r = renderRegion(scene, region);
     CHECK(colorsClose(sampledPixel(r, body_edge), Theme::stateColor(expected)));
-    CHECK(countPixelsNear(r, text_rect, Theme::Text) > 0);
+    CHECK(countPixelsNear(r, text_rect, Theme::TEXT) > 0);
 }
 
 TEST_CASE("selection halo appears and disappears")
@@ -202,18 +198,18 @@ TEST_CASE("selection halo appears and disappears")
     const QRectF region(0, 0, 230, 60);
 
     const RenderedRegion plain = renderRegion(f.scene, region);
-    CHECK(colorsClose(sampledPixel(plain, halo_probe), Theme::Background));
+    CHECK(colorsClose(sampledPixel(plain, halo_probe), Theme::BACKGROUND));
 
     f.wire->setSelected(true);
     const RenderedRegion selected = renderRegion(f.scene, region);
-    QColor halo = Theme::Accent;
+    QColor halo = Theme::ACCENT;
     halo.setAlpha(120);
     CHECK(
         colorsClose(sampledPixel(selected, halo_probe), overBackground(halo)));
 
     f.wire->setSelected(false);
     const RenderedRegion deselected = renderRegion(f.scene, region);
-    CHECK(colorsClose(sampledPixel(deselected, halo_probe), Theme::Background));
+    CHECK(colorsClose(sampledPixel(deselected, halo_probe), Theme::BACKGROUND));
 }
 
 TEST_CASE("background grid spacing")
@@ -223,20 +219,20 @@ TEST_CASE("background grid spacing")
     const RenderedRegion r = renderRegion(scene, QRectF(-5, -5, 120, 120));
 
     // Minor dots on the 10-unit grid ...
-    CHECK(colorsClose(sampledPixel(r, QPointF(10, 10)), Theme::GridDot));
-    CHECK(colorsClose(sampledPixel(r, QPointF(20, 20)), Theme::GridDot));
-    CHECK(colorsClose(sampledPixel(r, QPointF(30, 30)), Theme::GridDot));
-    CHECK(colorsClose(sampledPixel(r, QPointF(40, 40)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(10, 10)), Theme::GRID_DOT));
+    CHECK(colorsClose(sampledPixel(r, QPointF(20, 20)), Theme::GRID_DOT));
+    CHECK(colorsClose(sampledPixel(r, QPointF(30, 30)), Theme::GRID_DOT));
+    CHECK(colorsClose(sampledPixel(r, QPointF(40, 40)), Theme::GRID_DOT));
     // ... one coordinate on the 50-unit grid is not enough to be a major.
-    CHECK(colorsClose(sampledPixel(r, QPointF(10, 50)), Theme::GridDot));
-    CHECK(colorsClose(sampledPixel(r, QPointF(50, 10)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(10, 50)), Theme::GRID_DOT));
+    CHECK(colorsClose(sampledPixel(r, QPointF(50, 10)), Theme::GRID_DOT));
 
     // Both coordinates on the 50-unit grid select the brighter major dot.
-    CHECK(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GridMajor));
-    CHECK_FALSE(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GridDot));
+    CHECK(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GRID_MAJOR));
+    CHECK_FALSE(colorsClose(sampledPixel(r, QPointF(50, 50)), Theme::GRID_DOT));
 
     // Between grid points there is only the background.
-    CHECK(colorsClose(sampledPixel(r, QPointF(13, 13)), Theme::Background));
+    CHECK(colorsClose(sampledPixel(r, QPointF(13, 13)), Theme::BACKGROUND));
 }
 
 TEST_CASE("junction dot appears only for a shared trunk")
@@ -261,7 +257,7 @@ TEST_CASE("junction dot appears only for a shared trunk")
         const RenderedRegion r = renderRegion(scene, region);
         CHECK(colorsClose(sampledPixel(r, QPointF(100, 60)),
                           Theme::stateColor(sw->outputPin(0)->state())));
-        CHECK(colorsClose(sampledPixel(r, dot_edge), Theme::Background));
+        CHECK(colorsClose(sampledPixel(r, dot_edge), Theme::BACKGROUND));
     }
 
     SECTION("two wires fanning out draw a junction dot")
@@ -281,7 +277,7 @@ TEST_CASE("junction dot appears only for a shared trunk")
         CHECK(colorsClose(sampledPixel(r, dot_edge),
                           Theme::stateColor(sw->outputPin(0)->state())));
         CHECK(
-            colorsClose(sampledPixel(r, QPointF(143, 90)), Theme::Background));
+            colorsClose(sampledPixel(r, QPointF(143, 90)), Theme::BACKGROUND));
     }
 }
 
@@ -372,7 +368,7 @@ TEST_CASE("QtCircuit renders and exposes variable pins")
     // Painting must not crash, and the body is really drawn.
     const RenderedRegion r = renderRegion(scene, item->boundingRect());
     const QRectF body = item->boundingRect().adjusted(6, 6, -6, -6);
-    CHECK(countPixelsNear(r, body, Theme::Body) > 0);
+    CHECK(countPixelsNear(r, body, Theme::BODY) > 0);
 }
 
 TEST_CASE("QtCircuit simulates two independent instances after clear")

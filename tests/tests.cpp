@@ -6,9 +6,9 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "../src/core/circuit.h"
-#include "../src/core/subcircuit.h"
-#include "../src/core/utils.h"
+#include "core/circuit.h"
+#include "core/subcircuit.h"
+#include "core/utils.h"
 
 /****************************************************************************
  * @brief One row of a test: values to put on the inputs, values expected
@@ -87,11 +87,11 @@ TEST_CASE("test_not")
     c.add_output("B");
     c.add({c.net("A")}, {c.net("B")}, "NotGate", BasicComponents::NOT);
 
-    const State ON = State::ON, OFF = State::OFF;
+    const State on = State::ON, off = State::OFF;
     run_steps("NOT", c, {"A"}, {"B"},
               {
-                  {{OFF}, {ON}},
-                  {{ON}, {OFF}},
+                  {{off}, {on}},
+                  {{on}, {off}},
               },
               true);
 }

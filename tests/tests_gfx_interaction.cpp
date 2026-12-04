@@ -8,16 +8,13 @@
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <optional>
-#include "../src/app/circuitscene/circuitscene.h"
-#include "../src/app/circuitview/circuitview.h"
-#include "../src/app/qtwrappers/qtcircuit/qtcircuit.h"
-#include "../src/app/qtwrappers/qtwrappers.h"
-#include "../src/app/theme.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/circuitview.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtwrappers.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
+#include "ui/theme.h"
 #include "tests_gfx_support.h"
-
-// tests_gfx compiles this registry's implementation into the test binary
-// directly (CMake only lists the test sources for this target).
-#include "../src/app/subcircuitlibrary.cpp"
 
 namespace
 {
@@ -59,7 +56,7 @@ void clickView(CircuitView* view, const QPointF& scene_pos)
 {
     view->centerOn(scene_pos);
     QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier,
-                      toViewport(view, scenePos));
+                      toViewport(view, scene_pos));
 }
 
 void dragView(CircuitView* view, const QPointF& from, const QPointF& to)
@@ -323,28 +320,28 @@ TEST_CASE("rewire undo restores the original driver")
     QtPin* out_a = first->outputPin(0);
     QtPin* out_b = second->outputPin(0);
     QtPin* in = led->inputPin(0);
-    dragView(&view, outA->scenePos(), in->scenePos());
+    dragView(&view, out_a->scenePos(), in->scenePos());
     REQUIRE(countWires(scene) == 1);
-    REQUIRE(onlyWire(outA)->to() == in);
+    REQUIRE(onlyWire(out_a)->to() == in);
     const int wired = scene.undoStack()->count();
 
-    dragView(&view, outB->scenePos(), in->scenePos());
+    dragView(&view, out_b->scenePos(), in->scenePos());
     REQUIRE(scene.undoStack()->count() == wired + 1);
     REQUIRE(countWires(scene) == 1);
-    REQUIRE(onlyWire(outB)->from() == outB);
-    REQUIRE(onlyWire(outB)->to() == in);
+    REQUIRE(onlyWire(out_b)->from() == out_b);
+    REQUIRE(onlyWire(out_b)->to() == in);
 
     scene.undoStack()->undo();
     REQUIRE(countWires(scene) == 1);
     QtWire* restored = onlyWire(in);
-    CHECK(restored->from() == outA); // original driver comes back
+    CHECK(restored->from() == out_a); // original driver comes back
     CHECK(restored->to() == in);
     CHECK(restored->from() != restored->to()); // no self-wire
 
     scene.undoStack()->redo();
     REQUIRE(countWires(scene) == 1);
     QtWire* redone = onlyWire(in);
-    CHECK(redone->from() == outB);
+    CHECK(redone->from() == out_b);
     CHECK(redone->to() == in);
     CHECK(redone->from() != redone->to());
 }
@@ -554,8 +551,8 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
           static_cast<QtComponent*>(f.led),
           static_cast<QtComponent*>(f.outside)})
         CHECK(c->scene() == &f.scene);
-    CHECK(allWireEnds(f.scene).size() == originalWires.size());
-    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(allWireEnds(f.scene).size() == original_wires.size());
+    CHECK(sameWires(allWireEnds(f.scene), original_wires));
     CHECK(countWires(f.scene) == 3);
     CHECK(!hasDanglingWire(f.scene));
 
@@ -569,7 +566,7 @@ TEST_CASE("createSubcircuit undo and redo restore topology")
     CHECK(out->wires().first()->to() == f.outside->inputPin(0));
 
     f.scene.undoStack()->undo();
-    CHECK(sameWires(allWireEnds(f.scene), originalWires));
+    CHECK(sameWires(allWireEnds(f.scene), original_wires));
     CHECK(!hasDanglingWire(f.scene));
 }
 
@@ -699,17 +696,17 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
     library_def.name = "AND2";
     library_def.inputs = {{"A", 0, 10}, {"B", 0, 30}};
     library_def.outputs = {{"Y", 80, 20}};
-    libraryDef.components = {{BasicComponents::AND, "G", 40, 20}};
+    library_def.components = {{BasicComponents::AND, "G", 40, 20}};
     library_def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
                          {{1, 0, true, false}, {0, 1, false, false}},
                          {{0, 0, false, true}, {0, 0, true, true}}};
 
     SubcircuitLibrary library;
-    REQUIRE(library.add(libraryDef));
+    REQUIRE(library.add(library_def));
 
     CircuitScene scene("edit-instance");
-    auto* first = new QtCircuit(libraryDef);
-    auto* sibling = new QtCircuit(libraryDef);
+    auto* first = new QtCircuit(library_def);
+    auto* sibling = new QtCircuit(library_def);
     scene.addComponent(first, QPointF(0, 0));
     scene.addComponent(sibling, QPointF(200, 0));
 
@@ -773,7 +770,7 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
     // instance's definition and behaviour untouched.
     SubcircuitDef wrong_pins = edited;
     wrong_pins.inputs.push_back({"C", 0, 50});
-    CHECK_FALSE(first->rebuild(wrongPins));
+    CHECK_FALSE(first->rebuild(wrong_pins));
     CHECK(first->definition().components[0].kind == BasicComponents::NOT);
     CHECK(first->definition().inputs.size() == 2);
     scene.simulate();
@@ -884,12 +881,12 @@ TEST_CASE("subcircuit output wire updates on creation")
     // Driver OFF -> the inner NOT drives the output port ON. No explicit
     // scene.simulate() here: the collapse must sync the subcircuit's pins.
     CHECK(out->state() == State::ON);
-    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::ON);
 
     // Driving the input again must also refresh the output pin and wire.
     f.scene.toggleSwitch(driver);
     CHECK(out->state() == State::OFF);
-    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::OFF);
 }
 
 TEST_CASE("subcircuit output wire updates after rebuild")
@@ -918,12 +915,12 @@ TEST_CASE("subcircuit output wire updates after rebuild")
     REQUIRE(applySubcircuitEdit(circuit, edited));
 
     CHECK(out->state() == State::OFF); // BUFFER(0) = 0
-    CHECK(Theme::stateColor(wire->from()->state()) == Theme::Off);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::OFF);
 
     // A later input change still keeps the rebuilt output pin in sync.
     f.scene.toggleSwitch(driver);
     CHECK(out->state() == State::ON);
-    CHECK(Theme::stateColor(wire->from()->state()) == Theme::On);
+    CHECK(Theme::stateColor(wire->from()->state()) == Theme::ON);
 }
 
 TEST_CASE("selectAllItems selects components and wires only")
