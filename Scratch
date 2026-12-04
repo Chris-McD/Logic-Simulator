@@ -1,0 +1,38 @@
+stage 1:
+- reorganize files
+
+stage 2:
+- update includes so lsp is active
+
+stage 4:
+- run formatter
+
+fix deleting subcircuits
+
+refactor:
+- normalize all member variable names (some use m\_, some are camelCase others are snake\_case, not all private end with \_) and method names
+- move cpp/h files to their own folders and under core/ui/network
+- reduce repeated code and simplify code in my areas if possible
+- add .clangd-tidy and .clangd-format for the whole project
+- no relative paths in includes
+
+ documentation:
+- ensure there is no dead documentation then regen the doxygen
+- add readme.md with
+  - a demo video
+  - what is logic simulator
+  - why logic simulator (features)
+  - install
+  - architecture with uml image + directory tree
+  - ai disclosure
+- add contributing.md with
+  - how to build
+  - coding style
+  - linter and formatter information
+
+tests:
+- more graphics tests
+- refactor tests.cpp to catch2
+
+static binary releases
+ci/cd for tests on github

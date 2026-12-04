@@ -127,7 +127,6 @@ MainWindow *LaunchWindow::createMainWindow()
 {
     auto *w = new MainWindow;
     w->setAttribute(Qt::WA_DeleteOnClose);
-    w->setFixedSize(1200, 800);
     return w;
 }
 
