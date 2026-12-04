@@ -22,20 +22,20 @@ AddComponentCommand::AddComponentCommand(CircuitScene* scene, QtComponent* comp,
 
 AddComponentCommand::~AddComponentCommand()
 {
-    if (owned)
+    if (owned_)
         delete comp_;
 }
 
 void AddComponentCommand::redo()
 {
     scene_->doAddComponent(comp_, pos_);
-    owned = false;
+    owned_ = false;
 }
 
 void AddComponentCommand::undo()
 {
     scene_->doRemoveComponent(comp_); // later commands were already undone
-    owned = true;
+    owned_ = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -50,7 +50,7 @@ RemoveComponentCommand::RemoveComponentCommand(CircuitScene* scene,
 
 RemoveComponentCommand::~RemoveComponentCommand()
 {
-    if (owned)
+    if (owned_)
         delete comp_;
 }
 
@@ -58,7 +58,7 @@ void RemoveComponentCommand::redo()
 {
     pos_ = comp_->pos();
     wires_ = scene_->doRemoveComponent(comp_);
-    owned = true;
+    owned_ = true;
 }
 
 void RemoveComponentCommand::undo()
@@ -67,7 +67,7 @@ void RemoveComponentCommand::undo()
     // end of every wire still exists: commands are undone newest-first, so
     // whatever removed it was already undone.
     scene_->doAddComponent(comp_, pos_);
-    owned = false;
+    owned_ = false;
     for (const WireEnds& e : wires_)
         scene_->doConnect(e.out, e.in);
 }
