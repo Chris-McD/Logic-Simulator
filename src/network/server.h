@@ -45,17 +45,17 @@ public:
     /****************************************************************************
      * @brief true if the server started, false if e.g. the port was taken
      ****************************************************************************/
-    bool isListening() const { return m_server->isListening(); }
+    bool isListening() const { return server_->isListening(); }
 
     /****************************************************************************
      * @brief Why the server failed to start
      ****************************************************************************/
-    QString errorString() const { return m_server->errorString(); }
+    QString errorString() const { return server_->errorString(); }
 
     /****************************************************************************
      * @brief Number of connected sockets, including the host's own connection
      ****************************************************************************/
-    int connectionCount() const { return m_collaborators.size(); }
+    int connectionCount() const { return collaborators_.size(); }
 
 private slots:
     /****************************************************************************
@@ -108,21 +108,21 @@ private:
      ****************************************************************************/
     QList<proto::Op> snapshot() const;
 
-    QWebSocketServer *m_server;
-    QList<QWebSocket *> m_collaborators;
+    QWebSocketServer *server_;
+    QList<QWebSocket *> collaborators_;
 
     // The shared circuit. Each component is stored as the Add op that would
     // recreate it, kept up to date by Move/SetLabel/SetSwitch/SetFacing/SetInputs.
-    QHash<quint64, proto::Op> m_components;
-    QList<quint64> m_order;            // ids, oldest first
-    QHash<Pin, Pin> m_wires;           // input pin -> output pin driving it
-    bool m_hasCircuit = false;         // false until the host shares its circuit
+    QHash<quint64, proto::Op> components_;
+    QList<quint64> order_;            // ids, oldest first
+    QHash<Pin, Pin> wires_;           // input pin -> output pin driving it
+    bool hasCircuit_ = false;         // false until the host shares its circuit
 
     // Presence
-    QHash<QWebSocket *, quint16> m_userIds;
-    quint16 m_lastUserId = 0;
-    QHash<quint16, QByteArray> m_cursors;        // user -> last Cursor message
-    QHash<quint16, proto::Message> m_selections; // user -> what they hold
-    QHash<quint64, quint16> m_compOwner;         // locked component -> user
-    QHash<Pin, quint16> m_wireOwner;             // locked wire (input pin) -> user
+    QHash<QWebSocket *, quint16> userIds_;
+    quint16 lastUserId_ = 0;
+    QHash<quint16, QByteArray> cursors_;        // user -> last Cursor message
+    QHash<quint16, proto::Message> selections_; // user -> what they hold
+    QHash<quint64, quint16> compOwner_;         // locked component -> user
+    QHash<Pin, quint16> wireOwner_;             // locked wire (input pin) -> user
 };

@@ -76,6 +76,6 @@ private:
      ****************************************************************************/
     static constexpr int kConnectTimeoutMs = 5000;
 
-    QWebSocket m_socket;
-    QTimer m_connectTimer;
+    QWebSocket socket_;
+    QTimer connectTimer_;
 };

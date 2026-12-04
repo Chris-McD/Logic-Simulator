@@ -29,7 +29,7 @@ namespace
 /****************************************************************************
  * Names each kind is written as in the file
  ****************************************************************************/
-const std::pair<BasicComponents, const char *> kKindNames[] = {
+const std::pair<BasicComponents, const char *> K_KIND_NAMES[] = {
     {BasicComponents::LED, "LED"},
     {BasicComponents::SWITCH, "SWITCH"},
     {BasicComponents::NOT, "NOT"},
@@ -48,7 +48,7 @@ const std::pair<BasicComponents, const char *> kKindNames[] = {
 
 QString kindToString(BasicComponents kind)
 {
-    for (const auto &[k, name] : kKindNames)
+    for (const auto &[k, name] : K_KIND_NAMES)
     {
         if (k == kind) { return QString::fromLatin1(name); }
     }
@@ -58,7 +58,7 @@ QString kindToString(BasicComponents kind)
 // std::nullopt for names not in the table (bad data in the file)
 std::optional<BasicComponents> kindFromString(const QString &s)
 {
-    for (const auto &[k, name] : kKindNames)
+    for (const auto &[k, name] : K_KIND_NAMES)
     {
         if (s == QLatin1String(name)) { return k; }
     }

@@ -20,7 +20,7 @@ namespace proto
 namespace
 {
 
-constexpr QDataStream::Version kStreamVersion = QDataStream::Qt_6_0;
+constexpr QDataStream::Version K_STREAM_VERSION = QDataStream::Qt_6_0;
 
 void writePin(QDataStream &s, const PinRef &p) { s << p.comp << p.pin; }
 void readPin(QDataStream &s, PinRef &p)        { s >> p.comp >> p.pin; }
@@ -115,7 +115,7 @@ QByteArray encode(const Message &msg)
 {
     QByteArray bytes;
     QDataStream s(&bytes, QIODevice::WriteOnly);
-    s.setVersion(kStreamVersion);
+    s.setVersion(K_STREAM_VERSION);
 
     s << kVersion << quint8(msg.type);
     switch (msg.type)
@@ -149,7 +149,7 @@ QByteArray encode(const Message &msg)
 std::optional<Message> decode(const QByteArray &bytes)
 {
     QDataStream s(bytes);
-    s.setVersion(kStreamVersion);
+    s.setVersion(K_STREAM_VERSION);
 
     quint8 version = 0, type = 0;
     Message msg;
@@ -161,7 +161,7 @@ std::optional<Message> decode(const QByteArray &bytes)
 
     // A count can't be larger than the bytes left, so a bad one can't make
     // us allocate a huge list
-    auto readCount = [&](quint32 &n) {
+    auto read_count = [&](quint32 &n) {
         s >> n;
         return s.status() == QDataStream::Ok && n <= quint32(bytes.size());
     };
@@ -187,12 +187,12 @@ std::optional<Message> decode(const QByteArray &bytes)
     {
         quint32 n = 0;
         s >> msg.user;
-        if (!readCount(n))
+        if (!read_count(n))
             return std::nullopt;
         msg.comps.resize(n);
         for (quint64 &id : msg.comps)
             s >> id;
-        if (!readCount(n))
+        if (!read_count(n))
             return std::nullopt;
         msg.wires.resize(n);
         for (PinRef &p : msg.wires)
