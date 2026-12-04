@@ -2,6 +2,7 @@ BUILD_DIR ?= build
 CMAKE ?= cmake
 NINJA ?= ninja
 SRC := $(shell git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
+TIDY_SRC := $(addprefix $(CURDIR)/,$(shell git ls-files '*.c' '*.cc' '*.cpp'))
 
 .DEFAULT_GOAL := all
 
@@ -12,10 +13,10 @@ format:
 	clang-format -i $(SRC)
 
 tidy:
-	run-clang-tidy -p build -quiet -fix
+	run-clang-tidy -p $(BUILD_DIR) -quiet -fix $(TIDY_SRC)
 
 tidy-check:
-	run-clang-tidy -p build -quiet
+	run-clang-tidy -p $(BUILD_DIR) -quiet $(TIDY_SRC)
 
 format-check:
 	clang-format --dry-run --Werror $(SRC)
@@ -25,7 +26,7 @@ check-includes:
 
 lint: format-check check-includes tidy-check
 
-configure: lint
+configure:
 	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja
 
 all: configure
@@ -48,9 +49,9 @@ clean:
 
 help:
 	@echo "Available targets:"
-	@echo "  lint  - Lint the project to check everything"
-	@echo "  tidy  - Auto run clang-tidy on everything."
-	@echo "  format  - Auto run clang-format on everything."
+	@echo "  lint       - Lint the project to check everything"
+	@echo "  tidy       - Auto run clang-tidy on everything."
+	@echo "  format     - Auto run clang-format on everything."
 	@echo "  configure  - Configure the Ninja build tree"
 	@echo "  all        - Build everything (build_all)"
 	@echo "  main       - Build the main executable"

@@ -9,7 +9,6 @@
  *
  ****************************************************************************/
 #include "collabdialog.h"
-
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLineEdit>
@@ -19,45 +18,48 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-CollabDialog::CollabDialog(QWidget *parent)
+CollabDialog::CollabDialog(QWidget* parent)
     : QDialog(parent)
 {
     setWindowTitle(tr("Collaborate"));
 
-    hostRadio = new QRadioButton(tr("Host a session on this computer"));
-    joinRadio = new QRadioButton(tr("Join a session"));
-    hostRadio->setChecked(true);
+    host_radio_ = new QRadioButton(tr("Host a session on this computer"));
+    join_radio_ = new QRadioButton(tr("Join a session"));
+    host_radio_->setChecked(true);
 
-    addressEdit = new QLineEdit;
-    addressEdit->setPlaceholderText(tr("e.g. 192.168.1.20 or localhost"));
+    address_edit_ = new QLineEdit;
+    address_edit_->setPlaceholderText(tr("e.g. 192.168.1.20 or localhost"));
 
-    portSpin = new QSpinBox;
-    portSpin->setRange(1024, 65535);
-    portSpin->setValue(kDefaultPort);
+    port_spin_ = new QSpinBox;
+    port_spin_->setRange(1024, 65535);
+    port_spin_->setValue(K_DEFAULT_PORT);
 
-    auto *form = new QFormLayout;
-    form->addRow(tr("Host address:"), addressEdit);
-    form->addRow(tr("Port:"), portSpin);
+    auto* form = new QFormLayout;
+    form->addRow(tr("Host address:"), address_edit_);
+    form->addRow(tr("Port:"), port_spin_);
 
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
-    startButton = buttons->addButton(tr("Host"), QDialogButtonBox::AcceptRole);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    start_button_ =
+        buttons->addButton(tr("Host"), QDialogButtonBox::AcceptRole);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
-    auto *layout = new QVBoxLayout(this);
-    layout->addWidget(hostRadio);
-    layout->addWidget(joinRadio);
+    auto* layout = new QVBoxLayout(this);
+    layout->addWidget(host_radio_);
+    layout->addWidget(join_radio_);
     layout->addLayout(form);
     layout->addWidget(buttons);
 
-    connect(hostRadio, &QRadioButton::toggled, this, &CollabDialog::updateForRole);
-    connect(addressEdit, &QLineEdit::textChanged, this, &CollabDialog::updateForRole);
+    connect(host_radio_, &QRadioButton::toggled, this,
+            &CollabDialog::updateForRole);
+    connect(address_edit_, &QLineEdit::textChanged, this,
+            &CollabDialog::updateForRole);
     updateForRole();
 }
 
 CollabDialog::SessionRole CollabDialog::sessionRole() const
 {
-    return hostRadio->isChecked() ? SessionRole::Host : SessionRole::Join;
+    return host_radio_->isChecked() ? SessionRole::Host : SessionRole::Join;
 }
 
 namespace
@@ -67,12 +69,14 @@ namespace
  * "ws://localhost" and "ws://localhost:12345" all work. A bare address
  * gets "ws://" put in front so it isn't mistaken for a path.
  *****************************************************************************/
-QUrl parseAddress(const QString &typed)
+QUrl parseAddress(const QString& typed)
 {
     const QString text = typed.trimmed();
-    if (text.isEmpty()) return {};
-    return QUrl(text.contains(QStringLiteral("://")) ? text
-                                                     : QStringLiteral("ws://") + text);
+    if (text.isEmpty())
+        return {};
+    return QUrl(text.contains(QStringLiteral("://"))
+                    ? text
+                    : QStringLiteral("ws://") + text);
 }
 } // namespace
 
@@ -80,7 +84,7 @@ QString CollabDialog::hostAddress() const
 {
     if (sessionRole() == SessionRole::Host)
         return QStringLiteral("localhost");
-    return parseAddress(addressEdit->text()).host();
+    return parseAddress(address_edit_->text()).host();
 }
 
 quint16 CollabDialog::port() const
@@ -88,19 +92,19 @@ quint16 CollabDialog::port() const
     // a port typed in the address ("host:4000") wins over the spin box
     if (sessionRole() == SessionRole::Join)
     {
-        const int typedPort = parseAddress(addressEdit->text()).port();
-        if (typedPort > 0)
-            return static_cast<quint16>(typedPort);
+        const int typed_port = parseAddress(address_edit_->text()).port();
+        if (typed_port > 0)
+            return static_cast<quint16>(typed_port);
     }
-    return static_cast<quint16>(portSpin->value());
+    return static_cast<quint16>(port_spin_->value());
 }
 
 void CollabDialog::updateForRole()
 {
     const bool joining = sessionRole() == SessionRole::Join;
-    addressEdit->setEnabled(joining);
-    startButton->setText(joining ? tr("Join") : tr("Host"));
+    address_edit_->setEnabled(joining);
+    start_button_->setText(joining ? tr("Join") : tr("Host"));
 
     // can't join without an address that has a host in it
-    startButton->setEnabled(!joining || !hostAddress().isEmpty());
-} 
+    start_button_->setEnabled(!joining || !hostAddress().isEmpty());
+}

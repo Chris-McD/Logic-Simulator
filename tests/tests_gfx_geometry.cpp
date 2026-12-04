@@ -1,5 +1,3 @@
-#include <catch2/catch_test_macros.hpp>
-
 #include <QApplication>
 #include <QGraphicsScene>
 #include <QImage>
@@ -8,29 +6,27 @@
 #include <QPointF>
 #include <QSize>
 #include <QtGlobal>
-
+#include <catch2/catch_test_macros.hpp>
 #include <cmath>
-
-#include "tests_gfx_support.h"
-
-#include "../src/app/circuitview/circuitview.h"
 #include "../src/app/circuitscene/circuitscene.h"
+#include "../src/app/circuitview/circuitview.h"
 #include "../src/app/qtwrappers/qtwrappers.h"
 #include "../src/app/theme.h"
+#include "tests_gfx_support.h"
 
 // The tests_gfx target links Qt and Catch2 but not the app sources (and the
 // build files are out of scope for these tests). Pull the implementation units
 // needed by the geometry/state cases into this one translation unit so the
 // public APIs below resolve without changing the build.
-#include "../src/app/qtwrappers/qtwire/qtwire.cpp"
-#include "../src/app/qtwrappers/qtpin/qtpin.cpp"
-#include "../src/app/qtwrappers/qtcomponent.cpp"
-#include "../src/app/qtwrappers/qtled/qtled.cpp"
-#include "../src/app/qtwrappers/qtgate/qtgate.cpp"
-#include "../src/app/qtwrappers/qtswitch/qtswitch.cpp"
 #include "../src/app/circuitscene/circuitscene.cpp"
 #include "../src/app/circuitscene/undocommands.cpp"
 #include "../src/app/circuitview/circuitview.cpp"
+#include "../src/app/qtwrappers/qtcomponent.cpp"
+#include "../src/app/qtwrappers/qtgate/qtgate.cpp"
+#include "../src/app/qtwrappers/qtled/qtled.cpp"
+#include "../src/app/qtwrappers/qtpin/qtpin.cpp"
+#include "../src/app/qtwrappers/qtswitch/qtswitch.cpp"
+#include "../src/app/qtwrappers/qtwire/qtwire.cpp"
 
 namespace
 {
@@ -102,11 +98,12 @@ TEST_CASE("wire route stays Manhattan and snapped")
     REQUIRE(axisAlignedPath(path));
     REQUIRE(finitePath(path));
 
-    const double turnX = path.elementAt(1).x;
-    REQUIRE(same(turnX, 50.0));
-    REQUIRE(same(turnX, std::round(turnX / Theme::GridSize) * Theme::GridSize));
+    const double turn_x = path.elementAt(1).x;
+    REQUIRE(same(turn_x, 50.0));
+    REQUIRE(
+        same(turn_x, std::round(turnX / Theme::GridSize) * Theme::GridSize));
     REQUIRE(same(path.elementAt(1).y, a.y()));
-    REQUIRE(same(path.elementAt(2).x, turnX));
+    REQUIRE(same(path.elementAt(2).x, turn_x));
     REQUIRE(same(path.elementAt(2).y, b.y()));
 }
 
@@ -123,13 +120,13 @@ TEST_CASE("wire route loops around a pin behind the source")
     REQUIRE(axisAlignedPath(path));
     REQUIRE(finitePath(path));
 
-    const double midY = path.elementAt(2).y;
-    REQUIRE(same(midY, 40.0));
-    REQUIRE(same(midY, std::round(midY / Theme::GridSize) * Theme::GridSize));
+    const double mid_y = path.elementAt(2).y;
+    REQUIRE(same(mid_y, 40.0));
+    REQUIRE(same(mid_y, std::round(midY / Theme::GridSize) * Theme::GridSize));
     REQUIRE(same(path.elementAt(1).x, a.x() + 20)); // out stub
     REQUIRE(same(path.elementAt(1).y, a.y()));
     REQUIRE(same(path.elementAt(3).x, b.x() - 20)); // in stub
-    REQUIRE(same(path.elementAt(3).y, midY));
+    REQUIRE(same(path.elementAt(3).y, mid_y));
     REQUIRE(same(path.elementAt(4).x, b.x() - 20));
     REQUIRE(same(path.elementAt(4).y, b.y()));
 }

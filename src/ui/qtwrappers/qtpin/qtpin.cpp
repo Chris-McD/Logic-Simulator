@@ -64,14 +64,14 @@ void QtPin::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 
     if (hover_ || highlight_)
     {
-        p->setPen(QPen(Theme::Accent, 2));
+        p->setPen(QPen(Theme::ACCENT, 2));
         p->setBrush(Qt::NoBrush);
         p->drawEllipse(QPointF(0, 0), 6.5, 6.5);
     }
 
     const bool filled = dir_ == Output || !wires_.isEmpty();
     p->setPen(QPen(c, 1.5));
-    p->setBrush(filled ? c : Theme::Background);
+    p->setBrush(filled ? c : Theme::BACKGROUND);
     p->drawEllipse(QPointF(0, 0), 3.5, 3.5);
 }
 

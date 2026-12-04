@@ -53,7 +53,10 @@ public:
 
     [[nodiscard]] Direction direction() const { return dir_; }
     [[nodiscard]] QtComponent* owner() const { return owner_; }
-    int index() const { return index_; } // position in owner's in/out pin list
+    [[nodiscard]] int index() const
+    {
+        return index_;
+    } // position in owner's in/out pin list
 
     /*************************************************************************
      * @brief The simulator net on this pin

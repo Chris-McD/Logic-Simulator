@@ -11,9 +11,6 @@
  * of the circuit goes through an undo stack.
  *
  ****************************************************************************/
-#include "core/utils.h"
-#include "undocommands.h"
-
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QJsonArray>
@@ -23,7 +20,10 @@
 #include <QRandomGenerator>
 #include <QSignalBlocker>
 #include <cmath>
+#include <utility>
+#include "core/utils.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "undocommands.h"
 
 
 /*****************************************************************************
@@ -32,10 +32,10 @@
  * @param[in] parent Parent object for the scene
  *****************************************************************************/
 CircuitScene::CircuitScene(std::string label, QObject* parent)
-    : QGraphicsScene(parent), Circuit(label)
+    : QGraphicsScene(parent), Circuit(std::move(label))
 {
     setSceneRect(-2000, -2000, 4000, 4000);
-    setBackgroundBrush(Theme::Background);
+    setBackgroundBrush(Theme::BACKGROUND);
 }
 
 /*****************************************************************************
@@ -106,7 +106,7 @@ void CircuitScene::addComponent(QtComponent* c, const QPointF& pos)
 {
     if (!c)
         return;
-    undoStk.push(new AddComponentCommand(this, c, pos));
+    undo_stk_.push(new AddComponentCommand(this, c, pos));
 }
 
 /*****************************************************************************
@@ -127,15 +127,15 @@ bool CircuitScene::connectPins(QtPin* a, QtPin* b)
 
     // An input can only be driven by one wire. Remember who drove it so
     // undo can put that wire back.
-    QtPin* replacedOut = nullptr;
+    QtPin* replaced_out = nullptr;
     const QList<QtWire*> old = in->wires();
     if (!old.isEmpty())
-        replacedOut = old.first()->from();
+        replaced_out = old.first()->from();
 
-    if (replacedOut == out)
+    if (replaced_out == out)
         return true; // already wired exactly like this, nothing to undo
 
-    undoStk.push(new ConnectCommand(this, out, in, replacedOut));
+    undo_stk_.push(new ConnectCommand(this, out, in, replaced_out));
     return true;
 }
 
@@ -152,7 +152,7 @@ void CircuitScene::deleteSelected()
  * @brief CircuitScene deleteSelectedAs deletes the selection as one undo
  *        step with the given text ("Delete selection", "Cut")
  *****************************************************************************/
-void CircuitScene::deleteSelectedAs(const QString& undoText)
+void CircuitScene::deleteSelectedAs(const QString& undo_text)
 {
     // Collect first: the commands delete the items we are looking at.
     // Wires are remembered by their pins, never by pointer.
@@ -170,19 +170,19 @@ void CircuitScene::deleteSelectedAs(const QString& undoText)
     if (wires.isEmpty() && comps.isEmpty())
         return;
 
-    undoStk.beginMacro(undoText);
+    undo_stk_.beginMacro(undo_text);
 
     // Components first: each one takes its own wires with it.
     for (QtComponent* c : comps)
-        undoStk.push(new RemoveComponentCommand(this, c));
+        undo_stk_.push(new RemoveComponentCommand(this, c));
 
     // Then the selected wires that are still there (the ones attached to a
     // removed component are already gone).
     for (const WireEnds& e : wires)
         if (findWire(e.out, e.in))
-            undoStk.push(new DisconnectCommand(this, e.out, e.in));
+            undo_stk_.push(new DisconnectCommand(this, e.out, e.in));
 
-    undoStk.endMacro();
+    undo_stk_.endMacro();
 }
 
 /*****************************************************************************
@@ -194,11 +194,11 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     const std::string& name)
 {
     QList<QtComponent*> comps;
-    QList<WireEnds> selectedWires;
+    QList<WireEnds> selected_wires;
     for (QGraphicsItem* it : selectedItems())
     {
         if (auto* w = qgraphicsitem_cast<QtWire*>(it))
-            selectedWires << WireEnds {w->from(), w->to()};
+            selected_wires << WireEnds {w->from(), w->to()};
         else if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
     }
@@ -218,23 +218,23 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     // Read the net graph while the selection is still intact.
     Extraction ex = extract_definition(std::move(selected), name);
 
-    undoStk.beginMacro(tr("Create subcircuit"));
+    undo_stk_.beginMacro(tr("Create subcircuit"));
 
     // Internal wires are disconnected first, so undo only recreates them
     // after the components on both ends have been put back. Wires on the
     // boundary are deleted with their selected component and come back via
     // the ConnectCommands below.
-    for (const WireEnds& e : selectedWires)
+    for (const WireEnds& e : selected_wires)
         if (e.out && e.in && e.out->owner() && e.in->owner() &&
             comps.contains(e.out->owner()) && comps.contains(e.in->owner()) &&
             findWire(e.out, e.in))
-            undoStk.push(new DisconnectCommand(this, e.out, e.in));
+            undo_stk_.push(new DisconnectCommand(this, e.out, e.in));
 
     for (QtComponent* c : comps)
-        undoStk.push(new RemoveComponentCommand(this, c));
+        undo_stk_.push(new RemoveComponentCommand(this, c));
 
     auto* circuit = new QtCircuit(ex.def);
-    undoStk.push(new AddComponentCommand(this, circuit, centre));
+    undo_stk_.push(new AddComponentCommand(this, circuit, centre));
 
     for (const BoundaryWire& bw : ex.boundary)
     {
@@ -250,15 +250,15 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
 
         // An input port is a load on the boundary net (the outside driver
         // feeds it); an output port is the driver (the outside load reads it).
-        QtPin* subPin = bw.isOutput ? circuit->outputPin(bw.subPinIndex)
-                                    : circuit->inputPin(bw.subPinIndex);
-        QtPin* out = bw.isOutput ? subPin : outside->outputPin(bw.outsidePin);
-        QtPin* in = bw.isOutput ? outside->inputPin(bw.outsidePin) : subPin;
+        QtPin* sub_pin = bw.isOutput ? circuit->outputPin(bw.subPinIndex)
+                                     : circuit->inputPin(bw.subPinIndex);
+        QtPin* out = bw.isOutput ? sub_pin : outside->outputPin(bw.outsidePin);
+        QtPin* in = bw.isOutput ? outside->inputPin(bw.outsidePin) : sub_pin;
         if (out && in)
-            undoStk.push(new ConnectCommand(this, out, in, nullptr));
+            undo_stk_.push(new ConnectCommand(this, out, in, nullptr));
     }
 
-    undoStk.endMacro();
+    undo_stk_.endMacro();
     return ex.def;
 }
 
@@ -271,14 +271,15 @@ void CircuitScene::clearCircuit()
     if (comps.isEmpty())
         return;
 
-    undoStk.beginMacro(tr("Clear circuit"));
+    undo_stk_.beginMacro(tr("Clear circuit"));
     for (QtComponent* c : comps)
-        undoStk.push(new RemoveComponentCommand(this, c));
-    undoStk.endMacro();
+        undo_stk_.push(new RemoveComponentCommand(this, c));
+    undo_stk_.endMacro();
 }
 
-// ----- Clipboard --------------------------------------------------------------
-// The clipboard holds JSON under a private MIME type:
+// ----- Clipboard
+// -------------------------------------------------------------- The clipboard
+// holds JSON under a private MIME type:
 //   { "components": [ { kind, label, pos:[x,y], facing, inputs,
 //                       negated:[i...], on } ... ],
 //     "wires": [ { from:[comp,pin], to:[comp,pin] } ... ] }
@@ -287,7 +288,8 @@ void CircuitScene::clearCircuit()
 
 namespace
 {
-const QString kClipboardMime = QStringLiteral("application/x-logicsim-components");
+const QString K_CLIPBOARD_MIME =
+    QStringLiteral("application/x-logicsim-components");
 }
 
 /*****************************************************************************
@@ -297,18 +299,18 @@ const QString kClipboardMime = QStringLiteral("application/x-logicsim-components
  *****************************************************************************/
 bool CircuitScene::copySelection()
 {
-    QList<QtComponent *> comps;
-    for (QGraphicsItem *it : selectedItems())
-        if (auto *c = qgraphicsitem_cast<QtComponent *>(it))
+    QList<QtComponent*> comps;
+    for (QGraphicsItem* it : selectedItems())
+        if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
             comps << c;
     if (comps.isEmpty())
         return false;
 
-    QHash<const QtComponent *, int> index;
+    QHash<const QtComponent*, int> index;
     QJsonArray jcomps;
     for (int i = 0; i < comps.size(); ++i)
     {
-        const QtComponent *c = comps[i];
+        const QtComponent* c = comps[i];
         index[c] = i;
 
         QJsonArray negated;
@@ -316,10 +318,10 @@ bool CircuitScene::copySelection()
             if (c->isInputNegated(p))
                 negated.append(p);
 
-        jcomps.append(QJsonObject{
+        jcomps.append(QJsonObject {
             {"kind", int(c->kind())},
             {"label", QString::fromStdString(c->label())},
-            {"pos", QJsonArray{c->pos().x(), c->pos().y()}},
+            {"pos", QJsonArray {c->pos().x(), c->pos().y()}},
             {"facing", int(c->facing())},
             {"inputs", int(c->inputPins().size())},
             {"negated", negated},
@@ -328,25 +330,26 @@ bool CircuitScene::copySelection()
     }
 
     QJsonArray jwires;
-    for (const QtComponent *c : comps)
-        for (const QtPin *out : c->outputPins())
-            for (const QtWire *w : out->wires())
+    for (const QtComponent* c : comps)
+        for (const QtPin* out : c->outputPins())
+            for (const QtWire* w : out->wires())
             {
-                const QtComponent *dst = w->to()->owner();
+                const QtComponent* dst = w->to()->owner();
                 if (!index.contains(dst))
                     continue;
-                jwires.append(QJsonObject{
-                    {"from", QJsonArray{index[c], out->index()}},
-                    {"to", QJsonArray{index[dst], w->to()->index()}},
+                jwires.append(QJsonObject {
+                    {"from", QJsonArray {index[c], out->index()}},
+                    {"to", QJsonArray {index[dst], w->to()->index()}},
                 });
             }
 
-    auto *mime = new QMimeData;
-    mime->setData(kClipboardMime,
-                  QJsonDocument(QJsonObject{{"components", jcomps},
-                                            {"wires", jwires}}).toJson(QJsonDocument::Compact));
+    auto* mime = new QMimeData;
+    mime->setData(
+        K_CLIPBOARD_MIME,
+        QJsonDocument(QJsonObject {{"components", jcomps}, {"wires", jwires}})
+            .toJson(QJsonDocument::Compact));
     QGuiApplication::clipboard()->setMimeData(mime);
-    pasteCount = 0;
+    paste_count_ = 0;
     return true;
 }
 
@@ -357,7 +360,7 @@ void CircuitScene::cutSelection()
 {
     copySelection();
     deleteSelectedAs(tr("Cut"));
-    pasteCount = -1; // the first paste after a cut goes where the cut was
+    paste_count_ = -1; // the first paste after a cut goes where the cut was
 }
 
 /*****************************************************************************
@@ -365,8 +368,8 @@ void CircuitScene::cutSelection()
  *****************************************************************************/
 bool CircuitScene::canPaste()
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
-    return mime && mime->hasFormat(kClipboardMime);
+    const QMimeData* mime = QGuiApplication::clipboard()->mimeData();
+    return mime && mime->hasFormat(K_CLIPBOARD_MIME);
 }
 
 /*****************************************************************************
@@ -375,43 +378,47 @@ bool CircuitScene::canPaste()
  *****************************************************************************/
 void CircuitScene::paste()
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
-    if (!mime || !mime->hasFormat(kClipboardMime))
+    const QMimeData* mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasFormat(K_CLIPBOARD_MIME))
         return;
     const QJsonObject root =
-        QJsonDocument::fromJson(mime->data(kClipboardMime)).object();
+        QJsonDocument::fromJson(mime->data(K_CLIPBOARD_MIME)).object();
     const QJsonArray jcomps = root["components"].toArray();
     if (jcomps.isEmpty())
         return;
 
-    ++pasteCount;
-    const QPointF offset(pasteCount * Theme::GridSize * 2,
-                         pasteCount * Theme::GridSize * 2);
+    ++paste_count_;
+    const QPointF offset(paste_count_ * Theme::GRID_SIZE * 2,
+                         paste_count_ * Theme::GRID_SIZE * 2);
 
-    undoStk.beginMacro(tr("Paste"));
+    undo_stk_.beginMacro(tr("Paste"));
     clearSelection();
 
-    QList<QtComponent *> built;
-    for (const QJsonValue &v : jcomps)
+    QList<QtComponent*> built;
+    for (const QJsonValue& v : jcomps)
     {
         const QJsonObject e = v.toObject();
-        const int kindVal = e["kind"].toInt(-1);
-        if (kindVal < 0 || kindVal > int(BasicComponents::ODD_PARITY))
+        const int kind_val = e["kind"].toInt(-1);
+        if (kind_val < 0 || kind_val > int(BasicComponents::ODD_PARITY))
         {
             built.append(nullptr);
             continue;
         }
-        const auto kind = BasicComponents(kindVal);
+        const auto kind = BasicComponents(kind_val);
         const std::string label = e["label"].toString().toStdString();
 
-        QtComponent *c;
-        if (kind == BasicComponents::SWITCH)   c = new QtSwitch(label);
-        else if (kind == BasicComponents::LED) c = new QtLed(label);
-        else                                   c = new QtGate(kind, label);
+        QtComponent* c;
+        if (kind == BasicComponents::SWITCH)
+            c = new QtSwitch(label);
+        else if (kind == BasicComponents::LED)
+            c = new QtLed(label);
+        else
+            c = new QtGate(kind, label);
 
         const int facing = e["facing"].toInt();
         if (facing >= 0 && facing <= int(Facing::North))
-            c->setFacing(Facing(facing)); // before adding, so pins start in place
+            c->setFacing(
+                Facing(facing)); // before adding, so pins start in place
 
         const QJsonArray pos = e["pos"].toArray();
         addComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()) + offset);
@@ -419,32 +426,32 @@ void CircuitScene::paste()
         const int inputs = e["inputs"].toInt(int(c->inputPins().size()));
         if (inputs != int(c->inputPins().size()))
             setInputCount(c, inputs);
-        for (const QJsonValue &n : e["negated"].toArray())
+        for (const QJsonValue& n : e["negated"].toArray())
             if (c->canNegateInputs() && n.toInt() < int(c->inputPins().size()))
                 setInputNegated(c, n.toInt(), true);
         if (e["on"].toBool())
-            if (auto *sw = dynamic_cast<QtSwitch *>(c))
+            if (auto* sw = dynamic_cast<QtSwitch*>(c))
                 toggleSwitch(sw);
 
         c->setSelected(true);
         built.append(c);
     }
 
-    for (const QJsonValue &v : root["wires"].toArray())
+    for (const QJsonValue& v : root["wires"].toArray())
     {
         const QJsonArray from = v["from"].toArray();
         const QJsonArray to = v["to"].toArray();
-        const QtComponent *a = built.value(from[0].toInt(-1));
-        const QtComponent *b = built.value(to[0].toInt(-1));
+        const QtComponent* a = built.value(from[0].toInt(-1));
+        const QtComponent* b = built.value(to[0].toInt(-1));
         if (!a || !b)
             continue;
-        QtPin *out = a->outputPin(from[1].toInt());
-        QtPin *in = b->inputPin(to[1].toInt());
+        QtPin* out = a->outputPin(from[1].toInt());
+        QtPin* in = b->inputPin(to[1].toInt());
         if (out && in)
             connectPins(out, in);
     }
 
-    undoStk.endMacro();
+    undo_stk_.endMacro();
 }
 
 /*****************************************************************************
@@ -456,7 +463,7 @@ void CircuitScene::toggleSwitch(QtSwitch* sw)
     if (!sw)
         return;
     const State before = sw->get_state();
-    undoStk.push(new ToggleSwitchCommand(this, sw, before));
+    undo_stk_.push(new ToggleSwitchCommand(this, sw, before));
 }
 
 /*****************************************************************************
@@ -471,7 +478,7 @@ void CircuitScene::renameLabel(QtComponent* c, const QString& text)
     const QString before = QString::fromStdString(c->label());
     if (before == text)
         return;
-    undoStk.push(new RenameLabelCommand(this, c, before, text));
+    undo_stk_.push(new RenameLabelCommand(this, c, before, text));
 }
 
 void CircuitScene::dragComponent(QtComponent* c, QPointF before)
@@ -480,7 +487,7 @@ void CircuitScene::dragComponent(QtComponent* c, QPointF before)
         return;
     if (before == c->pos())
         return;
-    undoStk.push(new DragCommand(this, c, before, c->pos()));
+    undo_stk_.push(new DragCommand(this, c, before, c->pos()));
 }
 
 /*****************************************************************************
@@ -492,7 +499,7 @@ void CircuitScene::setFacing(QtComponent* c, Facing f)
 {
     if (!c || c->facing() == f)
         return;
-    undoStk.push(new SetFacingCommand(this, c, c->facing(), f));
+    undo_stk_.push(new SetFacingCommand(this, c, c->facing(), f));
 }
 
 /*****************************************************************************
@@ -509,7 +516,7 @@ void CircuitScene::setInputCount(QtComponent* c, int n)
     const int before = int(c->inputPins().size());
     if (n == before)
         return;
-    undoStk.push(new SetInputCountCommand(this, c, before, n));
+    undo_stk_.push(new SetInputCountCommand(this, c, before, n));
 }
 
 /*****************************************************************************
@@ -526,7 +533,7 @@ void CircuitScene::setInputNegated(QtComponent* c, int index, bool negated)
         return;
     if (c->isInputNegated(index) == negated)
         return;
-    undoStk.push(new SetInputNegatedCommand(this, c, index, negated));
+    undo_stk_.push(new SetInputNegatedCommand(this, c, index, negated));
 }
 
 /*****************************************************************************
@@ -539,9 +546,9 @@ void CircuitScene::setInputNegated(QtComponent* c, int index, bool negated)
 void CircuitScene::resetCircuit()
 {
     p_scheduler_->clear();
-    undoStk.clear(); // deletes components held by commands
+    undo_stk_.clear(); // deletes components held by commands
     const QList<QtComponent*> comps = components();
-    byId.clear();
+    by_id_.clear();
     qDeleteAll(comps); // each one deletes its own wires
     emit circuitReset();
 }
@@ -551,43 +558,43 @@ void CircuitScene::resetCircuit()
 // Collaboration: other people's selections
 // ===========================================================================
 
-void CircuitScene::setRemoteSelection(quint16 user, const QColor &color,
-                                      const QList<quint64> &comps,
-                                      const QList<WireKey> &wires)
+void CircuitScene::setRemoteSelection(quint16 user, const QColor& color,
+                                      const QList<quint64>& comps,
+                                      const QList<WireKey>& wires)
 {
     // Unlock what they held before, then lock what they hold now, and only
     // touch the items whose lock changed
-    const RemoteSelection old = remoteSel.take(user);
+    const RemoteSelection old = remote_sel_.take(user);
     for (quint64 id : old.comps)
-        compLock.remove(id);
-    for (const WireKey &k : old.wires)
-        wireLock.remove(k);
+        comp_lock_.remove(id);
+    for (const WireKey& k : old.wires)
+        wire_lock_.remove(k);
 
     if (!comps.isEmpty() || !wires.isEmpty())
-        remoteSel.insert(user, {comps, wires});
+        remote_sel_.insert(user, {comps, wires});
     for (quint64 id : comps)
-        compLock.insert(id, color);
-    for (const WireKey &k : wires)
-        wireLock.insert(k, color);
+        comp_lock_.insert(id, color);
+    for (const WireKey& k : wires)
+        wire_lock_.insert(k, color);
 
     for (quint64 id : old.comps + comps)
-        if (QtComponent *c = componentById(id))
-            c->setRemoteLock(compLock.value(id));
-    for (const WireKey &k : old.wires + wires)
-        if (QtWire *w = wireAt(k))
-            w->setRemoteLock(wireLock.value(k));
+        if (QtComponent* c = componentById(id))
+            c->setRemoteLock(comp_lock_.value(id));
+    for (const WireKey& k : old.wires + wires)
+        if (QtWire* w = wireAt(k))
+            w->setRemoteLock(wire_lock_.value(k));
 }
 
 void CircuitScene::clearRemoteSelections()
 {
-    for (const quint16 user : remoteSel.keys())
+    for (const quint16 user : remote_sel_.keys())
         setRemoteSelection(user, {}, {}, {});
 }
 
-QtWire *CircuitScene::wireAt(const WireKey &key) const
+QtWire* CircuitScene::wireAt(const WireKey& key) const
 {
-    const QtComponent *c = componentById(key.first);
-    const QtPin *in = c ? c->inputPin(key.second) : nullptr;
+    const QtComponent* c = componentById(key.first);
+    const QtPin* in = c ? c->inputPin(key.second) : nullptr;
     return in && !in->wires().isEmpty() ? in->wires().first() : nullptr;
 }
 
@@ -607,15 +614,15 @@ void CircuitScene::doAddComponent(QtComponent* c, const QPointF& pos)
     // number per run in the high half, a counter in the low half
     if (c->netId() == 0)
     {
-        static const quint64 runPrefix =
+        static const quint64 run_prefix =
             quint64(QRandomGenerator::global()->generate() | 1u) << 32;
-        c->setNetId(runPrefix | ++nextId);
+        c->setNetId(run_prefix | ++next_id_);
     }
-    byId.insert(c->netId(), c);
+    by_id_.insert(c->netId(), c);
 
     addItem(c);
     c->setPos(pos); // snapped by QtComponent::itemChange
-    c->setRemoteLock(compLock.value(c->netId()));
+    c->setRemoteLock(comp_lock_.value(c->netId()));
 
     // Join the scene's scheduler and queue the first evaluation.
     c->attachScheduler(p_scheduler_);
@@ -654,7 +661,7 @@ QList<WireEnds> CircuitScene::doRemoveComponent(QtComponent* c)
     removeItem(c);     // the pins go with it; the component stays alive
 
     // Loads that lost their driver must see the change: recompute everything.
-    byId.remove(c->netId());
+    by_id_.remove(c->netId());
     requeueAll();
     afterEdit();
     emit componentRemoved(c->netId());
@@ -674,9 +681,9 @@ void CircuitScene::doConnect(QtPin* from, QtPin* to)
 
     // The QtWire constructor registers itself with both pins, and the input
     // pin then points its component at the output pin's Net.
-    auto *wire = new QtWire(from, to);
+    auto* wire = new QtWire(from, to);
     addItem(wire);
-    wire->setRemoteLock(wireLock.value({to->owner()->netId(), to->index()}));
+    wire->setRemoteLock(wire_lock_.value({to->owner()->netId(), to->index()}));
 
     // The net did not change value, so nothing would wake the load up on
     // its own. Queue it by hand.
@@ -799,7 +806,7 @@ void CircuitScene::doSetInputNegated(QtComponent* c, int index, bool negated)
     c->setInputNegated(index, negated);
     c->queueAll(p_scheduler_); // the nets did not change; wake c by hand
     afterEdit();
-    c->update();                // draw or erase the bubble
+    c->update(); // draw or erase the bubble
     emit inputsChanged(c);
     emit componentChanged(c);
 }
@@ -828,12 +835,12 @@ QtWire* CircuitScene::findWire(QtPin* from, QtPin* to) const
  *****************************************************************************/
 void CircuitScene::afterEdit()
 {
-    if (autoRun_)
+    if (auto_run_)
     {
         simulate();
         return;
     }
-    simStatus_ = SimStatus::Pending;
+    sim_status_ = SimStatus::Pending;
     refreshPins(); // show what changed at once (a switch's own net, say)
 }
 
@@ -861,7 +868,7 @@ void CircuitScene::refreshPins()
 bool CircuitScene::simulate()
 {
     const bool settled = settle();
-    simStatus_ = settled ? SimStatus::Settled : SimStatus::Unstable;
+    sim_status_ = settled ? SimStatus::Settled : SimStatus::Unstable;
     refreshPins();
     return settled;
 }
@@ -873,7 +880,7 @@ bool CircuitScene::simulate()
 bool CircuitScene::stepSimulation()
 {
     const bool more = step();
-    simStatus_ = more ? SimStatus::Pending : SimStatus::Settled;
+    sim_status_ = more ? SimStatus::Pending : SimStatus::Settled;
     refreshPins();
     return more;
 }
@@ -884,10 +891,10 @@ bool CircuitScene::stepSimulation()
  *****************************************************************************/
 void CircuitScene::setAutoRun(bool on)
 {
-    if (autoRun_ == on)
+    if (auto_run_ == on)
         return;
-    autoRun_ = on;
-    if (autoRun_)
+    auto_run_ = on;
+    if (auto_run_)
         simulate(); // catch up on anything queued
     else
         emit simulationChanged();
@@ -934,30 +941,30 @@ void CircuitScene::resetSimulation()
  *****************************************************************************/
 void CircuitScene::drawBackground(QPainter* p, const QRectF& rect)
 {
-    p->fillRect(rect, Theme::Background);
+    p->fillRect(rect, Theme::BACKGROUND);
 
-    const double gridSize = Theme::GridSize;
-    const double left = std::floor(rect.left() / gridSize) * gridSize;
-    const double top = std::floor(rect.top() / gridSize) * gridSize;
+    const double grid_size = Theme::GRID_SIZE;
+    const double left = std::floor(rect.left() / grid_size) * grid_size;
+    const double top = std::floor(rect.top() / grid_size) * grid_size;
 
-    QVector<QPointF> minorPoints, majorPoints;
+    QVector<QPointF> minor_points, major_points;
 
     // iterate through & add the points
-    for (double x = left; x < rect.right(); x += gridSize)
+    for (double x = left; x < rect.right(); x += grid_size)
     {
-        for (double y = top; y < rect.bottom(); y += gridSize)
+        for (double y = top; y < rect.bottom(); y += grid_size)
         {
-            const bool isMajor = std::fmod(std::abs(x), gridSize * 5) < 0.5 &&
-                                 std::fmod(std::abs(y), gridSize * 5) < 0.5;
-            (isMajor ? majorPoints : minorPoints) << QPointF(x, y);
+            const bool is_major = std::fmod(std::abs(x), grid_size * 5) < 0.5 &&
+                                  std::fmod(std::abs(y), grid_size * 5) < 0.5;
+            (is_major ? major_points : minor_points) << QPointF(x, y);
         }
     }
 
-    p->setPen(QPen(Theme::GridDot, 1.2));
-    p->drawPoints(minorPoints.constData(), int(minorPoints.size()));
+    p->setPen(QPen(Theme::GRID_DOT, 1.2));
+    p->drawPoints(minor_points.constData(), int(minor_points.size()));
 
-    p->setPen(QPen(Theme::GridMajor, 2.2, Qt::SolidLine, Qt::RoundCap));
-    p->drawPoints(majorPoints.constData(), int(majorPoints.size()));
+    p->setPen(QPen(Theme::GRID_MAJOR, 2.2, Qt::SolidLine, Qt::RoundCap));
+    p->drawPoints(major_points.constData(), int(major_points.size()));
 }
 
 
@@ -966,9 +973,9 @@ void CircuitScene::drawBackground(QPainter* p, const QRectF& rect)
  * @param[in] scenePos Clicked position
  * @return The pin at the position scenePos or nullptr.
  *****************************************************************************/
-QtPin* CircuitScene::pinAt(const QPointF& scenePos) const
+QtPin* CircuitScene::pinAt(const QPointF& scene_pos) const
 {
-    for (QGraphicsItem* it : items(scenePos))
+    for (QGraphicsItem* it : items(scene_pos))
         if (auto* p = qgraphicsitem_cast<QtPin*>(it))
             if (p->isVisible()) // needed for not clicking parked pins
                 return p;
@@ -982,13 +989,13 @@ QtPin* CircuitScene::pinAt(const QPointF& scenePos) const
  *****************************************************************************/
 void CircuitScene::setTarget(QtPin* p)
 {
-    if (target == p)
+    if (target_ == p)
         return;
-    if (target)
-        target->setHighlighted(false);
-    target = p;
-    if (target)
-        target->setHighlighted(true);
+    if (target_)
+        target_->setHighlighted(false);
+    target_ = p;
+    if (target_)
+        target_->setHighlighted(true);
 }
 
 
@@ -997,17 +1004,17 @@ void CircuitScene::setTarget(QtPin* p)
  *        go
  * @param[in] scenePos Mouse position
  *****************************************************************************/
-void CircuitScene::updatePreview(const QPointF& scenePos)
+void CircuitScene::updatePreview(const QPointF& scene_pos)
 {
-    QtPin* hit = pinAt(scenePos);
-    setTarget(hit && dragPin->canConnectTo(hit) ? hit : nullptr);
+    QtPin* hit = pinAt(scene_pos);
+    setTarget(hit && drag_pin_->canConnectTo(hit) ? hit : nullptr);
 
-    const QPointF start = dragPin->scenePos();
-    const QPointF end = target ? target->scenePos() : scenePos;
+    const QPointF start = drag_pin_->scenePos();
+    const QPointF end = target_ ? target_->scenePos() : scene_pos;
 
-    wirePreview->setPath(dragPin->direction() == QtPin::Output
-                             ? QtWire::route(start, end)
-                             : QtWire::route(end, start));
+    wire_preview_->setPath(drag_pin_->direction() == QtPin::Output
+                               ? QtWire::route(start, end)
+                               : QtWire::route(end, start));
 }
 
 
@@ -1022,16 +1029,16 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent* e)
     {
         if (QtPin* p = pinAt(e->scenePos()))
         {
-            dragPin = p;
-            dragPin->setHighlighted(true);
-            wirePreview = new QGraphicsPathItem;
-            QPen pen(Theme::Accent, 2, Qt::DashLine, Qt::RoundCap,
+            drag_pin_ = p;
+            drag_pin_->setHighlighted(true);
+            wire_preview_ = new QGraphicsPathItem;
+            QPen pen(Theme::ACCENT, 2, Qt::DashLine, Qt::RoundCap,
                      Qt::RoundJoin);
 
-            wirePreview->setPen(pen);
-            wirePreview->setZValue(10);
+            wire_preview_->setPen(pen);
+            wire_preview_->setZValue(10);
 
-            addItem(wirePreview);
+            addItem(wire_preview_);
             updatePreview(e->scenePos());
 
             e->accept();
@@ -1043,11 +1050,11 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent* e)
     // Qt moves every selected item when one is dragged, but only the item
     // under the cursor gets the press/release events, so remember where the
     // whole selection started here, in the scene
-    dragStart.clear();
+    drag_start_.clear();
     if (e->button() == Qt::LeftButton && mouseGrabberItem())
-        for (QGraphicsItem *it : selectedItems())
-            if (auto *c = dynamic_cast<QtComponent *>(it))
-                dragStart.insert(c->netId(), c->pos());
+        for (QGraphicsItem* it : selectedItems())
+            if (auto* c = dynamic_cast<QtComponent*>(it))
+                drag_start_.insert(c->netId(), c->pos());
 }
 
 
@@ -1058,7 +1065,7 @@ void CircuitScene::mousePressEvent(QGraphicsSceneMouseEvent* e)
  *****************************************************************************/
 void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent* e)
 {
-    if (dragPin)
+    if (drag_pin_)
     {
         updatePreview(e->scenePos());
         e->accept();
@@ -1075,16 +1082,16 @@ void CircuitScene::mouseMoveEvent(QGraphicsSceneMouseEvent* e)
  *****************************************************************************/
 void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
 {
-    if (dragPin)
+    if (drag_pin_)
     {
-        QtPin* from = dragPin;
-        QtPin* to = target; // valid pin under the cursor, or nullptr
+        QtPin* from = drag_pin_;
+        QtPin* to = target_; // valid pin under the cursor, or nullptr
 
         setTarget(nullptr);
         from->setHighlighted(false);
-        delete wirePreview;
-        wirePreview = nullptr;
-        dragPin = nullptr;
+        delete wire_preview_;
+        wire_preview_ = nullptr;
+        drag_pin_ = nullptr;
         if (to)
             connectPins(from, to);
         e->accept();
@@ -1094,18 +1101,20 @@ void CircuitScene::mouseReleaseEvent(QGraphicsSceneMouseEvent* e)
 
     // One undo step (and one network batch) for everything that moved.
     // Looked up by id: a component may have been deleted mid-drag.
-    QList<QPair<QtComponent *, QPointF>> moved;
-    for (auto it = dragStart.cbegin(); it != dragStart.cend(); ++it)
-        if (QtComponent *c = byId.value(it.key()); c && c->pos() != it.value())
+    QList<QPair<QtComponent*, QPointF>> moved;
+    for (auto it = drag_start_.cbegin(); it != drag_start_.cend(); ++it)
+        if (QtComponent* c = by_id_.value(it.key());
+            c && c->pos() != it.value())
             moved.append({c, it.value()});
-    dragStart.clear();
+    drag_start_.clear();
 
     if (moved.isEmpty())
         return;
     if (moved.size() > 1)
-        undoStk.beginMacro(tr("Drag %n component(s)", nullptr, int(moved.size())));
-    for (const auto &[c, before] : moved)
+        undo_stk_.beginMacro(
+            tr("Drag %n component(s)", nullptr, int(moved.size())));
+    for (const auto& [c, before] : moved)
         dragComponent(c, before);
     if (moved.size() > 1)
-        undoStk.endMacro();
+        undo_stk_.endMacro();
 }

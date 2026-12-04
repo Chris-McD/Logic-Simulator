@@ -105,8 +105,8 @@ private:
      * @return Inputs (0, 10+20*i); outputs (80, 10+20*(j+offset))
      *************************************************************************/
     static QPointF canonicalPinPos(QtPin::Direction dir, std::size_t index,
-                                   std::size_t inputCount,
-                                   std::size_t outputCount);
+                                   std::size_t input_count,
+                                   std::size_t output_count);
     void applyCanonicalLayout();
     void buildInner(Scheduler* s);
     void cacheInnerParts();

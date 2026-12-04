@@ -44,18 +44,18 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
  * @brief Maps a definition port to its canonical local position
  *****************************************************************************/
 QPointF QtCircuit::canonicalPinPos(QtPin::Direction dir, std::size_t index,
-                                   std::size_t inputCount,
-                                   std::size_t outputCount)
+                                   std::size_t input_count,
+                                   std::size_t output_count)
 {
     if (dir == QtPin::Input)
-        return QPointF(0, 10 + 20 * static_cast<double>(index));
+        return {0, 10 + 20 * static_cast<double>(index)};
 
     // Centre a smaller output set against the taller input column.
     const double offset =
-        (static_cast<double>(std::max(inputCount, outputCount)) -
-         static_cast<double>(outputCount)) /
+        (static_cast<double>(std::max(input_count, output_count)) -
+         static_cast<double>(output_count)) /
         2.0;
-    return QPointF(80, 10 + 20 * (static_cast<double>(index) + offset));
+    return {80, 10 + 20 * (static_cast<double>(index) + offset)};
 }
 
 /*****************************************************************************
@@ -141,6 +141,7 @@ bool QtCircuit::rebuild(const SubcircuitDef& def)
 void QtCircuit::cacheInnerParts()
 {
     std::vector<Component*> frontier;
+    frontier.reserve(p_in_nets_.size());
     for (auto& net : p_in_nets_)
         frontier.push_back(net.get());
     for (Component* net : p_outputs_)
@@ -254,8 +255,8 @@ void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     p->setRenderHint(QPainter::Antialiasing);
     const QRectF outer = boundingRect();
     const QRectF body = outer.adjusted(6, 6, -6, -6);
-    p->setPen(QPen(Theme::Outline, Theme::BodyPen));
-    p->setBrush(Theme::Body);
+    p->setPen(QPen(Theme::OUTLINE, Theme::BODY_PEN));
+    p->setBrush(Theme::BODY);
     p->drawRoundedRect(body, 6, 6);
     drawSelection(p, outer);
     drawLabel(p, body);

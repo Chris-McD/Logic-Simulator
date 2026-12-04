@@ -24,7 +24,7 @@
 class QtGate : public QtComponent
 {
 public:
-    QtGate(BasicComponents kind, std::string label = "");
+    QtGate(BasicComponents kind, const std::string& label = "");
     void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
     [[nodiscard]] QRectF boundingRect() const override;
 private:

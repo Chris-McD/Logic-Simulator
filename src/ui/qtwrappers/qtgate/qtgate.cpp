@@ -11,9 +11,10 @@
  *
  ****************************************************************************/
 #include "qtgate.h"
+#include <utility>
 #include "ui/qtwrappers/qtpin/qtpin.h"
 
-QtGate::QtGate(BasicComponents kind, std::string label)
+QtGate::QtGate(BasicComponents kind, const std::string& label)
     : QtComponent(kind, label)
 {
     setToolTip(QStringLiteral("Gate"));
@@ -41,7 +42,7 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     QtPin* out = out_pins_.first();
     drawLead(p, QPointF(outputLeadStart(), 20), out->pos(), out->state());
 
-    QPen body(Theme::Outline, Theme::BodyPen);
+    QPen body(Theme::OUTLINE, Theme::BODY_PEN);
     body.setJoinStyle(Qt::RoundJoin);
     body.setCapStyle(Qt::RoundCap);
     p->setPen(body);
@@ -56,8 +57,7 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     if (bottom > 40)
         p->drawLine(QPointF(backX(), 40), QPointF(backX(), bottom));
 
-    if (kind() == BasicComponents::XOR
-        || kind() == BasicComponents::XNOR)
+    if (kind() == BasicComponents::XOR || kind() == BasicComponents::XNOR)
     { // extra input curve
         QPainterPath extra;
         extra.moveTo(13, 0);
@@ -65,7 +65,7 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
         p->setBrush(Qt::NoBrush);
         p->drawPath(extra);
     }
-    p->setBrush(Theme::Body);
+    p->setBrush(Theme::BODY);
     switch (kind())
     {
     case BasicComponents::NAND: p->drawEllipse(QPointF(65, 20), 4, 4); break;
@@ -75,19 +75,20 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     default:                    break;
     }
     // Parity: a box marked 2k (even) or 2k+1 (odd), as in Logisim.
-    if (kind() == BasicComponents::EVEN_PARITY
-        || kind() == BasicComponents::ODD_PARITY)
+    if (kind() == BasicComponents::EVEN_PARITY ||
+        kind() == BasicComponents::ODD_PARITY)
     {
         QFont f = p->font();
         f.setPointSizeF(9);
         f.setBold(true);
         p->setFont(f);
-        p->setPen(Theme::Text);
+        p->setPen(Theme::TEXT);
         drawUprightText(p, QRectF(15, 0, 50, 40), Qt::AlignCenter,
                         kind() == BasicComponents::EVEN_PARITY
-                            ? QStringLiteral("2k") : QStringLiteral("2k+1"));
+                            ? QStringLiteral("2k")
+                            : QStringLiteral("2k+1"));
         p->setPen(body);
-        p->setBrush(Theme::Body);
+        p->setBrush(Theme::BODY);
     }
 
     // Negation bubbles on the inputs, touching the back of the gate.
@@ -139,8 +140,8 @@ QPainterPath QtGate::bodyPath() const
     case BasicComponents::EVEN_PARITY:
     case BasicComponents::ODD_PARITY:
         // Box spanning the body and every input pin
-        path.addRoundedRect(QRectF(15, inputTop(), 50,
-                                   inputBottom() - inputTop()), 3, 3);
+        path.addRoundedRect(
+            QRectF(15, inputTop(), 50, inputBottom() - inputTop()), 3, 3);
         break;
     default: // TODO: other kinds
         break;
@@ -155,10 +156,9 @@ QPainterPath QtGate::bodyPath() const
 // the body meet the straight extension at x0.
 double QtGate::inputLeadEnd(double y) const
 {
-    const bool curved = kind() == BasicComponents::OR
-        || kind() == BasicComponents::NOR
-        || kind() == BasicComponents::XOR
-        || kind() == BasicComponents::XNOR;
+    const bool curved =
+        kind() == BasicComponents::OR || kind() == BasicComponents::NOR ||
+        kind() == BasicComponents::XOR || kind() == BasicComponents::XNOR;
     const double x0 = backX();
     if (!curved || y <= 0 || y >= 40)
         return x0;
@@ -169,7 +169,8 @@ double QtGate::inputLeadEnd(double y) const
 double QtGate::backX() const
 {
     return (kind() == BasicComponents::XOR || kind() == BasicComponents::XNOR)
-        ? 13.0 : 15.0;
+               ? 13.0
+               : 15.0;
 }
 
 double QtGate::inputTop() const

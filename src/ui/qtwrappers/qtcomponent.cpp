@@ -38,13 +38,13 @@ std::vector<Component*> QtComponent::makeOutputNets(BasicComponents kind,
     return nets;
 }
 
-QtComponent::QtComponent(BasicComponents kind, std::string label)
-    : QtComponent(kind, kind == BasicComponents::LED ? 0 : 1, std::move(label))
+QtComponent::QtComponent(BasicComponents kind, const std::string& label)
+    : QtComponent(kind, kind == BasicComponents::LED ? 0 : 1, label)
 {}
 
-QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
-                         std::string label)
-    : BasicComponent(kind, {}, makeOutputNets(kind, label, outputCount), label)
+QtComponent::QtComponent(BasicComponents kind, std::size_t output_count,
+                         const std::string& label)
+    : BasicComponent(kind, {}, makeOutputNets(kind, label, output_count), label)
 {
     // without these the item can't be selected or dragged, and Qt never
     // delivers ItemPositionChange (needed for grid snapping / wire updates).
@@ -55,9 +55,9 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t outputCount,
     {
         switch (kind)
         {
-        case BasicComponents::LED:               addInput({10, 20}); break;
+        case BasicComponents::LED:    addInput({10, 20}); break;
         case BasicComponents::NOT:
-        case BasicComponents::BUFFER:            addInput({0, 20}); break;
+        case BasicComponents::BUFFER: addInput({0, 20}); break;
         case BasicComponents::CONTROLLED_BUFFER:
         case BasicComponents::AND:
         case BasicComponents::NAND:
@@ -145,21 +145,23 @@ QString QtComponent::typeName() const
 {
     switch (kind())
     {
-        case BasicComponents::LED:                 return QStringLiteral("LED");
-        case BasicComponents::SWITCH:              return QStringLiteral("Switch");
-        case BasicComponents::NOT:                 return QStringLiteral("NOT");
-        case BasicComponents::BUFFER:              return QStringLiteral("Buffer");
-        case BasicComponents::CONTROLLED_BUFFER:   return QStringLiteral("Controlled buffer");
-        case BasicComponents::AND:                 return QStringLiteral("AND");
-        case BasicComponents::NAND:                return QStringLiteral("NAND");
-        case BasicComponents::OR:                  return QStringLiteral("OR");
-        case BasicComponents::XOR:                 return QStringLiteral("XOR");
-        case BasicComponents::NOR:                 return QStringLiteral("NOR");
-        case BasicComponents::XNOR:                return QStringLiteral("XNOR");
-        case BasicComponents::CONTROLLED_INVERTER: return QStringLiteral("Controlled inverter");
-        case BasicComponents::EVEN_PARITY:         return QStringLiteral("Even parity");
-        case BasicComponents::ODD_PARITY:          return QStringLiteral("Odd parity");
-        case BasicComponents::QTCIRCUIT:           return QStringLiteral("Circuit");
+    case BasicComponents::LED:    return QStringLiteral("LED");
+    case BasicComponents::SWITCH: return QStringLiteral("Switch");
+    case BasicComponents::NOT:    return QStringLiteral("NOT");
+    case BasicComponents::BUFFER: return QStringLiteral("Buffer");
+    case BasicComponents::CONTROLLED_BUFFER:
+        return QStringLiteral("Controlled buffer");
+    case BasicComponents::AND:  return QStringLiteral("AND");
+    case BasicComponents::NAND: return QStringLiteral("NAND");
+    case BasicComponents::OR:   return QStringLiteral("OR");
+    case BasicComponents::XOR:  return QStringLiteral("XOR");
+    case BasicComponents::NOR:  return QStringLiteral("NOR");
+    case BasicComponents::XNOR: return QStringLiteral("XNOR");
+    case BasicComponents::CONTROLLED_INVERTER:
+        return QStringLiteral("Controlled inverter");
+    case BasicComponents::EVEN_PARITY: return QStringLiteral("Even parity");
+    case BasicComponents::ODD_PARITY:  return QStringLiteral("Odd parity");
+    case BasicComponents::QTCIRCUIT:   return QStringLiteral("Circuit");
     }
     return QStringLiteral("Component");
 }
@@ -168,11 +170,11 @@ int QtComponent::minInputs() const
 {
     switch (kind())
     {
-        case BasicComponents::SWITCH:              return 0;
-        case BasicComponents::LED:
-        case BasicComponents::NOT:
-        case BasicComponents::BUFFER:              return 1;
-        default:                                   return 2;
+    case BasicComponents::SWITCH: return 0;
+    case BasicComponents::LED:
+    case BasicComponents::NOT:
+    case BasicComponents::BUFFER: return 1;
+    default:                      return 2;
     }
 }
 
@@ -180,16 +182,16 @@ int QtComponent::maxInputs() const
 {
     switch (kind())
     {
-        // compute() folds any number of inputs for these
-        case BasicComponents::AND:
-        case BasicComponents::NAND:
-        case BasicComponents::OR:
-        case BasicComponents::NOR:
-        case BasicComponents::XOR:
-        case BasicComponents::XNOR:
-        case BasicComponents::EVEN_PARITY:
-        case BasicComponents::ODD_PARITY:          return 8;
-        default:                                   return minInputs();
+    // compute() folds any number of inputs for these
+    case BasicComponents::AND:
+    case BasicComponents::NAND:
+    case BasicComponents::OR:
+    case BasicComponents::NOR:
+    case BasicComponents::XOR:
+    case BasicComponents::XNOR:
+    case BasicComponents::EVEN_PARITY:
+    case BasicComponents::ODD_PARITY:  return 8;
+    default:                           return minInputs();
     }
 }
 
@@ -217,7 +219,7 @@ void QtComponent::setInputCount(int n)
     // starts clean (SetInputCountCommand restores it on undo).
     while (in_pins_.size() > n)
     {
-        QtPin *pin = in_pins_.takeLast();
+        QtPin* pin = in_pins_.takeLast();
         set_input_negated(std::size_t(pin->index()), false);
         p_inputs_.pop_back();
         pin->hide();
@@ -229,7 +231,7 @@ void QtComponent::setInputCount(int n)
     const double x = in_pins_.isEmpty() ? 0.0 : in_pins_.first()->pos().x();
     while (in_pins_.size() < n)
     {
-        QtPin *pin;
+        QtPin* pin;
         if (!parked_in_pins_.isEmpty())
         {
             pin = parked_in_pins_.takeLast();
@@ -257,8 +259,9 @@ void QtComponent::setFacing(Facing f)
     // Turn about the snapped centre: every pin offset from it is a
     // multiple of the grid, so pins stay on grid points after the turn.
     const QPointF c = boundingRect().center();
-    const double g = Theme::GridSize;
-    setTransformOriginPoint(std::round(c.x() / g) * g, std::round(c.y() / g) * g);
+    const double g = Theme::GRID_SIZE;
+    setTransformOriginPoint(std::round(c.x() / g) * g,
+                            std::round(c.y() / g) * g);
     setRotation(rotationDegrees(f));
     updateWires();
     update();
@@ -266,8 +269,8 @@ void QtComponent::setFacing(Facing f)
 
 void QtComponent::updateWires()
 {
-    for (QtPin *pin : pins())
-        for (QtWire *w : pin->wires())
+    for (QtPin* pin : pins())
+        for (QtWire* w : pin->wires())
             w->updatePath();
 }
 
@@ -357,12 +360,11 @@ QVariant QtComponent::itemChange(GraphicsItemChange change,
     {
         // Snap to grid so pins always land on grid points.
         const QPointF p = value.toPointF();
-        const double g = Theme::GridSize;
+        const double g = Theme::GRID_SIZE;
         return QPointF(std::round(p.x() / g) * g, std::round(p.y() / g) * g);
     }
-    if (change == ItemPositionHasChanged
-        || change == ItemRotationHasChanged
-        || change == ItemTransformOriginPointHasChanged)
+    if (change == ItemPositionHasChanged || change == ItemRotationHasChanged ||
+        change == ItemTransformOriginPointHasChanged)
         updateWires();
 
     return QGraphicsItem::itemChange(change, value);
@@ -372,16 +374,16 @@ QVariant QtComponent::itemChange(GraphicsItemChange change,
 void QtComponent::drawLead(QPainter* p, const QPointF& a, const QPointF& b,
                            State v) const
 {
-    p->setPen(QPen(Theme::stateColor(v), Theme::WireWidth, Qt::SolidLine,
+    p->setPen(QPen(Theme::stateColor(v), Theme::WIRE_WIDTH, Qt::SolidLine,
                    Qt::RoundCap));
     p->drawLine(a, b);
 }
 
-void QtComponent::setRemoteLock(const QColor &color)
+void QtComponent::setRemoteLock(const QColor& color)
 {
-    if (color == lockColor_)
+    if (color == lock_color_)
         return;
-    lockColor_ = color;
+    lock_color_ = color;
     const bool locked = color.isValid();
     if (locked)
         setSelected(false);
@@ -393,9 +395,9 @@ void QtComponent::setRemoteLock(const QColor &color)
 
 void QtComponent::drawSelection(QPainter* p, const QRectF& r) const
 {
-    if (!isSelected() && !lockColor_.isValid())
+    if (!isSelected() && !lock_color_.isValid())
         return;
-    const QColor color = isSelected() ? QColor(Theme::Accent) : lockColor_;
+    const QColor color = isSelected() ? QColor(Theme::ACCENT) : lock_color_;
     QPen pen(color, isSelected() ? 1.2 : 1.6, Qt::DashLine);
     p->setPen(pen);
     QColor fill = color;
@@ -414,12 +416,12 @@ void QtComponent::drawLabel(QPainter* p, const QRectF& r) const
     f.setBold(true);
 
     p->setFont(f);
-    p->setPen(Theme::Text);
+    p->setPen(Theme::TEXT);
     drawUprightText(p, r, Qt::AlignCenter, QString::fromStdString(label_));
 }
 
-void QtComponent::drawUprightText(QPainter *p, const QRectF &r, int flags,
-                                  const QString &text) const
+void QtComponent::drawUprightText(QPainter* p, const QRectF& r, int flags,
+                                  const QString& text) const
 {
     // Undo the item's rotation around the box centre so text reads
     // left-to-right whichever way the component faces.

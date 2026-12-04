@@ -10,7 +10,6 @@
  ****************************************************************************/
 
 #include "propertiespanel.h"
-
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
@@ -30,69 +29,69 @@
  * @param[in] scene Scene whose selection is shown and edited
  * @param[in] parent Parent widget
  *****************************************************************************/
-PropertiesPanel::PropertiesPanel(CircuitScene *scene, QWidget *parent)
-    : QWidget(parent), scene(scene)
+PropertiesPanel::PropertiesPanel(CircuitScene* scene, QWidget* parent)
+    : QWidget(parent), scene_(scene)
 {
-    stack = new QStackedWidget(this);
+    stack_ = new QStackedWidget(this);
 
     // ----- Page 0: no single component selected ---------------------------
-    emptyText = new QLabel;
-    emptyText->setAlignment(Qt::AlignCenter);
-    emptyText->setWordWrap(true);
-    emptyText->setEnabled(false); // greyed out
-    stack->addWidget(emptyText);
+    empty_text_ = new QLabel;
+    empty_text_->setAlignment(Qt::AlignCenter);
+    empty_text_->setWordWrap(true);
+    empty_text_->setEnabled(false); // greyed out
+    stack_->addWidget(empty_text_);
 
     // ----- Page 1: one component ------------------------------------------
-    auto *page = new QWidget;
-    auto *pageLayout = new QVBoxLayout(page);
-    pageLayout->setContentsMargins(0, 0, 0, 0);
+    auto* page = new QWidget;
+    auto* page_layout = new QVBoxLayout(page);
+    page_layout->setContentsMargins(0, 0, 0, 0);
 
-    form = new QFormLayout;
-    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    form_ = new QFormLayout;
+    form_->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
-    typeValue = new QLabel;
-    form->addRow(tr("Type:"), typeValue);
+    type_value_ = new QLabel;
+    form_->addRow(tr("Type:"), type_value_);
 
-    labelEdit = new QLineEdit;
-    labelEdit->setPlaceholderText(tr("Label"));
-    form->addRow(tr("&Label:"), labelEdit);
+    label_edit_ = new QLineEdit;
+    label_edit_->setPlaceholderText(tr("Label"));
+    form_->addRow(tr("&Label:"), label_edit_);
 
-    facingBox = new QComboBox;
+    facing_box_ = new QComboBox;
     for (Facing f : {Facing::East, Facing::South, Facing::West, Facing::North})
-        facingBox->addItem(facingName(f), static_cast<int>(f));
-    form->addRow(tr("&Facing:"), facingBox);
+        facing_box_->addItem(facingName(f), static_cast<int>(f));
+    form_->addRow(tr("&Facing:"), facing_box_);
 
-    inputSpin = new QSpinBox;
-    inputSpin->setKeyboardTracking(false); // typed values commit once
-    form->addRow(tr("&Inputs:"), inputSpin);
+    input_spin_ = new QSpinBox;
+    input_spin_->setKeyboardTracking(false); // typed values commit once
+    form_->addRow(tr("&Inputs:"), input_spin_);
 
-    pageLayout->addLayout(form);
+    page_layout->addLayout(form_);
 
-    negateGroup = new QGroupBox(tr("Negate inputs"));
-    negateGrid = new QGridLayout(negateGroup);
-    pageLayout->addWidget(negateGroup);
-    pageLayout->addStretch(1);
+    negate_group_ = new QGroupBox(tr("Negate inputs"));
+    negate_grid_ = new QGridLayout(negate_group_);
+    page_layout->addWidget(negate_group_);
+    page_layout->addStretch(1);
 
-    stack->addWidget(page);
+    stack_->addWidget(page);
 
-    auto *outer = new QVBoxLayout(this);
-    outer->addWidget(stack);
+    auto* outer = new QVBoxLayout(this);
+    outer->addWidget(stack_);
 
     // ----- Edits -----------------------------------------------------------
-    connect(labelEdit, &QLineEdit::editingFinished,
-            this, &PropertiesPanel::commitLabel);
-    connect(facingBox, &QComboBox::activated,
-            this, &PropertiesPanel::commitFacing);
-    connect(inputSpin, &QSpinBox::valueChanged,
-            this, &PropertiesPanel::commitInputCount);
+    connect(label_edit_, &QLineEdit::editingFinished, this,
+            &PropertiesPanel::commitLabel);
+    connect(facing_box_, &QComboBox::activated, this,
+            &PropertiesPanel::commitFacing);
+    connect(input_spin_, &QSpinBox::valueChanged, this,
+            &PropertiesPanel::commitInputCount);
 
     // ----- Follow the scene ------------------------------------------------
-    connect(scene, &QGraphicsScene::selectionChanged,
-            this, &PropertiesPanel::scheduleRefresh);
-    connect(scene, &CircuitScene::componentChanged,
-            this, &PropertiesPanel::scheduleRefresh);
-    connect(scene->undoStack(), &QUndoStack::indexChanged,
-            this, &PropertiesPanel::scheduleRefresh);
+    connect(scene, &QGraphicsScene::selectionChanged, this,
+            &PropertiesPanel::scheduleRefresh);
+    connect(scene, &CircuitScene::componentChanged, this,
+            &PropertiesPanel::scheduleRefresh);
+    connect(scene->undoStack(), &QUndoStack::indexChanged, this,
+            &PropertiesPanel::scheduleRefresh);
 
     refresh();
 }
@@ -103,10 +102,10 @@ PropertiesPanel::PropertiesPanel(CircuitScene *scene, QWidget *parent)
 void PropertiesPanel::focusLabel()
 {
     refresh();
-    if (stack->currentIndex() != 1)
+    if (stack_->currentIndex() != 1)
         return;
-    labelEdit->setFocus(Qt::OtherFocusReason);
-    labelEdit->selectAll();
+    label_edit_->setFocus(Qt::OtherFocusReason);
+    label_edit_->selectAll();
 }
 
 /*****************************************************************************
@@ -118,11 +117,11 @@ void PropertiesPanel::focusLabel()
  *****************************************************************************/
 void PropertiesPanel::scheduleRefresh()
 {
-    if (refreshQueued)
+    if (refresh_queued_)
         return;
-    refreshQueued = true;
+    refresh_queued_ = true;
     QTimer::singleShot(0, this, [this] {
-        refreshQueued = false;
+        refresh_queued_ = false;
         refresh();
     });
 }
@@ -132,12 +131,12 @@ void PropertiesPanel::scheduleRefresh()
  *        component
  * @return The component, or nullptr
  *****************************************************************************/
-QtComponent *PropertiesPanel::selectedComponent() const
+QtComponent* PropertiesPanel::selectedComponent() const
 {
-    const QList<QGraphicsItem *> sel = scene->selectedItems();
+    const QList<QGraphicsItem*> sel = scene_->selectedItems();
     if (sel.size() != 1)
         return nullptr;
-    return qgraphicsitem_cast<QtComponent *>(sel.first());
+    return qgraphicsitem_cast<QtComponent*>(sel.first());
 }
 
 /*****************************************************************************
@@ -149,7 +148,8 @@ QtComponent *PropertiesPanel::selectedComponent() const
  *****************************************************************************/
 bool PropertiesPanel::shownIsAlive() const
 {
-    return shown && shown->scene() == static_cast<const QGraphicsScene *>(scene);
+    return shown_ &&
+           shown_->scene() == static_cast<const QGraphicsScene*>(scene_);
 }
 
 /*****************************************************************************
@@ -157,61 +157,62 @@ bool PropertiesPanel::shownIsAlive() const
  *****************************************************************************/
 void PropertiesPanel::refresh()
 {
-    QtComponent *c = selectedComponent();
+    QtComponent* c = selectedComponent();
     if (!c)
     {
-        const int n = int(scene->selectedItems().size());
-        emptyText->setText(n == 0
-            ? tr("Select a component to see its properties.")
-            : tr("%n items selected.\nSelect one component to edit it.",
-                 nullptr, n));
-        shown = nullptr;
-        stack->setCurrentIndex(0);
+        const int n = int(scene_->selectedItems().size());
+        empty_text_->setText(
+            n == 0 ? tr("Select a component to see its properties.")
+                   : tr("%n items selected.\nSelect one component to edit it.",
+                        nullptr, n));
+        shown_ = nullptr;
+        stack_->setCurrentIndex(0);
         return;
     }
 
-    const bool same = (c == shown);
-    shown = c;
-    stack->setCurrentIndex(1);
+    const bool same = (c == shown_);
+    shown_ = c;
+    stack_->setCurrentIndex(1);
 
     // Nothing below is an edit by the user: keep the commit slots quiet.
-    const QSignalBlocker b1(labelEdit);
-    const QSignalBlocker b2(facingBox);
-    const QSignalBlocker b3(inputSpin);
+    const QSignalBlocker b1(label_edit_);
+    const QSignalBlocker b2(facing_box_);
+    const QSignalBlocker b3(input_spin_);
 
-    typeValue->setText(c->typeName());
+    type_value_->setText(c->typeName());
 
     // Don't overwrite what the user is typing because something else
     // (a switch toggle, say) caused a refresh.
     const QString label = QString::fromStdString(c->label());
-    if (!(same && labelEdit->hasFocus()) || labelEdit->text() == label)
-        labelEdit->setText(label);
+    if (!(same && label_edit_->hasFocus()) || label_edit_->text() == label)
+        label_edit_->setText(label);
 
-    facingBox->setCurrentIndex(facingBox->findData(static_cast<int>(c->facing())));
+    facing_box_->setCurrentIndex(
+        facing_box_->findData(static_cast<int>(c->facing())));
 
     // Inputs: hidden for parts that have none (switches), read-only for
     // parts with a fixed count (NOT, buffers, LEDs).
     const int n = int(c->inputPins().size());
     const int lo = c->minInputs();
     const int hi = c->maxInputs();
-    form->setRowVisible(inputSpin, hi > 0);
-    inputSpin->setRange(lo, hi);
-    inputSpin->setValue(n);
-    inputSpin->setEnabled(lo != hi);
-    inputSpin->setToolTip(lo == hi
-        ? tr("This component always has %n input(s).", nullptr, lo)
-        : tr("%1 to %2 inputs").arg(lo).arg(hi));
+    form_->setRowVisible(input_spin_, hi > 0);
+    input_spin_->setRange(lo, hi);
+    input_spin_->setValue(n);
+    input_spin_->setEnabled(lo != hi);
+    input_spin_->setToolTip(
+        lo == hi ? tr("This component always has %n input(s).", nullptr, lo)
+                 : tr("%1 to %2 inputs").arg(lo).arg(hi));
 
     // Negation: one checkbox per input.
-    const bool canNegate = c->canNegateInputs() && n > 0;
-    negateGroup->setVisible(canNegate);
-    if (canNegate)
+    const bool can_negate = c->canNegateInputs() && n > 0;
+    negate_group_->setVisible(can_negate);
+    if (can_negate)
     {
         rebuildNegateBoxes(n);
         for (int i = 0; i < n; ++i)
         {
-            const QSignalBlocker b(negateBoxes[i]);
-            negateBoxes[i]->setChecked(c->isInputNegated(i));
+            const QSignalBlocker b(negate_boxes_[i]);
+            negate_boxes_[i]->setChecked(c->isInputNegated(i));
         }
     }
 }
@@ -225,19 +226,19 @@ void PropertiesPanel::refresh()
  *****************************************************************************/
 void PropertiesPanel::rebuildNegateBoxes(int n)
 {
-    while (negateBoxes.size() > n)
-        delete negateBoxes.takeLast();
+    while (negate_boxes_.size() > n)
+        delete negate_boxes_.takeLast();
 
-    while (negateBoxes.size() < n)
+    while (negate_boxes_.size() < n)
     {
-        const int i = int(negateBoxes.size());
-        auto *box = new QCheckBox(tr("Input %1").arg(i + 1));
-        box->setToolTip(tr("Invert input %1 before the gate sees it")
-                            .arg(i + 1));
+        const int i = int(negate_boxes_.size());
+        auto* box = new QCheckBox(tr("Input %1").arg(i + 1));
+        box->setToolTip(
+            tr("Invert input %1 before the gate sees it").arg(i + 1));
         connect(box, &QCheckBox::toggled, this,
                 [this, i](bool on) { commitNegated(i, on); });
-        negateGrid->addWidget(box, i / 2, i % 2);
-        negateBoxes << box;
+        negate_grid_->addWidget(box, i / 2, i % 2);
+        negate_boxes_ << box;
     }
 }
 
@@ -255,26 +256,27 @@ void PropertiesPanel::commitLabel()
 {
     if (!shownIsAlive())
         return;
-    const QString text = labelEdit->text();
+    const QString text = label_edit_->text();
     if (text.isEmpty())
     {
-        const QSignalBlocker b(labelEdit);
-        labelEdit->setText(QString::fromStdString(shown->label()));
+        const QSignalBlocker b(label_edit_);
+        label_edit_->setText(QString::fromStdString(shown_->label()));
         return;
     }
-    scene->renameLabel(shown, text);
+    scene_->renameLabel(shown_, text);
 }
 
 /*****************************************************************************
  * @brief PropertiesPanel commitFacing turns the component (undoable)
  * @param[in] comboIndex Index chosen in the facing combo box
  *****************************************************************************/
-void PropertiesPanel::commitFacing(int comboIndex)
+void PropertiesPanel::commitFacing(int combo_index)
 {
     if (!shownIsAlive())
         return;
-    const auto f = static_cast<Facing>(facingBox->itemData(comboIndex).toInt());
-    scene->setFacing(shown, f);
+    const auto f =
+        static_cast<Facing>(facing_box_->itemData(combo_index).toInt());
+    scene_->setFacing(shown_, f);
 }
 
 /*****************************************************************************
@@ -285,7 +287,7 @@ void PropertiesPanel::commitInputCount(int n)
 {
     if (!shownIsAlive())
         return;
-    scene->setInputCount(shown, n);
+    scene_->setInputCount(shown_, n);
 }
 
 /*****************************************************************************
@@ -297,5 +299,5 @@ void PropertiesPanel::commitNegated(int index, bool negated)
 {
     if (!shownIsAlive())
         return;
-    scene->setInputNegated(shown, index, negated);
+    scene_->setInputNegated(shown_, index, negated);
 }

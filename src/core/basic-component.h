@@ -28,11 +28,10 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-
 #include "core/component.h"
 #include "core/net.h"
 #include "core/scheduler.h"
-#include "core/utils.h"   
+#include "core/utils.h"
 
 /*****************************************************************************
  * @brief BasicComponent Class. Inherits from Component class.
@@ -55,18 +54,15 @@ public:
      * Registers as a load on every input net and as a driver on every
      * output net, keeping the slot each output net hands back.
      *************************************************************************/
-    BasicComponent(BasicComponents kind,
-                   std::vector<Component *> in = {},
-                   std::vector<Component *> out = {},
-                   std::string label = "",
-                   State state = State::OFF
-                   )
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state), kind_(kind)
+    BasicComponent(BasicComponents kind, std::vector<Component*> in = {},
+                   std::vector<Component*> out = {}, std::string label = "",
+                   State state = State::OFF)
+        : Component(std::move(in), std::move(out), std::move(label), state),
+          kind_(kind)
     {
-        for (Component *c : p_inputs_)
+        for (Component* c : p_inputs_)
             as_net(c)->add_load(this);
-        for (Component *c : p_outputs_)
+        for (Component* c : p_outputs_)
             out_slots_.push_back(as_net(c)->add_driver(this));
     }
 
@@ -76,17 +72,17 @@ public:
      * @param[in] model DelayModel type
      * @return this, so it can be chained into Circuit::add()
      *************************************************************************/
-    BasicComponent *set_delay(std::uint64_t delay,
-                               DelayModel model = DelayModel::INERTIAL)
+    BasicComponent* set_delay(std::uint64_t delay,
+                              DelayModel model = DelayModel::INERTIAL)
     {
         delay_ = delay ? delay : 1;
         model_ = model;
         return this;
     }
-    
-    std::uint64_t delay() const    { return delay_; }
-    DelayModel delay_model() const { return model_; }
-    BasicComponents kind() const   { return kind_; }
+
+    [[nodiscard]] std::uint64_t delay() const { return delay_; }
+    [[nodiscard]] DelayModel delay_model() const { return model_; }
+    [[nodiscard]] BasicComponents kind() const { return kind_; }
 
     /*************************************************************************
      * @brief Inverts (or stops inverting) one input before the gate sees it
@@ -100,18 +96,19 @@ public:
      *************************************************************************/
     void set_input_negated(std::size_t i, bool negated)
     {
-        if (i >= negated_.size()) negated_.resize(i + 1, false);
+        if (i >= negated_.size())
+            negated_.resize(i + 1, false);
         negated_[i] = negated;
     }
-    
+
     /*************************************************************************
      * @brief Whether input i is inverted before gate sees it
      *************************************************************************/
-    bool input_negated(std::size_t i) const
+    [[nodiscard]] bool input_negated(std::size_t i) const
     {
         return i < negated_.size() && negated_[i];
     }
-    
+
     /*************************************************************************
      * @brief Forces a component to this state
      * @param[in] state to be forced in
@@ -129,12 +126,12 @@ public:
         driven_ = projected_ = state;
 
         if (is_input_switch())
-            for (Component *c : p_outputs_)
+            for (Component* c : p_outputs_)
                 p_scheduler_->commit_now(as_net(c));
         else
             p_scheduler_->schedule_eval(this);
-    } 
-    
+    }
+
     void reset() override { state_ = State::U; }
 
     /*************************************************************************
@@ -144,7 +141,8 @@ public:
     {
         if (kind_ == BasicComponents::SWITCH)
         {
-            if (!p_inputs_.empty()) state_ = p_inputs_[0]->get_state();
+            if (!p_inputs_.empty())
+                state_ = p_inputs_[0]->get_state();
             drive_all(state_);
         }
         else if (kind_ == BasicComponents::LED)
@@ -155,35 +153,36 @@ public:
             output(state_);
         }
     }
-    
+
     /*************************************************************************
      * @brief A delayed output is due
      * @param[in] tag of component, carries state + generation
      * @details
      * If gate was reset or rescheduled it is ignored because it was
-     * requeued 
+     * requeued
      *************************************************************************/
     void evaluate_delay(std::uint64_t tag) override
     {
-        if ((tag >> 2) != curr_generation_) return;
+        if ((tag >> 2) != curr_generation_)
+            return;
         // tag & 3u resets generation to 1, sets state of generation
         // to off
-        State s = static_cast<State>(tag & 3u);
+        auto s = static_cast<State>(tag & 3u);
         drive_all(s);
         driven_ = s;
     }
 private:
-    bool is_input_switch() const
+    [[nodiscard]] bool is_input_switch() const
     {
         return (kind_ == BasicComponents::SWITCH && p_inputs_.empty());
     }
-    
-    State in(std::size_t i) const
+
+    [[nodiscard]] State in(std::size_t i) const
     {
         State s = p_inputs_[i]->get_state();
         return input_negated(i) ? logical_not(s) : s;
     }
-    
+
     /*************************************************************************
      * @brief BasicComponent logic table
      * @return computed State of logic component
@@ -191,53 +190,58 @@ private:
      * Switch-case for different kind of gate, allowing logic to be
      * encapsulated into one base class
      *************************************************************************/
-    State compute() const
+    [[nodiscard]] State compute() const
     {
-        if (p_inputs_.empty()) return State::U;
+        if (p_inputs_.empty())
+            return State::U;
         State r = in(0);
         std::size_t n = p_inputs_.size();
 
-        switch(kind_)
+        switch (kind_)
         {
-            case BasicComponents::NOT:
-                return logical_not(r);
-                
-            case BasicComponents::AND:
-            case BasicComponents::NAND:
-                for (std::size_t i = 1; i < n; ++i) r = logical_and(r, in(i));
-                return (kind_ == BasicComponents::AND ? r : logical_not(r));
+        case BasicComponents::NOT: return logical_not(r);
 
-            case BasicComponents::OR:
-            case BasicComponents::NOR:
-                for (std::size_t i = 1; i < n; ++i) r = logical_or(r, in(i));
-                return (kind_ == BasicComponents::OR ? r : logical_not(r));
+        case BasicComponents::AND:
+        case BasicComponents::NAND:
+            for (std::size_t i = 1; i < n; ++i)
+                r = logical_and(r, in(i));
+            return (kind_ == BasicComponents::AND ? r : logical_not(r));
 
-            case BasicComponents::XOR:
-            case BasicComponents::XNOR:
-            case BasicComponents::ODD_PARITY:
-            case BasicComponents::EVEN_PARITY:
-                for (std::size_t i = 1; i < n; ++i) r = logical_xor(r, in(i));
-                return ((kind_ == BasicComponents::XOR ||
-                         kind_ == BasicComponents::ODD_PARITY)
-                        ? r : logical_not(r));
-                
-            case BasicComponents::BUFFER:
-                return r;
-            case BasicComponents::CONTROLLED_BUFFER:
-            case BasicComponents::CONTROLLED_INVERTER:
-            {
-                State enable = (n > 1 ? in(1) : State::U);
-                if (enable == State::OFF) return State::Z;
-                if (enable != State::ON) return State::U;
-                return (kind_ == BasicComponents::CONTROLLED_BUFFER ?
-                        r : logical_not(r));
-            }
+        case BasicComponents::OR:
+        case BasicComponents::NOR:
+            for (std::size_t i = 1; i < n; ++i)
+                r = logical_or(r, in(i));
+            return (kind_ == BasicComponents::OR ? r : logical_not(r));
 
-            default:
+        case BasicComponents::XOR:
+        case BasicComponents::XNOR:
+        case BasicComponents::ODD_PARITY:
+        case BasicComponents::EVEN_PARITY:
+            for (std::size_t i = 1; i < n; ++i)
+                r = logical_xor(r, in(i));
+            return ((kind_ == BasicComponents::XOR ||
+                     kind_ == BasicComponents::ODD_PARITY)
+                        ? r
+                        : logical_not(r));
+
+        case BasicComponents::BUFFER: return r;
+        case BasicComponents::CONTROLLED_BUFFER:
+        case BasicComponents::CONTROLLED_INVERTER:
+        {
+            State enable = (n > 1 ? in(1) : State::U);
+            if (enable == State::OFF)
+                return State::Z;
+            if (enable != State::ON)
                 return State::U;
+            return (kind_ == BasicComponents::CONTROLLED_BUFFER
+                        ? r
+                        : logical_not(r));
+        }
+
+        default: return State::U;
         }
     }
-    
+
     /*************************************************************************
      * @brief Sends out newly computed values, either now or after delay
      * @param[in] incoming state of net
@@ -250,8 +254,10 @@ private:
             driven_ = projected_ = s;
             return;
         }
-        if (s == projected_) return;
-        sim_time_t due = p_scheduler_->now() + static_cast<sim_time_t>(delay_) - 1;
+        if (s == projected_)
+            return;
+        sim_time_t due =
+            p_scheduler_->now() + static_cast<sim_time_t>(delay_) - 1;
 
         if (model_ == DelayModel::TRANSPORT)
         {
@@ -262,22 +268,23 @@ private:
 
         ++curr_generation_;
         projected_ = s;
-        if (s != driven_) p_scheduler_->schedule_delay(this, due, tag(s));
+        if (s != driven_)
+            p_scheduler_->schedule_delay(this, due, tag(s));
     }
 
-    
+
     void drive_all(State s)
     {
         for (std::size_t i = 0; i < p_outputs_.size(); ++i)
             p_scheduler_->drive(as_net(p_outputs_[i]), out_slots_[i], s);
     }
-    
-    
-    std::uint64_t tag(State s) const
+
+
+    [[nodiscard]] std::uint64_t tag(State s) const
     {
         return ((curr_generation_ << 2) | static_cast<std::uint64_t>(s));
     }
-    
+
     BasicComponents kind_;
     std::vector<std::size_t> out_slots_;
     std::uint64_t delay_ = 1;

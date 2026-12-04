@@ -16,9 +16,9 @@
 #include <QMainWindow>
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
-#include "ui/mainwindow/propertiespanel/propertiespanel.h"
-#include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/launchwindow/collabdialog/collabdialog.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include "ui/mainwindow/propertiespanel/propertiespanel.h"
 
 QT_BEGIN_NAMESPACE
 class QAction;
@@ -54,7 +54,7 @@ public:
      * @param[in] path Project file to load
      * @return false if the file could not be read
      *************************************************************************/
-    bool openProject(const QString &path);
+    bool openProject(const QString& path);
     /*************************************************************************
      * @brief Replaces the circuit with the starter demo
      *************************************************************************/
@@ -66,8 +66,8 @@ public:
      * @param[in] port Port to host on or join
      * @return false if hosting failed to start (a warning was shown)
      *************************************************************************/
-    bool beginSession(CollabDialog::SessionRole role, const QString &host, quint16 port);
-
+    bool beginSession(CollabDialog::SessionRole role, const QString& host,
+                      quint16 port);
 protected:
 #ifndef QT_NO_CONTEXTMENU
     /*************************************************************************
@@ -136,19 +136,19 @@ private slots:
      * @brief Shows a connection error and ends the session
      * @param[in] message Error text from the socket
      *************************************************************************/
-    void onSessionError(const QString &message);
+    void onSessionError(const QString& message);
 private:
     /*************************************************************************
      * @brief Shows the session state in the status bar and enables the
      *        matching Collaborate menu actions
      *************************************************************************/
-    void updateSessionUi(const QString &status);
+    void updateSessionUi(const QString& status);
     /*************************************************************************
      * @brief Remembers the project's file, updates the title, and adds it to
      *        the recent projects list
      * @param[in] path Project file, or empty for an untitled project
      *************************************************************************/
-    void setProjectPath(const QString &path);
+    void setProjectPath(const QString& path);
     /*************************************************************************
      * @brief Resets the switch/LED counters from the components in the scene
      *        so new names don't collide with loaded or received ones
@@ -160,7 +160,7 @@ private:
      *        icon
      * @param[in] kind The kind of component to render
      *************************************************************************/
-    QIcon iconFor(BasicComponents kind) const;
+    [[nodiscard]] QIcon iconFor(BasicComponents kind) const;
 
     /*************************************************************************
      * @brief Places a new component near the centre of the view
@@ -181,13 +181,13 @@ private:
      * @param[in] c The component to place
      * @param[in] scenePos Where its centre goes
      *************************************************************************/
-    void placeAt(QtComponent *c, const QPointF &scenePos);
+    void placeAt(QtComponent* c, const QPointF& scene_pos);
     /*************************************************************************
      * @brief Makes a new, unplaced component of a kind, named like the
      *        toolbar does (switches A, B, ...; LEDs Q0, Q1, ...)
      * @param[in] kind Which component
      *************************************************************************/
-    QtComponent *makeNew(BasicComponents kind) const;
+    [[nodiscard]] QtComponent* makeNew(BasicComponents kind) const;
     /*************************************************************************
      * @brief Creates the dockable component library on the left
      *************************************************************************/
@@ -218,7 +218,7 @@ private:
      * @brief Creates the dockable properties panel on the right
      *************************************************************************/
     void createPropertiesDock();
-        /*************************************************************************
+    /*************************************************************************
      * @brief Creates the status bar with the simulation time and state
      *************************************************************************/
     void createStatusBar();
@@ -235,51 +235,51 @@ private:
      * @brief Shows and raises the properties panel for a component
      * @param[in] c Component to select and show
      *************************************************************************/
-    void showProperties(QtComponent *c);
+    void showProperties(QtComponent* c);
 
-    CircuitView *circuitview = nullptr;
-    CircuitScene *circuitscene = nullptr;
-    QDockWidget *propertiesDock = nullptr;
-    QDockWidget *libraryDock = nullptr;
-    ComponentLibrary *componentLibrary = nullptr;
-    PropertiesPanel *propertiesPanel = nullptr;
+    CircuitView* circuitview_ = nullptr;
+    CircuitScene* circuitscene_ = nullptr;
+    QDockWidget* properties_dock_ = nullptr;
+    QDockWidget* library_dock_ = nullptr;
+    ComponentLibrary* component_library_ = nullptr;
+    PropertiesPanel* properties_panel_ = nullptr;
 
-    QMenu *fileMenu = nullptr;
-    QMenu *editMenu = nullptr;
-    QMenu *viewMenu = nullptr;
-    QMenu *simMenu  = nullptr;
-    QMenu *collabMenu = nullptr;
-    QMenu *helpMenu = nullptr;
-    QActionGroup *alignmentGroup = nullptr;
-    QAction *newAct  = nullptr;
-    QAction *openAct = nullptr;
-    QAction *saveAct = nullptr;
-    QAction *exitAct = nullptr;
-    QAction *undoAct = nullptr;
-    QAction *redoAct = nullptr;
-    QAction *selectAllAct = nullptr;
-    QAction *cutAct = nullptr;
-    QAction *copyAct = nullptr;
-    QAction *pasteAct = nullptr;
-    QAction *autoRunAct = nullptr;
-    QAction *runAct = nullptr;
-    QAction *stepAct = nullptr;
-    QAction *resetSimAct = nullptr;
-    QLabel *simStatusLabel = nullptr;
-    QAction *aboutAct = nullptr;
-    QAction *aboutQtAct = nullptr;
-    QAction *startSessionAct = nullptr;
-    QAction *leaveSessionAct = nullptr;
+    QMenu* file_menu_ = nullptr;
+    QMenu* edit_menu_ = nullptr;
+    QMenu* view_menu_ = nullptr;
+    QMenu* sim_menu_ = nullptr;
+    QMenu* collab_menu_ = nullptr;
+    QMenu* help_menu_ = nullptr;
+    QActionGroup* alignment_group_ = nullptr;
+    QAction* new_act_ = nullptr;
+    QAction* open_act_ = nullptr;
+    QAction* save_act_ = nullptr;
+    QAction* exit_act_ = nullptr;
+    QAction* undo_act_ = nullptr;
+    QAction* redo_act_ = nullptr;
+    QAction* select_all_act_ = nullptr;
+    QAction* cut_act_ = nullptr;
+    QAction* copy_act_ = nullptr;
+    QAction* paste_act_ = nullptr;
+    QAction* auto_run_act_ = nullptr;
+    QAction* run_act_ = nullptr;
+    QAction* step_act_ = nullptr;
+    QAction* reset_sim_act_ = nullptr;
+    QLabel* sim_status_label_ = nullptr;
+    QAction* about_act_ = nullptr;
+    QAction* about_qt_act_ = nullptr;
+    QAction* start_session_act_ = nullptr;
+    QAction* leave_session_act_ = nullptr;
 
-    QComboBox *subcircuitCombo = nullptr;
+    QComboBox* subcircuit_combo_ = nullptr;
 
-    CircuitSyncClient *syncClient = nullptr;
-    CircuitSyncServer *syncServer = nullptr;   // only while hosting
-    CircuitSync *circuitSync = nullptr;        // sends/applies individual edits
-    QString sessionAddress;                    // "host:port", for the status bar
-    QString projectPath;                       // empty while untitled
+    CircuitSyncClient* sync_client_ = nullptr;
+    CircuitSyncServer* sync_server_ = nullptr; // only while hosting
+    CircuitSync* circuit_sync_ = nullptr;      // sends/applies individual edits
+    QString session_address_; // "host:port", for the status bar
+    QString project_path_;    // empty while untitled
 
-    int inputCount = 0;
-    int outputCount = 0;
-    int placeCount = 0;
+    int input_count_ = 0;
+    int output_count_ = 0;
+    int place_count_ = 0;
 };

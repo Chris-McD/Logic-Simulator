@@ -42,7 +42,7 @@ public:
      *************************************************************************/
     ~QtWire() override;
 
-    int type() const override { return Type; }
+    [[nodiscard]] int type() const override { return Type; }
 
     /*************************************************************************
      * @brief The pin the wire starts from
@@ -79,16 +79,15 @@ public:
      * @param[in] b Point b
      * @return The routed path
      *************************************************************************/
-    static QPainterPath route(const QPointF &a, const QPointF &b);
+    static QPainterPath route(const QPointF& a, const QPointF& b);
 
     /*************************************************************************
      * @brief Marks the wire as selected by another collaborator
      * @param[in] color Their color, or an invalid QColor to unlock
      *************************************************************************/
-    void setRemoteLock(const QColor &color);
-
+    void setRemoteLock(const QColor& color);
 private:
-    QColor lockColor_;
-    QtPin *from_;
-    QtPin *to_;
+    QColor lock_color_;
+    QtPin* from_;
+    QtPin* to_;
 };

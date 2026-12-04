@@ -18,12 +18,11 @@
  *****************************************************************************/
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
-#include <algorithm>
-
 #include "core/component.h"
 #include "core/utils.h"
 
@@ -44,12 +43,9 @@ public:
      * @param[in] label Name of this net
      * @param[in] state State of this net
      ************************************************************************/
-    Net(std::vector<Component *> in,
-        std::vector<Component *> out,
-        std::string label,
-        State state)
-        : Component(std::move(in), std::move(out),
-                    std::move(label), state),
+    Net(std::vector<Component*> in, std::vector<Component*> out,
+        std::string label, State state)
+        : Component(std::move(in), std::move(out), std::move(label), state),
           slots_(p_inputs_.size(), State::Z)
     {}
 
@@ -79,7 +75,8 @@ public:
     void set(State state) override
     {
         state_ = state;
-        for (State &s : slots_) s = State::Z;
+        for (State& s : slots_)
+            s = State::Z;
         conflict_ = false;
         dirty_ = false;
     }
@@ -98,7 +95,8 @@ public:
      ************************************************************************/
     bool drive(std::size_t i, State s)
     {
-        if (slots_[i] == s) return false;
+        if (slots_[i] == s)
+            return false;
         slots_[i] = s;
         return mark_dirty();
     }
@@ -109,40 +107,45 @@ public:
      *************************************************************************/
     bool mark_dirty()
     {
-        if (dirty_) return false;
+        if (dirty_)
+            return false;
         dirty_ = true;
         return true;
     }
-    
+
     /*************************************************************************
      * @brief Cleans dirty status without resolving
      *************************************************************************/
     void clean() { dirty_ = false; }
-    
+
     /************************************************************************
      * @brief Resolves all drivers in slot into one value
      * @return true if the state of the net changed
      *
      * @details
      * If a net is clean, no work is done. Dirty flag is then recomputed
-     * for new work being done. 
+     * for new work being done.
      ************************************************************************/
     bool commit()
     {
-        if (!dirty_) return false;
+        if (!dirty_)
+            return false;
         dirty_ = false;
 
         State r = State::Z;
         bool on = false, off = false;
         for (State s : slots_)
         {
-            if (s == State::ON) on = true;
-            if (s == State::OFF) off = true;
+            if (s == State::ON)
+                on = true;
+            if (s == State::OFF)
+                off = true;
             r = merge(r, s);
         }
         conflict_ = on && off;
 
-        if (r == state_) return false;
+        if (r == state_)
+            return false;
         state_ = r;
         return true;
     }
@@ -151,8 +154,8 @@ public:
      * @brief Checks for a driver conflict
      * @return true if two or more drivers disagreed on the last pass
      ************************************************************************/
-    bool conflict() const { return conflict_; }
-    
+    [[nodiscard]] bool conflict() const { return conflict_; }
+
     /************************************************************************
      * @brief Adds a driver to this net
      * @param[in] c Component that drives this net
@@ -174,13 +177,12 @@ public:
      ************************************************************************/
     void add_load(Component* c) { p_outputs_.push_back(c); }
 
-    void remove_load(Component* c) 
+    void remove_load(Component* c)
     {
         auto it = std::find(p_outputs_.begin(), p_outputs_.end(), c);
         if (it != p_outputs_.end())
             p_outputs_.erase(it);
     }
-
 protected:
     /************************************************************************
      * @brief Resolves two driver values into one
@@ -197,15 +199,19 @@ protected:
      ************************************************************************/
     static State merge(State a, State b)
     {
-        if (a == State::Z) return b;
-        if (b == State::Z) return a;
-        if (a == State::U || b == State::U) return State::U;
-        if (a == b) return a;
+        if (a == State::Z)
+            return b;
+        if (b == State::Z)
+            return a;
+        if (a == State::U || b == State::U)
+            return State::U;
+        if (a == b)
+            return a;
         return State::U;
     }
 
     std::vector<State> slots_; ///< last value from every driver
-    bool dirty_    = false;    ///< slot changed from last commit   
+    bool dirty_ = false;       ///< slot changed from last commit
     bool conflict_ = false;    ///< true if drivers disagreed this pass
 };
 
@@ -217,4 +223,7 @@ protected:
  * @details
  * Uses static_cast with no runtime check, so c must really be a Net.
  ****************************************************************************/
-inline Net *as_net(Component *c) { return static_cast<Net *>(c); }
+inline Net* as_net(Component* c)
+{
+    return static_cast<Net*>(c);
+}

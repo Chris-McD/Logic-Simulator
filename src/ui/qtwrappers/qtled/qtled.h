@@ -28,7 +28,7 @@ public:
      * @brief QtLed constructor, initializes the component with the label
      * @param[in] label Label for the LED
      *************************************************************************/
-    explicit QtLed(std::string label);
+    explicit QtLed(const std::string& label);
 
     [[nodiscard]] QRectF boundingRect() const override
     {

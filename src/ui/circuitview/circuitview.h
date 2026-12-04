@@ -43,7 +43,7 @@ public:
     /*************************************************************************
      * @brief Registry of definitions created from this view's selections
      *************************************************************************/
-    SubcircuitLibrary& library() const;
+    [[nodiscard]] SubcircuitLibrary& library() const;
 
     /*************************************************************************
      * @brief Collapses the current selection into a named subcircuit
@@ -100,7 +100,8 @@ public slots:
      *        there rather than jumping, since updates arrive ~30 times a
      *        second.
      *************************************************************************/
-    void setRemoteCursor(quint16 user, const QPointF &scenePos, const QColor &color);
+    void setRemoteCursor(quint16 user, const QPointF& scene_pos,
+                         const QColor& color);
     void removeRemoteCursor(quint16 user);
     void clearRemoteCursors();
 
@@ -108,7 +109,7 @@ signals:
     /*************************************************************************
      * @brief Our mouse moved over the canvas (scene coordinates)
      ***********************************************************************/
-    void cursorMoved(const QPointF &scenePos);
+    void cursorMoved(const QPointF& scene_pos);
 
     /*************************************************************************
      * @brief Our mouse left the canvas
@@ -119,14 +120,14 @@ signals:
      * @brief The user chose Properties from a component's context menu
      * @param[in] c The component under the cursor
      ***********************************************************************/
-    void propertiesRequested(QtComponent *c);
+    void propertiesRequested(QtComponent* c);
 
     /***********************************************************************p**
      * @brief A component was dragged from the library and dropped
      * @param[in] kind Which component
      * @param[in] scenePos Where it was dropped, in scene coordinates
      ***********************************************************************/
-    void componentDropped(BasicComponents kind, const QPointF &scenePos);
+    void componentDropped(BasicComponents kind, const QPointF& scene_pos);
 protected:
     /*************************************************************************
      * @brief Builds the menu for an item under the cursor
@@ -158,43 +159,43 @@ protected:
      * @brief Mouse release event: stop panning if the middle button was
      *         pressed, otherwise fall back to the view's own release
      ***********************************************************************/
-    void mouseReleaseEvent(QMouseEvent *e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
     /*************************************************************************
      * @brief Drag handlers: accept components dragged from the library
      ***********************************************************************/
-    void dragEnterEvent(QDragEnterEvent *e) override;
-    void dragMoveEvent(QDragMoveEvent *e) override;
-    void dropEvent(QDropEvent *e) override;
+    void dragEnterEvent(QDragEnterEvent* e) override;
+    void dragMoveEvent(QDragMoveEvent* e) override;
+    void dropEvent(QDropEvent* e) override;
     /*************************************************************************
      * @brief Draws the other collaborators' cursors over the circuit
      ***********************************************************************/
-    void drawForeground(QPainter *p, const QRectF &rect) override;
+    void drawForeground(QPainter* p, const QRectF& rect) override;
     /*************************************************************************
      * @brief Reports the mouse leaving the canvas
      ***********************************************************************/
-    bool viewportEvent(QEvent *e) override;
-
+    bool viewportEvent(QEvent* e) override;
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range
      ***********************************************************************/
     void zoomBy(double factor);
-    CircuitScene* circuitscene;
+    CircuitScene* circuitscene_;
     std::unique_ptr<SubcircuitLibrary> p_library_;
-    QtComponent* p_contextComponent_ = nullptr;
-    bool panning = false;
-    QPoint lastPan;
+    QtComponent* p_context_component_ = nullptr;
+    bool panning_ = false;
+    QPoint last_pan_;
 
     // Remote cursors are painted over the scene rather than being scene
     // items, so they never get selected, saved, or counted by Fit
     struct RemoteCursor
     {
-        QPointF shown;    // where it is drawn now (scene coordinates)
-        QPointF target;   // where the last update put it
+        QPointF shown;  // where it is drawn now (scene coordinates)
+        QPointF target; // where the last update put it
         QColor color;
     };
-    QHash<quint16, RemoteCursor> cursors;
-    QTimer cursorAnim;
+    QHash<quint16, RemoteCursor> cursors_;
+    QTimer cursor_anim_;
     void animateCursors();
-    QRect cursorRect(const QPointF &scenePos) const;   // viewport area it covers
+    [[nodiscard]] QRect cursorRect(
+        const QPointF& scene_pos) const; // viewport area it covers
 };

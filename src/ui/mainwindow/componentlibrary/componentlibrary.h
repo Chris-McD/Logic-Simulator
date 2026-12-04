@@ -16,7 +16,6 @@
 #include <QIcon>
 #include <QWidget>
 #include <functional>
-
 #include "core/utils.h"
 
 QT_BEGIN_NAMESPACE
@@ -40,7 +39,7 @@ class ComponentLibrary : public QWidget
 public:
     /// MIME type of a component dragged from the library; data is the
     /// BasicComponents value as a decimal string
-    static constexpr const char *MimeType = "application/x-logicsim-component";
+    static constexpr const char* MIME_TYPE = "application/x-logicsim-component";
 
     /// Makes the icon shown for a kind
     using IconMaker = std::function<QIcon(BasicComponents)>;
@@ -50,7 +49,7 @@ public:
      * @param[in] makeIcon Returns the icon for a kind
      * @param[in] parent Parent widget
      *************************************************************************/
-    explicit ComponentLibrary(IconMaker makeIcon, QWidget *parent = nullptr);
+    explicit ComponentLibrary(IconMaker make_icon, QWidget* parent = nullptr);
 
     /*************************************************************************
      * @brief Reads the kind out of a drag's MIME data
@@ -58,32 +57,31 @@ public:
      * @param[out] kind The kind, if valid
      * @return false if the data is not a known kind
      *************************************************************************/
-    static bool decodeKind(const QByteArray &data, BasicComponents *kind);
+    static bool decodeKind(const QByteArray& data, BasicComponents* kind);
 
 signals:
     /*************************************************************************
      * @brief The user double-clicked a component or pressed Enter on it
      *************************************************************************/
     void placeRequested(BasicComponents kind);
-
 private:
     /*************************************************************************
      * @brief Adds a folder (expanded) to the tree
      *************************************************************************/
-    QTreeWidgetItem *addFolder(const QString &name);
+    QTreeWidgetItem* addFolder(const QString& name);
 
     /*************************************************************************
      * @brief Adds a component to a folder
      *************************************************************************/
-    void addComponent(QTreeWidgetItem *folder, const QString &name,
-                      BasicComponents kind, const QString &tip);
+    void addComponent(QTreeWidgetItem* folder, const QString& name,
+                      BasicComponents kind, const QString& tip);
 
     /*************************************************************************
      * @brief Hides components (and empty folders) not matching the filter
      *************************************************************************/
-    void applyFilter(const QString &text);
+    void applyFilter(const QString& text);
 
-    IconMaker makeIcon;
-    QLineEdit *filter;
-    QTreeWidget *tree;
+    IconMaker make_icon_;
+    QLineEdit* filter_;
+    QTreeWidget* tree_;
 };

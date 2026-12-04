@@ -24,7 +24,7 @@ struct KindName
     const char* name;
 };
 
-static const KindName kindNames[] = {
+static const KindName KIND_NAMES[] = {
     {BasicComponents::QTCIRCUIT, "QTCIRCUIT"},
     {BasicComponents::LED, "LED"},
     {BasicComponents::SWITCH, "SWITCH"},
@@ -51,7 +51,7 @@ struct StateName
     const char* name;
 };
 
-static const StateName stateNames[] = {
+static const StateName STATE_NAMES[] = {
     {State::ON, "ON"},
     {State::OFF, "OFF"},
     {State::Z, "Z"},
@@ -63,10 +63,10 @@ static const StateName stateNames[] = {
  ****************************************************************************/
 static QString kindToString(BasicComponents kind)
 {
-    for (const KindName& entry : kindNames)
+    for (const KindName& entry : KIND_NAMES)
         if (entry.kind == kind)
             return QString::fromLatin1(entry.name);
-    return QString();
+    return {};
 }
 
 /****************************************************************************
@@ -74,7 +74,7 @@ static QString kindToString(BasicComponents kind)
  ****************************************************************************/
 static std::optional<BasicComponents> kindFromString(const QString& name)
 {
-    for (const KindName& entry : kindNames)
+    for (const KindName& entry : KIND_NAMES)
         if (name == QLatin1String(entry.name))
             return entry.kind;
     return std::nullopt;
@@ -85,10 +85,10 @@ static std::optional<BasicComponents> kindFromString(const QString& name)
  ****************************************************************************/
 static QString stateToString(State state)
 {
-    for (const StateName& entry : stateNames)
+    for (const StateName& entry : STATE_NAMES)
         if (entry.state == state)
             return QString::fromLatin1(entry.name);
-    return QString();
+    return {};
 }
 
 /****************************************************************************
@@ -96,7 +96,7 @@ static QString stateToString(State state)
  ****************************************************************************/
 static std::optional<State> stateFromString(const QString& name)
 {
-    for (const StateName& entry : stateNames)
+    for (const StateName& entry : STATE_NAMES)
         if (name == QLatin1String(entry.name))
             return entry.state;
     return std::nullopt;
@@ -351,16 +351,17 @@ std::vector<std::pair<SubcircuitDef, QPointF>> subcircuitInstancesFromJson(
         if (!value.isObject())
             continue;
         const QJsonObject entry = value.toObject();
-        const QJsonValue posValue = entry.value("pos");
-        if (!posValue.isObject() || !isNumber(posValue.toObject().value("x")) ||
-            !isNumber(posValue.toObject().value("y")))
+        const QJsonValue pos_value = entry.value("pos");
+        if (!pos_value.isObject() ||
+            !isNumber(pos_value.toObject().value("x")) ||
+            !isNumber(pos_value.toObject().value("y")))
             continue;
         const std::optional<SubcircuitDef> def =
             subcircuitFromJson(entry.value("definition").toObject());
         if (!def.has_value())
             continue;
-        const QPointF pos(posValue.toObject().value("x").toDouble(),
-                          posValue.toObject().value("y").toDouble());
+        const QPointF pos(pos_value.toObject().value("x").toDouble(),
+                          pos_value.toObject().value("y").toDouble());
         out.emplace_back(*def, pos);
     }
     return out;

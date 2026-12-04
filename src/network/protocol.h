@@ -35,17 +35,17 @@
  ****************************************************************************/
 #pragma once
 
-#include <optional>
-#include <utility>
-
 #include <QByteArray>
+#include <QDebug>
 #include <QHash>
 #include <QList>
+#include <QLoggingCategory>
 #include <QPair>
 #include <QPointF>
 #include <QString>
-#include <QDebug>
-#include <QLoggingCategory>
+#include <cstddef>
+#include <optional>
+#include <utility>
 
 Q_DECLARE_LOGGING_CATEGORY(lcProto)
 
@@ -55,18 +55,18 @@ namespace proto
 /****************************************************************************
  * Bumped whenever the wire format changes; other versions are rejected
  ****************************************************************************/
-inline constexpr quint8 kVersion = 4;
+inline constexpr quint8 K_VERSION = 4;
 
 /****************************************************************************
  * Largest message accepted from the network, so a bad peer can't make us
  * buffer gigabytes
  ****************************************************************************/
-inline constexpr qint64 kMaxMessageBytes = 8 * 1024 * 1024;
+inline constexpr qint64 K_MAX_MESSAGE_BYTES =
+    static_cast<const qint64>(8 * 1024 * 1024);
 
-enum class MsgType : quint8
-{
-    Ops = 1,   ///< a batch of edits
-    Ack = 2,   ///< server -> author: your message `seq` has been ordered
+enum class MsgType : quint8 {
+    Ops = 1,     ///< a batch of edits
+    Ack = 2,     ///< server -> author: your message `seq` has been ordered
     Welcome = 3, ///< server -> new client: `user` is your id
     Cursor = 4,  ///< where `user`'s mouse is (`visible`, `cursor`)
     Select = 5,  ///< what `user` has selected (`comps`, `wires`); every
@@ -74,31 +74,33 @@ enum class MsgType : quint8
     Left = 6,    ///< server -> clients: `user` left the session
 };
 
-inline bool isPresence(MsgType t) { return t >= MsgType::Welcome; }
-
-enum class OpType : quint8
+inline bool isPresence(MsgType t)
 {
-    Reset,       ///< delete everything
-    Add,         ///< id, kind, nIn, nOut, pos, label, on, facing, negated
-    Remove,      ///< id (its wires go with it)
-    Connect,     ///< out, in (replaces whatever drove `in`)
-    Disconnect,  ///< out, in
-    Move,        ///< id, pos
-    SetLabel,    ///< id, label
-    SetSwitch,   ///< id, on
-    SetFacing,   ///< id, facing
-    SetInputs,   ///< id, nIn, negated (input count and inverted inputs)
+    return t >= MsgType::Welcome;
+}
+
+enum class OpType : quint8 {
+    Reset,      ///< delete everything
+    Add,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated
+    Remove,     ///< id (its wires go with it)
+    Connect,    ///< out, in (replaces whatever drove `in`)
+    Disconnect, ///< out, in
+    Move,       ///< id, pos
+    SetLabel,   ///< id, label
+    SetSwitch,  ///< id, on
+    SetFacing,  ///< id, facing
+    SetInputs,  ///< id, nIn, negated (input count and inverted inputs)
 };
 
 /****************************************************************************
  * Largest valid facing (Facing::North, see app/qtwrappers/facing.h)
  ****************************************************************************/
-inline constexpr quint8 kMaxFacing = 3;
+inline constexpr quint8 K_MAX_FACING = 3;
 
 /****************************************************************************
  * Most inputs a component can have: one bit each in Op::negated
  ****************************************************************************/
-inline constexpr quint8 kMaxInputs = 64;
+inline constexpr quint8 K_MAX_INPUTS = 64;
 
 /****************************************************************************
  * One pin of one component: (component id, index in its in/out pin list)
@@ -116,8 +118,8 @@ struct Op
 {
     OpType type = OpType::Reset;
     quint64 id = 0;
-    quint8 kind = 0;     // BasicComponents value
-    quint8 nIn = 0;      // pin counts, so the server can check Connect ops
+    quint8 kind = 0; // BasicComponents value
+    quint8 nIn = 0;  // pin counts, so the server can check Connect ops
     quint8 nOut = 0;
     QPointF pos;
     QString label;
@@ -132,30 +134,31 @@ struct Message
 {
     Message() = default;
     Message(MsgType type, quint32 seq = 0, QList<Op> ops = {})
-        : type(type), seq(seq), ops(std::move(ops)) {}
+        : type(type), seq(seq), ops(std::move(ops))
+    {}
 
     MsgType type = MsgType::Ops;
-    quint32 seq = 0;     // client -> server: numbers the batch for its Ack
+    quint32 seq = 0; // client -> server: numbers the batch for its Ack
     QList<Op> ops;
 
     // ----- presence (Welcome, Cursor, Select, Left) -----
-    quint16 user = 0;      // who it is about; 0 from a client, set by the server
-    bool visible = false;  // Cursor: false when the mouse left the canvas
-    QPointF cursor;        // Cursor: scene coordinates, whole units
-    QList<quint64> comps;  // Select: selected component ids
-    QList<PinRef> wires;   // Select: selected wires, by the input pin they drive
+    quint16 user = 0;     // who it is about; 0 from a client, set by the server
+    bool visible = false; // Cursor: false when the mouse left the canvas
+    QPointF cursor;       // Cursor: scene coordinates, whole units
+    QList<quint64> comps; // Select: selected component ids
+    QList<PinRef> wires;  // Select: selected wires, by the input pin they drive
 };
 
 /****************************************************************************
  * @brief Serializes a message for QWebSocket::sendBinaryMessage()
  ****************************************************************************/
-QByteArray encode(const Message &msg);
+QByteArray encode(const Message& msg);
 
 /****************************************************************************
  * @brief Parses a message from the network
  * @return std::nullopt if it is truncated, malformed or another version
  ****************************************************************************/
-std::optional<Message> decode(const QByteArray &bytes);
+std::optional<Message> decode(const QByteArray& bytes);
 
 // ----- Conflict keys ------------------------------------------------------
 // Each op writes some pieces of state, e.g. Move writes "position of 42".
@@ -163,7 +166,16 @@ std::optional<Message> decode(const QByteArray &bytes);
 // someone else that touches one of those keys was ordered BEFORE ours by
 // the server, so ours wins and theirs is skipped (see circuitsync.cpp).
 
-enum class Field : quint8 { Exists, Pos, Label, Switch, Driver, Everything, Facing, Inputs };
+enum class Field : quint8 {
+    Exists,
+    Pos,
+    Label,
+    Switch,
+    Driver,
+    Everything,
+    Facing,
+    Inputs
+};
 
 /// (component id, field << 8 | pin index)
 using Key = QPair<quint64, quint16>;
@@ -176,18 +188,20 @@ inline Key key(quint64 id, Field f, quint8 pin = 0)
 /****************************************************************************
  * @brief Keys of the state the op overwrites
  ****************************************************************************/
-QList<Key> writes(const Op &op);
+QList<Key> writes(const Op& op);
 
 /****************************************************************************
  * @brief Keys whose state the op overwrites or depends on (the components
  *        it refers to must exist)
  ****************************************************************************/
-QList<Key> touches(const Op &op);
+QList<Key> touches(const Op& op);
 
-QDebug operator<<(QDebug d, const Op &op);
-QDebug operator<<(QDebug d, const Message &msg);
+QDebug operator<<(QDebug d, const Op& op);
+QDebug operator<<(QDebug d, const Message& msg);
 
-// Logs one message crossing the network. direction example: "client -> (server ip)"
-void logWire(const char *direction, const QString &peer, const QByteArray &bytes);
+// Logs one message crossing the network. direction example: "client -> (server
+// ip)"
+void logWire(const char* direction, const QString& peer,
+             const QByteArray& bytes);
 
-}
+} // namespace proto

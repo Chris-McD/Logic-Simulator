@@ -12,21 +12,19 @@
  ****************************************************************************/
 
 #include "circuitview.h"
-
 #include <QAction>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMimeData>
 #include <QScrollBar>
 #include <QWheelEvent>
 #include <QtMath>
-#include <QDragEnterEvent>
-#include <QDropEvent>
-#include <QMimeData>
-
-#include "ui/qtwrappers/qtwrappers.h"
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/subcircuiteditor.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 
@@ -69,7 +67,7 @@ static void editSubcircuitInstance(QtCircuit* circuit)
  *****************************************************************************/
 CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     : QGraphicsView(scene, parent),
-      circuitscene(scene),
+      circuitscene_(scene),
       p_library_(std::make_unique<SubcircuitLibrary>())
 {
     setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing |
@@ -82,79 +80,83 @@ CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setAcceptDrops(true); // components dragged from dockable window
 
-    viewport()->setMouseTracking(true);   // moves with no button held, for cursors
-    cursorAnim.setInterval(16);
-    connect(&cursorAnim, &QTimer::timeout, this, &CircuitView::animateCursors);
+    viewport()->setMouseTracking(
+        true); // moves with no button held, for cursors
+    cursor_anim_.setInterval(16);
+    connect(&cursor_anim_, &QTimer::timeout, this,
+            &CircuitView::animateCursors);
 }
 
 // ===========================================================================
 // Remote cursors
 // ===========================================================================
 
-void CircuitView::setRemoteCursor(quint16 user, const QPointF &scenePos, const QColor &color)
+void CircuitView::setRemoteCursor(quint16 user, const QPointF& scene_pos,
+                                  const QColor& color)
 {
-    auto it = cursors.find(user);
-    if (it == cursors.end())
+    auto it = cursors_.find(user);
+    if (it == cursors_.end())
     {
         // Appear where it is instead of flying in from somewhere
-        cursors.insert(user, {scenePos, scenePos, color});
-        viewport()->update(cursorRect(scenePos));
+        cursors_.insert(user, {scene_pos, scene_pos, color});
+        viewport()->update(cursorRect(scene_pos));
         return;
     }
-    it->target = scenePos;
+    it->target = scene_pos;
     it->color = color;
-    if (!cursorAnim.isActive())
-        cursorAnim.start();
+    if (!cursor_anim_.isActive())
+        cursor_anim_.start();
 }
 
 void CircuitView::removeRemoteCursor(quint16 user)
 {
-    const auto it = cursors.constFind(user);
-    if (it == cursors.cend())
+    const auto it = cursors_.constFind(user);
+    if (it == cursors_.cend())
         return;
     viewport()->update(cursorRect(it->shown));
-    cursors.erase(it);
+    cursors_.erase(it);
 }
 
 void CircuitView::clearRemoteCursors()
 {
-    cursors.clear();
-    cursorAnim.stop();
+    cursors_.clear();
+    cursor_anim_.stop();
     viewport()->update();
 }
 
 void CircuitView::animateCursors()
 {
     bool moving = false;
-    for (RemoteCursor &c : cursors)
+    for (RemoteCursor& c : cursors_)
     {
         if (c.shown == c.target)
             continue;
         const QRect before = cursorRect(c.shown);
         const QPointF d = c.target - c.shown;
         // Close a fixed share of the gap each frame: fast, then easing in
-        c.shown = QPointF::dotProduct(d, d) < 0.25 ? c.target : c.shown + d * 0.4;
+        c.shown =
+            QPointF::dotProduct(d, d) < 0.25 ? c.target : c.shown + d * 0.4;
         viewport()->update(before.united(cursorRect(c.shown)));
         moving |= c.shown != c.target;
     }
     if (!moving)
-        cursorAnim.stop();
+        cursor_anim_.stop();
 }
 
-QRect CircuitView::cursorRect(const QPointF &scenePos) const
+QRect CircuitView::cursorRect(const QPointF& scene_pos) const
 {
     // Arrow plus name tag, drawn at a fixed size whatever the zoom
-    return QRect(mapFromScene(scenePos) - QPoint(2, 2), QSize(110, 44));
+    return QRect(mapFromScene(scene_pos) - QPoint(2, 2), QSize(110, 44));
 }
 
-void CircuitView::drawForeground(QPainter *p, const QRectF &rect)
+void CircuitView::drawForeground(QPainter* p, const QRectF& rect)
 {
     QGraphicsView::drawForeground(p, rect);
-    if (cursors.isEmpty())
+    if (cursors_.isEmpty())
         return;
 
     p->save();
-    p->resetTransform();   // viewport pixels: same size at every zoom
+    p->resetTransform(); // viewport pixels: same size at every zoom
     p->setRenderHint(QPainter::Antialiasing);
 
     QFont f = p->font();
@@ -163,10 +165,10 @@ void CircuitView::drawForeground(QPainter *p, const QRectF &rect)
     p->setFont(f);
     const QFontMetrics fm(f);
 
-    static const QPointF arrow[] = {
-        {0, 0}, {0, 16}, {4.5, 12.5}, {7.5, 19}, {10, 18}, {7, 11.5}, {12, 11.5}};
+    static const QPointF arrow[] = {{0, 0},   {0, 16},   {4.5, 12.5}, {7.5, 19},
+                                    {10, 18}, {7, 11.5}, {12, 11.5}};
 
-    for (auto it = cursors.cbegin(); it != cursors.cend(); ++it)
+    for (auto it = cursors_.cbegin(); it != cursors_.cend(); ++it)
     {
         const QPoint at = mapFromScene(it->shown);
         p->translate(at);
@@ -176,7 +178,8 @@ void CircuitView::drawForeground(QPainter *p, const QRectF &rect)
         p->drawPolygon(arrow, std::size(arrow));
 
         const QString name = tr("User %1").arg(it.key());
-        const QRectF tag(10, 18, fm.horizontalAdvance(name) + 10, fm.height() + 4);
+        const QRectF tag(10, 18, fm.horizontalAdvance(name) + 10,
+                         fm.height() + 4);
         p->setPen(Qt::NoPen);
         p->drawRoundedRect(tag, 4, 4);
         p->setPen(it->color.lightnessF() > 0.6 ? Qt::black : Qt::white);
@@ -187,7 +190,7 @@ void CircuitView::drawForeground(QPainter *p, const QRectF &rect)
     p->restore();
 }
 
-bool CircuitView::viewportEvent(QEvent *e)
+bool CircuitView::viewportEvent(QEvent* e)
 {
     if (e->type() == QEvent::Leave)
         emit cursorLeft();
@@ -209,7 +212,7 @@ void CircuitView::createSubcircuitFromSelection(const QString& name)
 {
     if (name.isEmpty())
         return;
-    auto def = circuitscene->createSubcircuit(name.toStdString());
+    auto def = circuitscene_->createSubcircuit(name.toStdString());
     if (def && p_library_->add(*def))
         emit subcircuitAdded(name);
 }
@@ -222,7 +225,7 @@ void CircuitView::createSubcircuitFromSelection(const QString& name)
 void CircuitView::renameComponent(QtComponent* comp, const QString& text)
 {
     if (comp && !text.isEmpty())
-        circuitscene->renameLabel(comp, text);
+        circuitscene_->renameLabel(comp, text);
 }
 
 /*****************************************************************************
@@ -243,14 +246,14 @@ void CircuitView::createFromContext()
  *****************************************************************************/
 void CircuitView::renameFromContext()
 {
-    if (!p_contextComponent_)
+    if (!p_context_component_)
         return;
     bool ok = false;
     const QString text = QInputDialog::getText(
         this, tr("Rename component"), tr("New label:"), QLineEdit::Normal,
-        QString::fromStdString(p_contextComponent_->label()), &ok);
+        QString::fromStdString(p_context_component_->label()), &ok);
     if (ok)
-        renameComponent(p_contextComponent_, text);
+        renameComponent(p_context_component_, text);
 }
 
 /*****************************************************************************
@@ -333,19 +336,19 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
     auto menu = std::make_unique<QMenu>(this);
 
     // qgraphicsitem_cast only matches the exact Type, so it misses QtCircuit.
-    QtComponent* comp = qgraphicsitem_cast<QtComponent*>(item);
+    auto* comp = qgraphicsitem_cast<QtComponent*>(item);
     if (!comp)
         comp = dynamic_cast<QtComponent*>(item);
 
-    bool hasComponentSelection = false;
-    for (QGraphicsItem* selected : circuitscene->selectedItems())
+    bool has_component_selection = false;
+    for (QGraphicsItem* selected : circuitscene_->selectedItems())
         if (dynamic_cast<QtComponent*>(selected))
         {
-            hasComponentSelection = true;
+            has_component_selection = true;
             break;
         }
 
-    p_contextComponent_ = comp;
+    p_context_component_ = comp;
     if (comp)
     {
         connect(menu->addAction(tr("Rename")), &QAction::triggered, this,
@@ -353,7 +356,7 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
         connect(menu->addAction(tr("Properties...")), &QAction::triggered, this,
                 [this, comp] { emit propertiesRequested(comp); });
     }
-    if (hasComponentSelection || (comp && comp->isSelected()))
+    if (has_component_selection || (comp && comp->isSelected()))
         connect(menu->addAction(tr("Create Subcircuit")), &QAction::triggered,
                 this, &CircuitView::createFromContext);
     return menu;
@@ -376,16 +379,16 @@ void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 
     std::unique_ptr<QMenu> menu = buildContextMenu(item);
     // A pin sits on top of its parent item; offer the editor for both.
-    QtCircuit* circuit = dynamic_cast<QtCircuit*>(item);
+    auto* circuit = dynamic_cast<QtCircuit*>(item);
     if (!circuit)
         circuit = dynamic_cast<QtCircuit*>(item->parentItem());
 
-    QAction* editAction = nullptr;
+    QAction* edit_action = nullptr;
     if (circuit)
-        editAction = menu->addAction(tr("Edit Subcircuit"));
+        edit_action = menu->addAction(tr("Edit Subcircuit"));
 
     QAction* chosen = menu->exec(event->globalPos());
-    if (editAction && chosen == editAction)
+    if (edit_action && chosen == edit_action)
         editSubcircuitInstance(circuit);
 }
 
@@ -398,8 +401,8 @@ void CircuitView::mousePressEvent(QMouseEvent* e)
 {
     if (e->button() == Qt::MiddleButton)
     {
-        panning = true;
-        lastPan = e->position().toPoint();
+        panning_ = true;
+        last_pan_ = e->position().toPoint();
         setCursor(Qt::ClosedHandCursor);
         e->accept();
         return;
@@ -416,10 +419,10 @@ void CircuitView::mouseMoveEvent(QMouseEvent* e)
 {
     emit cursorMoved(mapToScene(e->position().toPoint()));
 
-    if (panning)
+    if (panning_)
     {
-        const QPoint d = e->position().toPoint() - lastPan;
-        lastPan = e->position().toPoint();
+        const QPoint d = e->position().toPoint() - last_pan_;
+        last_pan_ = e->position().toPoint();
 
         horizontalScrollBar()->setValue(horizontalScrollBar()->value() - d.x());
         verticalScrollBar()->setValue(verticalScrollBar()->value() - d.y());
@@ -437,9 +440,9 @@ void CircuitView::mouseMoveEvent(QMouseEvent* e)
  *****************************************************************************/
 void CircuitView::mouseReleaseEvent(QMouseEvent* e)
 {
-    if (panning && e->button() == Qt::MiddleButton)
+    if (panning_ && e->button() == Qt::MiddleButton)
     {
-        panning = false;
+        panning_ = false;
         unsetCursor();
         e->accept();
         return;
@@ -451,9 +454,9 @@ void CircuitView::mouseReleaseEvent(QMouseEvent* e)
  * @brief Drag enter handler: accepts a component dragged from the library
  * @param[in] e The drag enter event
  *****************************************************************************/
-void CircuitView::dragEnterEvent(QDragEnterEvent *e)
+void CircuitView::dragEnterEvent(QDragEnterEvent* e)
 {
-    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE))
         e->acceptProposedAction();
     else
         QGraphicsView::dragEnterEvent(e);
@@ -466,10 +469,10 @@ void CircuitView::dragEnterEvent(QDragEnterEvent *e)
  * Handled here rather than passed to the scene, which has no drop targets
  * and would refuse the drag.
  *****************************************************************************/
-void CircuitView::dragMoveEvent(QDragMoveEvent *e)
+void CircuitView::dragMoveEvent(QDragMoveEvent* e)
 {
     emit cursorMoved(mapToScene(e->position().toPoint()));
-    if (e->mimeData()->hasFormat(ComponentLibrary::MimeType))
+    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE))
         e->acceptProposedAction();
     else
         QGraphicsView::dragMoveEvent(e);
@@ -479,11 +482,11 @@ void CircuitView::dragMoveEvent(QDragMoveEvent *e)
  * @brief Drop handler: announces where a library component was dropped
  * @param[in] e The drop event
  *****************************************************************************/
-void CircuitView::dropEvent(QDropEvent *e)
+void CircuitView::dropEvent(QDropEvent* e)
 {
     BasicComponents kind;
     if (!ComponentLibrary::decodeKind(
-            e->mimeData()->data(ComponentLibrary::MimeType), &kind))
+            e->mimeData()->data(ComponentLibrary::MIME_TYPE), &kind))
     {
         QGraphicsView::dropEvent(e);
         return;

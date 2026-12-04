@@ -10,28 +10,28 @@
  * *****************************/
 
 #include "network/server.h"
-#include "core/utils.h"
-
 #include <QDebug>
+#include "core/utils.h"
 
 using proto::Op;
 using proto::OpType;
 
-CircuitSyncServer::CircuitSyncServer(quint16 port, QObject *parent)
+CircuitSyncServer::CircuitSyncServer(quint16 port, QObject* parent)
     : QObject(parent),
       server_(new QWebSocketServer(QStringLiteral("Logic Simulator"),
-                                    QWebSocketServer::NonSecureMode, this))
+                                   QWebSocketServer::NonSecureMode, this))
 {
     // Start listening on all available network interfaces
     if (server_->listen(QHostAddress::Any, port))
     {
         qDebug() << "Circuit sync server listening on port" << port;
-        connect(server_, &QWebSocketServer::newConnection,
-                this, &CircuitSyncServer::onCollaboratorJoined);
+        connect(server_, &QWebSocketServer::newConnection, this,
+                &CircuitSyncServer::onCollaboratorJoined);
     }
     else
     {
-        qDebug() << "Circuit sync server failed to start:" << server_->errorString();
+        qDebug() << "Circuit sync server failed to start:"
+                 << server_->errorString();
     }
 }
 
@@ -41,54 +41,65 @@ CircuitSyncServer::~CircuitSyncServer()
     qDeleteAll(collaborators_);
 }
 
-void CircuitSyncServer::send(QWebSocket *to, const QByteArray &bytes)
+void CircuitSyncServer::send(QWebSocket* to, const QByteArray& bytes)
 {
-  proto::logWire("server ->", to->peerAddress().toString(), bytes);
-  to->sendBinaryMessage(bytes);
+    proto::logWire("server ->", to->peerAddress().toString(), bytes);
+    to->sendBinaryMessage(bytes);
 }
 
 void CircuitSyncServer::onCollaboratorJoined()
 {
-    QWebSocket *collaborator = server_->nextPendingConnection();
-    if (!collaborator) { return; }
+    QWebSocket* collaborator = server_->nextPendingConnection();
+    if (!collaborator)
+    {
+        return;
+    }
 
-    qDebug() << "Collaborator joined:" << collaborator->peerAddress().toString();
+    qDebug() << "Collaborator joined:"
+             << collaborator->peerAddress().toString();
 
-    collaborator->setMaxAllowedIncomingMessageSize(proto::kMaxMessageBytes);
-    connect(collaborator, &QWebSocket::binaryMessageReceived, this, &CircuitSyncServer::onMessageReceived);
-    connect(collaborator, &QWebSocket::disconnected, this, &CircuitSyncServer::onCollaboratorLeft);
+    collaborator->setMaxAllowedIncomingMessageSize(proto::K_MAX_MESSAGE_BYTES);
+    connect(collaborator, &QWebSocket::binaryMessageReceived, this,
+            &CircuitSyncServer::onMessageReceived);
+    connect(collaborator, &QWebSocket::disconnected, this,
+            &CircuitSyncServer::onCollaboratorLeft);
 
     collaborators_.append(collaborator);
 
     // Ids are never reused within a session, so a late message about a user
     // who left can't be mistaken for someone new. 0 means "not set".
-    if (++lastUserId_ == 0) { ++lastUserId_; }
-    const quint16 user = lastUserId_;
-    userIds_.insert(collaborator, user);
+    if (++last_user_id_ == 0)
+    {
+        ++last_user_id_;
+    }
+    const quint16 user = last_user_id_;
+    user_ids_.insert(collaborator, user);
 
     // Bring the new collaborator up to date with the shared circuit
-    if (hasCircuit_)
+    if (has_circuit_)
     {
-        collaborator->sendBinaryMessage(proto::encode({proto::MsgType::Ops, 0, snapshot()}));
+        collaborator->sendBinaryMessage(
+            proto::encode({proto::MsgType::Ops, 0, snapshot()}));
     }
 
     // ...then tell them who they are and where everyone else is
-    proto::Message welcome{proto::MsgType::Welcome, 0, {}};
+    proto::Message welcome {proto::MsgType::Welcome, 0, {}};
     welcome.user = user;
     send(collaborator, proto::encode(welcome));
-    for (const QByteArray &cursor : std::as_const(cursors_))
+    for (const QByteArray& cursor : std::as_const(cursors_))
     {
         collaborator->sendBinaryMessage(cursor);
     }
-    for (const proto::Message &sel : std::as_const(selections_))
+    for (const proto::Message& sel : std::as_const(selections_))
     {
         send(collaborator, proto::encode(sel));
     }
 }
 
-void CircuitSyncServer::sendToOthers(QWebSocket *except, const QByteArray &bytes)
+void CircuitSyncServer::sendToOthers(QWebSocket* except,
+                                     const QByteArray& bytes)
 {
-    for (QWebSocket *collaborator : std::as_const(collaborators_))
+    for (QWebSocket* collaborator : std::as_const(collaborators_))
     {
         if (collaborator != except)
         {
@@ -97,10 +108,13 @@ void CircuitSyncServer::sendToOthers(QWebSocket *except, const QByteArray &bytes
     }
 }
 
-void CircuitSyncServer::onPresence(QWebSocket *author, proto::Message msg)
+void CircuitSyncServer::onPresence(QWebSocket* author, proto::Message msg)
 {
-    msg.user = userIds_.value(author);
-    if (msg.user == 0) { return; }
+    msg.user = user_ids_.value(author);
+    if (msg.user == 0)
+    {
+        return;
+    }
 
     if (msg.type == proto::MsgType::Cursor)
     {
@@ -115,22 +129,22 @@ void CircuitSyncServer::onPresence(QWebSocket *author, proto::Message msg)
     // it on its side (CircuitScene::setRemoteSelection).
     releaseLocks(msg.user);
 
-    proto::Message granted{proto::MsgType::Select, 0, {}};
+    proto::Message granted {proto::MsgType::Select, 0, {}};
     granted.user = msg.user;
     for (quint64 id : std::as_const(msg.comps))
     {
-        if (!compOwner_.contains(id))
+        if (!comp_owner_.contains(id))
         {
-            compOwner_.insert(id, msg.user);
+            comp_owner_.insert(id, msg.user);
             granted.comps.append(id);
         }
     }
-    for (const proto::PinRef &p : std::as_const(msg.wires))
+    for (const proto::PinRef& p : std::as_const(msg.wires))
     {
         const Pin pin(p.comp, p.pin);
-        if (!wireOwner_.contains(pin))
+        if (!wire_owner_.contains(pin))
         {
-            wireOwner_.insert(pin, msg.user);
+            wire_owner_.insert(pin, msg.user);
             granted.wires.append(p);
         }
     }
@@ -154,73 +168,97 @@ void CircuitSyncServer::releaseLocks(quint16 user)
     const proto::Message old = selections_.take(user);
     for (quint64 id : old.comps)
     {
-        if (compOwner_.value(id) == user) { compOwner_.remove(id); }
+        if (comp_owner_.value(id) == user)
+        {
+            comp_owner_.remove(id);
+        }
     }
-    for (const proto::PinRef &p : old.wires)
+    for (const proto::PinRef& p : old.wires)
     {
         const Pin pin(p.comp, p.pin);
-        if (wireOwner_.value(pin) == user) { wireOwner_.remove(pin); }
+        if (wire_owner_.value(pin) == user)
+        {
+            wire_owner_.remove(pin);
+        }
     }
 }
 
-void CircuitSyncServer::onMessageReceived(const QByteArray &data)
+void CircuitSyncServer::onMessageReceived(const QByteArray& data)
 {
-    auto *author = qobject_cast<QWebSocket *>(sender());
-    if (!author) { return; }
+    auto* author = qobject_cast<QWebSocket*>(sender());
+    if (!author)
+    {
+        return;
+    }
 
     const std::optional<proto::Message> msg = proto::decode(data);
-    if (msg && (msg->type == proto::MsgType::Cursor || msg->type == proto::MsgType::Select))
+    if (msg && (msg->type == proto::MsgType::Cursor ||
+                msg->type == proto::MsgType::Select))
     {
         onPresence(author, *msg);
         return;
     }
     if (!msg || msg->type != proto::MsgType::Ops)
     {
-        qDebug() << "Rejected invalid message from" << author->peerAddress().toString();
+        qDebug() << "Rejected invalid message from"
+                 << author->peerAddress().toString();
         return;
     }
 
     // Ops that change nothing are dropped here instead of being relayed
-    proto::Message relay{proto::MsgType::Ops, 0, {}};
-    for (const Op &op : msg->ops)
+    proto::Message relay {proto::MsgType::Ops, 0, {}};
+    for (const Op& op : msg->ops)
     {
-        if (apply(op)) { relay.ops.append(op); }
+        if (apply(op))
+        {
+            relay.ops.append(op);
+        }
     }
 
     // The ack must go out before anything relayed later, so the author knows
     // which ops from others were ordered before its batch and which after
-    author->sendBinaryMessage(proto::encode({proto::MsgType::Ack, msg->seq, {}}));
+    author->sendBinaryMessage(
+        proto::encode({proto::MsgType::Ack, msg->seq, {}}));
 
-    if (relay.ops.isEmpty()) { return; }
+    if (relay.ops.isEmpty())
+    {
+        return;
+    }
 
     sendToOthers(author, proto::encode(relay));
 }
 
 void CircuitSyncServer::onCollaboratorLeft()
 {
-    auto *collaborator = qobject_cast<QWebSocket *>(sender());
-    if (!collaborator) { return; }
+    auto* collaborator = qobject_cast<QWebSocket*>(sender());
+    if (!collaborator)
+    {
+        return;
+    }
 
     qDebug() << "Collaborator left:" << collaborator->peerAddress().toString();
     collaborators_.removeAll(collaborator);
     collaborator->deleteLater();
 
     // Everyone else drops their cursor and unlocks what they had selected
-    const quint16 user = userIds_.take(collaborator);
-    if (user == 0) { return; }
+    const quint16 user = user_ids_.take(collaborator);
+    if (user == 0)
+    {
+        return;
+    }
     releaseLocks(user);
     cursors_.remove(user);
 
-    proto::Message left{proto::MsgType::Left, 0, {}};
+    proto::Message left {proto::MsgType::Left, 0, {}};
     left.user = user;
     sendToOthers(nullptr, proto::encode(left));
 }
 
-bool CircuitSyncServer::apply(const Op &op)
+bool CircuitSyncServer::apply(const Op& op)
 {
     // Must accept exactly the ops CircuitSync::applyRemote() can carry out,
     // or the server's copy would drift from the collaborators' circuits
-    auto find = [this](quint64 id) -> Op * {
+    auto find = [this](quint64 id) -> Op* {
         auto it = components_.find(id);
         return it == components_.end() ? nullptr : &*it;
     };
@@ -231,32 +269,40 @@ bool CircuitSyncServer::apply(const Op &op)
         components_.clear();
         order_.clear();
         wires_.clear();
-        hasCircuit_ = true;
+        has_circuit_ = true;
         return true;
 
     case OpType::Add:
-        if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY)
-            || op.facing > proto::kMaxFacing || op.nIn > proto::kMaxInputs) { return false; }
+        if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY) ||
+            op.facing > proto::K_MAX_FACING || op.nIn > proto::K_MAX_INPUTS)
+        {
+            return false;
+        }
         components_.insert(op.id, op);
         order_.append(op.id);
         return true;
 
     case OpType::Remove:
-        if (!find(op.id)) { return false; }
+        if (!find(op.id))
+        {
+            return false;
+        }
         components_.remove(op.id);
         order_.removeOne(op.id);
         for (auto it = wires_.begin(); it != wires_.end();)
         {
-            const bool attached = it.key().first == op.id || it.value().first == op.id;
+            const bool attached =
+                it.key().first == op.id || it.value().first == op.id;
             it = attached ? wires_.erase(it) : std::next(it);
         }
         return true;
 
     case OpType::Connect:
     {
-        const Op *from = find(op.out.comp);
-        const Op *to = find(op.in.comp);
-        if (!from || !to || from == to || op.out.pin >= from->nOut || op.in.pin >= to->nIn)
+        const Op* from = find(op.out.comp);
+        const Op* to = find(op.in.comp);
+        if (!from || !to || from == to || op.out.pin >= from->nOut ||
+            op.in.pin >= to->nIn)
         {
             return false;
         }
@@ -267,39 +313,65 @@ bool CircuitSyncServer::apply(const Op &op)
     case OpType::Disconnect:
     {
         const auto it = wires_.constFind(Pin(op.in.comp, op.in.pin));
-        if (it == wires_.cend() || it.value() != Pin(op.out.comp, op.out.pin)) { return false; }
+        if (it == wires_.cend() || it.value() != Pin(op.out.comp, op.out.pin))
+        {
+            return false;
+        }
         wires_.erase(it);
         return true;
     }
 
     case OpType::Move:
-        if (Op *c = find(op.id)) { c->pos = op.pos; return true; }
+        if (Op* c = find(op.id))
+        {
+            c->pos = op.pos;
+            return true;
+        }
         return false;
 
     case OpType::SetLabel:
-        if (Op *c = find(op.id)) { c->label = op.label; return true; }
+        if (Op* c = find(op.id))
+        {
+            c->label = op.label;
+            return true;
+        }
         return false;
 
     case OpType::SetSwitch:
-        if (Op *c = find(op.id)) { c->on = op.on; return true; }
+        if (Op* c = find(op.id))
+        {
+            c->on = op.on;
+            return true;
+        }
         return false;
 
     case OpType::SetFacing:
-        if (op.facing > proto::kMaxFacing) { return false; }
-        if (Op *c = find(op.id)) { c->facing = op.facing; return true; }
+        if (op.facing > proto::K_MAX_FACING)
+        {
+            return false;
+        }
+        if (Op* c = find(op.id))
+        {
+            c->facing = op.facing;
+            return true;
+        }
         return false;
 
     case OpType::SetInputs:
     {
-        Op *c = find(op.id);
-        if (!c || op.nIn == 0 || op.nIn > proto::kMaxInputs) { return false; }
+        Op* c = find(op.id);
+        if (!c || op.nIn == 0 || op.nIn > proto::K_MAX_INPUTS)
+        {
+            return false;
+        }
         c->nIn = op.nIn;
         c->negated = op.negated;
         // Collaborators delete the wires on removed inputs without a
         // Disconnect op, so drop them here too
         for (auto it = wires_.begin(); it != wires_.end();)
         {
-            const bool gone = it.key().first == op.id && it.key().second >= op.nIn;
+            const bool gone =
+                it.key().first == op.id && it.key().second >= op.nIn;
             it = gone ? wires_.erase(it) : std::next(it);
         }
         return true;
@@ -312,7 +384,7 @@ QList<Op> CircuitSyncServer::snapshot() const
 {
     QList<Op> ops;
     ops.reserve(1 + order_.size() + wires_.size());
-    ops.append(Op{});   // Reset
+    ops.append(Op {}); // Reset
 
     for (quint64 id : order_)
     {

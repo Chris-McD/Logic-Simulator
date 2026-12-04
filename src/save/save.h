@@ -17,23 +17,22 @@
  ****************************************************************************/
 #pragma once
 
-#include <string>
-
 #include <QByteArray>
+#include <string>
 
 class CircuitScene;
 
 /****************************************************************************
  * Value of the "format" field that marks a file or message as a circuit
  ****************************************************************************/
-inline constexpr char kCircuitFormat[] = "logisim-save";
+inline constexpr char K_CIRCUIT_FORMAT[] = "logisim-save";
 
 /****************************************************************************
  * @brief Serializes every component and wire in the scene to JSON
  * @param[in] scene Scene to serialize
  * @return The circuit as UTF-8 JSON
  ****************************************************************************/
-QByteArray circuitToJson(const CircuitScene &scene);
+QByteArray circuitToJson(const CircuitScene& scene);
 
 /****************************************************************************
  * @brief Replaces the scene's contents with a circuit in JSON. Like loading
@@ -42,7 +41,7 @@ QByteArray circuitToJson(const CircuitScene &scene);
  * @param[in] json Circuit in the format circuitToJson() writes
  * @return true if the JSON was a valid circuit and was rebuilt
  ****************************************************************************/
-bool circuitFromJson(CircuitScene &scene, const QByteArray &json);
+bool circuitFromJson(CircuitScene& scene, const QByteArray& json);
 
 /****************************************************************************
  * @brief Writes every component and wire in the scene to a JSON file
@@ -50,7 +49,7 @@ bool circuitFromJson(CircuitScene &scene, const QByteArray &json);
  * @param[in] path File to write
  * @return true if the file was written
  ****************************************************************************/
-bool saveCircuit(const CircuitScene &scene, const std::string &path);
+bool saveCircuit(const CircuitScene& scene, const std::string& path);
 
 /****************************************************************************
  * @brief Replaces the scene's contents with the circuit in a JSON file
@@ -58,4 +57,4 @@ bool saveCircuit(const CircuitScene &scene, const std::string &path);
  * @param[in] path File to read
  * @return true if the file was read and rebuilt
  ****************************************************************************/
-bool loadCircuit(CircuitScene &scene, const std::string &path);
+bool loadCircuit(CircuitScene& scene, const std::string& path);

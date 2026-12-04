@@ -16,7 +16,6 @@
 #pragma once
 #include <QList>
 #include <QWidget>
-
 #include "ui/circuitscene/circuitscene.h"
 
 QT_BEGIN_NAMESPACE
@@ -55,7 +54,7 @@ public:
      * @param[in] scene Scene whose selection is shown and edited
      * @param[in] parent Parent widget
      *************************************************************************/
-    explicit PropertiesPanel(CircuitScene *scene, QWidget *parent = nullptr);
+    explicit PropertiesPanel(CircuitScene* scene, QWidget* parent = nullptr);
 
     /*************************************************************************
      * @brief Puts keyboard focus in the label field, selecting its text
@@ -67,7 +66,6 @@ public slots:
      * @brief Re-reads the selected component into the widgets now
      *************************************************************************/
     void refresh();
-
 private:
     /*************************************************************************
      * @brief Queues one refresh() for the next event loop pass
@@ -78,12 +76,12 @@ private:
      * @brief The single selected component, or nullptr if the selection is
      *        empty, several items, or a wire
      *************************************************************************/
-    QtComponent *selectedComponent() const;
+    [[nodiscard]] QtComponent* selectedComponent() const;
 
     /*************************************************************************
      * @brief Whether the component being shown is still in the scene
      *************************************************************************/
-    bool shownIsAlive() const;
+    [[nodiscard]] bool shownIsAlive() const;
 
     /*************************************************************************
      * @brief Makes one negate checkbox per input, reusing existing ones
@@ -93,23 +91,23 @@ private:
 
     // Edit handlers: push an undoable command through the scene.
     void commitLabel();
-    void commitFacing(int comboIndex);
+    void commitFacing(int combo_index);
     void commitInputCount(int n);
     void commitNegated(int index, bool negated);
 
-    CircuitScene *scene;
-    QtComponent *shown = nullptr;  // component in the widgets, may be stale
-    bool refreshQueued = false;
+    CircuitScene* scene_;
+    QtComponent* shown_ = nullptr; // component in the widgets, may be stale
+    bool refresh_queued_ = false;
 
-    QStackedWidget *stack;
-    QLabel *emptyText;             // page 0: nothing / several selected
+    QStackedWidget* stack_;
+    QLabel* empty_text_; // page 0: nothing / several selected
 
-    QFormLayout *form;             // page 1: one component
-    QLabel *typeValue;
-    QLineEdit *labelEdit;
-    QComboBox *facingBox;
-    QSpinBox *inputSpin;
-    QGroupBox *negateGroup;
-    QGridLayout *negateGrid;
-    QList<QCheckBox *> negateBoxes;
+    QFormLayout* form_; // page 1: one component
+    QLabel* type_value_;
+    QLineEdit* label_edit_;
+    QComboBox* facing_box_;
+    QSpinBox* input_spin_;
+    QGroupBox* negate_group_;
+    QGridLayout* negate_grid_;
+    QList<QCheckBox*> negate_boxes_;
 };

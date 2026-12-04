@@ -9,7 +9,6 @@
  *
  ****************************************************************************/
 #include "launchwindow.h"
-
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -19,16 +18,16 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
-
 #include "ui/launchwindow/collabdialog/collabdialog.h"
-#include "ui/mainwindow/mainwindow.h"
 #include "ui/launchwindow/recentprojects/recentprojects.h"
+#include "ui/mainwindow/mainwindow.h"
 
 namespace
 {
-QPushButton *makeButton(const QString &text, const QString &hint, QWidget *parent)
+QPushButton* makeButton(const QString& text, const QString& hint,
+                        QWidget* parent)
 {
-    auto *b = new QPushButton(text, parent);
+    auto* b = new QPushButton(text, parent);
     b->setToolTip(hint);
     b->setMinimumHeight(36);
     b->setCursor(Qt::PointingHandCursor);
@@ -36,63 +35,67 @@ QPushButton *makeButton(const QString &text, const QString &hint, QWidget *paren
 }
 } // namespace
 
-LaunchWindow::LaunchWindow(QWidget *parent)
+LaunchWindow::LaunchWindow(QWidget* parent)
     : QWidget(parent)
 {
     setWindowTitle(tr("LogiSim"));
     setAttribute(Qt::WA_DeleteOnClose);
 
     // ----- Left: title and actions -----------------------------------------
-    auto *title = new QLabel(tr("LogiSim"));
-    QFont titleFont = title->font();
-    titleFont.setPointSizeF(titleFont.pointSizeF() * 2.2);
-    titleFont.setBold(true);
-    title->setFont(titleFont);
+    auto* title = new QLabel(tr("LogiSim"));
+    QFont title_font = title->font();
+    title_font.setPointSizeF(title_font.pointSizeF() * 2.2);
+    title_font.setBold(true);
+    title->setFont(title_font);
 
-    auto *subtitle = new QLabel(tr("Logic circuit simulator"));
-    subtitle->setEnabled(false);   // dimmed secondary text
+    auto* subtitle = new QLabel(tr("Logic circuit simulator"));
+    subtitle->setEnabled(false); // dimmed secondary text
 
-    auto *newButton = makeButton(tr("Create New Project"),
-                                 tr("Start with an empty circuit"), this);
-    auto *openButton = makeButton(tr("Open Project..."),
-                                  tr("Open a saved circuit from disk"), this);
-    auto *collabButton = makeButton(tr("Collaborate..."),
-                                    tr("Host a shared session or join someone else's"), this);
-    auto *demoButton = makeButton(tr("Open Demo Circuit"),
-                                  tr("Explore a small starter circuit"), this);
-    newButton->setDefault(true);
+    auto* new_button = makeButton(tr("Create New Project"),
+                                  tr("Start with an empty circuit"), this);
+    auto* open_button = makeButton(tr("Open Project..."),
+                                   tr("Open a saved circuit from disk"), this);
+    auto* collab_button =
+        makeButton(tr("Collaborate..."),
+                   tr("Host a shared session or join someone else's"), this);
+    auto* demo_button = makeButton(tr("Open Demo Circuit"),
+                                   tr("Explore a small starter circuit"), this);
+    new_button->setDefault(true);
 
-    connect(newButton, &QPushButton::clicked, this, &LaunchWindow::newProject);
-    connect(openButton, &QPushButton::clicked, this, &LaunchWindow::openProject);
-    connect(collabButton, &QPushButton::clicked, this, &LaunchWindow::collaborate);
-    connect(demoButton, &QPushButton::clicked, this, &LaunchWindow::openDemo);
+    connect(new_button, &QPushButton::clicked, this, &LaunchWindow::newProject);
+    connect(open_button, &QPushButton::clicked, this,
+            &LaunchWindow::openProject);
+    connect(collab_button, &QPushButton::clicked, this,
+            &LaunchWindow::collaborate);
+    connect(demo_button, &QPushButton::clicked, this, &LaunchWindow::openDemo);
 
-    auto *left = new QVBoxLayout;
+    auto* left = new QVBoxLayout;
     left->addWidget(title);
     left->addWidget(subtitle);
     left->addSpacing(24);
-    left->addWidget(newButton);
-    left->addWidget(openButton);
-    left->addWidget(collabButton);
-    left->addWidget(demoButton);
+    left->addWidget(new_button);
+    left->addWidget(open_button);
+    left->addWidget(collab_button);
+    left->addWidget(demo_button);
     left->addStretch();
 
     // ----- Right: recent projects ------------------------------------------
-    auto *recentLabel = new QLabel(tr("Recent Projects"));
-    QFont headingFont = recentLabel->font();
-    headingFont.setBold(true);
-    recentLabel->setFont(headingFont);
+    auto* recent_label = new QLabel(tr("Recent Projects"));
+    QFont heading_font = recent_label->font();
+    heading_font.setBold(true);
+    recent_label->setFont(heading_font);
 
-    recentList = new QListWidget;
-    recentList->setAlternatingRowColors(true);
-    recentList->setToolTip(tr("Double-click to open"));
-    connect(recentList, &QListWidget::itemActivated, this, &LaunchWindow::openRecent);
+    recent_list_ = new QListWidget;
+    recent_list_->setAlternatingRowColors(true);
+    recent_list_->setToolTip(tr("Double-click to open"));
+    connect(recent_list_, &QListWidget::itemActivated, this,
+            &LaunchWindow::openRecent);
 
-    auto *right = new QVBoxLayout;
-    right->addWidget(recentLabel);
-    right->addWidget(recentList, 1);
+    auto* right = new QVBoxLayout;
+    right->addWidget(recent_label);
+    right->addWidget(recent_list_, 1);
 
-    auto *layout = new QHBoxLayout(this);
+    auto* layout = new QHBoxLayout(this);
     layout->setContentsMargins(32, 32, 32, 32);
     layout->setSpacing(32);
     layout->addLayout(left, 2);
@@ -104,34 +107,36 @@ LaunchWindow::LaunchWindow(QWidget *parent)
 
 void LaunchWindow::refreshRecent()
 {
-    recentList->clear();
-    for (const QString &path : RecentProjects::list())
+    recent_list_->clear();
+    for (const QString& path : RecentProjects::list())
     {
         const QFileInfo info(path);
-        auto *item = new QListWidgetItem(
-            QStringLiteral("%1\n%2").arg(info.completeBaseName(),
-                                         QDir::toNativeSeparators(info.absolutePath())),
-            recentList);
+        auto* item = new QListWidgetItem(
+            QStringLiteral("%1\n%2").arg(
+                info.completeBaseName(),
+                QDir::toNativeSeparators(info.absolutePath())),
+            recent_list_);
         item->setData(Qt::UserRole, path);
         item->setToolTip(QDir::toNativeSeparators(path));
     }
 
-    if (recentList->count() == 0)
+    if (recent_list_->count() == 0)
     {
-        auto *empty = new QListWidgetItem(tr("No recent projects"), recentList);
+        auto* empty =
+            new QListWidgetItem(tr("No recent projects"), recent_list_);
         empty->setFlags(Qt::NoItemFlags);
     }
 }
 
-MainWindow *LaunchWindow::createMainWindow()
+MainWindow* LaunchWindow::createMainWindow()
 {
-    auto *w = new MainWindow;
+    auto* w = new MainWindow;
     w->setAttribute(Qt::WA_DeleteOnClose);
     w->setFixedSize(1200, 800);
     return w;
 }
 
-void LaunchWindow::finish(MainWindow *w)
+void LaunchWindow::finish(MainWindow* w)
 {
     w->show();
     close();
@@ -150,16 +155,18 @@ void LaunchWindow::openProject()
         openPath(path);
 }
 
-void LaunchWindow::openRecent(QListWidgetItem *item)
+void LaunchWindow::openRecent(QListWidgetItem* item)
 {
     const QString path = item->data(Qt::UserRole).toString();
-    if (path.isEmpty()) return;   // the "No recent projects" placeholder
+    if (path.isEmpty())
+        return; // the "No recent projects" placeholder
 
     if (!QFileInfo::exists(path))
     {
-        QMessageBox::warning(this, tr("Open Project"),
-                             tr("%1 no longer exists. It has been removed from the list.")
-                                 .arg(QDir::toNativeSeparators(path)));
+        QMessageBox::warning(
+            this, tr("Open Project"),
+            tr("%1 no longer exists. It has been removed from the list.")
+                .arg(QDir::toNativeSeparators(path)));
         RecentProjects::remove(path);
         refreshRecent();
         return;
@@ -167,14 +174,15 @@ void LaunchWindow::openRecent(QListWidgetItem *item)
     openPath(path);
 }
 
-bool LaunchWindow::openPath(const QString &path)
+bool LaunchWindow::openPath(const QString& path)
 {
-    MainWindow *w = createMainWindow();
+    MainWindow* w = createMainWindow();
     if (!w->openProject(path))
     {
         delete w;
-        QMessageBox::warning(this, tr("Open Project"),
-                             tr("Could not read %1").arg(QDir::toNativeSeparators(path)));
+        QMessageBox::warning(
+            this, tr("Open Project"),
+            tr("Could not read %1").arg(QDir::toNativeSeparators(path)));
         return false;
     }
     finish(w);
@@ -187,10 +195,11 @@ void LaunchWindow::collaborate()
     if (dialog.exec() != QDialog::Accepted)
         return;
 
-    MainWindow *w = createMainWindow();
-    if (!w->beginSession(dialog.sessionRole(), dialog.hostAddress(), dialog.port()))
+    MainWindow* w = createMainWindow();
+    if (!w->beginSession(dialog.sessionRole(), dialog.hostAddress(),
+                         dialog.port()))
     {
-        delete w;   // beginSession already explained why
+        delete w; // beginSession already explained why
         return;
     }
     finish(w);
@@ -198,7 +207,7 @@ void LaunchWindow::collaborate()
 
 void LaunchWindow::openDemo()
 {
-    MainWindow *w = createMainWindow();
+    MainWindow* w = createMainWindow();
     w->loadDemo();
     finish(w);
 }
