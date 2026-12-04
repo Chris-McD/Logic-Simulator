@@ -98,7 +98,6 @@ Repository layout:
 ├── .clang-tidy        # clang-tidy checks
 ├── README.md
 ├── CONTRIBUTING.md
-├── NINTODO.md         # pending-task list
 ├── src/
 │   ├── main.cpp
 │   ├── core/          # Component, Net, BasicComponent, Circuit, Scheduler, Subcircuit
