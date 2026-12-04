@@ -43,7 +43,6 @@ void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     drawSelection(p, QRectF(-4, -20, 72, 64));
     drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
     drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
-    // drawLead(p, QPointF(r.left(), 20), in_pins_[0]->pos(), get_state());
 
     // Square body
     p->setPen(QPen(indicator_color, Theme::BODY_PEN));

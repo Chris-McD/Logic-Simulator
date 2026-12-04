@@ -81,7 +81,7 @@ public:
      * @brief Puts a value into a 'drive' slot, queues net to commit
      * @param[in] Net to be driven
      * @param[in] Index of drive slot
-     * @param[in] State to be commited
+     * @param[in] State to be committed
      *************************************************************************/
     void drive(Net* n, std::size_t i, State s)
     {
@@ -101,7 +101,7 @@ public:
 
     /*************************************************************************
      * @brief Commits a net right away, outside of the queue
-     * @param[in] Net to be commited
+     * @param[in] Net to be committed
      * @details
      * When an input switch is added or changed, the net is changed
      * right away. The loads will then be updated at the next pass

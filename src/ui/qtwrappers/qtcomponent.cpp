@@ -72,7 +72,6 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t output_count,
             addInput({0, 30});
             break;
         case BasicComponents::SWITCH:
-            // TODO: parity gates
             break;
         case BasicComponents::QTCIRCUIT: break;
         }

@@ -102,9 +102,6 @@ void QtPin::setValue(State v)
     update();
     if (owner_)
         owner_->update(); // leads are drawn by the owner
-    // TODO: check if this can be removed or not
-    // for (QtWire *w : wires_)
-    //    w->update(); // wires take their colour from the source pin
 }
 
 /*****************************************************************************

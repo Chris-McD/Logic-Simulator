@@ -104,7 +104,6 @@ void QtGate::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 QPainterPath QtGate::bodyPath() const
 {
     QPainterPath path;
-    // TOOD: other kinds
 
     switch (kind())
     {
@@ -143,7 +142,7 @@ QPainterPath QtGate::bodyPath() const
         path.addRoundedRect(
             QRectF(15, inputTop(), 50, inputBottom() - inputTop()), 3, 3);
         break;
-    default: // TODO: other kinds
+    default:
         break;
     }
     return path;

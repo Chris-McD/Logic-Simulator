@@ -207,7 +207,7 @@ public:
         return lock_color_.isValid();
     }
 protected:
-    // Make sure, in all descendencts, this is called
+    // Make sure, in all descendants, this is called
     /*************************************************************************
      * @brief QtComponent constructor, initializes the component and pins
      * @param[in] kind Which basic component this is (not, and, or, etc)
@@ -306,6 +306,6 @@ private:
 
     QColor lock_color_; // valid while another collaborator has it selected
     quint64 net_id_ = 0;
-    QList<QtPin*> parked_in_pins_; // /removed inputs
+    QList<QtPin*> parked_in_pins_;
     Facing facing_ = Facing::East;
 };

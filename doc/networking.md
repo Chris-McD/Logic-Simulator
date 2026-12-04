@@ -9,13 +9,13 @@ The code lives in five places:
 
 | File | Class | Job |
 |------|-------|-----|
-| `src/protocol.h/.cpp` | `proto::` | The binary messages and how they are encoded |
-| `src/server.h/.cpp` | `CircuitSyncServer` | Orders every edit, relays it, keeps a copy of the circuit for new joiners, hands out locks |
-| `src/client.h/.cpp` | `CircuitSyncClient` | One WebSocket to the server. Moves bytes; never looks inside them |
-| `src/app/circuitsync/` | `CircuitSync` | Turns scene changes into ops, applies ops from others, resolves conflicts, sends cursors and selections |
-| `src/app/collabdialog/`, `src/app/mainwindow/` | `CollabDialog`, `MainWindow` | The Host/Join window and starting/ending a session |
+| `src/network/protocol.h/.cpp` | `proto::` | The binary messages and how they are encoded |
+| `src/network/server.h/.cpp` | `CircuitSyncServer` | Orders every edit, relays it, keeps a copy of the circuit for new joiners, hands out locks |
+| `src/network/client.h/.cpp` | `CircuitSyncClient` | One WebSocket to the server. Moves bytes; never looks inside them |
+| `src/ui/circuitsync/` | `CircuitSync` | Turns scene changes into ops, applies ops from others, resolves conflicts, sends cursors and selections |
+| `src/ui/launchwindow/collabdialog/`, `src/ui/mainwindow/` | `CollabDialog`, `MainWindow` | The Host/Join window and starting/ending a session |
 
-`src/net.h` is **not** part of this. A `Net` there is a simulated wire
+`src/core/net.h` is **not** part of this. A `Net` there is a simulated wire
 between components.
 
 ---
@@ -44,7 +44,7 @@ between components.
   `NonSecureMode`, URL `ws://host:port`). Every message is one binary
   WebSocket frame, so there is no framing code to write: one frame is one
   `proto::Message`.
-* The default port is `12345` (`CollabDialog::kDefaultPort`). The server
+* The default port is `12345` (`CollabDialog::K_DEFAULT_PORT`). The server
   listens on every interface (`QHostAddress::Any`).
 * Nothing is encrypted or authenticated. Anyone who can reach the port can
   join. It is meant for a LAN or a lab.
@@ -76,7 +76,7 @@ All of this is in `MainWindow` (`mainwindow.cpp`, "Collaboration" section).
 4. When the connection opens (`onSessionJoined`), call
    `CircuitSync::shareCircuit()`. This sends a `Reset` plus `Add`/`Connect`
    ops for everything on the host's canvas. The server's circuit starts
-   empty (`m_hasCircuit == false`); this is how it learns the host's
+   empty (`has_circuit_ == false`); this is how it learns the host's
    circuit, and it is what later joiners receive.
 
 **Joining** (`SessionRole::Join`)
@@ -84,7 +84,7 @@ All of this is in `MainWindow` (`mainwindow.cpp`, "Collaboration" section).
 1. `CollabDialog` accepts `192.168.1.20`, `localhost`, `ws://host`,
    or `host:4000`. A port typed in the address wins over the spin box.
 2. `CircuitSyncClient::joinSession` opens `ws://host:port`. A 5 second
-   timer (`kConnectTimeoutMs`) aborts the attempt if nothing answers,
+   timer (`CircuitSyncClient::K_CONNECT_TIMEOUT_MS`) aborts the attempt if nothing answers,
    because a wrong address can leave the socket "connecting" forever with
    no error.
 3. On connect, the server sends the snapshot (if the host has shared yet),
@@ -118,9 +118,9 @@ Cursor    := user:u16  visible:bool  x:i32  y:i32
 Select    := user:u16  nComps:u32  id:u64*  nWires:u32  (comp:u64 pin:u8)*
 ```
 
-* `version` is `proto::kVersion` (currently **4**). A message with any
+* `version` is `proto::K_VERSION` (currently **4**). A message with any
   other version is rejected, so **bump it whenever the format changes**.
-* Messages larger than `kMaxMessageBytes` (8 MiB) are refused by the socket
+* Messages larger than `proto::K_MAX_MESSAGE_BYTES` (8 MiB) are refused by the socket
   before they are read.
 * `decode()` checks every list count against the size of the message, so a
   bad count can't make it allocate a huge list. Truncated or unknown data
@@ -354,8 +354,8 @@ color and impossible to select or move.
    with where the selection ended up (a rubber band changes the selection
    many times in one pass).
 2. The server releases everything that user held, then grants each
-   requested component/wire **that nobody else holds** (`m_compOwner`,
-   `m_wireOwner`). First `Select` to arrive wins.
+   requested component/wire **that nobody else holds** (`comp_owner_`,
+   `wire_owner_`). First `Select` to arrive wins.
 3. It relays only the **granted** part to the others. It does not reply to
    the sender.
 4. Every receiver calls `CircuitScene::setRemoteSelection(user, color,
@@ -381,7 +381,7 @@ Alice (host)                    Server                          Bob
 joinSession(localhost) ----->   user 1
 <- Welcome(1)
 shareCircuit():
-Ops seq=1 [Reset, Add sw#A] ->  apply, m_hasCircuit = true
+Ops seq=1 [Reset, Add sw#A] ->  apply, has_circuit_ = true
 <- Ack(1)
                                 <-----  connect                 joinSession(192.168.1.20)
                                 user 2
@@ -446,5 +446,5 @@ Things to check when two windows disagree:
 6. Emit a scene signal from that raw operation and connect it to a new
    `CircuitSync::onXxx()` that calls `queueOp()`.
 7. Add it to `operator<<(QDebug, const Op &)`.
-8. **Bump `proto::kVersion`**, so old and new builds refuse each other
+8. **Bump `proto::K_VERSION`**, so old and new builds refuse each other
    instead of misreading each other.
