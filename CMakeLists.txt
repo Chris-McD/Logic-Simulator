@@ -37,6 +37,7 @@ endif()
 # TESTS (not qt dependent)
 add_executable(tests tests/tests.cpp)
 
+target_include_directories(tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
 
 if(MSVC)
