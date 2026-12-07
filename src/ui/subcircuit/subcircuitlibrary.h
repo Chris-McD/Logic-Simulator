@@ -47,6 +47,11 @@ public:
      * @brief Tests whether a name is already registered
      *************************************************************************/
     [[nodiscard]] bool contains(const std::string& name) const;
+
+    /*************************************************************************
+     * @brief Forgets every definition (a different project was opened)
+     *************************************************************************/
+    void clear();
 private:
     std::vector<SubcircuitDef> p_definitions_;
 };

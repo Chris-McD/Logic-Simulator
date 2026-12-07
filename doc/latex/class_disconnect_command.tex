@@ -1,0 +1,130 @@
+\doxysection{Disconnect\+Command Class Reference}
+\hypertarget{class_disconnect_command}{}\label{class_disconnect_command}\index{DisconnectCommand@{DisconnectCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Disconnect\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=191pt]{class_disconnect_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Disconnect\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_disconnect_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_disconnect_command_a2dd2202b1755006df4a6c3eb578bce9f}{Disconnect\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_disconnect_command_a4df4a794b2659ce64b30411f0ddccd1b}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_disconnect_command_abc5483491c90428e514c4c7a6eba438c}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_disconnect_command_a791403ed0e8235ea6829affb37dd76a5}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_disconnect_command_ad28336722aa35d2fb489caa6974d38a7}{out\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_disconnect_command_abac60ed9bd66bbd0e720d4ac5d87eb4d}{in\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00095}{95}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_disconnect_command_doc-constructors}
+\Hypertarget{class_disconnect_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_disconnect_command_a2dd2202b1755006df4a6c3eb578bce9f}\index{DisconnectCommand@{DisconnectCommand}!DisconnectCommand@{DisconnectCommand}}
+\index{DisconnectCommand@{DisconnectCommand}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{DisconnectCommand()}{DisconnectCommand()}}
+{\footnotesize\ttfamily \label{class_disconnect_command_a2dd2202b1755006df4a6c3eb578bce9f} 
+Disconnect\+Command::\+\+Disconnect\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00101}{101}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_disconnect_command_doc-func-members}
+\Hypertarget{class_disconnect_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_disconnect_command_abc5483491c90428e514c4c7a6eba438c}\index{DisconnectCommand@{DisconnectCommand}!redo@{redo}}
+\index{redo@{redo}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_disconnect_command_abc5483491c90428e514c4c7a6eba438c} 
+void Disconnect\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00107}{107}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_disconnect_command_a4df4a794b2659ce64b30411f0ddccd1b}\index{DisconnectCommand@{DisconnectCommand}!undo@{undo}}
+\index{undo@{undo}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_disconnect_command_a4df4a794b2659ce64b30411f0ddccd1b} 
+void Disconnect\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00112}{112}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_disconnect_command_doc-variable-members}
+\Hypertarget{class_disconnect_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_disconnect_command_abac60ed9bd66bbd0e720d4ac5d87eb4d}\index{DisconnectCommand@{DisconnectCommand}!in\_@{in\_}}
+\index{in\_@{in\_}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{in\_}{in\_}}
+{\footnotesize\ttfamily \label{class_disconnect_command_abac60ed9bd66bbd0e720d4ac5d87eb4d} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Disconnect\+Command::\+in\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00105}{105}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_disconnect_command_ad28336722aa35d2fb489caa6974d38a7}\index{DisconnectCommand@{DisconnectCommand}!out\_@{out\_}}
+\index{out\_@{out\_}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{out\_}{out\_}}
+{\footnotesize\ttfamily \label{class_disconnect_command_ad28336722aa35d2fb489caa6974d38a7} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Disconnect\+Command::\+out\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00104}{104}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_disconnect_command_a791403ed0e8235ea6829affb37dd76a5}\index{DisconnectCommand@{DisconnectCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!DisconnectCommand@{DisconnectCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_disconnect_command_a791403ed0e8235ea6829affb37dd76a5} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Disconnect\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00103}{103}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

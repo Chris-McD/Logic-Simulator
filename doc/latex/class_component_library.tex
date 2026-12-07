@@ -1,0 +1,210 @@
+\doxysection{Component\+Library Class Reference}
+\hypertarget{class_component_library}{}\label{class_component_library}\index{ComponentLibrary@{ComponentLibrary}}
+
+
+{\ttfamily \+\#include $<$componentlibrary.\+h$>$}
+
+
+
+Inheritance diagram for Component\+Library:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=176pt]{class_component_library__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Component\+Library:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=176pt]{class_component_library__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+using \doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}} = std::\+function$<$QIcon(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}})$>$
+\begin{DoxyCompactList}\small\item\em Makes the icon shown for a kind. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}{place\+Requested}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{Component\+Library}} (\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}} make\+\_\+icon, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static bool \doxymbox{\hyperlink{class_component_library_ab7ce115d3462c2228c917b32fb06eed5}{decode\+Kind}} (const QByte\+Array \&data, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} \texorpdfstring{$\ast$}{*}kind)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static constexpr const char \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}{MIME\+\_\+\+TYPE}} = "{}application/x-\/logicsim-\/component"{}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+QTree\+Widget\+Item \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{add\+Folder}} (const QString \&name)
+\item 
+void \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{add\+Component}} (QTree\+Widget\+Item \texorpdfstring{$\ast$}{*}folder, const QString \&name, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind, const QString \&tip)
+\item 
+void \doxymbox{\hyperlink{class_component_library_a52421b11ce04088398dce1adb1abc8c1}{apply\+Filter}} (const QString \&text)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}} \doxymbox{\hyperlink{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}{make\+\_\+icon\_}}
+\item 
+QLine\+Edit \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}}
+\item 
+QTree\+Widget \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00036}{36}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+
+
+\label{class_component_library_doc-typedef-members}
+\Hypertarget{class_component_library_doc-typedef-members}
+\doxysubsection{Member Typedef Documentation}
+\Hypertarget{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}\index{ComponentLibrary@{ComponentLibrary}!IconMaker@{IconMaker}}
+\index{IconMaker@{IconMaker}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{IconMaker}{IconMaker}}
+{\footnotesize\ttfamily \label{class_component_library_ad9ec939cb064cf6586f341510cdca2d6} 
+using \doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Component\+Library::\+\+Icon\+Maker}} = std::\+function$<$QIcon(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}})$>$}
+
+
+
+Makes the icon shown for a kind. 
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00045}{45}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+
+
+\label{class_component_library_doc-constructors}
+\Hypertarget{class_component_library_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_component_library_ada1ecb6503036d742da8e00d884156da}\index{ComponentLibrary@{ComponentLibrary}!ComponentLibrary@{ComponentLibrary}}
+\index{ComponentLibrary@{ComponentLibrary}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{ComponentLibrary()}{ComponentLibrary()}}
+{\footnotesize\ttfamily \label{class_component_library_ada1ecb6503036d742da8e00d884156da} 
+Component\+Library::\+\+Component\+Library (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}}}]{make\+\_\+icon}{, }\item[{QWidget \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8cpp_source_l00069}{69}} of file \doxymbox{\hyperlink{componentlibrary_8cpp_source}{componentlibrary.\+cpp}}.
+
+
+
+\label{class_component_library_doc-func-members}
+\Hypertarget{class_component_library_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}\index{ComponentLibrary@{ComponentLibrary}!addComponent@{addComponent}}
+\index{addComponent@{addComponent}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{addComponent()}{addComponent()}}
+{\footnotesize\ttfamily \label{class_component_library_a217002e46823360fb4e9e4b7785c2e8e} 
+void Component\+Library::\+add\+Component (\begin{DoxyParamCaption}\item[{QTree\+Widget\+Item \texorpdfstring{$\ast$}{*}}]{folder}{, }\item[{const QString \&}]{name}{, }\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{, }\item[{const QString \&}]{tip}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8cpp_source_l00164}{164}} of file \doxymbox{\hyperlink{componentlibrary_8cpp_source}{componentlibrary.\+cpp}}.
+
+\Hypertarget{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}\index{ComponentLibrary@{ComponentLibrary}!addFolder@{addFolder}}
+\index{addFolder@{addFolder}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{addFolder()}{addFolder()}}
+{\footnotesize\ttfamily \label{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb} 
+QTree\+Widget\+Item \texorpdfstring{$\ast$}{*} Component\+Library::\+add\+Folder (\begin{DoxyParamCaption}\item[{const QString \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8cpp_source_l00149}{149}} of file \doxymbox{\hyperlink{componentlibrary_8cpp_source}{componentlibrary.\+cpp}}.
+
+\Hypertarget{class_component_library_a52421b11ce04088398dce1adb1abc8c1}\index{ComponentLibrary@{ComponentLibrary}!applyFilter@{applyFilter}}
+\index{applyFilter@{applyFilter}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{applyFilter()}{applyFilter()}}
+{\footnotesize\ttfamily \label{class_component_library_a52421b11ce04088398dce1adb1abc8c1} 
+void Component\+Library::\+apply\+Filter (\begin{DoxyParamCaption}\item[{const QString \&}]{text}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8cpp_source_l00181}{181}} of file \doxymbox{\hyperlink{componentlibrary_8cpp_source}{componentlibrary.\+cpp}}.
+
+\Hypertarget{class_component_library_ab7ce115d3462c2228c917b32fb06eed5}\index{ComponentLibrary@{ComponentLibrary}!decodeKind@{decodeKind}}
+\index{decodeKind@{decodeKind}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{decodeKind()}{decodeKind()}}
+{\footnotesize\ttfamily \label{class_component_library_ab7ce115d3462c2228c917b32fb06eed5} 
+bool Component\+Library::\+decode\+Kind (\begin{DoxyParamCaption}\item[{const QByte\+Array \&}]{data}{, }\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} \texorpdfstring{$\ast$}{*}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8cpp_source_l00135}{135}} of file \doxymbox{\hyperlink{componentlibrary_8cpp_source}{componentlibrary.\+cpp}}.
+
+\Hypertarget{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}\index{ComponentLibrary@{ComponentLibrary}!placeRequested@{placeRequested}}
+\index{placeRequested@{placeRequested}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{placeRequested}{placeRequested}}
+{\footnotesize\ttfamily \label{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b} 
+void Component\+Library::\+place\+Requested (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+
+
+\label{class_component_library_doc-variable-members}
+\Hypertarget{class_component_library_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}\index{ComponentLibrary@{ComponentLibrary}!filter\_@{filter\_}}
+\index{filter\_@{filter\_}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{filter\_}{filter\_}}
+{\footnotesize\ttfamily \label{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9} 
+QLine\+Edit\texorpdfstring{$\ast$}{*} Component\+Library::\+filter\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00085}{85}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+\Hypertarget{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}\index{ComponentLibrary@{ComponentLibrary}!make\_icon\_@{make\_icon\_}}
+\index{make\_icon\_@{make\_icon\_}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{make\_icon\_}{make\_icon\_}}
+{\footnotesize\ttfamily \label{class_component_library_a217e0d10d6adb697462ea6d9db8cd991} 
+\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}} Component\+Library::\+make\+\_\+icon\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00084}{84}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+\Hypertarget{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}\index{ComponentLibrary@{ComponentLibrary}!MIME\_TYPE@{MIME\_TYPE}}
+\index{MIME\_TYPE@{MIME\_TYPE}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{MIME\_TYPE}{MIME\_TYPE}}
+{\footnotesize\ttfamily \label{class_component_library_a0c11b7236fb434989c843d36bb72ca1b} 
+const char\texorpdfstring{$\ast$}{*} Component\+Library::\+\+MIME\+\_\+\+TYPE = "{}application/x-\/logicsim-\/component"{}\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}}
+
+MIME type of a component dragged from the library; data is the \doxylink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components} value as a decimal string 
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00042}{42}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+\Hypertarget{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}\index{ComponentLibrary@{ComponentLibrary}!tree\_@{tree\_}}
+\index{tree\_@{tree\_}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{tree\_}{tree\_}}
+{\footnotesize\ttfamily \label{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18} 
+QTree\+Widget\texorpdfstring{$\ast$}{*} Component\+Library::\+tree\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{componentlibrary_8h_source_l00086}{86}} of file \doxymbox{\hyperlink{componentlibrary_8h_source}{componentlibrary.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+mainwindow/\+componentlibrary/\doxymbox{\hyperlink{componentlibrary_8h}{componentlibrary.\+h}}\item 
+src/\+ui/\+mainwindow/\+componentlibrary/\doxymbox{\hyperlink{componentlibrary_8cpp}{componentlibrary.\+cpp}}\end{DoxyCompactItemize}

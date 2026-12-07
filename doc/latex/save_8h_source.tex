@@ -1,0 +1,80 @@
+\doxysection{save.\+h}
+\hypertarget{save_8h_source}{}\label{save_8h_source}\index{src/save/save.h@{src/save/save.h}}
+\doxymbox{\hyperlink{save_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ save.h}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/28}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Saves\ the\ circuit\ in\ a\ CircuitScene\ to\ a\ JSON\ file\ and\ loads\ it\ back.}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Components\ are\ saved\ with\ their\ kind,\ label,\ position\ and\ facing}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00010}00010\ \textcolor{comment}{\ *\ ("{}EAST"{},\ "{}SOUTH"{},\ "{}WEST"{}\ or\ "{}NORTH"{};\ missing\ means\ EAST,\ so\ older}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00011}00011\ \textcolor{comment}{\ *\ files\ still\ load).\ Wires\ are}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00012}00012\ \textcolor{comment}{\ *\ saved\ as\ (component\ index,\ pin\ index)\ pairs,\ where\ the\ component\ index}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00013}00013\ \textcolor{comment}{\ *\ is\ that\ component's\ position\ in\ the\ "{}components"{}\ array\ of\ the\ file.}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00014}00014\ \textcolor{comment}{\ *\ A\ subcircuit\ instance\ (kind\ "{}QTCIRCUIT"{})\ carries\ its\ own\ "{}definition"{},}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00015}00015\ \textcolor{comment}{\ *\ since\ each\ instance\ can\ be\ edited\ on\ its\ own.\ The\ project's\ subcircuit}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00016}00016\ \textcolor{comment}{\ *\ library\ is\ saved\ in\ the\ top-\/level\ "{}subcircuits"{}\ array;\ files\ without}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00017}00017\ \textcolor{comment}{\ *\ these\ fields\ still\ load.}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00018}00018\ \textcolor{comment}{\ *\ Uses\ Qt's\ JSON\ classes\ (QJsonDocument),\ so\ no\ extra\ library\ is\ needed.}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00019}00019\ \textcolor{comment}{\ *\ Files\ only:\ collaboration\ sends\ individual\ edits\ instead\ (protocol.h).}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00020}00020\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00021}00021\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00022}00022\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <QByteArray>}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00025}00025\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00026}00026\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00027}00027\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}};}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00028}00028\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}};}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00029}00029\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00030}00030\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00031}00031\ \textcolor{comment}{\ *\ Value\ of\ the\ "{}format"{}\ field\ that\ marks\ a\ file\ or\ message\ as\ a\ circuit}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00032}00032\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00033}\doxymbox{\hyperlink{save_8h_af173556b4e5bb0dc076e0ff6e5853ce1}{00033}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{char}\ \doxymbox{\hyperlink{save_8h_af173556b4e5bb0dc076e0ff6e5853ce1}{K\_CIRCUIT\_FORMAT}}[]\ =\ \textcolor{stringliteral}{"{}logisim-\/save"{}};}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00034}00034\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00035}00035\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00036}00036\ \textcolor{comment}{\ *\ @brief\ Serializes\ every\ component\ and\ wire\ in\ the\ scene\ to\ JSON}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00037}00037\ \textcolor{comment}{\ *\ @param[in]\ scene\ Scene\ to\ serialize}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00038}00038\ \textcolor{comment}{\ *\ @param[in]\ library\ Subcircuit\ definitions\ to\ save\ with\ it;\ may\ be\ null}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00039}00039\ \textcolor{comment}{\ *\ @return\ The\ circuit\ as\ UTF-\/8\ JSON}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00040}00040\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00041}00041\ QByteArray\ \doxymbox{\hyperlink{save_8cpp_a4b06e51b92fffb19acd6fde009000199}{circuitToJson}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}\&\ scene,}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00042}00042\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}}*\ library\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00043}00043\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00044}00044\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00045}00045\ \textcolor{comment}{\ *\ @brief\ Replaces\ the\ scene's\ contents\ with\ a\ circuit\ in\ JSON.\ Like\ loading}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00046}00046\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ a\ file,\ this\ is\ not\ undoable\ and\ wipes\ the\ undo\ history.}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00047}00047\ \textcolor{comment}{\ *\ @param[in]\ scene\ Scene\ to\ load\ into,\ cleared\ first}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00048}00048\ \textcolor{comment}{\ *\ @param[in]\ json\ Circuit\ in\ the\ format\ circuitToJson()\ writes}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00049}00049\ \textcolor{comment}{\ *\ @param[in]\ library\ If\ not\ null,\ cleared\ and\ refilled\ with\ the\ file's}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00050}00050\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ \ \ subcircuit\ definitions,\ and\ those\ of\ its\ instances}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00051}00051\ \textcolor{comment}{\ *\ @return\ true\ if\ the\ JSON\ was\ a\ valid\ circuit\ and\ was\ rebuilt}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00052}00052\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00053}00053\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{save_8cpp_a7188e8b19e0c833b842a40fcd6c7a6fe}{circuitFromJson}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}\&\ scene,\ \textcolor{keyword}{const}\ QByteArray\&\ json,}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00054}00054\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}}*\ library\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00055}00055\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00056}00056\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00057}00057\ \textcolor{comment}{\ *\ @brief\ Writes\ every\ component\ and\ wire\ in\ the\ scene\ to\ a\ JSON\ file}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00058}00058\ \textcolor{comment}{\ *\ @param[in]\ scene\ Scene\ to\ save}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00059}00059\ \textcolor{comment}{\ *\ @param[in]\ path\ File\ to\ write}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00060}00060\ \textcolor{comment}{\ *\ @param[in]\ library\ Subcircuit\ definitions\ to\ save\ with\ it;\ may\ be\ null}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00061}00061\ \textcolor{comment}{\ *\ @return\ true\ if\ the\ file\ was\ written}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00062}00062\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00063}00063\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{save_8cpp_ad542634c91a1dc314948c2b91407dc75}{saveCircuit}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}\&\ scene,\ \textcolor{keyword}{const}\ std::string\&\ path,}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00064}00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}}*\ library\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00065}00065\ }
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00066}00066\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00067}00067\ \textcolor{comment}{\ *\ @brief\ Replaces\ the\ scene's\ contents\ with\ the\ circuit\ in\ a\ JSON\ file}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00068}00068\ \textcolor{comment}{\ *\ @param[in]\ scene\ Scene\ to\ load\ into,\ cleared\ first}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00069}00069\ \textcolor{comment}{\ *\ @param[in]\ path\ File\ to\ read}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00070}00070\ \textcolor{comment}{\ *\ @param[in]\ library\ If\ not\ null,\ refilled\ as\ circuitFromJson()\ does}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00071}00071\ \textcolor{comment}{\ *\ @return\ true\ if\ the\ file\ was\ read\ and\ rebuilt}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00072}00072\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00073}00073\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{save_8cpp_a6595f797abf6605afe935d5a8fd4b90c}{loadCircuit}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}\&\ scene,\ \textcolor{keyword}{const}\ std::string\&\ path,}
+\DoxyCodeLine{\Hypertarget{save_8h_source_l00074}00074\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}}*\ library\ =\ \textcolor{keyword}{nullptr});}
+
+\end{DoxyCode}

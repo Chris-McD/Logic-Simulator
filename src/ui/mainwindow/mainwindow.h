@@ -206,6 +206,13 @@ private:
      * @param[in] preferred Name to select after refilling, if present
      *************************************************************************/
     void refreshSubcircuits(const QString& preferred = QString());
+
+    /*************************************************************************
+     * @brief Adds the definition of every subcircuit in the scene that the
+     *        library doesn't know yet (e.g. one a collaborator placed), so
+     *        it can be placed here too
+     *************************************************************************/
+    void adoptSceneSubcircuits();
     /*************************************************************************
      * @brief Creates the actions (menu actions and view actions)
      *************************************************************************/
@@ -270,6 +277,7 @@ private:
     QAction* about_qt_act_ = nullptr;
     QAction* start_session_act_ = nullptr;
     QAction* leave_session_act_ = nullptr;
+    QAction* net_debug_act_ = nullptr;
 
     QComboBox* subcircuit_combo_ = nullptr;
 

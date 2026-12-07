@@ -1,0 +1,119 @@
+\doxysection{propertiespanel.\+h}
+\hypertarget{propertiespanel_8h_source}{}\label{propertiespanel_8h_source}\index{src/ui/mainwindow/propertiespanel/propertiespanel.h@{src/ui/mainwindow/propertiespanel/propertiespanel.h}}
+\doxymbox{\hyperlink{propertiespanel_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @file\ propertiespanel.h}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/19}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ PropertiesPanel\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Shows\ the\ properties\ of\ the\ one\ selected\ component\ and\ lets\ the\ user}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00010}00010\ \textcolor{comment}{\ *\ edit\ them:\ label,\ facing\ direction,\ number\ of\ inputs,\ and\ which\ inputs}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00011}00011\ \textcolor{comment}{\ *\ are\ negated.\ Every\ edit\ goes\ through\ the\ CircuitScene's\ undoable}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00012}00012\ \textcolor{comment}{\ *\ methods,\ so\ it\ can\ be\ undone\ like\ any\ other\ edit.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00013}00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00014}00014\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00016}00016\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QList>}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QWidget>}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitscene_8h}{ui/circuitscene/circuitscene.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00020}00020\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00021}00021\ QT\_BEGIN\_NAMESPACE}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00022}00022\ \textcolor{keyword}{class\ }QCheckBox;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00023}00023\ \textcolor{keyword}{class\ }QComboBox;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00024}00024\ \textcolor{keyword}{class\ }QFormLayout;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00025}00025\ \textcolor{keyword}{class\ }QGridLayout;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00026}00026\ \textcolor{keyword}{class\ }QGroupBox;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00027}00027\ \textcolor{keyword}{class\ }QLabel;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00028}00028\ \textcolor{keyword}{class\ }QLineEdit;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00029}00029\ \textcolor{keyword}{class\ }QSpinBox;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00030}00030\ \textcolor{keyword}{class\ }QStackedWidget;}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00031}00031\ QT\_END\_NAMESPACE}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00033}00033\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00034}00034\ \textcolor{comment}{\ *\ @brief\ PropertiesPanel\ Class.\ Editor\ for\ the\ selected\ component.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00035}00035\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00036}00036\ \textcolor{comment}{\ *\ Put\ it\ in\ a\ QDockWidget.\ It\ follows\ the\ scene's\ selection\ on\ its\ own:}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00037}00037\ \textcolor{comment}{\ *\ with\ exactly\ one\ component\ selected\ it\ shows\ that\ component's}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00038}00038\ \textcolor{comment}{\ *\ properties,\ otherwise\ a\ short\ message.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00039}00039\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00040}00040\ \textcolor{comment}{\ *\ The\ panel\ never\ changes\ a\ component\ directly.\ It\ reads\ from\ the}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00041}00041\ \textcolor{comment}{\ *\ component\ and\ writes\ through\ CircuitScene::renameLabel(),\ setFacing(),}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00042}00042\ \textcolor{comment}{\ *\ setInputCount()\ and\ setInputNegated().\ It\ refreshes\ after\ every}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00043}00043\ \textcolor{comment}{\ *\ selection\ change,\ undo\ stack\ change\ and\ CircuitScene::componentChanged,}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00044}00044\ \textcolor{comment}{\ *\ so\ undo/redo\ and\ edits\ made\ elsewhere\ (the\ context-\/menu\ rename)\ show\ up.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00045}00045\ \textcolor{comment}{\ *\ Refreshes\ are\ queued\ to\ the\ event\ loop,\ so\ a\ widget\ is\ never\ rebuilt}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00046}00046\ \textcolor{comment}{\ *\ from\ inside\ its\ own\ signal.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00047}00047\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00048}\doxymbox{\hyperlink{class_properties_panel}{00048}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0}{PropertiesPanel}}\ :\ \textcolor{keyword}{public}\ QWidget}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00049}00049\ \{}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00050}00050\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00051}00051\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ PropertiesPanel\ constructor}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scene\ Scene\ whose\ selection\ is\ shown\ and\ edited}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Parent\ widget}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00057}00057\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0}{PropertiesPanel}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00058}00058\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Puts\ keyboard\ focus\ in\ the\ label\ field,\ selecting\ its\ text}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00062}00062\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_aaff3010492aca00c8765123db81648e1}{focusLabel}}();}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00063}00063\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00064}00064\ \textcolor{keyword}{public}\ slots:}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Re-\/reads\ the\ selected\ component\ into\ the\ widgets\ now}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00068}00068\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a5aa1f508df9c250dbfc9892f27612bb1}{refresh}}();}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00069}00069\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Queues\ one\ refresh()\ for\ the\ next\ event\ loop\ pass}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00073}00073\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a126e934b25411cbc17a568f2da0ee1d5}{scheduleRefresh}}();}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00074}00074\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ single\ selected\ component,\ or\ nullptr\ if\ the\ selection\ is}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ empty,\ several\ items,\ or\ a\ wire}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00078}00078\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00079}00079\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_properties_panel_a7930d8e16050286a7634ce8ff579b467}{selectedComponent}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00080}00080\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ the\ component\ being\ shown\ is\ still\ in\ the\ scene}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00084}00084\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_properties_panel_a47e537a37268c9edab2308838bd6ec4d}{shownIsAlive}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00085}00085\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Makes\ one\ negate\ checkbox\ per\ input,\ reusing\ existing\ ones}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ n\ Number\ of\ inputs}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00090}00090\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a8bdb12b6cd824c65e3dc5bf9c830a18d}{rebuildNegateBoxes}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00091}00091\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00092}00092\ \ \ \ \ \textcolor{comment}{//\ Edit\ handlers:\ push\ an\ undoable\ command\ through\ the\ scene.}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00093}00093\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a79fa3836ec6f018521a70775ace58413}{commitLabel}}();}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00094}00094\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_ab9b753822b7c9165e504a61cbb2f2989}{commitFacing}}(\textcolor{keywordtype}{int}\ combo\_index);}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00095}00095\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a33a7adb6ddd5a7938165980cac700f53}{commitInputCount}}(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00096}00096\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_properties_panel_a4fa472ffe42f330741ec20eef4b95d98}{commitNegated}}(\textcolor{keywordtype}{int}\ index,\ \textcolor{keywordtype}{bool}\ negated);}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00097}00097\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00098}\doxymbox{\hyperlink{class_properties_panel_a6f9a37f9da537da98b64d5ed898026b6}{00098}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_properties_panel_a6f9a37f9da537da98b64d5ed898026b6}{scene\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00099}\doxymbox{\hyperlink{class_properties_panel_a267a9770d75c1a2e180b945dbba59ad9}{00099}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_properties_panel_a267a9770d75c1a2e180b945dbba59ad9}{shown\_}}\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ component\ in\ the\ widgets,\ may\ be\ stale}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00100}\doxymbox{\hyperlink{class_properties_panel_ad57988fcad7c4935f896fb1d968546ee}{00100}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_properties_panel_ad57988fcad7c4935f896fb1d968546ee}{refresh\_queued\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00101}00101\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00102}\doxymbox{\hyperlink{class_properties_panel_a1923e891e269dbb4118f7c136fb51e03}{00102}}\ \ \ \ \ QStackedWidget*\ \doxymbox{\hyperlink{class_properties_panel_a1923e891e269dbb4118f7c136fb51e03}{stack\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00103}\doxymbox{\hyperlink{class_properties_panel_a77e16590568c336d6ffdd0205ae3517d}{00103}}\ \ \ \ \ QLabel*\ \doxymbox{\hyperlink{class_properties_panel_a77e16590568c336d6ffdd0205ae3517d}{empty\_text\_}};\ \textcolor{comment}{//\ page\ 0:\ nothing\ /\ several\ selected}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00104}00104\ }
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00105}\doxymbox{\hyperlink{class_properties_panel_a547141400cfac20307a3a0cc5aa510a1}{00105}}\ \ \ \ \ QFormLayout*\ \doxymbox{\hyperlink{class_properties_panel_a547141400cfac20307a3a0cc5aa510a1}{form\_}};\ \textcolor{comment}{//\ page\ 1:\ one\ component}}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00106}\doxymbox{\hyperlink{class_properties_panel_aa8b0c65e8fc49dd4cf927499db27d000}{00106}}\ \ \ \ \ QLabel*\ \doxymbox{\hyperlink{class_properties_panel_aa8b0c65e8fc49dd4cf927499db27d000}{type\_value\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00107}\doxymbox{\hyperlink{class_properties_panel_a9e8868dd042726f4e90b0eb7e3b41c6a}{00107}}\ \ \ \ \ QLineEdit*\ \doxymbox{\hyperlink{class_properties_panel_a9e8868dd042726f4e90b0eb7e3b41c6a}{label\_edit\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00108}\doxymbox{\hyperlink{class_properties_panel_a8e3b810358aa41e5162e1d9bae0c2c34}{00108}}\ \ \ \ \ QComboBox*\ \doxymbox{\hyperlink{class_properties_panel_a8e3b810358aa41e5162e1d9bae0c2c34}{facing\_box\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00109}\doxymbox{\hyperlink{class_properties_panel_ade455e573164071d9fa31b2fb23156ab}{00109}}\ \ \ \ \ QSpinBox*\ \doxymbox{\hyperlink{class_properties_panel_ade455e573164071d9fa31b2fb23156ab}{input\_spin\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00110}\doxymbox{\hyperlink{class_properties_panel_a5aff67af3cfddf9fa10ab7220b3b1b6d}{00110}}\ \ \ \ \ QGroupBox*\ \doxymbox{\hyperlink{class_properties_panel_a5aff67af3cfddf9fa10ab7220b3b1b6d}{negate\_group\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00111}\doxymbox{\hyperlink{class_properties_panel_a409ffb18e40f916ed03dd83d4de43635}{00111}}\ \ \ \ \ QGridLayout*\ \doxymbox{\hyperlink{class_properties_panel_a409ffb18e40f916ed03dd83d4de43635}{negate\_grid\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00112}\doxymbox{\hyperlink{class_properties_panel_ab3331773849a75ec769a3a4420df155a}{00112}}\ \ \ \ \ QList<QCheckBox*>\ \doxymbox{\hyperlink{class_properties_panel_ab3331773849a75ec769a3a4420df155a}{negate\_boxes\_}};}
+\DoxyCodeLine{\Hypertarget{propertiespanel_8h_source_l00113}00113\ \};}
+
+\end{DoxyCode}

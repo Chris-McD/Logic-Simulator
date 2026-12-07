@@ -1,0 +1,352 @@
+\doxysection{Properties\+Panel Class Reference}
+\hypertarget{class_properties_panel}{}\label{class_properties_panel}\index{PropertiesPanel@{PropertiesPanel}}
+
+
+{\ttfamily \+\#include $<$propertiespanel.\+h$>$}
+
+
+
+Inheritance diagram for Properties\+Panel:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=165pt]{class_properties_panel__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Properties\+Panel:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_properties_panel__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Slots}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a5aa1f508df9c250dbfc9892f27612bb1}{refresh}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0}{Properties\+Panel}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_aaff3010492aca00c8765123db81648e1}{focus\+Label}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a126e934b25411cbc17a568f2da0ee1d5}{schedule\+Refresh}} ()
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a7930d8e16050286a7634ce8ff579b467}{selected\+Component}} () const
+\item 
+bool \doxymbox{\hyperlink{class_properties_panel_a47e537a37268c9edab2308838bd6ec4d}{shown\+Is\+Alive}} () const
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a8bdb12b6cd824c65e3dc5bf9c830a18d}{rebuild\+Negate\+Boxes}} (int n)
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a79fa3836ec6f018521a70775ace58413}{commit\+Label}} ()
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_ab9b753822b7c9165e504a61cbb2f2989}{commit\+Facing}} (int combo\+\_\+index)
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a33a7adb6ddd5a7938165980cac700f53}{commit\+Input\+Count}} (int n)
+\item 
+void \doxymbox{\hyperlink{class_properties_panel_a4fa472ffe42f330741ec20eef4b95d98}{commit\+Negated}} (int index, bool negated)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a6f9a37f9da537da98b64d5ed898026b6}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a267a9770d75c1a2e180b945dbba59ad9}{shown\_}} = nullptr
+\item 
+bool \doxymbox{\hyperlink{class_properties_panel_ad57988fcad7c4935f896fb1d968546ee}{refresh\+\_\+queued\_}} = false
+\item 
+QStacked\+Widget \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a1923e891e269dbb4118f7c136fb51e03}{stack\_}}
+\item 
+QLabel \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a77e16590568c336d6ffdd0205ae3517d}{empty\+\_\+text\_}}
+\item 
+QForm\+Layout \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a547141400cfac20307a3a0cc5aa510a1}{form\_}}
+\item 
+QLabel \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_aa8b0c65e8fc49dd4cf927499db27d000}{type\+\_\+value\_}}
+\item 
+QLine\+Edit \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a9e8868dd042726f4e90b0eb7e3b41c6a}{label\+\_\+edit\_}}
+\item 
+QCombo\+Box \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a8e3b810358aa41e5162e1d9bae0c2c34}{facing\+\_\+box\_}}
+\item 
+QSpin\+Box \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_ade455e573164071d9fa31b2fb23156ab}{input\+\_\+spin\_}}
+\item 
+QGroup\+Box \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a5aff67af3cfddf9fa10ab7220b3b1b6d}{negate\+\_\+group\_}}
+\item 
+QGrid\+Layout \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_properties_panel_a409ffb18e40f916ed03dd83d4de43635}{negate\+\_\+grid\_}}
+\item 
+QList$<$ QCheck\+Box \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_properties_panel_ab3331773849a75ec769a3a4420df155a}{negate\+\_\+boxes\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00048}{48}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+
+
+\label{class_properties_panel_doc-constructors}
+\Hypertarget{class_properties_panel_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0}\index{PropertiesPanel@{PropertiesPanel}!PropertiesPanel@{PropertiesPanel}}
+\index{PropertiesPanel@{PropertiesPanel}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{PropertiesPanel()}{PropertiesPanel()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0} 
+Properties\+Panel::\+\+Properties\+Panel (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{QWidget \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00032}{32}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+
+
+\label{class_properties_panel_doc-func-members}
+\Hypertarget{class_properties_panel_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_properties_panel_ab9b753822b7c9165e504a61cbb2f2989}\index{PropertiesPanel@{PropertiesPanel}!commitFacing@{commitFacing}}
+\index{commitFacing@{commitFacing}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{commitFacing()}{commitFacing()}}
+{\footnotesize\ttfamily \label{class_properties_panel_ab9b753822b7c9165e504a61cbb2f2989} 
+void Properties\+Panel::\+commit\+Facing (\begin{DoxyParamCaption}\item[{int}]{combo\+\_\+index}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00273}{273}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a33a7adb6ddd5a7938165980cac700f53}\index{PropertiesPanel@{PropertiesPanel}!commitInputCount@{commitInputCount}}
+\index{commitInputCount@{commitInputCount}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{commitInputCount()}{commitInputCount()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a33a7adb6ddd5a7938165980cac700f53} 
+void Properties\+Panel::\+commit\+Input\+Count (\begin{DoxyParamCaption}\item[{int}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00286}{286}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a79fa3836ec6f018521a70775ace58413}\index{PropertiesPanel@{PropertiesPanel}!commitLabel@{commitLabel}}
+\index{commitLabel@{commitLabel}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{commitLabel()}{commitLabel()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a79fa3836ec6f018521a70775ace58413} 
+void Properties\+Panel::\+commit\+Label (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00255}{255}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a4fa472ffe42f330741ec20eef4b95d98}\index{PropertiesPanel@{PropertiesPanel}!commitNegated@{commitNegated}}
+\index{commitNegated@{commitNegated}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{commitNegated()}{commitNegated()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a4fa472ffe42f330741ec20eef4b95d98} 
+void Properties\+Panel::\+commit\+Negated (\begin{DoxyParamCaption}\item[{int}]{index}{, }\item[{bool}]{negated}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00298}{298}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_aaff3010492aca00c8765123db81648e1}\index{PropertiesPanel@{PropertiesPanel}!focusLabel@{focusLabel}}
+\index{focusLabel@{focusLabel}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{focusLabel()}{focusLabel()}}
+{\footnotesize\ttfamily \label{class_properties_panel_aaff3010492aca00c8765123db81648e1} 
+void Properties\+Panel::\+focus\+Label (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00102}{102}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a8bdb12b6cd824c65e3dc5bf9c830a18d}\index{PropertiesPanel@{PropertiesPanel}!rebuildNegateBoxes@{rebuildNegateBoxes}}
+\index{rebuildNegateBoxes@{rebuildNegateBoxes}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{rebuildNegateBoxes()}{rebuildNegateBoxes()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a8bdb12b6cd824c65e3dc5bf9c830a18d} 
+void Properties\+Panel::\+rebuild\+Negate\+Boxes (\begin{DoxyParamCaption}\item[{int}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00227}{227}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a5aa1f508df9c250dbfc9892f27612bb1}\index{PropertiesPanel@{PropertiesPanel}!refresh@{refresh}}
+\index{refresh@{refresh}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{refresh}{refresh}}
+{\footnotesize\ttfamily \label{class_properties_panel_a5aa1f508df9c250dbfc9892f27612bb1} 
+void Properties\+Panel::\+refresh (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00158}{158}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a126e934b25411cbc17a568f2da0ee1d5}\index{PropertiesPanel@{PropertiesPanel}!scheduleRefresh@{scheduleRefresh}}
+\index{scheduleRefresh@{scheduleRefresh}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{scheduleRefresh()}{scheduleRefresh()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a126e934b25411cbc17a568f2da0ee1d5} 
+void Properties\+Panel::\+schedule\+Refresh (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00118}{118}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a7930d8e16050286a7634ce8ff579b467}\index{PropertiesPanel@{PropertiesPanel}!selectedComponent@{selectedComponent}}
+\index{selectedComponent@{selectedComponent}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{selectedComponent()}{selectedComponent()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a7930d8e16050286a7634ce8ff579b467} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} Properties\+Panel::\+selected\+Component (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00134}{134}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+\Hypertarget{class_properties_panel_a47e537a37268c9edab2308838bd6ec4d}\index{PropertiesPanel@{PropertiesPanel}!shownIsAlive@{shownIsAlive}}
+\index{shownIsAlive@{shownIsAlive}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{shownIsAlive()}{shownIsAlive()}}
+{\footnotesize\ttfamily \label{class_properties_panel_a47e537a37268c9edab2308838bd6ec4d} 
+bool Properties\+Panel::\+shown\+Is\+Alive (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8cpp_source_l00149}{149}} of file \doxymbox{\hyperlink{propertiespanel_8cpp_source}{propertiespanel.\+cpp}}.
+
+
+
+\label{class_properties_panel_doc-variable-members}
+\Hypertarget{class_properties_panel_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_properties_panel_a77e16590568c336d6ffdd0205ae3517d}\index{PropertiesPanel@{PropertiesPanel}!empty\_text\_@{empty\_text\_}}
+\index{empty\_text\_@{empty\_text\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{empty\_text\_}{empty\_text\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a77e16590568c336d6ffdd0205ae3517d} 
+QLabel\texorpdfstring{$\ast$}{*} Properties\+Panel::\+empty\+\_\+text\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00103}{103}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a8e3b810358aa41e5162e1d9bae0c2c34}\index{PropertiesPanel@{PropertiesPanel}!facing\_box\_@{facing\_box\_}}
+\index{facing\_box\_@{facing\_box\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{facing\_box\_}{facing\_box\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a8e3b810358aa41e5162e1d9bae0c2c34} 
+QCombo\+Box\texorpdfstring{$\ast$}{*} Properties\+Panel::\+facing\+\_\+box\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00108}{108}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a547141400cfac20307a3a0cc5aa510a1}\index{PropertiesPanel@{PropertiesPanel}!form\_@{form\_}}
+\index{form\_@{form\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{form\_}{form\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a547141400cfac20307a3a0cc5aa510a1} 
+QForm\+Layout\texorpdfstring{$\ast$}{*} Properties\+Panel::\+form\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00105}{105}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_ade455e573164071d9fa31b2fb23156ab}\index{PropertiesPanel@{PropertiesPanel}!input\_spin\_@{input\_spin\_}}
+\index{input\_spin\_@{input\_spin\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{input\_spin\_}{input\_spin\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_ade455e573164071d9fa31b2fb23156ab} 
+QSpin\+Box\texorpdfstring{$\ast$}{*} Properties\+Panel::\+input\+\_\+spin\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00109}{109}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a9e8868dd042726f4e90b0eb7e3b41c6a}\index{PropertiesPanel@{PropertiesPanel}!label\_edit\_@{label\_edit\_}}
+\index{label\_edit\_@{label\_edit\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{label\_edit\_}{label\_edit\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a9e8868dd042726f4e90b0eb7e3b41c6a} 
+QLine\+Edit\texorpdfstring{$\ast$}{*} Properties\+Panel::\+label\+\_\+edit\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00107}{107}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_ab3331773849a75ec769a3a4420df155a}\index{PropertiesPanel@{PropertiesPanel}!negate\_boxes\_@{negate\_boxes\_}}
+\index{negate\_boxes\_@{negate\_boxes\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{negate\_boxes\_}{negate\_boxes\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_ab3331773849a75ec769a3a4420df155a} 
+QList$<$QCheck\+Box\texorpdfstring{$\ast$}{*}$>$ Properties\+Panel::\+negate\+\_\+boxes\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00112}{112}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a409ffb18e40f916ed03dd83d4de43635}\index{PropertiesPanel@{PropertiesPanel}!negate\_grid\_@{negate\_grid\_}}
+\index{negate\_grid\_@{negate\_grid\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{negate\_grid\_}{negate\_grid\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a409ffb18e40f916ed03dd83d4de43635} 
+QGrid\+Layout\texorpdfstring{$\ast$}{*} Properties\+Panel::\+negate\+\_\+grid\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00111}{111}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a5aff67af3cfddf9fa10ab7220b3b1b6d}\index{PropertiesPanel@{PropertiesPanel}!negate\_group\_@{negate\_group\_}}
+\index{negate\_group\_@{negate\_group\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{negate\_group\_}{negate\_group\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a5aff67af3cfddf9fa10ab7220b3b1b6d} 
+QGroup\+Box\texorpdfstring{$\ast$}{*} Properties\+Panel::\+negate\+\_\+group\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00110}{110}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_ad57988fcad7c4935f896fb1d968546ee}\index{PropertiesPanel@{PropertiesPanel}!refresh\_queued\_@{refresh\_queued\_}}
+\index{refresh\_queued\_@{refresh\_queued\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{refresh\_queued\_}{refresh\_queued\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_ad57988fcad7c4935f896fb1d968546ee} 
+bool Properties\+Panel::\+refresh\+\_\+queued\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00100}{100}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a6f9a37f9da537da98b64d5ed898026b6}\index{PropertiesPanel@{PropertiesPanel}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a6f9a37f9da537da98b64d5ed898026b6} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Properties\+Panel::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00098}{98}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a267a9770d75c1a2e180b945dbba59ad9}\index{PropertiesPanel@{PropertiesPanel}!shown\_@{shown\_}}
+\index{shown\_@{shown\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{shown\_}{shown\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a267a9770d75c1a2e180b945dbba59ad9} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Properties\+Panel::\+shown\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00099}{99}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_a1923e891e269dbb4118f7c136fb51e03}\index{PropertiesPanel@{PropertiesPanel}!stack\_@{stack\_}}
+\index{stack\_@{stack\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{stack\_}{stack\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_a1923e891e269dbb4118f7c136fb51e03} 
+QStacked\+Widget\texorpdfstring{$\ast$}{*} Properties\+Panel::\+stack\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00102}{102}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+\Hypertarget{class_properties_panel_aa8b0c65e8fc49dd4cf927499db27d000}\index{PropertiesPanel@{PropertiesPanel}!type\_value\_@{type\_value\_}}
+\index{type\_value\_@{type\_value\_}!PropertiesPanel@{PropertiesPanel}}
+\doxysubsubsection{\texorpdfstring{type\_value\_}{type\_value\_}}
+{\footnotesize\ttfamily \label{class_properties_panel_aa8b0c65e8fc49dd4cf927499db27d000} 
+QLabel\texorpdfstring{$\ast$}{*} Properties\+Panel::\+type\+\_\+value\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{propertiespanel_8h_source_l00106}{106}} of file \doxymbox{\hyperlink{propertiespanel_8h_source}{propertiespanel.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+mainwindow/\+propertiespanel/\doxymbox{\hyperlink{propertiespanel_8h}{propertiespanel.\+h}}\item 
+src/\+ui/\+mainwindow/\+propertiespanel/\doxymbox{\hyperlink{propertiespanel_8cpp}{propertiespanel.\+cpp}}\end{DoxyCompactItemize}

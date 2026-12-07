@@ -1,0 +1,154 @@
+\doxysection{Add\+Component\+Command Class Reference}
+\hypertarget{class_add_component_command}{}\label{class_add_component_command}\index{AddComponentCommand@{AddComponentCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Add\+Component\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=209pt]{class_add_component_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Add\+Component\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_add_component_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f}{Add\+Component\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}comp, const QPointF \&pos)
+\item 
+\doxymbox{\hyperlink{class_add_component_command_ad620b98ae4cdaa67204ae81d4a0c60f0}{\texorpdfstring{$\sim$}{\string~}\+Add\+Component\+Command}} () override
+\item 
+void \doxymbox{\hyperlink{class_add_component_command_a9e51cede2e165f0ffa6f9d743fa9ba80}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_add_component_command_a524ac2ff8a2f164f264406077a804170}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_add_component_command_af48bb4dd3869997636af8f6ba6512fe5}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_add_component_command_ad48c3e0eae438d34733354befa27735e}{comp\_}}
+\item 
+QPointF \doxymbox{\hyperlink{class_add_component_command_acbf61653cba5ecb889140c3ac78edf09}{pos\_}}
+\item 
+bool \doxymbox{\hyperlink{class_add_component_command_a4c0e3ac550ca2333ad79af1a57ff80c4}{owned\_}} \{true\}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00032}{32}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_add_component_command_doc-constructors}
+\Hypertarget{class_add_component_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f}\index{AddComponentCommand@{AddComponentCommand}!AddComponentCommand@{AddComponentCommand}}
+\index{AddComponentCommand@{AddComponentCommand}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{AddComponentCommand()}{AddComponentCommand()}}
+{\footnotesize\ttfamily \label{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f} 
+Add\+Component\+Command::\+\+Add\+Component\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{comp}{, }\item[{const QPointF \&}]{pos}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00016}{16}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_add_component_command_ad620b98ae4cdaa67204ae81d4a0c60f0}\index{AddComponentCommand@{AddComponentCommand}!````~AddComponentCommand@{\texorpdfstring{$\sim$}{\string~}AddComponentCommand}}
+\index{````~AddComponentCommand@{\texorpdfstring{$\sim$}{\string~}AddComponentCommand}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}AddComponentCommand()}{\string~AddComponentCommand()}}
+{\footnotesize\ttfamily \label{class_add_component_command_ad620b98ae4cdaa67204ae81d4a0c60f0} 
+Add\+Component\+Command::\+\texorpdfstring{$\sim$}{\string~}\+Add\+Component\+Command (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00023}{23}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_add_component_command_doc-func-members}
+\Hypertarget{class_add_component_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_add_component_command_a524ac2ff8a2f164f264406077a804170}\index{AddComponentCommand@{AddComponentCommand}!redo@{redo}}
+\index{redo@{redo}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_add_component_command_a524ac2ff8a2f164f264406077a804170} 
+void Add\+Component\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00029}{29}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_add_component_command_a9e51cede2e165f0ffa6f9d743fa9ba80}\index{AddComponentCommand@{AddComponentCommand}!undo@{undo}}
+\index{undo@{undo}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_add_component_command_a9e51cede2e165f0ffa6f9d743fa9ba80} 
+void Add\+Component\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00035}{35}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_add_component_command_doc-variable-members}
+\Hypertarget{class_add_component_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_add_component_command_ad48c3e0eae438d34733354befa27735e}\index{AddComponentCommand@{AddComponentCommand}!comp\_@{comp\_}}
+\index{comp\_@{comp\_}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{comp\_}{comp\_}}
+{\footnotesize\ttfamily \label{class_add_component_command_ad48c3e0eae438d34733354befa27735e} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Add\+Component\+Command::\+comp\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00043}{43}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_add_component_command_a4c0e3ac550ca2333ad79af1a57ff80c4}\index{AddComponentCommand@{AddComponentCommand}!owned\_@{owned\_}}
+\index{owned\_@{owned\_}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{owned\_}{owned\_}}
+{\footnotesize\ttfamily \label{class_add_component_command_a4c0e3ac550ca2333ad79af1a57ff80c4} 
+bool Add\+Component\+Command::\+owned\_ \{true\}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00045}{45}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_add_component_command_acbf61653cba5ecb889140c3ac78edf09}\index{AddComponentCommand@{AddComponentCommand}!pos\_@{pos\_}}
+\index{pos\_@{pos\_}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{pos\_}{pos\_}}
+{\footnotesize\ttfamily \label{class_add_component_command_acbf61653cba5ecb889140c3ac78edf09} 
+QPointF Add\+Component\+Command::\+pos\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00044}{44}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_add_component_command_af48bb4dd3869997636af8f6ba6512fe5}\index{AddComponentCommand@{AddComponentCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!AddComponentCommand@{AddComponentCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_add_component_command_af48bb4dd3869997636af8f6ba6512fe5} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Add\+Component\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00042}{42}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

@@ -1,0 +1,148 @@
+\doxysection{Subcircuit\+Editor Class Reference}
+\hypertarget{class_subcircuit_editor}{}\label{class_subcircuit_editor}\index{SubcircuitEditor@{SubcircuitEditor}}
+
+
+{\ttfamily \+\#include $<$subcircuiteditor.\+h$>$}
+
+
+
+Inheritance diagram for Subcircuit\+Editor:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=165pt]{class_subcircuit_editor__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Subcircuit\+Editor:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_subcircuit_editor__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d}{Subcircuit\+Editor}} (const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\doxymbox{\hyperlink{class_subcircuit_editor_a5e992256cbcfb10b0908562d8417c57f}{\texorpdfstring{$\sim$}{\string~}\+Subcircuit\+Editor}} () override=default
+\item 
+\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \doxymbox{\hyperlink{class_subcircuit_editor_aa73d1fb8dfda8f71265da47099860fd0}{definition}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static const std::\+vector$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} $>$ \& \doxymbox{\hyperlink{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}{gate\+Kinds}} ()
+\item 
+static QString \doxymbox{\hyperlink{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580}{gate\+Kind\+Name}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{p\+\_\+def\_}}
+\begin{DoxyCompactList}\small\item\em Private copy being edited. \end{DoxyCompactList}\item 
+std::\+vector$<$ QCombo\+Box \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{p\+\_\+kind\+\_\+boxes\_}}
+\begin{DoxyCompactList}\small\item\em One per internal component. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00033}{33}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+
+
+\label{class_subcircuit_editor_doc-constructors}
+\Hypertarget{class_subcircuit_editor_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d}\index{SubcircuitEditor@{SubcircuitEditor}!SubcircuitEditor@{SubcircuitEditor}}
+\index{SubcircuitEditor@{SubcircuitEditor}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{SubcircuitEditor()}{SubcircuitEditor()}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d} 
+Subcircuit\+Editor::\+\+Subcircuit\+Editor (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{, }\item[{QWidget \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00041}{41}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+\Hypertarget{class_subcircuit_editor_a5e992256cbcfb10b0908562d8417c57f}\index{SubcircuitEditor@{SubcircuitEditor}!````~SubcircuitEditor@{\texorpdfstring{$\sim$}{\string~}SubcircuitEditor}}
+\index{````~SubcircuitEditor@{\texorpdfstring{$\sim$}{\string~}SubcircuitEditor}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}SubcircuitEditor()}{\string~SubcircuitEditor()}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_a5e992256cbcfb10b0908562d8417c57f} 
+Subcircuit\+Editor::\+\texorpdfstring{$\sim$}{\string~}\+Subcircuit\+Editor (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [default]}}
+
+
+
+\label{class_subcircuit_editor_doc-func-members}
+\Hypertarget{class_subcircuit_editor_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_subcircuit_editor_aa73d1fb8dfda8f71265da47099860fd0}\index{SubcircuitEditor@{SubcircuitEditor}!definition@{definition}}
+\index{definition@{definition}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{definition()}{definition()}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_aa73d1fb8dfda8f71265da47099860fd0} 
+\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} Subcircuit\+Editor::\+definition (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00079}{79}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+\Hypertarget{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580}\index{SubcircuitEditor@{SubcircuitEditor}!gateKindName@{gateKindName}}
+\index{gateKindName@{gateKindName}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{gateKindName()}{gateKindName()}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580} 
+QString Subcircuit\+Editor::\+gate\+Kind\+Name (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00113}{113}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+\Hypertarget{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}\index{SubcircuitEditor@{SubcircuitEditor}!gateKinds@{gateKinds}}
+\index{gateKinds@{gateKinds}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{gateKinds()}{gateKinds()}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150} 
+const std::\+vector$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} $>$ \& Subcircuit\+Editor::\+gate\+Kinds (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00092}{92}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+
+
+\label{class_subcircuit_editor_doc-variable-members}
+\Hypertarget{class_subcircuit_editor_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}\index{SubcircuitEditor@{SubcircuitEditor}!p\_def\_@{p\_def\_}}
+\index{p\_def\_@{p\_def\_}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{p\_def\_}{p\_def\_}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a} 
+\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} Subcircuit\+Editor::\+p\+\_\+def\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Private copy being edited. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00136}{136}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+\Hypertarget{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}\index{SubcircuitEditor@{SubcircuitEditor}!p\_kind\_boxes\_@{p\_kind\_boxes\_}}
+\index{p\_kind\_boxes\_@{p\_kind\_boxes\_}!SubcircuitEditor@{SubcircuitEditor}}
+\doxysubsubsection{\texorpdfstring{p\_kind\_boxes\_}{p\_kind\_boxes\_}}
+{\footnotesize\ttfamily \label{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98} 
+std::\+vector$<$QCombo\+Box\texorpdfstring{$\ast$}{*}$>$ Subcircuit\+Editor::\+p\+\_\+kind\+\_\+boxes\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+One per internal component. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuiteditor_8h_source_l00137}{137}} of file \doxymbox{\hyperlink{subcircuiteditor_8h_source}{subcircuiteditor.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+subcircuit/\doxymbox{\hyperlink{subcircuiteditor_8h}{subcircuiteditor.\+h}}\end{DoxyCompactItemize}

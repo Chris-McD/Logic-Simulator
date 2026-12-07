@@ -1,0 +1,11 @@
+<map id="QtLed" name="QtLed">
+<area shape="rect" id="Node000001" title=" " alt="" coords="101,226,158,252"/>
+<area shape="rect" id="Node000002" href="$class_qt_component.html" title=" " alt="" coords="78,153,180,178"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,192,132,227,127,225,127,196"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,79,115,105"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="82,113,120,151,115,153,81,118"/>
+<area shape="rect" id="Node000004" href="$class_basic_component.html" title=" " alt="" coords="139,79,261,105"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="180,114,143,154,139,150,176,117"/>
+<area shape="rect" id="Node000005" href="$class_component.html" title=" " alt="" coords="156,5,244,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="201,44,203,79,197,78,199,49"/>
+</map>

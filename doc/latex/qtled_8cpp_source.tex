@@ -1,0 +1,73 @@
+\doxysection{qtled.\+cpp}
+\hypertarget{qtled_8cpp_source}{}\label{qtled_8cpp_source}\index{src/ui/qtwrappers/qtled/qtled.cpp@{src/ui/qtwrappers/qtled/qtled.cpp}}
+\doxymbox{\hyperlink{qtled_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtled.cpp}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtLed\ class\ implementation\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00009}00009\ \textcolor{comment}{\ *\ Renders\ the\ LED\ output:\ draws\ the\ input\ lead\ and\ the\ LED\ body\ coloured\ by}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00010}00010\ \textcolor{comment}{\ *\ the\ input\ net's\ state,\ plus\ a\ label,\ and\ the\ LED\ text.}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00011}00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtled_8h}{qtled.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00016}00016\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00017}00017\ \textcolor{comment}{\ *\ @brief\ QtLed\ constructor,\ initializes\ the\ component\ with\ the\ label}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00018}00018\ \textcolor{comment}{\ *\ @param[in]\ label\ Label\ for\ the\ LED}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00019}00019\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00020}\doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{00020}}\ \doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{QtLed::QtLed}}(\textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00021}00021\ \ \ \ \ :\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}::\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{LED}},\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00022}00022\ \{}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00023}00023\ \ \ \ \ setToolTip(QStringLiteral(\textcolor{stringliteral}{"{}LED"{}}));}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00024}00024\ \}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00025}00025\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00026}00026\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00027}00027\ \textcolor{comment}{\ *\ @brief\ QtLed\ paint,\ draws\ the\ LED\ with\ its\ input\ state}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00028}00028\ \textcolor{comment}{\ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00029}00029\ \textcolor{comment}{\ *\ @param[in]\ opt\ QStyleOptionGraphicsItem}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00030}00030\ \textcolor{comment}{\ *\ @param[in]\ parent\ QWidget}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00031}00031\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00032}\doxymbox{\hyperlink{class_qt_led_a80735580f6c2b855d824bd8ee510c950}{00032}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_led_a80735580f6c2b855d824bd8ee510c950}{QtLed::paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00033}00033\ \{}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00034}00034\ \ \ \ \ p-\/>setRenderHint(QPainter::Antialiasing);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00035}00035\ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ center(40,\ 20);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00036}00036\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ r\ =\ 18;}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00037}00037\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00038}00038\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{drawSelection}}(p,\ QRectF(-\/4,\ -\/20,\ 68,\ 64));}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00039}00039\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{drawLabel}}(p,\ QRectF(center.x()\ -\/\ 30,\ -\/20,\ 60,\ 16));}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00040}00040\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{drawLead}}(p,\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[0]-\/>pos(),\ QPointF(center.x()\ -\/\ r,\ 20),\ \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}());}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00041}00041\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00042}00042\ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{false})}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00043}00043\ \ \ \ \ \{\ \textcolor{comment}{//\ soft\ glow}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00044}00044\ \ \ \ \ \ \ \ \ QRadialGradient\ glow(center,\ r\ +\ 10);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00045}00045\ \ \ \ \ \ \ \ \ QColor\ g\ =\ \doxymbox{\hyperlink{namespace_theme_a380e0ee722859f6582934d2fbf14f18a}{Theme::ON}};}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00046}00046\ \ \ \ \ \ \ \ \ g.setAlpha(110);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00047}00047\ \ \ \ \ \ \ \ \ glow.setColorAt(0.55,\ g);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00048}00048\ \ \ \ \ \ \ \ \ g.setAlpha(0);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00049}00049\ \ \ \ \ \ \ \ \ glow.setColorAt(1.0,\ g);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00050}00050\ \ \ \ \ \ \ \ \ p-\/>setPen(Qt::NoPen);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00051}00051\ \ \ \ \ \ \ \ \ p-\/>setBrush(glow);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00052}00052\ \ \ \ \ \ \ \ \ p-\/>drawEllipse(center,\ r\ +\ 10,\ r\ +\ 10);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00053}00053\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00054}00054\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00055}00055\ \ \ \ \ \textcolor{comment}{//\ draw\ led}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00056}00056\ \ \ \ \ p-\/>setPen(\doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{Theme::stateColor}}(\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}()));}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00057}00057\ \ \ \ \ p-\/>drawEllipse(center,\ r,\ r);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00058}00058\ }
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00059}00059\ \ \ \ \ \textcolor{comment}{//\ draw\ text}}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00060}00060\ \ \ \ \ QFont\ f\ =\ p-\/>font();}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00061}00061\ \ \ \ \ f.setPointSizeF(12);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00062}00062\ \ \ \ \ f.setBold(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00063}00063\ \ \ \ \ p-\/>setFont(f);}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00064}00064\ \ \ \ \ p-\/>setPen(\doxymbox{\hyperlink{namespace_theme_a26720c650c46f705bd4278c0aaed68db}{Theme::TEXT}});}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00065}00065\ \ \ \ \ p-\/>drawText(QRectF(center.x()\ -\/\ r,\ center.y()\ -\/\ r,\ 2\ *\ r,\ 2\ *\ r),}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00066}00066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Qt::AlignCenter,\ \doxymbox{\hyperlink{namespace_theme_ac4be3a726711b153ee602aafa78f1574}{Theme::stateText}}(\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}()));}
+\DoxyCodeLine{\Hypertarget{qtled_8cpp_source_l00067}00067\ \}}
+
+\end{DoxyCode}

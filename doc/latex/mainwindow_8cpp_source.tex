@@ -1,0 +1,1007 @@
+\doxysection{mainwindow.\+cpp}
+\hypertarget{mainwindow_8cpp_source}{}\label{mainwindow_8cpp_source}\index{src/ui/mainwindow/mainwindow.cpp@{src/ui/mainwindow/mainwindow.cpp}}
+\doxymbox{\hyperlink{mainwindow_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ mainwindow.cpp}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ MainWindow\ class\ implementation\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00009}00009\ \textcolor{comment}{\ *\ Creates\ the\ central\ widget\ and\ scene/view,\ builds\ the\ toolbar,\ menus,\ and}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00010}00010\ \textcolor{comment}{\ *\ actions,\ starts\ a\ demo\ circuit,\ and\ sets\ the\ window\ title\ and\ size.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00011}00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00013}00013\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{mainwindow_8h}{mainwindow.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QNetworkInterface>}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QtWidgets>}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00018}00018\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{client_8h}{network/client.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00019}00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{protocol_8h}{network/protocol.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00020}00020\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{serverthread_8h}{network/serverthread.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00021}00021\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{save_8h}{save/save.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00022}00022\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitsync_8h}{ui/circuitsync/circuitsync.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00023}00023\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{launchwindow_8h}{ui/launchwindow/launchwindow.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00024}00024\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{recentprojects_8h}{ui/launchwindow/recentprojects/recentprojects.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00025}00025\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcircuit_8h}{ui/qtwrappers/qtcircuit/qtcircuit.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00026}00026\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{subcircuitlibrary_8h}{ui/subcircuit/subcircuitlibrary.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00027}00027\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00028}00028\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00029}00029\ \textcolor{comment}{\ *\ @brief\ MainWindow\ constructor,\ initializes\ the\ window\ with\ the\ scene\ and}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00030}00030\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ view}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00031}00031\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00032}00032\ \textcolor{comment}{\ *\ Creates\ the\ central\ widget,\ the\ CircuitScene\ and\ CircuitView,\ builds\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00033}00033\ \textcolor{comment}{\ *\ toolbar\ and\ menus,\ starts\ a\ demo\ circuit,\ and\ fits\ the\ view.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00034}00034\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00035}\doxymbox{\hyperlink{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}{00035}}\ \doxymbox{\hyperlink{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}{MainWindow::MainWindow}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00036}00036\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00037}00037\ \ \ \ \ \textcolor{keyword}{auto}*\ central\_widget\ =\ \textcolor{keyword}{new}\ QWidget;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00038}00038\ \ \ \ \ setCentralWidget(central\_widget);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00039}00039\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00040}00040\ \ \ \ \ \textcolor{comment}{//\ QWidget\ *topFiller\ =\ new\ QWidget;}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00041}00041\ \ \ \ \ \textcolor{comment}{//\ topFiller-\/>setSizePolicy(QSizePolicy::Expanding,\ QSizePolicy::Expanding);}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00042}00042\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00043}00043\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00044}00044\ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_circuit_scene_a02f12d8608efa9efef30daadbed4c2b1}{CircuitScene}}(\textcolor{stringliteral}{"{}main"{}},\ \textcolor{keyword}{this});\ \textcolor{comment}{//\ parented\ so\ it\ is\ freed\ on\ exit}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00045}00045\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_circuit_view_af3c9cb83e3081f5a094a1ecbe92320ff}{CircuitView}}(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00046}00046\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00047}00047\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}{createActions}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00048}00048\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}{buildToolbar}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00049}00049\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_ad5d5c750cf8f5976eb195f6d222a2bfb}{CircuitView::subcircuitAdded}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00050}00050\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{MainWindow::refreshSubcircuits}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00051}00051\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{refreshSubcircuits}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00052}00052\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00053}00053\ \ \ \ \ \textcolor{keyword}{auto}*\ layout\ =\ \textcolor{keyword}{new}\ QVBoxLayout;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00054}00054\ \ \ \ \ layout-\/>setContentsMargins(5,\ 5,\ 5,\ 5);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00055}00055\ \ \ \ \ layout-\/>addWidget(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00056}00056\ \ \ \ \ central\_widget-\/>setLayout(layout);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00057}00057\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00058}00058\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a35bdf7a380ae3168fda261cf4e089799}{createLibraryDock}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00059}00059\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad38b103a56708a69c54befe073cc7863}{createPropertiesDock}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00060}00060\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4907b0251d305659e403c62921ef331}{createMenus}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00061}00061\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}{createStatusBar}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00062}00062\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00063}00063\ \ \ \ \ \textcolor{comment}{//\ Collaboration:\ CircuitSync\ sends\ each\ edit\ of\ the\ scene\ as\ it\ happens}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00064}00064\ \ \ \ \ \textcolor{comment}{//\ and\ applies\ the\ edits\ of\ the\ other\ collaborators}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00065}00065\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00066}00066\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_client_af98e5cebe8e967d4a29010da5ec6fef6}{CircuitSyncClient::sessionJoined}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00067}00067\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}{MainWindow::onSessionJoined}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00068}00068\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_client_a59fb0719869cbf38cf5305544c60b0b7}{CircuitSyncClient::sessionLeft}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00069}00069\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{MainWindow::onSessionLeft}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00070}00070\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_client_a2b6a4b121cb6b7aac726051a120b76f2}{CircuitSyncClient::sessionError}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00071}00071\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}{MainWindow::onSessionError}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00072}00072\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00073}00073\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_circuit_sync_aa30e9891ddc9376107e33750320c683c}{CircuitSync}}(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},\ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}},\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00074}00074\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}{CircuitSync::remoteEditsApplied}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00075}00075\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{MainWindow::recountLabels}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00076}00076\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}{CircuitSync::remoteEditsApplied}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00077}00077\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}{MainWindow::adoptSceneSubcircuits}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00078}00078\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00079}00079\ \ \ \ \ \textcolor{comment}{//\ Presence:\ our\ cursor\ goes\ out,\ everyone\ else's\ is\ drawn\ on\ the\ canvas}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00080}00080\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a7ba50b480fdf15b361857b913366cc8b}{CircuitView::cursorMoved}},\ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00081}00081\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_sync_aa26082b96435b70d4705899a4c1f1118}{CircuitSync::sendCursor}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00082}00082\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a7c3d9f675f82366c3319603ee46def8d}{CircuitView::cursorLeft}},\ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00083}00083\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_sync_a698e9be660feb3edbacff8fc0716f19a}{CircuitSync::hideCursor}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00084}00084\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23}{CircuitSync::remoteCursorMoved}},\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00085}00085\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_view_af2cc12fa75f6e34e2627a7d5f50d38ff}{CircuitView::setRemoteCursor}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00086}00086\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_a40966a2a96fd230773085f1771123505}{CircuitSync::remoteCursorHidden}},\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00087}00087\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_view_a15abe191c472823bbe553f055cf82e36}{CircuitView::removeRemoteCursor}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00088}00088\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5}{CircuitSync::presenceCleared}},\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00089}00089\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_view_a7d1032f0f0195baf5ef2d1250800c815}{CircuitView::clearRemoteCursors}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00090}00090\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}},\ \&\doxymbox{\hyperlink{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2}{CircuitSync::userIdAssigned}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00091}00091\ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](quint16\ user)\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00092}00092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}\%1\ ·\ You\ are\ User\ \%2"{}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00093}00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .arg(statusBar()-\/>currentMessage())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00094}00094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .arg(user));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00095}00095\ \ \ \ \ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00096}00096\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00097}00097\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}Not\ in\ a\ session"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00098}00098\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00099}00099\ \ \ \ \ QTimer::singleShot(0,\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a294760e40666bde40fead06d5ae20486}{CircuitView::fitCircuit}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00100}00100\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00101}00101\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{setProjectPath}}(\{\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00102}00102\ \ \ \ \ setMinimumSize(160,\ 160);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00103}00103\ \ \ \ \ resize(1100,\ 680);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00104}00104\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00105}00105\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00106}00106\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00107}00107\ \textcolor{comment}{\ *\ @brief\ MainWindow\ contextMenuEvent\ shows\ an\ empty\ menu}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00108}00108\ \textcolor{comment}{\ *\ @param[in]\ event\ The\ context\ menu\ event}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00109}00109\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00110}00110\ \textcolor{preprocessor}{\#ifndef\ QT\_NO\_CONTEXTMENU}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00111}\doxymbox{\hyperlink{class_main_window_a9fdfec5708365ddc98b17e431398841f}{00111}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a9fdfec5708365ddc98b17e431398841f}{MainWindow::contextMenuEvent}}(QContextMenuEvent*\ event)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00112}00112\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00113}00113\ \ \ \ \ QMenu\ menu(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00114}00114\ \ \ \ \ \textcolor{comment}{/*menu.addAction(cutAct);}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00115}00115\ \textcolor{comment}{\ \ \ \ menu.addAction(copyAct);}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00116}00116\ \textcolor{comment}{\ \ \ \ menu.addAction(pasteAct);*/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00117}00117\ \ \ \ \ menu.exec(event-\/>globalPos());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00118}00118\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00119}00119\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00120}00120\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00121}00121\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00122}00122\ \textcolor{comment}{\ *\ @brief\ MainWindow\ newFile\ handler,\ closes\ this\ project\ and\ returns\ to\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00123}00123\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ launch\ window}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00124}00124\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00125}00125\ \textcolor{comment}{\ *\ Asks\ first\ if\ there\ is\ anything\ on\ the\ canvas\ (there\ is\ no\ unsaved-\/changes}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00126}00126\ \textcolor{comment}{\ *\ tracking\ yet)\ or\ if\ a\ collaboration\ session\ is\ running,\ then\ leaves\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00127}00127\ \textcolor{comment}{\ *\ session,\ shows\ the\ launch\ window,\ and\ closes\ this\ window.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00128}00128\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00129}\doxymbox{\hyperlink{class_main_window_a69f73b93cc05c89a9ae1be0161105982}{00129}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a69f73b93cc05c89a9ae1be0161105982}{MainWindow::newFile}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00130}00130\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00131}00131\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ in\_session\ =\ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}-\/>isEnabled();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00132}00132\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a35d933219b218555761e6ed212ae864e}{components}}().isEmpty()\ ||\ in\_session)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00133}00133\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00134}00134\ \ \ \ \ \ \ \ \ QString\ text\ =\ tr(\textcolor{stringliteral}{"{}Close\ this\ project\ and\ start\ a\ new\ one?\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00135}00135\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}Anything\ not\ saved\ will\ be\ lost."{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00136}00136\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_session)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00137}00137\ \ \ \ \ \ \ \ \ \ \ \ \ text\ +=\ tr(\textcolor{stringliteral}{"{}\(\backslash\)n\(\backslash\)nThis\ will\ also\ leave\ the\ collaboration\ session."{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00138}00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (QMessageBox::question(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}New\ Project"{}}),\ text)\ !=}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00139}00139\ \ \ \ \ \ \ \ \ \ \ \ \ QMessageBox::Yes)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00140}00140\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00141}00141\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00142}00142\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00143}00143\ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_session)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00144}00144\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00145}00145\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00146}00146\ \ \ \ \ \textcolor{comment}{//\ Show\ the\ launcher\ before\ closing,\ so\ the\ app\ never\ has\ zero\ windows}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00147}00147\ \ \ \ \ \textcolor{comment}{//\ (which\ would\ quit\ it)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00148}00148\ \ \ \ \ \textcolor{keyword}{auto}*\ launcher\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_launch_window}{LaunchWindow}};\ \textcolor{comment}{//\ deletes\ itself\ on\ close}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00149}00149\ \ \ \ \ launcher-\/>show();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00150}00150\ \ \ \ \ close();\ \textcolor{comment}{//\ MainWindow\ is\ deleted\ on\ close}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00151}00151\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00152}00152\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00153}00153\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00154}00154\ \textcolor{comment}{\ *\ @brief\ MainWindow\ open\ handler,\ loads\ a\ circuit\ from\ a\ JSON\ file}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00155}00155\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00156}\doxymbox{\hyperlink{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}{00156}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}{MainWindow::open}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00157}00157\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00158}00158\ \ \ \ \ \textcolor{keyword}{const}\ QString\ path\ =\ QFileDialog::getOpenFileName(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00159}00159\ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Open\ Circuit"{}}),\ QFileInfo(\doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{project\_path\_}}).absolutePath(),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00160}00160\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Logic\ circuit\ (*.json)"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00161}00161\ \ \ \ \ \textcolor{keywordflow}{if}\ (path.isEmpty())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};\ \textcolor{comment}{//\ cancelled}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00163}00163\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00164}00164\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_main_window_afc1b4be5673ee9818616f42f749396bb}{openProject}}(path))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ QMessageBox::warning(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Open"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Could\ not\ read\ \%1"{}}).arg(path));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00167}00167\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00168}00168\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00169}00169\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00170}00170\ \textcolor{comment}{\ *\ @brief\ MainWindow\ openProject\ replaces\ the\ scene\ with\ a\ file's\ circuit}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00171}00171\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00172}00172\ \textcolor{comment}{\ *\ Resets\ the\ switch/LED\ counters\ so\ new\ names\ don't\ collide\ with\ the\ loaded}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00173}00173\ \textcolor{comment}{\ *\ ones.\ In\ a\ session,\ CircuitSync\ queues\ the\ loaded\ circuit\ for\ the\ others.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00174}00174\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00175}\doxymbox{\hyperlink{class_main_window_afc1b4be5673ee9818616f42f749396bb}{00175}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_main_window_afc1b4be5673ee9818616f42f749396bb}{MainWindow::openProject}}(\textcolor{keyword}{const}\ QString\&\ path)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00176}00176\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00177}00177\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{save_8cpp_a6595f797abf6605afe935d5a8fd4b90c}{loadCircuit}}(*\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},\ path.toStdString(),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00178}00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}()))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00180}00180\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00181}00181\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{refreshSubcircuits}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00182}00182\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{recountLabels}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00183}00183\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_a294760e40666bde40fead06d5ae20486}{fitCircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00184}00184\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{setProjectPath}}(path);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00185}00185\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00186}00186\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00187}00187\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00188}00188\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00189}00189\ \textcolor{comment}{\ *\ @brief\ MainWindow\ loadDemo\ replaces\ the\ scene\ with\ the\ starter\ circuit}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00190}00190\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00191}\doxymbox{\hyperlink{class_main_window_af582b464471cade9b41d2bebc97a6833}{00191}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af582b464471cade9b41d2bebc97a6833}{MainWindow::loadDemo}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00192}00192\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00193}00193\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a4e08a1ca778f9f0c0fa3ad7d42577522}{clearCircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00194}00194\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00195}00195\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}{buildDemo}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00196}00196\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_a294760e40666bde40fead06d5ae20486}{fitCircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00197}00197\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{setProjectPath}}(\{\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00198}00198\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00199}00199\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00200}00200\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00201}00201\ \textcolor{comment}{\ *\ @brief\ MainWindow\ setProjectPath\ tracks\ the\ open\ file\ and\ the\ title}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00202}00202\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00203}\doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{00203}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{MainWindow::setProjectPath}}(\textcolor{keyword}{const}\ QString\&\ path)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00204}00204\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00205}00205\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{project\_path\_}}\ =\ path;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00206}00206\ \ \ \ \ \textcolor{keyword}{const}\ QString\ name\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00207}00207\ \ \ \ \ \ \ \ \ path.isEmpty()\ ?\ tr(\textcolor{stringliteral}{"{}Untitled"{}})\ :\ QFileInfo(path).completeBaseName();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00208}00208\ \ \ \ \ setWindowTitle(tr(\textcolor{stringliteral}{"{}\%1\ -\/\ LogiSim"{}}).arg(name));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00209}00209\ \ \ \ \ setWindowFilePath(path);\ \textcolor{comment}{//\ macOS\ proxy\ icon\ in\ the\ title\ bar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00210}00210\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00211}00211\ \ \ \ \ \textcolor{keywordflow}{if}\ (!path.isEmpty())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00212}00212\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespace_recent_projects_a05df94da284e36275896332f099820e7}{RecentProjects::add}}(path);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00213}00213\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00214}00214\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00215}00215\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00216}00216\ \textcolor{comment}{\ *\ @brief\ MainWindow\ recountLabels\ resets\ the\ switch/LED\ counters}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00217}00217\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00218}00218\ \textcolor{comment}{\ *\ Keeps\ new\ switch/LED\ names\ from\ colliding\ with\ ones\ that\ came\ from\ a\ file}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00219}00219\ \textcolor{comment}{\ *\ or\ from\ another\ collaborator.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00220}00220\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00221}\doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{00221}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{MainWindow::recountLabels}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00222}00222\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00223}00223\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00224}00224\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c\ :\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a35d933219b218555761e6ed212ae864e}{components}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00225}00225\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00226}00226\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_switch}{QtSwitch}}*\textcolor{keyword}{>}(c))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00227}00227\ \ \ \ \ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00228}00228\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_led}{QtLed}}*\textcolor{keyword}{>}(c))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00229}00229\ \ \ \ \ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00230}00230\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00231}00231\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00232}00232\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00233}00233\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00234}00234\ \textcolor{comment}{\ *\ @brief\ MainWindow\ save\ handler,\ writes\ the\ circuit\ to\ a\ JSON\ file}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00235}00235\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00236}\doxymbox{\hyperlink{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}{00236}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}{MainWindow::save}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00237}00237\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00238}00238\ \ \ \ \ \textcolor{keyword}{const}\ QString\ path\ =\ QFileDialog::getSaveFileName(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00239}00239\ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Save\ Circuit"{}}),\ \doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{project\_path\_}},\ tr(\textcolor{stringliteral}{"{}Logic\ circuit\ (*.json)"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00240}00240\ \ \ \ \ \textcolor{keywordflow}{if}\ (path.isEmpty())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00241}00241\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};\ \textcolor{comment}{//\ cancelled}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00242}00242\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00243}00243\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{save_8cpp_ad542634c91a1dc314948c2b91407dc75}{saveCircuit}}(*\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},\ path.toStdString(),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00244}00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}()))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00245}00245\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00246}00246\ \ \ \ \ \ \ \ \ QMessageBox::warning(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Save"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00247}00247\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Could\ not\ write\ \%1"{}}).arg(path));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00248}00248\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00249}00249\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00250}00250\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{setProjectPath}}(path);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00251}00251\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00252}00252\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00253}00253\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00254}00254\ \textcolor{comment}{\ *\ @brief\ MainWindow\ about\ handler,\ shows\ the\ application\ About\ box}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00255}00255\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00256}00256\ \textcolor{comment}{\ *\ Shows\ the\ About\ box\ with\ a\ message\ about\ the\ menu\ example.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00257}00257\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00258}\doxymbox{\hyperlink{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}{00258}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}{MainWindow::about}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00259}00259\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00260}00260\ \ \ \ \ QMessageBox::about(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}About\ Menu"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00261}00261\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}The\ <b>Menu</b>\ example\ shows\ how\ to\ create\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00262}00262\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}menu-\/bar\ menus\ and\ context\ menus."{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00263}00263\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00264}00264\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00265}00265\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00266}00266\ \textcolor{comment}{\ *\ @brief\ MainWindow\ aboutQt\ handler,\ currently\ a\ no-\/op}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00267}00267\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00268}\doxymbox{\hyperlink{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}{00268}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}{MainWindow::aboutQt}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00269}00269\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00270}00270\ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00271}00271\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00272}00272\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00273}\doxymbox{\hyperlink{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}{00273}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}{MainWindow::createActions}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00274}00274\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00275}00275\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentNew),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00276}00276\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&New\ Project..."{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00277}00277\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}}-\/>setShortcuts(QKeySequence::New);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00278}00278\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}}-\/>setStatusTip(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00279}00279\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Close\ this\ project\ and\ return\ to\ the\ start\ screen"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00280}00280\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_a69f73b93cc05c89a9ae1be0161105982}{MainWindow::newFile}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00281}00281\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00282}00282\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00283}00283\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Open..."{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00284}00284\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}}-\/>setShortcuts(QKeySequence::Open);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00285}00285\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Open\ an\ existing\ file"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00286}00286\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}{MainWindow::open}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00287}00287\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00288}00288\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentSave),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00289}00289\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Save"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00290}00290\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}}-\/>setShortcuts(QKeySequence::Save);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00291}00291\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Save\ the\ document\ to\ disk"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00292}00292\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}{MainWindow::save}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00293}00293\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00294}00294\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::ApplicationExit),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00295}00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}E\&xit"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00296}00296\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}}-\/>setShortcuts(QKeySequence::Quit);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00297}00297\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Exit\ the\ application"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00298}00298\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&QWidget::close);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00299}00299\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00300}00300\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}}\ =\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ac3a50bb340907f6ea81291d468ba14b1}{undoStack}}()-\/>createUndoAction(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}\&Undo"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00301}00301\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}}-\/>setShortcuts(QKeySequence::Undo);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00302}00302\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Undo\ the\ last\ operation"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00303}00303\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00304}00304\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}}\ =\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ac3a50bb340907f6ea81291d468ba14b1}{undoStack}}()-\/>createRedoAction(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}\&Redo"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00305}00305\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}}-\/>setShortcuts(QKeySequence::Redo);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00306}00306\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Redo\ the\ last\ operation"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00307}00307\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00308}00308\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}Select\ \&All"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00309}00309\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}}-\/>setShortcuts(QKeySequence::SelectAll);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00310}00310\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Select\ every\ component\ and\ wire"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00311}00311\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}},\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00312}00312\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_a05518304e13e4738b73e8d850ad64e1e}{CircuitScene::selectAllItems}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00313}00313\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00314}00314\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00315}00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Cu\&t"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00316}00316\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}}-\/>setShortcuts(QKeySequence::Cut);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00317}00317\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Cut\ the\ selected\ components\ to\ the\ clipboard"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00318}00318\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}},\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00319}00319\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_ac33b0fe760ca4009031bc1ed29385cc1}{CircuitScene::cutSelection}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00320}00320\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00321}00321\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00322}00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Copy"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00323}00323\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}}-\/>setShortcuts(QKeySequence::Copy);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00324}00324\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}}-\/>setStatusTip(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00325}00325\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Copy\ the\ selected\ components\ to\ the\ clipboard"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00326}00326\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}},\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00327}00327\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_a2b1502e70ab0695f0c0ddf7cdb50e18c}{CircuitScene::copySelection}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00328}00328\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00329}00329\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00330}00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Paste"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00331}00331\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}}-\/>setShortcuts(QKeySequence::Paste);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00332}00332\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Paste\ components\ from\ the\ clipboard"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00333}00333\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}},\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00334}00334\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_a9bfee2d1005356b518975f457b47a61c}{CircuitScene::paste}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00335}00335\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00336}00336\ \ \ \ \ \textcolor{comment}{//\ Cut/Copy\ need\ a\ selected\ component,\ Paste\ needs\ copied\ components}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00337}00337\ \ \ \ \ \textcolor{keyword}{auto}\ update\_clipboard\_actions\ =\ [\textcolor{keyword}{this}]\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00338}00338\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ any\_comp\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00339}00339\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (QGraphicsItem*\ it\ :\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>selectedItems())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00340}00340\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\textcolor{keyword}{>}(it))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00341}00341\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00342}00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ any\_comp\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00343}00343\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00344}00344\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00345}00345\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}}-\/>setEnabled(any\_comp);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00346}00346\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}}-\/>setEnabled(any\_comp);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00347}00347\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}}-\/>setEnabled(\doxymbox{\hyperlink{class_circuit_scene_a29bb37c8b3ff77337b21c4be9c384e8a}{CircuitScene::canPaste}}());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00348}00348\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00349}00349\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},\ \&QGraphicsScene::selectionChanged,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00350}00350\ \ \ \ \ \ \ \ \ \ \ \ \ update\_clipboard\_actions);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00351}00351\ \ \ \ \ connect(QGuiApplication::clipboard(),\ \&QClipboard::dataChanged,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00352}00352\ \ \ \ \ \ \ \ \ \ \ \ \ update\_clipboard\_actions);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00353}00353\ \ \ \ \ update\_clipboard\_actions();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00354}00354\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00355}00355\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Simulator\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00356}00356\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}\&AutoRun"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00357}00357\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}-\/>setCheckable(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00358}00358\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}-\/>setChecked(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2}{autoRun}}());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00359}00359\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}-\/>setShortcut(QKeySequence(Qt::CTRL\ |\ Qt::Key\_E));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00360}00360\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Simulate\ after\ every\ change.\ Turn\ off\ to\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00361}00361\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}run\ or\ step\ the\ simulation\ by\ hand"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00362}00362\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}},\ \&QAction::toggled,\ \textcolor{keyword}{this},\ [\textcolor{keyword}{this}](\textcolor{keywordtype}{bool}\ on)\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00363}00363\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_aa0fa05ddefe709905cf1c37a6ec30107}{setAutoRun}}(on);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00364}00364\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{updateActions}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00365}00365\ \ \ \ \ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00366}00366\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00367}00367\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}}\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00368}00368\ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaPlaybackStart),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00369}00369\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Run\ Simulation"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00370}00370\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}}-\/>setShortcut(QKeySequence(Qt::Key\_F5));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00371}00371\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Run\ until\ the\ circuit\ settles"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00372}00372\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00373}00373\ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}]\ \{\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_aa870385a67924c8f19817bd4eabaa844}{simulate}}();\ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00374}00374\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00375}00375\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}}\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00376}00376\ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00377}00377\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&Step\ Simulation"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00378}00378\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}}-\/>setShortcut(QKeySequence(Qt::Key\_F10));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00379}00379\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Run\ one\ simulation\ pass"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00380}00380\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00381}00381\ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}]\ \{\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a0d9e3372a799f3228a191a553fac60cc}{stepSimulation}}();\ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00382}00382\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00383}00383\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}}\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00384}00384\ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00385}00385\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}R\&eset\ Simulation"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00386}00386\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}}-\/>setShortcut(QKeySequence(Qt::CTRL\ |\ Qt::SHIFT\ |\ Qt::Key\_R));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00387}00387\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Set\ every\ signal\ back\ to\ unknown\ (U);\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00388}00388\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}switches\ keep\ their\ positions"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00389}00389\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}},\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00390}00390\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_af728c99ad5fecb406b401124dd65f469}{CircuitScene::resetSimulation}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00391}00391\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00392}00392\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{updateActions}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00393}00393\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00394}00394\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00395}00395\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\&About"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00396}00396\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Show\ the\ application's\ About\ box"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00397}00397\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}{MainWindow::about}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00398}00398\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00399}00399\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}\&Host\ or\ Join\ Session..."{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00400}00400\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}}-\/>setStatusTip(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00401}00401\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Work\ on\ this\ circuit\ together\ with\ others"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00402}00402\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00403}00403\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}{MainWindow::startSession}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00404}00404\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00405}00405\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}\&Leave\ Session"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00406}00406\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Stop\ sharing\ this\ circuit"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00407}00407\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00408}00408\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}{MainWindow::confirmLeaveSession}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00409}00409\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00410}00410\ \ \ \ \ \textcolor{comment}{//\ Logs\ every\ message\ sent\ or\ received\ (cursor\ moves\ excepted)\ through\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00411}00411\ \ \ \ \ \textcolor{comment}{//\ logicsim.proto\ category.\ The\ choice\ is\ remembered\ between\ runs.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00412}00412\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}Network\ \&Debug\ Log"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00413}00413\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}}-\/>setCheckable(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00414}00414\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}}-\/>setStatusTip(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00415}00415\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Print\ every\ collaboration\ message\ sent\ or\ received\ to\ the\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00416}00416\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}debug\ output"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00417}00417\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ net\_debug\_on\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00418}00418\ \ \ \ \ \ \ \ \ QSettings()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00419}00419\ \ \ \ \ \ \ \ \ \ \ \ \ .value(QStringLiteral(\textcolor{stringliteral}{"{}debug/network"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00420}00420\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ lcProto().isDebugEnabled())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00421}00421\ \ \ \ \ \ \ \ \ \ \ \ \ .toBool();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00422}00422\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ apply\_net\_debug\ =\ [](\textcolor{keywordtype}{bool}\ on)\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00423}00423\ \ \ \ \ \ \ \ \ QLoggingCategory::setFilterRules(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00424}00424\ \ \ \ \ \ \ \ \ \ \ \ \ on\ ?\ QStringLiteral(\textcolor{stringliteral}{"{}logicsim.proto.debug=true"{}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00425}00425\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ QStringLiteral(\textcolor{stringliteral}{"{}logicsim.proto.debug=false"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00426}00426\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00427}00427\ \ \ \ \ apply\_net\_debug(net\_debug\_on);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00428}00428\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}}-\/>setChecked(net\_debug\_on);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00429}00429\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}},\ \&QAction::toggled,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00430}00430\ \ \ \ \ \ \ \ \ \ \ \ \ [apply\_net\_debug](\textcolor{keywordtype}{bool}\ on)\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00431}00431\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ apply\_net\_debug(on);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00432}00432\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ QSettings().setValue(QStringLiteral(\textcolor{stringliteral}{"{}debug/network"{}}),\ on);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00433}00433\ \ \ \ \ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00434}00434\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00435}00435\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}}\ =\ \textcolor{keyword}{new}\ QAction(tr(\textcolor{stringliteral}{"{}About\ \&Qt"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00436}00436\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}}-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Show\ the\ Qt\ library's\ About\ box"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00437}00437\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}},\ \&QAction::triggered,\ qApp,\ \&QApplication::aboutQt);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00438}00438\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}},\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}{MainWindow::aboutQt}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00439}00439\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00440}00440\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00441}\doxymbox{\hyperlink{class_main_window_aa4907b0251d305659e403c62921ef331}{00441}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa4907b0251d305659e403c62921ef331}{MainWindow::createMenus}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00442}00442\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00443}00443\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&File"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00444}00444\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00445}00445\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00446}00446\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00447}00447\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00448}00448\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00449}00449\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00450}00450\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&Edit"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00451}00451\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00452}00452\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00453}00453\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00454}00454\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00455}00455\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00456}00456\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00457}00457\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00458}00458\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00459}00459\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00460}00460\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&Collaborate"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00461}00461\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00462}00462\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00463}00463\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00464}00464\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00465}00465\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00466}00466\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{view\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&View"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00467}00467\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{view\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>toggleViewAction());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00468}00468\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{view\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>toggleViewAction());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00469}00469\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00470}00470\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&Simulator"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00471}00471\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00472}00472\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00473}00473\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00474}00474\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00475}00475\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00476}00476\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00477}00477\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00478}00478\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{help\_menu\_}}\ =\ menuBar()-\/>addMenu(tr(\textcolor{stringliteral}{"{}\&Help"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00479}00479\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{help\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00480}00480\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{help\_menu\_}}-\/>addAction(\doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00481}00481\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00482}00482\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00483}00483\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00484}00484\ \textcolor{comment}{\ *\ @brief\ MainWindow\ createLibraryDock\ puts\ the\ component\ library\ in\ a\ dock}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00485}00485\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ on\ the\ left}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00486}00486\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00487}00487\ \textcolor{comment}{\ *\ Double-\/click\ (or\ Enter)\ adds\ a\ component\ in\ the\ middle\ of\ the\ view;}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00488}00488\ \textcolor{comment}{\ *\ dragging\ one\ onto\ the\ canvas\ drops\ it\ under\ the\ cursor.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00489}00489\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00490}\doxymbox{\hyperlink{class_main_window_a35bdf7a380ae3168fda261cf4e089799}{00490}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a35bdf7a380ae3168fda261cf4e089799}{MainWindow::createLibraryDock}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00491}00491\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00492}00492\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{component\_library\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{ComponentLibrary}}(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00493}00493\ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\ \{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{iconFor}}(kind);\ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00494}00494\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00495}00495\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}\ =\ \textcolor{keyword}{new}\ QDockWidget(tr(\textcolor{stringliteral}{"{}Components"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00496}00496\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>setObjectName(QStringLiteral(\textcolor{stringliteral}{"{}ComponentsDock"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00497}00497\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>setAllowedAreas(Qt::LeftDockWidgetArea\ |}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00498}00498\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Qt::RightDockWidgetArea);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00499}00499\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>setWidget(\doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{component\_library\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00500}00500\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>setMinimumWidth(200);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00501}00501\ \ \ \ \ addDockWidget(Qt::LeftDockWidgetArea,\ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00502}00502\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00503}00503\ \ \ \ \ QAction*\ toggle\ =\ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}-\/>toggleViewAction();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00504}00504\ \ \ \ \ toggle-\/>setShortcut(QKeySequence(Qt::ALT\ |\ Qt::Key\_L));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00505}00505\ \ \ \ \ toggle-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Show\ or\ hide\ the\ component\ library"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00506}00506\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00507}00507\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{component\_library\_}},\ \&\doxymbox{\hyperlink{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}{ComponentLibrary::placeRequested}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00508}00508\ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\ \{\ \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{place}}(\doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{makeNew}}(kind));\ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00509}00509\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_accf2828062974f9c5c14f755e5c7f6eb}{CircuitView::componentDropped}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00510}00510\ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind,\ \textcolor{keyword}{const}\ QPointF\&\ pos)\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00511}00511\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{placeAt}}(\doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{makeNew}}(kind),\ pos);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00512}00512\ \ \ \ \ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00513}00513\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00514}00514\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00515}00515\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00516}00516\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00517}00517\ \textcolor{comment}{\ *\ @brief\ MainWindow\ createPropertiesDock\ puts\ the\ properties\ panel\ in\ a}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00518}00518\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ dock\ on\ the\ right}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00519}00519\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00520}00520\ \textcolor{comment}{\ *\ The\ dock\ can\ be\ closed,\ floated\ or\ moved;\ View\ >\ Properties\ (Alt+Enter)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00521}00521\ \textcolor{comment}{\ *\ brings\ it\ back.\ Right-\/click\ >\ Properties\ on\ a\ component\ opens\ it\ too.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00522}00522\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00523}\doxymbox{\hyperlink{class_main_window_ad38b103a56708a69c54befe073cc7863}{00523}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ad38b103a56708a69c54befe073cc7863}{MainWindow::createPropertiesDock}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00524}00524\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00525}00525\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{properties\_panel\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_properties_panel_a477b6864c757e9cfa7352ce3b46511e0}{PropertiesPanel}}(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00526}00526\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00527}00527\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}\ =\ \textcolor{keyword}{new}\ QDockWidget(tr(\textcolor{stringliteral}{"{}Properties"{}}),\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00528}00528\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>setObjectName(QStringLiteral(\textcolor{stringliteral}{"{}PropertiesDock"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00529}00529\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>setAllowedAreas(Qt::LeftDockWidgetArea\ |}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00530}00530\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Qt::RightDockWidgetArea);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00531}00531\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>setWidget(\doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{properties\_panel\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00532}00532\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>setMinimumWidth(220);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00533}00533\ \ \ \ \ addDockWidget(Qt::LeftDockWidgetArea,\ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00534}00534\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00535}00535\ \ \ \ \ splitDockWidget(\doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}},\ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}},\ Qt::Vertical);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00536}00536\ \ \ \ \ resizeDocks(\{\doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}},\ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}\},\ \{380,\ 240\},\ Qt::Vertical);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00537}00537\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00538}00538\ \ \ \ \ QAction*\ toggle\ =\ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>toggleViewAction();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00539}00539\ \ \ \ \ toggle-\/>setShortcut(QKeySequence(Qt::ALT\ |\ Qt::Key\_Return));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00540}00540\ \ \ \ \ toggle-\/>setStatusTip(tr(\textcolor{stringliteral}{"{}Show\ or\ hide\ the\ properties\ panel"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00541}00541\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00542}00542\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_ac70828416bf7b9b36933f4365d5c0874}{CircuitView::propertiesRequested}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00543}00543\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_ad9e25ad81c78482a98e342e898af7157}{MainWindow::showProperties}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00544}00544\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00545}00545\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00546}00546\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00547}00547\ \textcolor{comment}{\ *\ @brief\ MainWindow\ showProperties\ selects\ a\ component\ and\ opens\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00548}00548\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ properties\ panel\ on\ it,\ with\ the\ label\ ready\ to\ edit}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00549}00549\ \textcolor{comment}{\ *\ @param[in]\ c\ Component}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00550}00550\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00551}\doxymbox{\hyperlink{class_main_window_ad9e25ad81c78482a98e342e898af7157}{00551}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ad9e25ad81c78482a98e342e898af7157}{MainWindow::showProperties}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00552}00552\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00553}00553\ \ \ \ \ \textcolor{keywordflow}{if}\ (!c)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00554}00554\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00555}00555\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>clearSelection();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00556}00556\ \ \ \ \ c-\/>setSelected(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00557}00557\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>show();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00558}00558\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}-\/>raise();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00559}00559\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{properties\_panel\_}}-\/>\doxymbox{\hyperlink{class_properties_panel_aaff3010492aca00c8765123db81648e1}{focusLabel}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00560}00560\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00561}00561\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00562}00562\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00563}00563\ \textcolor{comment}{\ *\ @brief\ MainWindow\ createStatusBar\ shows\ the\ simulation\ time\ and\ state}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00564}00564\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00565}00565\ \textcolor{comment}{\ *\ Creating\ the\ status\ bar\ also\ makes\ the\ actions'\ status\ tips\ visible.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00566}00566\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00567}\doxymbox{\hyperlink{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}{00567}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}{MainWindow::createStatusBar}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00568}00568\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00569}00569\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{sim\_status\_label\_}}\ =\ \textcolor{keyword}{new}\ QLabel;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00570}00570\ \ \ \ \ statusBar()-\/>addPermanentWidget(\doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{sim\_status\_label\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00571}00571\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},\ \&\doxymbox{\hyperlink{class_circuit_scene_a2f7a7db759e47a94918fdb4f4f6ef420}{CircuitScene::simulationChanged}},\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00572}00572\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{MainWindow::updateSimStatus}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00573}00573\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{updateSimStatus}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00574}00574\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00575}00575\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00576}00576\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00577}00577\ \textcolor{comment}{\ *\ @brief\ MainWindow\ updateSimStatus\ shows\ the\ scene's\ time\ and\ state}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00578}00578\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00579}\doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{00579}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{MainWindow::updateSimStatus}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00580}00580\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00581}00581\ \ \ \ \ QString\ state;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00582}00582\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a5ac141796d27113c9639ef04144283ec}{simStatus}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00583}00583\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00584}00584\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}{CircuitScene::SimStatus::SETTLED}}:\ state\ =\ tr(\textcolor{stringliteral}{"{}Stable"{}});\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00585}00585\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2}{CircuitScene::SimStatus::PENDING}}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00586}00586\ \ \ \ \ \ \ \ \ state\ =\ tr(\textcolor{stringliteral}{"{}Changes\ pending:\ Step\ (F10)\ or\ Run\ (F5)"{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00587}00587\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00588}00588\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f}{CircuitScene::SimStatus::UNSTABLE}}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00589}00589\ \ \ \ \ \ \ \ \ state\ =\ tr(\textcolor{stringliteral}{"{}Did\ not\ settle:\ oscillating?"{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00590}00590\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00591}00591\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00592}00592\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{sim\_status\_label\_}}-\/>setText(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00593}00593\ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\%1\ \ |\ \ Time\ \%2\ \ |\ \ \%3"{}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00594}00594\ \ \ \ \ \ \ \ \ \ \ \ \ .arg(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2}{autoRun}}()\ ?\ tr(\textcolor{stringliteral}{"{}AutoRun"{}})\ :\ tr(\textcolor{stringliteral}{"{}Manual"{}}))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00595}00595\ \ \ \ \ \ \ \ \ \ \ \ \ .arg(\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_a691d5636d4aca8778f52aee03ab17ecb}{time}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00596}00596\ \ \ \ \ \ \ \ \ \ \ \ \ .arg(state));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00597}00597\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00598}00598\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00599}00599\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00600}00600\ \textcolor{comment}{\ *\ @brief\ MainWindow\ updateActions\ enables\ actions\ that\ can\ do\ something}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00601}00601\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00602}00602\ \textcolor{comment}{\ *\ Cut/Copy\ need\ a\ selected\ component,\ Paste\ a\ circuit\ on\ the\ clipboard,}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00603}00603\ \textcolor{comment}{\ *\ and\ Run\ is\ only\ needed\ with\ AutoRun\ off.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00604}00604\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00605}\doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{00605}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{MainWindow::updateActions}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00606}00606\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00607}00607\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}}-\/>setEnabled(!\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2}{autoRun}}());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00608}00608\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00609}00609\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00610}00610\ \textcolor{comment}{//\ Render\ a\ component's\ own\ paint()\ into\ a\ pixmap\ for\ the\ toolbar\ icon.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00611}\doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{00611}}\ QIcon\ \doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{MainWindow::iconFor}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00612}00612\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00613}00613\ \ \ \ \ \textcolor{keyword}{const}\ std::unique\_ptr<QtComponent>\ c(\doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{makeNew}}(kind));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00614}00614\ \ \ \ \ \textcolor{keyword}{const}\ QRectF\ br\ =\ c-\/>boundingRect();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00615}00615\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ w\ =\ 64,\ h\ =\ 44;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00616}00616\ \ \ \ \ QPixmap\ pm(w\ *\ 2,\ h\ *\ 2);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00617}00617\ \ \ \ \ pm.setDevicePixelRatio(2);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00618}00618\ \ \ \ \ pm.fill(Qt::transparent);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00619}00619\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00620}00620\ \ \ \ \ QPainter\ p(\&pm);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00621}00621\ \ \ \ \ p.setRenderHint(QPainter::Antialiasing);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00622}00622\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ s\ =\ qMin(w\ /\ br.width(),\ h\ /\ br.height());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00623}00623\ \ \ \ \ p.translate(w\ /\ 2.0,\ h\ /\ 2.0);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00624}00624\ \ \ \ \ p.scale(s,\ s);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00625}00625\ \ \ \ \ p.translate(-\/br.center());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00626}00626\ \ \ \ \ QStyleOptionGraphicsItem\ opt;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00627}00627\ \ \ \ \ c-\/>paint(\&p,\ \&opt,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00628}00628\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00629}00629\ \ \ \ \ \textcolor{keywordflow}{return}\ \{pm\};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00630}00630\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00631}00631\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00632}\doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{00632}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{MainWindow::addTool}}(QToolBar*\ tb,\ \textcolor{keyword}{const}\ QString\&\ text,}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00633}00633\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00634}00634\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00635}00635\ \ \ \ \ QAction*\ a\ =\ tb-\/>addAction(\doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{iconFor}}(kind),\ text);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00636}00636\ \ \ \ \ a-\/>setToolTip(QStringLiteral(\textcolor{stringliteral}{"{}Add\ \%1"{}}).arg(text));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00637}00637\ \ \ \ \ a-\/>setData(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(kind));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00638}00638\ \ \ \ \ connect(a,\ \&QAction::triggered,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00639}00639\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_af46f68723c9d7c89f859782101f839b8}{MainWindow::onComponentToolTriggered}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00640}00640\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00641}00641\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00642}\doxymbox{\hyperlink{class_main_window_af46f68723c9d7c89f859782101f839b8}{00642}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af46f68723c9d7c89f859782101f839b8}{MainWindow::onComponentToolTriggered}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00643}00643\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00644}00644\ \ \ \ \ \textcolor{keyword}{auto}*\ a\ =\ qobject\_cast<QAction*>(sender());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00645}00645\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{place}}(\doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{makeNew}}(\textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\textcolor{keyword}{>}(a-\/>data().toInt())));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00646}00646\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00647}00647\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00648}\doxymbox{\hyperlink{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}{00648}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}{MainWindow::buildToolbar}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00649}00649\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00650}00650\ \ \ \ \ QToolBar*\ tb\ =\ addToolBar(QStringLiteral(\textcolor{stringliteral}{"{}Components"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00651}00651\ \ \ \ \ tb-\/>setMovable(\textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00652}00652\ \ \ \ \ tb-\/>setIconSize(QSize(48,\ 32));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00653}00653\ \ \ \ \ tb-\/>setToolButtonStyle(Qt::ToolButtonTextUnderIcon);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00654}00654\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00655}00655\ \ \ \ \ tb-\/>addAction(\doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00656}00656\ \ \ \ \ tb-\/>addAction(\doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00657}00657\ \ \ \ \ tb-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00658}00658\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00659}00659\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}Input"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00660}00660\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00661}00661\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}Output"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00662}00662\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00663}00663\ \ \ \ \ tb-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00664}00664\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}NOT"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00665}00665\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}AND"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00666}00666\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}OR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00667}00667\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}XOR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00668}00668\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}NAND"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00669}00669\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(tb,\ QStringLiteral(\textcolor{stringliteral}{"{}NOR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00670}00670\ \ \ \ \ tb-\/>addSeparator();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00671}00671\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00672}00672\ \ \ \ \ QAction*\ del\ =\ tb-\/>addAction(QStringLiteral(\textcolor{stringliteral}{"{}Delete"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00673}00673\ \ \ \ \ del-\/>setShortcuts(\{QKeySequence::Delete,\ QKeySequence(Qt::Key\_Backspace)\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00674}00674\ \ \ \ \ connect(del,\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00675}00675\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_circuit_scene_af249b6531983fc251922f91ed78f9cbf}{CircuitScene::deleteSelected}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00676}00676\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00677}00677\ \ \ \ \ QAction*\ clear\ =\ tb-\/>addAction(QStringLiteral(\textcolor{stringliteral}{"{}Clear"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00678}00678\ \ \ \ \ connect(clear,\ \&QAction::triggered,\ \textcolor{keyword}{this},\ [\textcolor{keyword}{this}]\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00679}00679\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a4e08a1ca778f9f0c0fa3ad7d42577522}{clearCircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00680}00680\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}\ =\ \doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00681}00681\ \ \ \ \ \});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00682}00682\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00683}00683\ \ \ \ \ QAction*\ fit\ =\ tb-\/>addAction(QStringLiteral(\textcolor{stringliteral}{"{}Fit"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00684}00684\ \ \ \ \ fit-\/>setShortcut(QKeySequence(Qt::Key\_F));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00685}00685\ \ \ \ \ connect(fit,\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a294760e40666bde40fead06d5ae20486}{CircuitView::fitCircuit}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00686}00686\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00687}00687\ \ \ \ \ tb-\/>addAction(\doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00688}00688\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00689}00689\ \ \ \ \ \textcolor{keyword}{auto}*\ zin\ =\ \textcolor{keyword}{new}\ QAction(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00690}00690\ \ \ \ \ zin-\/>setShortcut(QKeySequence::ZoomIn);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00691}00691\ \ \ \ \ zin-\/>setShortcut(QKeySequence(Qt::Key\_Equal));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00692}00692\ \ \ \ \ connect(zin,\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a8610d17ae82c97ac866e5a7918c5089c}{CircuitView::zoomIn}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00693}00693\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00694}00694\ \ \ \ \ \textcolor{keyword}{auto}*\ zout\ =\ \textcolor{keyword}{new}\ QAction(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00695}00695\ \ \ \ \ zout-\/>setShortcut(QKeySequence::ZoomOut);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00696}00696\ \ \ \ \ zout-\/>setShortcut(QKeySequence(Qt::Key\_Minus));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00697}00697\ \ \ \ \ connect(zout,\ \&QAction::triggered,\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}},\ \&\doxymbox{\hyperlink{class_circuit_view_a32735f6ff6e59e05ee8f908c26c812a3}{CircuitView::zoomOut}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00698}00698\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00699}00699\ \ \ \ \ addActions(\{zin,\ zout,\ \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}},\ \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}}\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00700}00700\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00701}00701\ \ \ \ \ QToolBar*\ sub\_tb\ =\ addToolBar(QStringLiteral(\textcolor{stringliteral}{"{}Subcircuits"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00702}00702\ \ \ \ \ sub\_tb-\/>setMovable(\textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00703}00703\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}\ =\ \textcolor{keyword}{new}\ QComboBox(sub\_tb);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00704}00704\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>setObjectName(QStringLiteral(\textcolor{stringliteral}{"{}subcircuitCombo"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00705}00705\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>setMinimumWidth(120);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00706}00706\ \ \ \ \ sub\_tb-\/>addWidget(\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00707}00707\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00708}00708\ \ \ \ \ QAction*\ place\_sub\ =\ sub\_tb-\/>addAction(QStringLiteral(\textcolor{stringliteral}{"{}Place"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00709}00709\ \ \ \ \ place\_sub-\/>setObjectName(QStringLiteral(\textcolor{stringliteral}{"{}placeSubcircuit"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00710}00710\ \ \ \ \ place\_sub-\/>setToolTip(QStringLiteral(\textcolor{stringliteral}{"{}Place\ the\ selected\ subcircuit"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00711}00711\ \ \ \ \ connect(place\_sub,\ \&QAction::triggered,\ \textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{MainWindow::placeSubcircuit}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00712}00712\ \ \ \ \ connect(\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}},\ \&QComboBox::textActivated,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00713}00713\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{MainWindow::placeSubcircuit}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00714}00714\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00715}00715\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00716}00716\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00717}00717\ \textcolor{comment}{\ *\ @brief\ Refills\ the\ subcircuit\ combo\ from\ the\ view's\ library}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00718}00718\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00719}\doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{00719}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{MainWindow::refreshSubcircuits}}(\textcolor{keyword}{const}\ QString\&\ preferred)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00720}00720\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00721}00721\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00722}00722\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00723}00723\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>clear();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00724}00724\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def\ :\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}().\doxymbox{\hyperlink{class_subcircuit_library_acc88f577010e02c3eb19692cfe199c06}{definitions}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00725}00725\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>addItem(QString::fromStdString(def.name));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00726}00726\ \ \ \ \ \textcolor{keywordflow}{if}\ (!preferred.isEmpty())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00727}00727\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00728}00728\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ index\ =\ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>findText(preferred);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00729}00729\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (index\ >=\ 0)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00730}00730\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>setCurrentIndex(index);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00731}00731\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00732}00732\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00733}00733\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00734}\doxymbox{\hyperlink{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}{00734}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}{MainWindow::adoptSceneSubcircuits}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00735}00735\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00736}00736\ \ \ \ \ \textcolor{keywordtype}{bool}\ added\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00737}00737\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c\ :\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_a35d933219b218555761e6ed212ae864e}{components}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00738}00738\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}*\ circuit\ =\ \textcolor{keyword}{dynamic\_cast<}\textcolor{keyword}{const\ }\doxymbox{\hyperlink{class_qt_circuit}{QtCircuit}}*\textcolor{keyword}{>}(c))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00739}00739\ \ \ \ \ \ \ \ \ \ \ \ \ added\ |=\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}().\doxymbox{\hyperlink{class_subcircuit_library_aa4b901bb3a0bab7af4d8f60954071099}{add}}(circuit-\/>definition());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00740}00740\ \ \ \ \ \textcolor{keywordflow}{if}\ (added)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00741}00741\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{refreshSubcircuits}}(\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}\ ?\ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>currentText()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00742}00742\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ QString());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00743}00743\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00744}00744\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00745}00745\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00746}00746\ \textcolor{comment}{\ *\ @brief\ Places\ a\ fresh\ instance\ of\ the\ selected\ library\ definition}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00747}00747\ \textcolor{comment}{\ *\ @details\ Goes\ through\ place()/addComponent()\ so\ each\ placement\ is\ undoable.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00748}00748\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00749}\doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{00749}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{MainWindow::placeSubcircuit}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00750}00750\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00751}00751\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}\ ||\ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>currentIndex()\ <\ 0)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00752}00752\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00753}00753\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}*\ def\ =\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>\doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}().\doxymbox{\hyperlink{class_subcircuit_library_a6eead7a9aaff3d58c5d6873538c723c7}{get}}(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00754}00754\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}-\/>currentText().toStdString());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00755}00755\ \ \ \ \ \textcolor{keywordflow}{if}\ (!def)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00756}00756\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00757}00757\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{place}}(\textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_circuit_afaee39e6bd11f3e230f5acbd9dfa2397}{QtCircuit}}(*def));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00758}00758\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00759}00759\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00760}00760\ \textcolor{comment}{//\ Make\ a\ new\ component\ of\ a\ kind,\ named\ the\ way\ the\ toolbar\ names\ them.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00761}\doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{00761}}\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{MainWindow::makeNew}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00762}00762\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00763}00763\ \ \ \ \ \textcolor{keywordflow}{switch}\ (kind)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00764}00764\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00765}00765\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00766}00766\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5}{QtSwitch}}(std::string(1,\ \textcolor{charliteral}{'A'}\ +\ (\doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ \%\ 26)));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00767}00767\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00768}00768\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{QtLed}}(\textcolor{stringliteral}{"{}Q"{}}\ +\ std::to\_string(\doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00769}00769\ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{QtGate}}(kind);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00770}00770\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00771}00771\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00772}00772\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00773}00773\ \textcolor{comment}{//\ Place\ a\ new\ component\ near\ the\ centre\ of\ the\ view,\ cascading\ so}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00774}00774\ \textcolor{comment}{//\ repeated\ clicks\ don't\ stack\ items\ exactly\ on\ top\ of\ each\ other.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00775}\doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{00775}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{MainWindow::place}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00776}00776\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00777}00777\ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ centre\ =}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00778}00778\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>mapToScene(\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}-\/>viewport()-\/>rect().center());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00779}00779\ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ offset(20\ *\ (\doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ \%\ 6),\ 20\ *\ (\doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ \%\ 6));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00780}00780\ \ \ \ \ ++\doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00781}00781\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{placeAt}}(c,\ centre\ +\ offset);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00782}00782\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00783}00783\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00784}00784\ \textcolor{comment}{//\ Place\ a\ new\ component\ centred\ on\ scenePos\ (snapped\ to\ the\ grid\ by}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00785}00785\ \textcolor{comment}{//\ QtComponent)\ and\ select\ it.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00786}\doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{00786}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{MainWindow::placeAt}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00787}00787\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00788}00788\ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_switch}{QtSwitch}}*\textcolor{keyword}{>}(c))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00789}00789\ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00790}00790\ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_led}{QtLed}}*\textcolor{keyword}{>}(c))}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00791}00791\ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00792}00792\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00793}00793\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>clearSelection();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00794}00794\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{addComponent}}(c,\ scene\_pos\ -\/\ c-\/>boundingRect().center());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00795}00795\ \ \ \ \ c-\/>setSelected(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00796}00796\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00797}00797\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00798}00798\ \textcolor{comment}{//\ A\ small\ starter\ circuit\ that\ uses\ every\ gate\ type.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00799}\doxymbox{\hyperlink{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}{00799}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}{MainWindow::buildDemo}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00800}00800\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00801}00801\ \ \ \ \ \textcolor{keyword}{auto}*\ a\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5}{QtSwitch}}(\textcolor{stringliteral}{"{}A"{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00802}00802\ \ \ \ \ \textcolor{keyword}{auto}*\ b\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5}{QtSwitch}}(\textcolor{stringliteral}{"{}B"{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00803}00803\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{addComponent}}(a,\ \{-\/20,\ 0\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00804}00804\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{addComponent}}(b,\ \{0,\ 100\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00805}00805\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ =\ 2;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00806}00806\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00807}00807\ \ \ \ \ \textcolor{keyword}{struct\ }Row}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00808}00808\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00809}00809\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00810}00810\ \ \ \ \ \ \ \ \ std::string\ label;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00811}00811\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ y;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00812}00812\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00813}00813\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00814}00814\ \ \ \ \ \textcolor{keyword}{const}\ Row\ rows[]\ =\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00815}00815\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}},\ \textcolor{stringliteral}{"{}A\ ⊕\ B"{}},\ -\/180\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00816}00816\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}},\ \textcolor{stringliteral}{"{}¬(A\ ∧\ B)"{}},\ -\/80\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00817}00817\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}},\ \textcolor{stringliteral}{"{}A\ ∧\ B"{}},\ 20\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00818}00818\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}},\ \textcolor{stringliteral}{"{}A\ ∨\ B"{}},\ 120\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00819}00819\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}},\ \textcolor{stringliteral}{"{}¬(A\ ∨\ B)"{}},\ 220\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00820}00820\ \ \ \ \ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}},\ \textcolor{stringliteral}{"{}¬A"{}},\ 320\},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00821}00821\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00822}00822\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00823}00823\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ Row\&\ r\ :\ rows)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00824}00824\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00825}00825\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ g\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{QtGate}}(r.kind);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00826}00826\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ led\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{QtLed}}(r.label);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00827}00827\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{addComponent}}(g,\ \{200,\ r.y\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00828}00828\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{addComponent}}(led,\ \{360,\ r.y\});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00829}00829\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00830}00830\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06}{connectPins}}(a-\/>outputPin(0),\ g-\/>inputPin(0));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00831}00831\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00832}00832\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (g-\/>inputPins().size()\ >\ 1)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00833}00833\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06}{connectPins}}(b-\/>outputPin(0),\ g-\/>inputPin(1));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00834}00834\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00835}00835\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06}{connectPins}}(g-\/>outputPin(0),\ led-\/>inputPin(0));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00836}00836\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00837}00837\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}\ =\ 2;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00838}00838\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00839}00839\ \ \ \ \ a-\/>set(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}});\ \textcolor{comment}{//\ drives\ A's\ net\ (set\_state\ would\ not)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00840}00840\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}-\/>\doxymbox{\hyperlink{class_circuit_scene_aa870385a67924c8f19817bd4eabaa844}{simulate}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00841}00841\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00842}00842\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00843}00843\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00844}00844\ \textcolor{comment}{//\ ===========================================================================}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00845}00845\ \textcolor{comment}{//\ Collaboration}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00846}00846\ \textcolor{comment}{//\ ===========================================================================}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00847}00847\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00848}00848\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00849}00849\ \textcolor{comment}{\ *\ @brief\ MainWindow\ startSession\ shows\ the\ collaboration\ window\ and\ hosts\ or}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00850}00850\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ joins}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00851}00851\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00852}00852\ \textcolor{comment}{\ *\ The\ host\ runs\ a\ CircuitSyncServer\ (on\ its\ own\ thread,\ see}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00853}00853\ \textcolor{comment}{\ *\ serverthread.h)\ and\ joins\ it\ like\ everyone\ else,\ so}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00854}00854\ \textcolor{comment}{\ *\ there\ is\ only\ one\ code\ path\ for\ sending\ and\ receiving\ circuits.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00855}00855\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00856}\doxymbox{\hyperlink{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}{00856}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}{MainWindow::startSession}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00857}00857\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00858}00858\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog}{CollabDialog}}\ dialog(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00859}00859\ \ \ \ \ \textcolor{keywordflow}{if}\ (dialog.exec()\ !=\ QDialog::Accepted)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00860}00860\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00861}00861\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00862}00862\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}{beginSession}}(dialog.\doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{sessionRole}}(),\ dialog.\doxymbox{\hyperlink{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}{hostAddress}}(),\ dialog.\doxymbox{\hyperlink{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7}{port}}());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00863}00863\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00864}00864\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00865}00865\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00866}00866\ \textcolor{comment}{\ *\ @brief\ MainWindow\ beginSession\ hosts\ or\ joins\ with\ already-\/chosen\ settings}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00867}00867\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00868}\doxymbox{\hyperlink{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}{00868}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}{MainWindow::beginSession}}(\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{CollabDialog::SessionRole}}\ role,}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00869}00869\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ host,\ quint16\ port)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00870}00870\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00871}00871\ \ \ \ \ \textcolor{keywordflow}{if}\ (role\ ==\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5}{CollabDialog::SessionRole::HOST}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00872}00872\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00873}00873\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ on\ its\ own\ thread,\ so\ relaying\ never\ waits\ for\ this\ window}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00874}00874\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}(port,\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00875}00875\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73}{isListening}}())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00876}00876\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00877}00877\ \ \ \ \ \ \ \ \ \ \ \ \ QMessageBox::warning(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Host\ Session"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00878}00878\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Could\ not\ host\ on\ port\ \%1:\ \%2"{}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00879}00879\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .arg(port)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00880}00880\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .arg(\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d}{errorString}}()));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00881}00881\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00882}00882\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00883}00883\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00884}00884\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00885}00885\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00886}00886\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Show\ an\ address\ others\ on\ the\ network\ can\ type\ into\ "{}Join"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00887}00887\ \ \ \ \ \ \ \ \ QString\ lan\_address\ =\ QStringLiteral(\textcolor{stringliteral}{"{}localhost"{}});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00888}00888\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ QHostAddress\&\ a\ :\ QNetworkInterface::allAddresses())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00889}00889\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a.protocol()\ ==\ QAbstractSocket::IPv4Protocol\ \&\&}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00890}00890\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ !a.isLoopback())}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00891}00891\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00892}00892\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ lan\_address\ =\ a.toString();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00893}00893\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00894}00894\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00895}00895\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}}\ =\ QStringLiteral(\textcolor{stringliteral}{"{}\%1:\%2"{}}).arg(lan\_address).arg(port);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00896}00896\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00897}00897\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00898}00898\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00899}00899\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}}\ =\ QStringLiteral(\textcolor{stringliteral}{"{}\%1:\%2"{}}).arg(host).arg(port);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00900}00900\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00901}00901\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00902}00902\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}Connecting\ to\ \%1..."{}}).arg(\doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00903}00903\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}}-\/>setEnabled(\textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00904}00904\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}-\/>setEnabled(\textcolor{keyword}{true});\ \textcolor{comment}{//\ lets\ the\ user\ cancel\ a\ slow\ connect}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00905}00905\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_client_a0a9f3688815d8c653bd33e4063da2cd8}{joinSession}}(host,\ port);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00906}00906\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00907}00907\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00908}00908\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00909}00909\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00910}00910\ \textcolor{comment}{\ *\ @brief\ MainWindow\ leaveSession\ disconnects,\ and\ stops\ the\ server\ if\ this}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00911}00911\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ window\ is\ hosting\ (which\ ends\ the\ session\ for\ everyone)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00912}00912\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00913}\doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{00913}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{MainWindow::leaveSession}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00914}00914\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00915}00915\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_client_adc97ae2554a769bb426fbcc84a80f23c}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00916}00916\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{onSessionLeft}}();\ \textcolor{comment}{//\ safe\ to\ run\ twice;\ covers\ a\ connect\ that\ never\ finished}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00917}00917\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00918}00918\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00919}00919\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00920}00920\ \textcolor{comment}{\ *\ @brief\ MainWindow\ confirmLeaveSession\ warns\ the\ host\ before\ ending\ a}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00921}00921\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ session\ that\ other\ people\ are\ still\ connected\ to}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00922}00922\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00923}\doxymbox{\hyperlink{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}{00923}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}{MainWindow::confirmLeaveSession}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00924}00924\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00925}00925\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00926}00926\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00927}00927\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ The\ host\ is\ connected\ to\ its\ own\ server,\ so\ don't\ count\ it}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00928}00928\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ others\ =\ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_server_thread_a1e9e103007c772f09138473c3229fea9}{connectionCount}}()\ -\/}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00929}00929\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (\doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_client_ae633976170ec6448e982dae4c9881d5a}{inSession}}()\ ?\ 1\ :\ 0);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00930}00930\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (others\ >\ 0)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00931}00931\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00932}00932\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ answer\ =\ QMessageBox::question(}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00933}00933\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}End\ Session"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00934}00934\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}\%n\ collaborator(s)\ still\ connected.\ Ending\ the\ session\ "{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00935}00935\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}will\ disconnect\ them.\(\backslash\)n\(\backslash\)nEnd\ the\ session\ anyway?"{}},}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00936}00936\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}"{}},\ others),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00937}00937\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ QMessageBox::Yes\ |\ QMessageBox::Cancel,\ QMessageBox::Cancel);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00938}00938\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (answer\ !=\ QMessageBox::Yes)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00939}00939\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00940}00940\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00941}00941\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00942}00942\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00943}00943\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00944}00944\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00945}00945\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00946}00946\ \textcolor{comment}{\ *\ @brief\ MainWindow\ onSessionJoined\ updates\ the\ UI;\ the\ host\ also\ shares\ its}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00947}00947\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ circuit\ so\ collaborators\ who\ join\ start\ from\ it}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00948}00948\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00949}\doxymbox{\hyperlink{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}{00949}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}{MainWindow::onSessionJoined}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00950}00950\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00951}00951\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00952}00952\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00953}00953\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}Hosting\ at\ \%1"{}}).arg(\doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00954}00954\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_a9fac1a79f0a46c6f5f09107b800605cf}{shareCircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00955}00955\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00956}00956\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00957}00957\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00958}00958\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}Joined\ session\ at\ \%1"{}}).arg(\doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00959}00959\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00960}00960\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00961}00961\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00962}00962\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00963}00963\ \textcolor{comment}{\ *\ @brief\ MainWindow\ onSessionLeft\ stops\ the\ server\ (if\ hosting)\ and\ resets}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00964}00964\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ the\ UI.\ Safe\ to\ call\ more\ than\ once.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00965}00965\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00966}\doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{00966}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{MainWindow::onSessionLeft}}()}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00967}00967\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00968}00968\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_a79b4d41678b8c2e67762f1474c223cfd}{reset}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00969}00969\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00970}00970\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00971}00971\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00972}00972\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}-\/>deleteLater();\ \textcolor{comment}{//\ disconnects\ the\ other\ collaborators}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00973}00973\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00974}00974\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00975}00975\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00976}00976\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(tr(\textcolor{stringliteral}{"{}Not\ in\ a\ session"{}}));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00977}00977\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00978}00978\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00979}00979\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00980}00980\ \textcolor{comment}{\ *\ @brief\ MainWindow\ onSessionError\ tells\ the\ user\ and\ ends\ the\ session}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00981}00981\ \textcolor{comment}{\ *\ @param[in]\ message\ Error\ text\ from\ the\ socket}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00982}00982\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00983}\doxymbox{\hyperlink{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}{00983}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}{MainWindow::onSessionError}}(\textcolor{keyword}{const}\ QString\&\ message)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00984}00984\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00985}00985\ \ \ \ \ QMessageBox::warning(\textcolor{keyword}{this},\ tr(\textcolor{stringliteral}{"{}Collaboration"{}}),}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00986}00986\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Connection\ to\ \%1\ lost\ or\ failed:\ \%2"{}})}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00987}00987\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .arg(\doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}},\ message));}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00988}00988\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00989}00989\ \}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00990}00990\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00991}00991\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00992}00992\ \textcolor{comment}{\ *\ @brief\ MainWindow\ updateSessionUi\ shows\ the\ session\ state}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00993}00993\ \textcolor{comment}{\ *\ @param[in]\ status\ Text\ for\ the\ status\ bar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00994}00994\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00995}\doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{00995}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{MainWindow::updateSessionUi}}(\textcolor{keyword}{const}\ QString\&\ status)}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00996}00996\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00997}00997\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ active\ =\ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}-\/>\doxymbox{\hyperlink{class_circuit_sync_client_ae633976170ec6448e982dae4c9881d5a}{inSession}}()\ ||\ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00998}00998\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}}-\/>setEnabled(!active);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l00999}00999\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}-\/>setEnabled(active);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l01000}01000\ \ \ \ \ statusBar()-\/>showMessage(status);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8cpp_source_l01001}01001\ \}}
+
+\end{DoxyCode}

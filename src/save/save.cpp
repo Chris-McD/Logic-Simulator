@@ -19,6 +19,9 @@
 #include <optional>
 #include "core/utils.h"
 #include "ui/circuitscene/circuitscene.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuit-json.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 
 namespace
@@ -28,6 +31,7 @@ namespace
  * Names each kind is written as in the file
  ****************************************************************************/
 const std::pair<BasicComponents, const char*> K_KIND_NAMES[] = {
+    {BasicComponents::QTCIRCUIT, "QTCIRCUIT"},
     {BasicComponents::LED, "LED"},
     {BasicComponents::SWITCH, "SWITCH"},
     {BasicComponents::NOT, "NOT"},
@@ -119,7 +123,8 @@ QJsonObject pinRef(const QHash<const QtComponent*, int>& index,
 
 } // namespace
 
-QByteArray circuitToJson(const CircuitScene& scene)
+QByteArray circuitToJson(const CircuitScene& scene,
+                         const SubcircuitLibrary* library)
 {
     QJsonObject file;
 
@@ -150,6 +155,10 @@ QByteArray circuitToJson(const CircuitScene& scene)
         {
             entry["on"] = c->get_state() == State::ON;
         }
+        if (const auto* circuit = dynamic_cast<const QtCircuit*>(c))
+        {
+            entry["definition"] = subcircuitToJson(circuit->definition());
+        }
 
         components.append(entry);
     }
@@ -174,21 +183,33 @@ QByteArray circuitToJson(const CircuitScene& scene)
 
     file["wires"] = wires;
 
+    if (library)
+    {
+        QJsonArray defs;
+        for (const SubcircuitDef& def : library->definitions())
+        {
+            defs.append(subcircuitToJson(def));
+        }
+        file["subcircuits"] = defs;
+    }
+
     return QJsonDocument(file).toJson(QJsonDocument::Indented);
 }
 
-bool saveCircuit(const CircuitScene& scene, const std::string& path)
+bool saveCircuit(const CircuitScene& scene, const std::string& path,
+                 const SubcircuitLibrary* library)
 {
     QFile out(QString::fromStdString(path));
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
     {
         return false;
     }
-    out.write(circuitToJson(scene));
+    out.write(circuitToJson(scene, library));
     return true;
 }
 
-bool circuitFromJson(CircuitScene& scene, const QByteArray& json)
+bool circuitFromJson(CircuitScene& scene, const QByteArray& json,
+                     SubcircuitLibrary* library)
 {
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
@@ -205,6 +226,20 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json)
     // history, then rebuild with the raw do*() operations so nothing is
     // pushed onto the undo stack.
     scene.resetCircuit();
+
+    // The library first, so a named definition wins over an instance that
+    // was edited on its own (instances only fill in names it lacks)
+    if (library)
+    {
+        library->clear();
+        for (const QJsonValue& v : file["subcircuits"].toArray())
+        {
+            if (const auto def = subcircuitFromJson(v.toObject()))
+            {
+                library->add(*def);
+            }
+        }
+    }
 
     // rebuild components, built[i] is the component saved at index i
     QList<QtComponent*> built;
@@ -225,7 +260,23 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json)
         }
 
         QtComponent* c;
-        if (*kind == BasicComponents::SWITCH)
+        if (*kind == BasicComponents::QTCIRCUIT)
+        {
+            const std::optional<SubcircuitDef> def =
+                subcircuitFromJson(entry["definition"].toObject());
+            if (!def)
+            {
+                built.append(nullptr);
+                continue;
+            }
+            c = new QtCircuit(*def);
+            c->setLabel(entry["label"].toString());
+            if (library)
+            {
+                library->add(*def); // no-op if the name is already there
+            }
+        }
+        else if (*kind == BasicComponents::SWITCH)
         {
             c = new QtSwitch(label);
         }
@@ -275,7 +326,8 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json)
     return true;
 }
 
-bool loadCircuit(CircuitScene& scene, const std::string& path)
+bool loadCircuit(CircuitScene& scene, const std::string& path,
+                 SubcircuitLibrary* library)
 {
     QFile in(QString::fromStdString(path));
     if (!in.open(QIODevice::ReadOnly))
@@ -283,5 +335,5 @@ bool loadCircuit(CircuitScene& scene, const std::string& path)
         return false;
     }
 
-    return circuitFromJson(scene, in.readAll());
+    return circuitFromJson(scene, in.readAll(), library);
 }

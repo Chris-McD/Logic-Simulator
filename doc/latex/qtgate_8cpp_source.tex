@@ -1,0 +1,213 @@
+\doxysection{qtgate.\+cpp}
+\hypertarget{qtgate_8cpp_source}{}\label{qtgate_8cpp_source}\index{src/ui/qtwrappers/qtgate/qtgate.cpp@{src/ui/qtwrappers/qtgate/qtgate.cpp}}
+\doxymbox{\hyperlink{qtgate_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtgate.cpp}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtGate\ class\ implementation\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00009}00009\ \textcolor{comment}{\ *\ Draws\ a\ gate\ with\ any\ number\ of\ inputs,\ its\ negated-\/input\ bubbles,\ and}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00010}00010\ \textcolor{comment}{\ *\ a\ bounding\ box\ that\ grows\ with\ the\ inputs.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00011}00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtgate_8h}{qtgate.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtpin_8h}{ui/qtwrappers/qtpin/qtpin.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00016}00016\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00017}\doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{00017}}\ \doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{QtGate::QtGate}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00018}00018\ \ \ \ \ :\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00019}00019\ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00020}00020\ \ \ \ \ setToolTip(QStringLiteral(\textcolor{stringliteral}{"{}Gate"{}}));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00021}00021\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00022}00022\ \ \ \ \ \textcolor{comment}{//\ ensure\ kind\ is\ a\ gate}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00023}00023\ \ \ \ \ Q\_ASSERT(\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}\ >\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00024}00024\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00025}00025\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00026}00026\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00027}\doxymbox{\hyperlink{class_qt_gate_aee30a8139bc62cc23d1dfb4c9c044781}{00027}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_gate_aee30a8139bc62cc23d1dfb4c9c044781}{QtGate::paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00028}00028\ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00029}00029\ \ \ \ \ p-\/>setRenderHint(QPainter::Antialiasing);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00030}00030\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00031}00031\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{drawSelection}}(p,\ \doxymbox{\hyperlink{class_qt_gate_ae29ae4e6425081c75314072686785db8}{boundingRect}}().adjusted(4,\ 2,\ -\/4,\ -\/2));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00033}00033\ \ \ \ \ \textcolor{comment}{//\ Input\ leads.\ A\ negated\ input\ stops\ short\ to\ leave\ room\ for\ its\ bubble.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00034}00034\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00035}00035\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00036}00036\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}\ =\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[i];}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00037}00037\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ y\ =\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}-\/>pos().y();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00038}00038\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ end\ =\ \doxymbox{\hyperlink{class_qt_gate_a615174ff98ff63aa2018cf5ed3bc7460}{inputLeadEnd}}(y)\ -\/\ (\doxymbox{\hyperlink{class_qt_component_ae218da6ef35ac196100942ec0df6abf8}{isInputNegated}}(i)\ ?\ 8.0\ :\ 0.0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00039}00039\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{drawLead}}(p,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}-\/>pos(),\ QPointF(end,\ y),\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}-\/>\doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{state}}());}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00040}00040\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00041}00041\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00042}00042\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ out\ =\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.first();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00043}00043\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{drawLead}}(p,\ QPointF(\doxymbox{\hyperlink{class_qt_gate_a4ea96daaf8de2f94cebfd672d96bc41e}{outputLeadStart}}(),\ 20),\ out-\/>pos(),\ out-\/>\doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{state}}());}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00044}00044\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00045}00045\ \ \ \ \ QPen\ body(\doxymbox{\hyperlink{namespace_theme_afddc642a57922bd97f555729b2fe38fa}{Theme::OUTLINE}},\ \doxymbox{\hyperlink{namespace_theme_adb7d96aef590a8f8f5f0fe685cfe6423}{Theme::BODY\_PEN}});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00046}00046\ \ \ \ \ body.setJoinStyle(Qt::RoundJoin);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00047}00047\ \ \ \ \ body.setCapStyle(Qt::RoundCap);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00048}00048\ \ \ \ \ p-\/>setPen(body);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00049}00049\ \ \ \ \ p-\/>setBrush(\doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{Theme::stateColor}}(\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}()));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00050}00050\ \ \ \ \ p-\/>drawPath(\doxymbox{\hyperlink{class_qt_gate_a0ca283c5ad7d749f58217c6a59ddfd23}{bodyPath}}());}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00051}00051\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00052}00052\ \ \ \ \ \textcolor{comment}{//\ More\ than\ two\ inputs:\ extend\ the\ back\ of\ the\ gate\ so\ the\ outer\ leads}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00053}00053\ \ \ \ \ \textcolor{comment}{//\ have\ something\ to\ meet.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00054}00054\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ top\ =\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{inputTop}}(),\ bottom\ =\ \doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{inputBottom}}();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00055}00055\ \ \ \ \ \textcolor{keywordflow}{if}\ (top\ <\ 0)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00056}00056\ \ \ \ \ \ \ \ \ p-\/>drawLine(QPointF(\doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}(),\ top),\ QPointF(\doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}(),\ 0));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00057}00057\ \ \ \ \ \textcolor{keywordflow}{if}\ (bottom\ >\ 40)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00058}00058\ \ \ \ \ \ \ \ \ p-\/>drawLine(QPointF(\doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}(),\ 40),\ QPointF(\doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}(),\ bottom));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00059}00059\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00060}00060\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}\ ||\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00061}00061\ \ \ \ \ \{\ \textcolor{comment}{//\ extra\ input\ curve}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00062}00062\ \ \ \ \ \ \ \ \ QPainterPath\ extra;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00063}00063\ \ \ \ \ \ \ \ \ extra.moveTo(13,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00064}00064\ \ \ \ \ \ \ \ \ extra.quadTo(25,\ 20,\ 13,\ 40);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00065}00065\ \ \ \ \ \ \ \ \ p-\/>setBrush(Qt::NoBrush);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00066}00066\ \ \ \ \ \ \ \ \ p-\/>drawPath(extra);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00067}00067\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00068}00068\ \ \ \ \ p-\/>setBrush(\doxymbox{\hyperlink{namespace_theme_a918df11e477a3eb2d1a544e60309c2ce}{Theme::BODY}});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00069}00069\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00070}00070\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00071}00071\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:\ p-\/>drawEllipse(QPointF(65,\ 20),\ 4,\ 4);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00072}00072\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00073}00073\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:\ p-\/>drawEllipse(QPointF(68,\ 20),\ 4,\ 4);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00074}00074\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:\ \ p-\/>drawEllipse(QPointF(59,\ 20),\ 4,\ 4);\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00075}00075\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00076}00076\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00077}00077\ \ \ \ \ \textcolor{comment}{//\ Parity:\ a\ box\ marked\ 2k\ (even)\ or\ 2k+1\ (odd),\ as\ in\ Logisim.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00078}00078\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}\ ||}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00079}00079\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00080}00080\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00081}00081\ \ \ \ \ \ \ \ \ QFont\ f\ =\ p-\/>font();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00082}00082\ \ \ \ \ \ \ \ \ f.setPointSizeF(9);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00083}00083\ \ \ \ \ \ \ \ \ f.setBold(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00084}00084\ \ \ \ \ \ \ \ \ p-\/>setFont(f);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00085}00085\ \ \ \ \ \ \ \ \ p-\/>setPen(\doxymbox{\hyperlink{namespace_theme_a26720c650c46f705bd4278c0aaed68db}{Theme::TEXT}});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00086}00086\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{drawUprightText}}(p,\ QRectF(15,\ 0,\ 50,\ 40),\ Qt::AlignCenter,}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00087}00087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00088}00088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ QStringLiteral(\textcolor{stringliteral}{"{}2k"{}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00089}00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ QStringLiteral(\textcolor{stringliteral}{"{}2k+1"{}}));}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00090}00090\ \ \ \ \ \ \ \ \ p-\/>setPen(body);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00091}00091\ \ \ \ \ \ \ \ \ p-\/>setBrush(\doxymbox{\hyperlink{namespace_theme_a918df11e477a3eb2d1a544e60309c2ce}{Theme::BODY}});}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00092}00092\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00093}00093\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00094}00094\ \ \ \ \ \textcolor{comment}{//\ Negation\ bubbles\ on\ the\ inputs,\ touching\ the\ back\ of\ the\ gate.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00095}00095\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00096}00096\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_qt_component_ae218da6ef35ac196100942ec0df6abf8}{isInputNegated}}(i))}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00097}00097\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00098}00098\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ y\ =\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[i]-\/>pos().y();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00099}00099\ \ \ \ \ \ \ \ \ \ \ \ \ p-\/>drawEllipse(QPointF(\doxymbox{\hyperlink{class_qt_gate_a615174ff98ff63aa2018cf5ed3bc7460}{inputLeadEnd}}(y)\ -\/\ 4,\ y),\ 4,\ 4);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00100}00100\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00101}00101\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00102}00102\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00103}00103\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00104}\doxymbox{\hyperlink{class_qt_gate_a0ca283c5ad7d749f58217c6a59ddfd23}{00104}}\ QPainterPath\ \doxymbox{\hyperlink{class_qt_gate_a0ca283c5ad7d749f58217c6a59ddfd23}{QtGate::bodyPath}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00105}00105\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00106}00106\ \ \ \ \ QPainterPath\ path;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00107}00107\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00108}00108\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00109}00109\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00110}00110\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00111}00111\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00112}00112\ \ \ \ \ \ \ \ \ path.moveTo(15,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00113}00113\ \ \ \ \ \ \ \ \ path.lineTo(55,\ 20);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00114}00114\ \ \ \ \ \ \ \ \ path.lineTo(15,\ 40);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00115}00115\ \ \ \ \ \ \ \ \ path.closeSubpath();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00116}00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00117}00117\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00118}00118\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00119}00119\ \ \ \ \ \ \ \ \ path.moveTo(15,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00120}00120\ \ \ \ \ \ \ \ \ path.lineTo(40,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00121}00121\ \ \ \ \ \ \ \ \ path.arcTo(QRectF(20,\ 0,\ 40,\ 40),\ 90,\ -\/180);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00122}00122\ \ \ \ \ \ \ \ \ path.lineTo(15,\ 40);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00123}00123\ \ \ \ \ \ \ \ \ path.closeSubpath();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00124}00124\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00125}00125\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00126}00126\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00127}00127\ \ \ \ \ \ \ \ \ path.moveTo(15,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00128}00128\ \ \ \ \ \ \ \ \ path.quadTo(45,\ 0,\ 65,\ 20);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00129}00129\ \ \ \ \ \ \ \ \ path.quadTo(45,\ 40,\ 15,\ 40);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00130}00130\ \ \ \ \ \ \ \ \ path.quadTo(27,\ 20,\ 15,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00131}00131\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00132}00132\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00133}00133\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00134}00134\ \ \ \ \ \ \ \ \ path.moveTo(20,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00135}00135\ \ \ \ \ \ \ \ \ path.quadTo(47,\ 0,\ 65,\ 20);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00136}00136\ \ \ \ \ \ \ \ \ path.quadTo(47,\ 40,\ 20,\ 40);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00137}00137\ \ \ \ \ \ \ \ \ path.quadTo(32,\ 20,\ 20,\ 0);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00138}00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00139}00139\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00140}00140\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00141}00141\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Box\ spanning\ the\ body\ and\ every\ input\ pin}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00142}00142\ \ \ \ \ \ \ \ \ path.addRoundedRect(}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00143}00143\ \ \ \ \ \ \ \ \ \ \ \ \ QRectF(15,\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{inputTop}}(),\ 50,\ \doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{inputBottom}}()\ -\/\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{inputTop}}()),\ 3,\ 3);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00144}00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00145}00145\ \ \ \ \ \textcolor{keywordflow}{default}:}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00146}00146\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00147}00147\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00148}00148\ \ \ \ \ \textcolor{keywordflow}{return}\ path;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00149}00149\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00150}00150\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00151}00151\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00152}00152\ \textcolor{comment}{//\ Where\ an\ input\ lead\ at\ height\ y\ meets\ the\ back\ of\ the\ gate.\ The\ curved}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00153}00153\ \textcolor{comment}{//\ backs\ are\ quadratics\ from\ (x0,\ 0)\ through\ control\ (x0\ +\ 12,\ 20)\ to}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00154}00154\ \textcolor{comment}{//\ (x0,\ 40),\ so\ x\ =\ x0\ +\ 24\ t\ (1\ -\/\ t)\ with\ t\ =\ y\ /\ 40.\ Leads\ above\ or\ below}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00155}00155\ \textcolor{comment}{//\ the\ body\ meet\ the\ straight\ extension\ at\ x0.}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00156}\doxymbox{\hyperlink{class_qt_gate_a615174ff98ff63aa2018cf5ed3bc7460}{00156}}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a615174ff98ff63aa2018cf5ed3bc7460}{QtGate::inputLeadEnd}}(\textcolor{keywordtype}{double}\ y)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00157}00157\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00158}00158\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ curved\ =}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00159}00159\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}\ ||\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}\ ||}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00160}00160\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}\ ||\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00161}00161\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ x0\ =\ \doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00162}00162\ \ \ \ \ \textcolor{keywordflow}{if}\ (!curved\ ||\ y\ <=\ 0\ ||\ y\ >=\ 40)}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00163}00163\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ x0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00164}00164\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ t\ =\ y\ /\ 40.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00165}00165\ \ \ \ \ \textcolor{keywordflow}{return}\ x0\ +\ 24.0\ *\ t\ *\ (1.0\ -\/\ t);}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00166}00166\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00167}00167\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00168}\doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{00168}}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{QtGate::backX}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00169}00169\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00170}00170\ \ \ \ \ \textcolor{keywordflow}{return}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}\ ||\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00171}00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ 13.0}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00172}00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ 15.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00173}00173\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00174}00174\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00175}\doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{00175}}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{QtGate::inputTop}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00176}00176\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00177}00177\ \ \ \ \ \textcolor{keywordtype}{double}\ top\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00178}00178\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}\ :\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ top\ =\ qMin(top,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}-\/>pos().y());}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00180}00180\ \ \ \ \ \textcolor{keywordflow}{return}\ top;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00181}00181\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00182}00182\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00183}\doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{00183}}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{QtGate::inputBottom}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00184}00184\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00185}00185\ \ \ \ \ \textcolor{keywordtype}{double}\ bottom\ =\ 40;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00186}00186\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}\ :\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}})}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00187}00187\ \ \ \ \ \ \ \ \ bottom\ =\ qMax(bottom,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}-\/>pos().y());}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00188}00188\ \ \ \ \ \textcolor{keywordflow}{return}\ bottom;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00189}00189\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00190}00190\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00191}\doxymbox{\hyperlink{class_qt_gate_a4ea96daaf8de2f94cebfd672d96bc41e}{00191}}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a4ea96daaf8de2f94cebfd672d96bc41e}{QtGate::outputLeadStart}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00192}00192\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00193}00193\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00194}00194\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00195}00195\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:\ \ \ \textcolor{keywordflow}{return}\ 63.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00196}00196\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:\ \ \ \ \textcolor{keywordflow}{return}\ 63.0;\ \textcolor{comment}{//\ after\ the\ inversion\ bubble}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00197}00197\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \textcolor{keywordflow}{return}\ 55.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00198}00198\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:\ \ \ \ \textcolor{keywordflow}{return}\ 60.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00199}00199\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 65.0;}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00200}00200\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00201}00201\ \}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00202}00202\ }
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00203}\doxymbox{\hyperlink{class_qt_gate_ae29ae4e6425081c75314072686785db8}{00203}}\ QRectF\ \doxymbox{\hyperlink{class_qt_gate_ae29ae4e6425081c75314072686785db8}{QtGate::boundingRect}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00204}00204\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00205}00205\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ top\ =\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{inputTop}}(),\ bottom\ =\ \doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{inputBottom}}();}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00206}00206\ \ \ \ \ \textcolor{keywordflow}{return}\ \{-\/8,\ top\ -\/\ 8,\ 96,\ bottom\ -\/\ top\ +\ 16\};}
+\DoxyCodeLine{\Hypertarget{qtgate_8cpp_source_l00207}00207\ \}}
+
+\end{DoxyCode}

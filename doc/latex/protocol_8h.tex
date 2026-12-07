@@ -1,0 +1,121 @@
+\doxysection{src/\+network/\+protocol.h File Reference}
+\hypertarget{protocol_8h}{}\label{protocol_8h}\index{src/network/protocol.h@{src/network/protocol.h}}
+{\ttfamily \+\#include $<$QByte\+Array$>$}\newline
+{\ttfamily \+\#include $<$QDebug$>$}\newline
+{\ttfamily \+\#include $<$QHash$>$}\newline
+{\ttfamily \+\#include $<$QList$>$}\newline
+{\ttfamily \+\#include $<$QLogging\+Category$>$}\newline
+{\ttfamily \+\#include $<$QPair$>$}\newline
+{\ttfamily \+\#include $<$QPointF$>$}\newline
+{\ttfamily \+\#include $<$QString$>$}\newline
+{\ttfamily \+\#include $<$cstddef$>$}\newline
+{\ttfamily \+\#include $<$optional$>$}\newline
+{\ttfamily \+\#include $<$utility$>$}\newline
+Include dependency graph for protocol.\+h:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{protocol_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{protocol_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structproto_1_1_pin_ref}{proto::\+\+Pin\+Ref}}
+\item 
+struct \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}}
+\item 
+struct \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \doxymbox{\hyperlink{namespaceproto}{proto}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+using \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}} = QPair$<$quint64, quint16$>$
+\begin{DoxyCompactList}\small\item\em (component id, field \texorpdfstring{$<$}{<}\texorpdfstring{$<$}{<} 8 \texorpdfstring{$\vert$}{|} pin index) \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum class \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{proto::\+\+Msg\+Type}} : quint8 \{ \newline
+\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{proto::\+\+OPS}} = 1
+, \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{proto::\+\+ACK}} = 2
+, \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{proto::\+\+WELCOME}} = 3
+, \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{proto::\+\+CURSOR}} = 4
+, \newline
+\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{proto::\+\+SELECT}} = 5
+, \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{proto::\+\+LEFT}} = 6
+ \}
+\item 
+enum class \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{proto::\+\+Op\+Type}} : quint8 \{ \newline
+\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{proto::\+\+RESET}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{proto::\+\+ADD}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{proto::\+\+REMOVE}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{proto::\+\+CONNECT}}
+, \newline
+\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{proto::\+\+DISCONNECT}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{proto::\+\+MOVE}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{proto::\+\+SET\+\_\+\+LABEL}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{proto::\+\+SET\+\_\+\+SWITCH}}
+, \newline
+\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{proto::\+\+SET\+\_\+\+FACING}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{proto::\+\+SET\+\_\+\+INPUTS}}
+, \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{proto::\+\+SET\+\_\+\+DEFINITION}}
+ \}
+\item 
+enum class \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81}{proto::\+\+Field}} : quint8 \{ \newline
+\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{proto::\+\+EXISTS}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a1903f54cd46d54aa3200a4508c948db0}{proto::\+\+POS}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6f434c508ad901b8667ed22f713e52bb}{proto::\+\+LABEL}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a4239f063a3d4fb9d38a0182be6e39e76}{proto::\+\+SWITCH}}
+, \newline
+\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a0420dcd0a9b3fc40a86ae7e7b530bcbf}{proto::\+\+DRIVER}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a56e591f0c8e18fcd60303753c16b7a43}{proto::\+\+EVERYTHING}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a08ed754e0ba42f9c6752c17eff41a93f}{proto::\+\+FACING}}
+, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81ac7cab40575826be2d11c65614ca65692}{proto::\+\+INPUTS}}
+, \newline
+\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a52f90e03a4ea208d52475028ad0250ef}{proto::\+\+DEFINITION}}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \doxymbox{\hyperlink{namespaceproto_aaaef20533dcbc571ccbefdfd6004f830}{proto::\+is\+Presence}} (\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{Msg\+Type}} t)
+\item 
+QByte\+Array \doxymbox{\hyperlink{namespaceproto_a1b66e11be1ff456920cd8e1a1c1664cb}{proto::\+encode}} (const \doxymbox{\hyperlink{structproto_1_1_message}{Message}} \&msg)
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{structproto_1_1_message}{Message}} $>$ \doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{proto::\+decode}} (const QByte\+Array \&bytes)
+\item 
+\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}} \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{proto::\+key}} (quint64 id, \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81}{Field}} f, quint8 pin=0)
+\item 
+QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}} $>$ \doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{proto::\+writes}} (const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}} $>$ \doxymbox{\hyperlink{namespaceproto_a4de4fdc45f2e344cbeee0bf31b2b8f94}{proto::\+touches}} (const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QDebug \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{proto::\+operator$<$$<$}} (QDebug d, const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QDebug \doxymbox{\hyperlink{namespaceproto_a181e1b0f997a700c0397bc356df73df3}{proto::\+operator$<$$<$}} (QDebug d, const \doxymbox{\hyperlink{structproto_1_1_message}{Message}} \&msg)
+\item 
+void \doxymbox{\hyperlink{namespaceproto_adc38b8e69e517d1472b865c3e06a2b5d}{proto::\+log\+Wire}} (const char \texorpdfstring{$\ast$}{*}direction, const QString \&peer, const QByte\+Array \&bytes)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+constexpr quint8 \doxymbox{\hyperlink{namespaceproto_a4ffe006d6f5feeb48cfb37a599525572}{proto::\+\+K\+\_\+\+VERSION}} = 5
+\item 
+constexpr qint64 \doxymbox{\hyperlink{namespaceproto_ab8dd8b5f70afda38b7e68d6cf36ee5fa}{proto::\+\+K\+\_\+\+MAX\+\_\+\+MESSAGE\+\_\+\+BYTES}}
+\item 
+constexpr quint8 \doxymbox{\hyperlink{namespaceproto_ad6e1ed14fdf77a2e52cdced5065d5905}{proto::\+\+K\+\_\+\+MAX\+\_\+\+FACING}} = 3
+\item 
+constexpr quint8 \doxymbox{\hyperlink{namespaceproto_aba931a3bcf15bda4ce44b15b185b2cd1}{proto::\+\+K\+\_\+\+MAX\+\_\+\+INPUTS}} = 64
+\end{DoxyCompactItemize}

@@ -1,0 +1,23 @@
+<map id="src/ui/launchwindow/collabdialog/collabdialog.cpp" name="src/ui/launchwindow/collabdialog/collabdialog.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="464,5,655,46"/>
+<area shape="rect" id="Node000002" href="$collabdialog_8h.html" title=" " alt="" coords="5,94,106,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="464,43,122,96,121,91,464,38"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="130,94,259,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="466,48,266,93,265,88,471,45"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="283,94,383,120"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="505,46,383,91,382,86,500,47"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="407,94,485,120"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="534,45,477,87,475,83,529,47"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="510,94,609,120"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="561,44,562,80,557,77,558,48"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="633,94,736,120"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="591,44,655,86,650,85,590,49"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="761,94,841,120"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="620,44,752,89,746,89,619,49"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="865,94,913,120"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="655,44,852,93,847,94,654,49"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="938,94,1040,120"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="655,42,925,93,920,94,655,47"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="21,168,90,193"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="57,118,58,152,53,151,54,122"/>
+</map>

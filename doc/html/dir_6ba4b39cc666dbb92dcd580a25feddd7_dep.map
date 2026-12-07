@@ -1,0 +1,10 @@
+<map id="src/ui/qtwrappers/qtswitch" name="src/ui/qtwrappers/qtswitch">
+<area shape="rect" id="node1" href="dir_3f5c6d226e8592b2e5dd5841aaf15765.html" title="qtpin" alt="" coords="37,126,86,152"/>
+<area shape="rect" id="node2" href="dir_6ba4b39cc666dbb92dcd580a25feddd7.html" title="qtswitch" alt="" coords="26,52,96,78"/>
+<area shape="poly" id="edge2" href="dir_000014_000013.html" alt="" coords="63,76,64,111,59,110,60,81"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000014_000013.html" title="1" alt="" coords="66,100,73,115"/>
+<area shape="rect" id="node3" href="dir_1505138c397ba00edc58d4386087a759.html" title="circuitscene" alt="" coords="117,126,208,152"/>
+<area shape="poly" id="edge1" href="dir_000014_000000.html" alt="" coords="79,76,135,116,130,118,78,81"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000014_000000.html" title="1" alt="" coords="132,101,139,116"/>
+<area shape="rect" id="clust1" href="dir_d0cb6cdb5a591a54a1614556e1a0436d.html" title="qtwrappers" alt="" coords="16,16,107,162"/>
+</map>

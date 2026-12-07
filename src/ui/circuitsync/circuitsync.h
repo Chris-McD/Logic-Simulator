@@ -43,6 +43,7 @@
 
 class CircuitScene;
 class CircuitSyncClient;
+class QtCircuit;
 class QtComponent;
 class QtPin;
 class QtSwitch;
@@ -128,6 +129,7 @@ private:
     void onLabelChanged(QtComponent* c);
     void onFacingChanged(QtComponent* c);
     void onInputsChanged(QtComponent* c);
+    void onDefinitionChanged(QtCircuit* c);
     void onSwitchChanged(QtSwitch* sw);
     void onCircuitReset();
     static proto::Op addOp(const QtComponent* c);

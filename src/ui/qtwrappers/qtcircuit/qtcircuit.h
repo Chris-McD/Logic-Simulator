@@ -33,7 +33,8 @@ class Scheduler;
 class QtCircuit : public QtComponent
 {
 public:
-    enum { TYPE = UserType + 4 };
+    // Must be spelled "Type": qgraphicsitem_cast reads T::Type.
+    enum { Type = UserType + 4 }; // NOLINT(readability-identifier-naming)
 
     /*************************************************************************
      * @brief Builds a subcircuit item with one pin per declared port
@@ -48,7 +49,7 @@ public:
      *************************************************************************/
     ~QtCircuit() override;
 
-    [[nodiscard]] int type() const override { return TYPE; }
+    [[nodiscard]] int type() const override { return Type; }
 
     /*************************************************************************
      * @brief Definition this instance was built from

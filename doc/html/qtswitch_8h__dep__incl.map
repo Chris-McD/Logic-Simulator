@@ -1,0 +1,40 @@
+<map id="src/ui/qtwrappers/qtswitch/qtswitch.h" name="src/ui/qtwrappers/qtswitch/qtswitch.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="269,5,444,46"/>
+<area shape="rect" id="Node000002" href="$qtswitch_8cpp.html" title=" " alt="" coords="5,256,180,297"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="325,60,115,258,111,254,324,54"/>
+<area shape="rect" id="Node000003" href="$qtwrappers_8h.html" title=" " alt="" coords="459,94,659,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="421,49,531,93,526,94,422,55"/>
+<area shape="rect" id="Node000004" href="$circuitscene_8h.html" title=" " alt="" coords="606,168,734,208"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="589,126,645,167,640,167,588,132"/>
+<area shape="rect" id="Node000011" href="$circuitview_8cpp.html" title=" " alt="" coords="1294,345,1414,386"/>
+<area shape="poly" id="edge20_Node000003_Node000011" title=" " alt="" coords="675,113,846,128,1040,155,1133,174,1217,196,1284,223,1311,238,1332,255,1346,275,1354,300,1357,346,1353,343,1349,301,1342,278,1328,258,1308,242,1282,228,1215,201,1132,179,1039,160,845,133,675,118"/>
+<area shape="rect" id="Node000017" href="$qtcomponent_8cpp.html" title=" " alt="" coords="204,264,429,290"/>
+<area shape="poly" id="edge21_Node000003_Node000017" title=" " alt="" coords="532,127,335,266,332,261,527,130"/>
+<area shape="poly" id="edge19_Node000004_Node000002" title=" " alt="" coords="588,200,408,226,192,259,181,261,179,256,191,254,407,221,593,198"/>
+<area shape="rect" id="Node000005" href="$save_8cpp.html" title=" " alt="" coords="606,264,734,290"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="671,222,672,265,668,262,668,226"/>
+<area shape="rect" id="Node000006" href="$undocommands_8h.html" title=" " alt="" coords="454,256,582,297"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="625,215,553,258,551,254,620,217"/>
+<area shape="rect" id="Node000009" href="$circuitsync_8cpp.html" title=" " alt="" coords="1003,256,1123,297"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="749,202,992,254,1005,259,1000,259,991,259,749,207"/>
+<area shape="rect" id="Node000010" href="$circuitview_8h.html" title=" " alt="" coords="1198,256,1318,297"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="749,194,945,217,1180,254,1201,260,1195,260,1179,259,945,223,749,200"/>
+<area shape="rect" id="Node000012" href="$mainwindow_8h.html" title=" " alt="" coords="1053,352,1268,378"/>
+<area shape="poly" id="edge14_Node000004_Node000012" title=" " alt="" coords="749,188,852,192,966,203,1069,223,1109,237,1137,254,1153,277,1162,305,1164,353,1160,350,1156,305,1149,280,1133,258,1106,242,1068,228,965,208,851,198,750,193"/>
+<area shape="rect" id="Node000015" href="$propertiespanel_8h.html" title=" " alt="" coords="758,256,979,297"/>
+<area shape="poly" id="edge15_Node000004_Node000015" title=" " alt="" coords="729,212,826,256,821,256,728,217"/>
+<area shape="poly" id="edge18_Node000004_Node000017" title=" " alt="" coords="589,210,367,266,366,261,593,207"/>
+<area shape="rect" id="Node000007" href="$circuitscene_8cpp.html" title=" " alt="" coords="368,345,495,386"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="490,307,452,347,449,342,485,309"/>
+<area shape="rect" id="Node000008" href="$undocommands_8cpp.html" title=" " alt="" coords="519,345,661,386"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="545,307,576,345,571,344,543,312"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1292,305,1335,345,1330,344,1290,310"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="1227,307,1175,355,1173,350,1222,309"/>
+<area shape="rect" id="Node000013" href="$launchwindow_8cpp.html" title=" " alt="" coords="987,434,1126,474"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="1137,387,1081,436,1079,431,1132,389"/>
+<area shape="rect" id="Node000014" href="$mainwindow_8cpp.html" title=" " alt="" coords="1150,441,1379,467"/>
+<area shape="poly" id="edge13_Node000012_Node000014" title=" " alt="" coords="1187,386,1253,442,1248,440,1186,391"/>
+<area shape="poly" id="edge16_Node000015_Node000012" title=" " alt="" coords="950,299,1122,352,1117,352,949,305"/>
+<area shape="rect" id="Node000016" href="$propertiespanel_8cpp.html" title=" " alt="" coords="758,345,979,386"/>
+<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="870,311,871,346,866,343,867,315"/>
+</map>

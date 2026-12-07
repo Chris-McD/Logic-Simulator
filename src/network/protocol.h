@@ -55,7 +55,7 @@ namespace proto
 /****************************************************************************
  * Bumped whenever the wire format changes; other versions are rejected
  ****************************************************************************/
-inline constexpr quint8 K_VERSION = 4;
+inline constexpr quint8 K_VERSION = 5;
 
 /****************************************************************************
  * Largest message accepted from the network, so a bad peer can't make us
@@ -81,7 +81,8 @@ inline bool isPresence(MsgType t)
 
 enum class OpType : quint8 {
     RESET,      ///< delete everything
-    ADD,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated
+    ADD,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated,
+                ///< def (subcircuits only)
     REMOVE,     ///< id (its wires go with it)
     CONNECT,    ///< out, in (replaces whatever drove `in`)
     DISCONNECT, ///< out, in
@@ -90,6 +91,7 @@ enum class OpType : quint8 {
     SET_SWITCH,  ///< id, on
     SET_FACING,  ///< id, facing
     SET_INPUTS,  ///< id, nIn, negated (input count and inverted inputs)
+    SET_DEFINITION, ///< id, def (a subcircuit instance's gates were edited)
 };
 
 /****************************************************************************
@@ -126,6 +128,8 @@ struct Op
     bool on = false;
     quint8 facing = 0;   // Facing value: quarter turns clockwise from East
     quint64 negated = 0; // bit i set: input i is inverted
+    QByteArray def;      // subcircuit definition as compact JSON
+                         // (subcircuitToBytes()); empty for other kinds
     PinRef out;
     PinRef in;
 };
@@ -174,7 +178,8 @@ enum class Field : quint8 {
     DRIVER,
     EVERYTHING,
     FACING,
-    INPUTS
+    INPUTS,
+    DEFINITION
 };
 
 /// (component id, field << 8 | pin index)

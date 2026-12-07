@@ -257,3 +257,116 @@ TEST_CASE("subcircuit instance list JSON round-trip")
         CHECK(subcircuitInstancesToJson(with_null).size() == 2);
     }
 }
+
+// ----- Saving subcircuits with the circuit --------------------------------
+
+#include <QGraphicsItem>
+#include "network/protocol.h"
+#include "save/save.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
+
+namespace
+{
+QList<QtCircuit*> circuitsIn(const CircuitScene& scene)
+{
+    QList<QtCircuit*> out;
+    for (QtComponent* c : scene.components())
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+            out << circuit;
+    return out;
+}
+} // namespace
+
+TEST_CASE("save: subcircuit instances and the library round-trip")
+{
+    guiApp();
+    CircuitScene scene("main");
+    auto* sw = new QtSwitch("A");
+    scene.doAddComponent(sw, QPointF(-100, 0));
+    auto* circuit = new QtCircuit(makeSerializedDef());
+    circuit->setLabel(QStringLiteral("U1"));
+    scene.doAddComponent(circuit, QPointF(40, 60));
+    scene.doConnect(sw->outputPin(0), circuit->inputPin(1));
+
+    SubcircuitLibrary library;
+    library.add(makeSerializedDef());
+    SubcircuitDef only_in_library = makeSerializedDef();
+    only_in_library.name = "Spare";
+    library.add(only_in_library);
+
+    const QByteArray json = circuitToJson(scene, &library);
+
+    CircuitScene loaded("main");
+    SubcircuitLibrary loaded_library;
+    loaded_library.add(SubcircuitDef {}); // stale entry: must be cleared
+    REQUIRE(circuitFromJson(loaded, json, &loaded_library));
+
+    const QList<QtCircuit*> circuits = circuitsIn(loaded);
+    REQUIRE(circuits.size() == 1);
+    definitionsEqual(circuits[0]->definition(), makeSerializedDef());
+    CHECK(circuits[0]->label() == "U1");
+    CHECK(circuits[0]->pos() == QPointF(40, 60));
+    REQUIRE(circuits[0]->inputPin(1)->wires().size() == 1);
+    CHECK(circuits[0]->inputPin(1)->wires().front()->from()->owner()->kind() ==
+          BasicComponents::SWITCH);
+
+    REQUIRE(loaded_library.definitions().size() == 2);
+    CHECK(loaded_library.contains("RoundTrip"));
+    CHECK(loaded_library.contains("Spare"));
+
+    // and saving the loaded circuit writes the same file again
+    CHECK(circuitToJson(loaded, &loaded_library) == json);
+}
+
+TEST_CASE("save: an instance's own definition survives without the library")
+{
+    guiApp();
+    CircuitScene scene("main");
+    SubcircuitDef edited = makeSerializedDef();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    scene.doAddComponent(new QtCircuit(edited), QPointF(0, 0));
+
+    // no library passed: older callers, and files saved before libraries
+    const QByteArray json = circuitToJson(scene);
+
+    CircuitScene loaded("main");
+    SubcircuitLibrary library;
+    REQUIRE(circuitFromJson(loaded, json, &library));
+    const QList<QtCircuit*> circuits = circuitsIn(loaded);
+    REQUIRE(circuits.size() == 1);
+    CHECK(circuits[0]->definition().components[0].kind ==
+          BasicComponents::BUFFER);
+    // the instance's definition is adopted so it can be placed again
+    CHECK(library.contains("RoundTrip"));
+}
+
+TEST_CASE("protocol: subcircuit definitions survive encode/decode")
+{
+    proto::Op add;
+    add.type = proto::OpType::ADD;
+    add.id = 7;
+    add.kind = quint8(BasicComponents::QTCIRCUIT);
+    add.nIn = 2;
+    add.nOut = 1;
+    add.def = subcircuitToBytes(makeSerializedDef());
+
+    proto::Op set_def;
+    set_def.type = proto::OpType::SET_DEFINITION;
+    set_def.id = 7;
+    set_def.def = add.def;
+
+    const auto msg = proto::decode(
+        proto::encode({proto::MsgType::OPS, 3, {add, set_def}}));
+    REQUIRE(msg);
+    REQUIRE(msg->ops.size() == 2);
+    CHECK(msg->ops[0].type == proto::OpType::ADD);
+    CHECK(msg->ops[1].type == proto::OpType::SET_DEFINITION);
+    CHECK(msg->ops[1].id == 7);
+    for (const proto::Op& op : msg->ops)
+    {
+        const auto def = subcircuitFromBytes(op.def);
+        REQUIRE(def);
+        definitionsEqual(*def, makeSerializedDef());
+    }
+}

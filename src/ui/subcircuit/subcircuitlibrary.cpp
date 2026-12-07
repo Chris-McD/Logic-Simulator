@@ -35,3 +35,8 @@ bool SubcircuitLibrary::contains(const std::string& name) const
 {
     return get(name) != nullptr;
 }
+
+void SubcircuitLibrary::clear()
+{
+    p_definitions_.clear();
+}

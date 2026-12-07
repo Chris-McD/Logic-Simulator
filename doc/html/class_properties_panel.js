@@ -1,0 +1,27 @@
+var class_properties_panel =
+[
+    [ "PropertiesPanel", "class_properties_panel.html#a477b6864c757e9cfa7352ce3b46511e0", null ],
+    [ "commitFacing", "class_properties_panel.html#ab9b753822b7c9165e504a61cbb2f2989", null ],
+    [ "commitInputCount", "class_properties_panel.html#a33a7adb6ddd5a7938165980cac700f53", null ],
+    [ "commitLabel", "class_properties_panel.html#a79fa3836ec6f018521a70775ace58413", null ],
+    [ "commitNegated", "class_properties_panel.html#a4fa472ffe42f330741ec20eef4b95d98", null ],
+    [ "focusLabel", "class_properties_panel.html#aaff3010492aca00c8765123db81648e1", null ],
+    [ "rebuildNegateBoxes", "class_properties_panel.html#a8bdb12b6cd824c65e3dc5bf9c830a18d", null ],
+    [ "refresh", "class_properties_panel.html#a5aa1f508df9c250dbfc9892f27612bb1", null ],
+    [ "scheduleRefresh", "class_properties_panel.html#a126e934b25411cbc17a568f2da0ee1d5", null ],
+    [ "selectedComponent", "class_properties_panel.html#a7930d8e16050286a7634ce8ff579b467", null ],
+    [ "shownIsAlive", "class_properties_panel.html#a47e537a37268c9edab2308838bd6ec4d", null ],
+    [ "empty_text_", "class_properties_panel.html#a77e16590568c336d6ffdd0205ae3517d", null ],
+    [ "facing_box_", "class_properties_panel.html#a8e3b810358aa41e5162e1d9bae0c2c34", null ],
+    [ "form_", "class_properties_panel.html#a547141400cfac20307a3a0cc5aa510a1", null ],
+    [ "input_spin_", "class_properties_panel.html#ade455e573164071d9fa31b2fb23156ab", null ],
+    [ "label_edit_", "class_properties_panel.html#a9e8868dd042726f4e90b0eb7e3b41c6a", null ],
+    [ "negate_boxes_", "class_properties_panel.html#ab3331773849a75ec769a3a4420df155a", null ],
+    [ "negate_grid_", "class_properties_panel.html#a409ffb18e40f916ed03dd83d4de43635", null ],
+    [ "negate_group_", "class_properties_panel.html#a5aff67af3cfddf9fa10ab7220b3b1b6d", null ],
+    [ "refresh_queued_", "class_properties_panel.html#ad57988fcad7c4935f896fb1d968546ee", null ],
+    [ "scene_", "class_properties_panel.html#a6f9a37f9da537da98b64d5ed898026b6", null ],
+    [ "shown_", "class_properties_panel.html#a267a9770d75c1a2e180b945dbba59ad9", null ],
+    [ "stack_", "class_properties_panel.html#a1923e891e269dbb4118f7c136fb51e03", null ],
+    [ "type_value_", "class_properties_panel.html#aa8b0c65e8fc49dd4cf927499db27d000", null ]
+];

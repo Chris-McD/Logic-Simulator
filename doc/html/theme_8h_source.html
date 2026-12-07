@@ -5,8 +5,9 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Logic Simulator: src/app/theme.h Source File</title>
+<title>Logic Simulator: src/ui/theme.h Source File</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
 <script type="text/javascript" src="clipboard.js"></script>
 <link href="navtree.css" rel="stylesheet" type="text/css"/>
@@ -111,60 +112,108 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('theme_8h_sourc
   <div class="headertitle"><div class="title">theme.h</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">// File: theme.h</span></div>
-<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &lt;QColor&gt;</span></div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;QString&gt;</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &quot;../utils.h&quot;</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// Central place for every colour and size used by the renderer.</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span>Theme {</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Background {0x1e, 0x1f, 0x24};</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor GridDot    {0x3a, 0x3d, 0x46};</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor GridMajor  {0x4d, 0x51, 0x5c};</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Body       {0x2b, 0x2e, 0x37};</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Outline    {0xd8, 0xdc, 0xe4};</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor On         {0x4a, 0xde, 0x80};   <span class="comment">// logic 1</span></div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Off        {0x6b, 0x72, 0x80};   <span class="comment">// logic 0</span></div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Z          {0x00, 0xa2, 0x00};   <span class="comment">// logic Z</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor U          {0xee, 0x00, 0x00};   <span class="comment">// logic U</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Accent     {0x60, 0xa5, 0xfa};   <span class="comment">// selection / hover</span></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="keyword">inline</span> <span class="keyword">const</span> QColor Text       {0xe5, 0xe7, 0xeb};</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> GridSize  = 10.0;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> WireWidth = 2.5;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> BodyPen   = 2.0;</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="keyword">inline</span> QColor stateColor(State v) </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>{ </div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">switch</span>(v)</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        <span class="keywordflow">case</span> State::ON: <span class="keywordflow">return</span> Theme::On;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keywordflow">case</span> State::OFF: <span class="keywordflow">return</span> Theme::Off;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keywordflow">case</span> State::Z: <span class="keywordflow">return</span> Theme::Z;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">case</span> State::U: <span class="keywordflow">return</span> Theme::U;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    }</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>}</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">inline</span> QString stateText(State v)</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>{</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    <span class="keywordflow">switch</span>(v)</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    {</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">case</span> State::ON: <span class="keywordflow">return</span> <span class="stringliteral">&quot;1&quot;</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="keywordflow">case</span> State::OFF: <span class="keywordflow">return</span> <span class="stringliteral">&quot;0&quot;</span>;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <span class="keywordflow">case</span> State::Z: <span class="keywordflow">return</span> <span class="stringliteral">&quot;Z&quot;</span>;</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="keywordflow">case</span> State::U: <span class="keywordflow">return</span> <span class="stringliteral">&quot;U&quot;</span>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    }</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>}</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>}</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
+<a href="theme_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">/****************************************************************************</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment"> *</span></div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment"> * @file theme.h</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment"> * @author Ninjune</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment"> * @date 2026-10-30</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment"> *</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment"> * @details</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment"> * Defines the theme constants and helpers of the GUI.</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment"> * Central place for every colour and size used by the renderer.</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment"> *</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment"> ****************************************************************************/</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &lt;QColor&gt;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;QString&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &quot;<a class="code" href="utils_8h.html">core/utils.h</a>&quot;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="comment">/*****************************************************************************</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment"> * @brief Theme namespace, central place for GUI rendering constants.</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment"> * @details</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment"> * Holds every colour and size used by the GUI renderer, plus helpers that</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment"> * map a State to a colour and text.</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment"> *****************************************************************************/</span></div>
+<div class="foldopen" id="foldopen00024" data-start="{" data-end="}">
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="namespace_theme.html">   24</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespace_theme.html">Theme</a></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>{</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="namespace_theme.html#a392a8cfc04242b470a11d43ef4f60519">   26</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a392a8cfc04242b470a11d43ef4f60519">BACKGROUND</a> {0x1e, 0x1f, 0x24};</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="namespace_theme.html#a37a4928b47cdff9c0beec663ce7b8c4b">   27</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a37a4928b47cdff9c0beec663ce7b8c4b">GRID_DOT</a> {0x3a, 0x3d, 0x46};</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="namespace_theme.html#aaf8014675e8c808ad2d07838b1f72203">   28</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#aaf8014675e8c808ad2d07838b1f72203">GRID_MAJOR</a> {0x4d, 0x51, 0x5c};</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="namespace_theme.html#a918df11e477a3eb2d1a544e60309c2ce">   29</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a918df11e477a3eb2d1a544e60309c2ce">BODY</a> {0x2b, 0x2e, 0x37};</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="namespace_theme.html#afddc642a57922bd97f555729b2fe38fa">   30</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#afddc642a57922bd97f555729b2fe38fa">OUTLINE</a> {0xd8, 0xdc, 0xe4};</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="namespace_theme.html#a380e0ee722859f6582934d2fbf14f18a">   31</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a380e0ee722859f6582934d2fbf14f18a">ON</a> {0x4a, 0xde, 0x80};     <span class="comment">// logic 1</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="namespace_theme.html#a2043f28dea51d6c0d1a36ebf285f3807">   32</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a2043f28dea51d6c0d1a36ebf285f3807">OFF</a> {0x6b, 0x72, 0x80};    <span class="comment">// logic 0</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="namespace_theme.html#aae957c8c266067aa85b66aede92c6660">   33</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#aae957c8c266067aa85b66aede92c6660">Z</a> {0x00, 0xa2, 0x00};      <span class="comment">// logic Z</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="namespace_theme.html#a665e3eb62e31ad6628007cb377980407">   34</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a665e3eb62e31ad6628007cb377980407">U</a> {0xee, 0x00, 0x00};      <span class="comment">// logic U</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="namespace_theme.html#a330aee173a69920f32b6695313289fe8">   35</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a330aee173a69920f32b6695313289fe8">ACCENT</a> {0x60, 0xa5, 0xfa}; <span class="comment">// selection / hover</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="namespace_theme.html#a26720c650c46f705bd4278c0aaed68db">   36</a></span><span class="keyword">inline</span> <span class="keyword">const</span> QColor <a class="code hl_variable" href="namespace_theme.html#a26720c650c46f705bd4278c0aaed68db">TEXT</a> {0xe5, 0xe7, 0xeb};</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="namespace_theme.html#ac19ad7dddae43360402fe29532aa5897">   38</a></span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="namespace_theme.html#ac19ad7dddae43360402fe29532aa5897">GRID_SIZE</a> = 10.0;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="namespace_theme.html#aefe031c958c1a99625871fb6c4ab1eab">   39</a></span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="namespace_theme.html#aefe031c958c1a99625871fb6c4ab1eab">WIRE_WIDTH</a> = 2.5;</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="namespace_theme.html#adb7d96aef590a8f8f5f0fe685cfe6423">   40</a></span><span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="namespace_theme.html#adb7d96aef590a8f8f5f0fe685cfe6423">BODY_PEN</a> = 2.0;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="foldopen" id="foldopen00042" data-start="{" data-end="}">
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="namespace_theme.html#a2eca55ad573dbf17a27b1a48e2d621c7">   42</a></span><span class="keyword">inline</span> QColor <a class="code hl_function" href="namespace_theme.html#a2eca55ad573dbf17a27b1a48e2d621c7">stateColor</a>(<a class="code hl_enumeration" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8">State</a> v)</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>{</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordflow">switch</span> (v)</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    {</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c">State::ON</a>:  <span class="keywordflow">return</span> <a class="code hl_variable" href="namespace_theme.html#a380e0ee722859f6582934d2fbf14f18a">Theme::ON</a>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4">State::OFF</a>: <span class="keywordflow">return</span> <a class="code hl_variable" href="namespace_theme.html#a2043f28dea51d6c0d1a36ebf285f3807">Theme::OFF</a>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5">State::Z</a>:   <span class="keywordflow">return</span> <a class="code hl_variable" href="namespace_theme.html#aae957c8c266067aa85b66aede92c6660">Theme::Z</a>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb">State::U</a>:   <span class="keywordflow">return</span> <a class="code hl_variable" href="namespace_theme.html#a665e3eb62e31ad6628007cb377980407">Theme::U</a>;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    }</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordflow">return</span> <a class="code hl_variable" href="namespace_theme.html#a665e3eb62e31ad6628007cb377980407">Theme::U</a>;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>}</div>
+</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="foldopen" id="foldopen00054" data-start="{" data-end="}">
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="namespace_theme.html#ac4be3a726711b153ee602aafa78f1574">   54</a></span><span class="keyword">inline</span> QString <a class="code hl_function" href="namespace_theme.html#ac4be3a726711b153ee602aafa78f1574">stateText</a>(<a class="code hl_enumeration" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8">State</a> v)</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>{</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keywordflow">switch</span> (v)</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c">State::ON</a>:  <span class="keywordflow">return</span> <span class="stringliteral">&quot;1&quot;</span>;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4">State::OFF</a>: <span class="keywordflow">return</span> <span class="stringliteral">&quot;0&quot;</span>;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5">State::Z</a>:   <span class="keywordflow">return</span> <span class="stringliteral">&quot;Z&quot;</span>;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keywordflow">case</span> <a class="code hl_enumvalue" href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb">State::U</a>:   <span class="keywordflow">return</span> <span class="stringliteral">&quot;U&quot;</span>;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordflow">return</span> <span class="stringliteral">&quot;U&quot;</span>;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>}</div>
+</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>} <span class="comment">// namespace Theme</span></div>
+</div>
+<div class="ttc" id="anamespace_theme_html"><div class="ttname"><a href="namespace_theme.html">Theme</a></div><div class="ttdef"><b>Definition</b> <a href="#l00024">theme.h:25</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a2043f28dea51d6c0d1a36ebf285f3807"><div class="ttname"><a href="namespace_theme.html#a2043f28dea51d6c0d1a36ebf285f3807">Theme::OFF</a></div><div class="ttdeci">const QColor OFF</div><div class="ttdef"><b>Definition</b> <a href="#l00032">theme.h:32</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a26720c650c46f705bd4278c0aaed68db"><div class="ttname"><a href="namespace_theme.html#a26720c650c46f705bd4278c0aaed68db">Theme::TEXT</a></div><div class="ttdeci">const QColor TEXT</div><div class="ttdef"><b>Definition</b> <a href="#l00036">theme.h:36</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a2eca55ad573dbf17a27b1a48e2d621c7"><div class="ttname"><a href="namespace_theme.html#a2eca55ad573dbf17a27b1a48e2d621c7">Theme::stateColor</a></div><div class="ttdeci">QColor stateColor(State v)</div><div class="ttdef"><b>Definition</b> <a href="#l00042">theme.h:42</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a330aee173a69920f32b6695313289fe8"><div class="ttname"><a href="namespace_theme.html#a330aee173a69920f32b6695313289fe8">Theme::ACCENT</a></div><div class="ttdeci">const QColor ACCENT</div><div class="ttdef"><b>Definition</b> <a href="#l00035">theme.h:35</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a37a4928b47cdff9c0beec663ce7b8c4b"><div class="ttname"><a href="namespace_theme.html#a37a4928b47cdff9c0beec663ce7b8c4b">Theme::GRID_DOT</a></div><div class="ttdeci">const QColor GRID_DOT</div><div class="ttdef"><b>Definition</b> <a href="#l00027">theme.h:27</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a380e0ee722859f6582934d2fbf14f18a"><div class="ttname"><a href="namespace_theme.html#a380e0ee722859f6582934d2fbf14f18a">Theme::ON</a></div><div class="ttdeci">const QColor ON</div><div class="ttdef"><b>Definition</b> <a href="#l00031">theme.h:31</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a392a8cfc04242b470a11d43ef4f60519"><div class="ttname"><a href="namespace_theme.html#a392a8cfc04242b470a11d43ef4f60519">Theme::BACKGROUND</a></div><div class="ttdeci">const QColor BACKGROUND</div><div class="ttdef"><b>Definition</b> <a href="#l00026">theme.h:26</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a665e3eb62e31ad6628007cb377980407"><div class="ttname"><a href="namespace_theme.html#a665e3eb62e31ad6628007cb377980407">Theme::U</a></div><div class="ttdeci">const QColor U</div><div class="ttdef"><b>Definition</b> <a href="#l00034">theme.h:34</a></div></div>
+<div class="ttc" id="anamespace_theme_html_a918df11e477a3eb2d1a544e60309c2ce"><div class="ttname"><a href="namespace_theme.html#a918df11e477a3eb2d1a544e60309c2ce">Theme::BODY</a></div><div class="ttdeci">const QColor BODY</div><div class="ttdef"><b>Definition</b> <a href="#l00029">theme.h:29</a></div></div>
+<div class="ttc" id="anamespace_theme_html_aae957c8c266067aa85b66aede92c6660"><div class="ttname"><a href="namespace_theme.html#aae957c8c266067aa85b66aede92c6660">Theme::Z</a></div><div class="ttdeci">const QColor Z</div><div class="ttdef"><b>Definition</b> <a href="#l00033">theme.h:33</a></div></div>
+<div class="ttc" id="anamespace_theme_html_aaf8014675e8c808ad2d07838b1f72203"><div class="ttname"><a href="namespace_theme.html#aaf8014675e8c808ad2d07838b1f72203">Theme::GRID_MAJOR</a></div><div class="ttdeci">const QColor GRID_MAJOR</div><div class="ttdef"><b>Definition</b> <a href="#l00028">theme.h:28</a></div></div>
+<div class="ttc" id="anamespace_theme_html_ac19ad7dddae43360402fe29532aa5897"><div class="ttname"><a href="namespace_theme.html#ac19ad7dddae43360402fe29532aa5897">Theme::GRID_SIZE</a></div><div class="ttdeci">constexpr double GRID_SIZE</div><div class="ttdef"><b>Definition</b> <a href="#l00038">theme.h:38</a></div></div>
+<div class="ttc" id="anamespace_theme_html_ac4be3a726711b153ee602aafa78f1574"><div class="ttname"><a href="namespace_theme.html#ac4be3a726711b153ee602aafa78f1574">Theme::stateText</a></div><div class="ttdeci">QString stateText(State v)</div><div class="ttdef"><b>Definition</b> <a href="#l00054">theme.h:54</a></div></div>
+<div class="ttc" id="anamespace_theme_html_adb7d96aef590a8f8f5f0fe685cfe6423"><div class="ttname"><a href="namespace_theme.html#adb7d96aef590a8f8f5f0fe685cfe6423">Theme::BODY_PEN</a></div><div class="ttdeci">constexpr double BODY_PEN</div><div class="ttdef"><b>Definition</b> <a href="#l00040">theme.h:40</a></div></div>
+<div class="ttc" id="anamespace_theme_html_aefe031c958c1a99625871fb6c4ab1eab"><div class="ttname"><a href="namespace_theme.html#aefe031c958c1a99625871fb6c4ab1eab">Theme::WIRE_WIDTH</a></div><div class="ttdeci">constexpr double WIRE_WIDTH</div><div class="ttdef"><b>Definition</b> <a href="#l00039">theme.h:39</a></div></div>
+<div class="ttc" id="anamespace_theme_html_afddc642a57922bd97f555729b2fe38fa"><div class="ttname"><a href="namespace_theme.html#afddc642a57922bd97f555729b2fe38fa">Theme::OUTLINE</a></div><div class="ttdeci">const QColor OUTLINE</div><div class="ttdef"><b>Definition</b> <a href="#l00030">theme.h:30</a></div></div>
+<div class="ttc" id="autils_8h_html"><div class="ttname"><a href="utils_8h.html">utils.h</a></div></div>
+<div class="ttc" id="autils_8h_html_a5d74787dedbc4e11c1ab15bf487e61f8"><div class="ttname"><a href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8">State</a></div><div class="ttdeci">State</div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00023">utils.h:23</a></div></div>
+<div class="ttc" id="autils_8h_html_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5"><div class="ttname"><a href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5">State::Z</a></div><div class="ttdeci">@ Z</div><div class="ttdoc">high impedance, nothing driving</div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00026">utils.h:26</a></div></div>
+<div class="ttc" id="autils_8h_html_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb"><div class="ttname"><a href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb">State::U</a></div><div class="ttdeci">@ U</div><div class="ttdoc">unknown, initialize everything to this</div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00027">utils.h:27</a></div></div>
+<div class="ttc" id="autils_8h_html_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4"><div class="ttname"><a href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4">State::OFF</a></div><div class="ttdeci">@ OFF</div><div class="ttdoc">logic 0</div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00025">utils.h:25</a></div></div>
+<div class="ttc" id="autils_8h_html_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c"><div class="ttname"><a href="utils_8h.html#a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c">State::ON</a></div><div class="ttdeci">@ ON</div><div class="ttdoc">logic 1</div><div class="ttdef"><b>Definition</b> <a href="utils_8h_source.html#l00024">utils.h:24</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>src</b></li><li class="navelem"><b>app</b></li><li class="navelem"><b>theme.h</b></li>
+    <li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li><li class="navelem"><a href="dir_da5c6b39c0a2f54e57df6799511cd3ab.html">ui</a></li><li class="navelem"><a href="theme_8h.html">theme.h</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

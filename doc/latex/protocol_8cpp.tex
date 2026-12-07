@@ -1,0 +1,49 @@
+\doxysection{src/\+network/\+protocol.cpp File Reference}
+\hypertarget{protocol_8cpp}{}\label{protocol_8cpp}\index{src/network/protocol.cpp@{src/network/protocol.cpp}}
+{\ttfamily \+\#include "{}network/\+protocol.\+h"{}}\newline
+{\ttfamily \+\#include $<$QData\+Stream$>$}\newline
+{\ttfamily \+\#include $<$QIODevice$>$}\newline
+Include dependency graph for protocol.\+cpp:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{protocol_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \doxymbox{\hyperlink{namespaceproto}{proto}}
+\item 
+namespace \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ae771c1ee73a09485e48c9c48c52d4294}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}::\+write\+Pin}} (QData\+Stream \&s, const \doxymbox{\hyperlink{structproto_1_1_pin_ref}{Pin\+Ref}} \&p)
+\item 
+void \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a1eaad779678130f811f38f9816a1763e}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}::\+read\+Pin}} (QData\+Stream \&s, \doxymbox{\hyperlink{structproto_1_1_pin_ref}{Pin\+Ref}} \&p)
+\item 
+void \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ad07116bbc2792791b25ba6c37403fbbf}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}::\+write\+Op}} (QData\+Stream \&s, const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+bool \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a8bfb2ff69ae4fbcd5eaa1eb9f91e1efd}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}::\+read\+Op}} (QData\+Stream \&s, \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QByte\+Array \doxymbox{\hyperlink{namespaceproto_a1b66e11be1ff456920cd8e1a1c1664cb}{proto::\+encode}} (const \doxymbox{\hyperlink{structproto_1_1_message}{Message}} \&msg)
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{structproto_1_1_message}{Message}} $>$ \doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{proto::\+decode}} (const QByte\+Array \&bytes)
+\item 
+QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}} $>$ \doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{proto::\+writes}} (const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}} $>$ \doxymbox{\hyperlink{namespaceproto_a4de4fdc45f2e344cbeee0bf31b2b8f94}{proto::\+touches}} (const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QDebug \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{proto::\+operator$<$$<$}} (QDebug d, const \doxymbox{\hyperlink{struct_op}{Op}} \&op)
+\item 
+QDebug \doxymbox{\hyperlink{namespaceproto_a181e1b0f997a700c0397bc356df73df3}{proto::\+operator$<$$<$}} (QDebug d, const \doxymbox{\hyperlink{structproto_1_1_message}{Message}} \&msg)
+\item 
+void \doxymbox{\hyperlink{namespaceproto_adc38b8e69e517d1472b865c3e06a2b5d}{proto::\+log\+Wire}} (const char \texorpdfstring{$\ast$}{*}direction, const QString \&peer, const QByte\+Array \&bytes)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+constexpr QData\+Stream::\+\+Version \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a7d006d99bb1bae7fb193e599565c2fce}{proto::\+anonymous\+\_\+namespace\{protocol.\+cpp\}::\+\+K\+\_\+\+STREAM\+\_\+\+VERSION}} = QData\+Stream::\+\+Qt\+\_\+6\+\_\+0
+\end{DoxyCompactItemize}

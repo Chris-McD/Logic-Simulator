@@ -17,6 +17,8 @@
 #include <utility>
 #include "network/client.h"
 #include "ui/circuitscene/circuitscene.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuit-json.h"
 
 using proto::Op;
 using proto::OpType;
@@ -43,6 +45,8 @@ CircuitSync::CircuitSync(CircuitScene* scene, CircuitSyncClient* client,
             &CircuitSync::onFacingChanged);
     connect(scene, &CircuitScene::inputsChanged, this,
             &CircuitSync::onInputsChanged);
+    connect(scene, &CircuitScene::definitionChanged, this,
+            &CircuitSync::onDefinitionChanged);
     connect(scene, &CircuitScene::switchChanged, this,
             &CircuitSync::onSwitchChanged);
     connect(scene, &CircuitScene::circuitReset, this,
@@ -160,6 +164,8 @@ Op CircuitSync::addOp(const QtComponent* c)
     op.on = c->kind() == BasicComponents::SWITCH && c->get_state() == State::ON;
     op.facing = quint8(c->facing());
     op.negated = negatedMask(c);
+    if (const auto* circuit = dynamic_cast<const QtCircuit*>(c))
+        op.def = subcircuitToBytes(circuit->definition());
     return op;
 }
 
@@ -235,6 +241,15 @@ void CircuitSync::onInputsChanged(QtComponent* c)
     op.id = c->netId();
     op.nIn = quint8(c->inputPins().size());
     op.negated = negatedMask(c);
+    queueOp(op);
+}
+
+void CircuitSync::onDefinitionChanged(QtCircuit* c)
+{
+    Op op;
+    op.type = OpType::SET_DEFINITION;
+    op.id = c->netId();
+    op.def = subcircuitToBytes(c->definition());
     queueOp(op);
 }
 
@@ -354,7 +369,16 @@ void CircuitSync::applyRemote(const Op& op)
             break;
         const auto kind = BasicComponents(op.kind);
         const std::string label = op.label.toStdString();
-        if (kind == BasicComponents::SWITCH)
+        if (kind == BasicComponents::QTCIRCUIT)
+        {
+            const std::optional<SubcircuitDef> def =
+                subcircuitFromBytes(op.def);
+            if (!def)
+                break; // the server rejects these, so this can't happen
+            c = new QtCircuit(*def);
+            c->setLabel(op.label);
+        }
+        else if (kind == BasicComponents::SWITCH)
             c = new QtSwitch(label);
         else if (kind == BasicComponents::LED)
             c = new QtLed(label);
@@ -417,6 +441,12 @@ void CircuitSync::applyRemote(const Op& op)
         if (c && op.nIn > 0 && op.nIn <= proto::K_MAX_INPUTS)
             applyRemoteInputs(c, op.nIn, op.negated);
         break;
+
+    case OpType::SET_DEFINITION:
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+            if (const auto def = subcircuitFromBytes(op.def))
+                scene_->doSetDefinition(circuit, *def);
+        break;
     }
 }
 
@@ -426,7 +456,9 @@ void CircuitSync::applyRemote(const Op& op)
  *****************************************************************************/
 void CircuitSync::applyRemoteInputs(QtComponent* c, int n_in, quint64 negated)
 {
-    if (n_in > 0 && n_in != int(c->inputPins().size()))
+    // A subcircuit's pins come from its definition, never from here
+    if (n_in > 0 && n_in != int(c->inputPins().size()) &&
+        c->kind() != BasicComponents::QTCIRCUIT)
         scene_->doSetInputCount(c, n_in);
     if (!c->canNegateInputs())
         return;
@@ -576,7 +608,7 @@ void CircuitSync::sendSelection()
     proto::Message msg {proto::MsgType::SELECT, 0, {}};
     for (QGraphicsItem* it : scene_->selectedItems())
     {
-        if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+        if (auto* c = dynamic_cast<QtComponent*>(it))
             msg.comps.append(c->netId());
         else if (auto* w = qgraphicsitem_cast<QtWire*>(it))
             msg.wires.append(pinRef(w->to()));

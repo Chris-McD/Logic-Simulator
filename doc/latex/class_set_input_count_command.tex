@@ -1,0 +1,166 @@
+\doxysection{Set\+Input\+Count\+Command Class Reference}
+\hypertarget{class_set_input_count_command}{}\label{class_set_input_count_command}\index{SetInputCountCommand@{SetInputCountCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Set\+Input\+Count\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=204pt]{class_set_input_count_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Set\+Input\+Count\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_set_input_count_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_set_input_count_command_abce8b463d6b845b9a08957331ea77584}{Set\+Input\+Count\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}comp, int before, int after)
+\item 
+void \doxymbox{\hyperlink{class_set_input_count_command_a8f99cb51a4cae034627cd7175f4af996}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_set_input_count_command_afa726b18d63e3bed5a69fe6c45602734}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_set_input_count_command_a10deb19ab77156eee0fb3f93af62ec7c}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_set_input_count_command_ac694e5cda1ef74dd0f41f56f1db995b7}{comp\_}}
+\item 
+int \doxymbox{\hyperlink{class_set_input_count_command_ad2d79d3c78ee2db23541c39b3f7e9195}{before\_}}
+\item 
+int \doxymbox{\hyperlink{class_set_input_count_command_ac003f301381a60b116ac77b6167b9513}{after\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ \doxymbox{\hyperlink{class_set_input_count_command_a97bc5b13524f2de6f22efd8a6a88aaef}{wires\_}}
+\item 
+QList$<$ bool $>$ \doxymbox{\hyperlink{class_set_input_count_command_aa42787bf4cb70ae7edf7346c4d963a8d}{negated\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00183}{183}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_set_input_count_command_doc-constructors}
+\Hypertarget{class_set_input_count_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_set_input_count_command_abce8b463d6b845b9a08957331ea77584}\index{SetInputCountCommand@{SetInputCountCommand}!SetInputCountCommand@{SetInputCountCommand}}
+\index{SetInputCountCommand@{SetInputCountCommand}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{SetInputCountCommand()}{SetInputCountCommand()}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_abce8b463d6b845b9a08957331ea77584} 
+Set\+Input\+Count\+Command::\+\+Set\+Input\+Count\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{comp}{, }\item[{int}]{before}{, }\item[{int}]{after}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00203}{203}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_set_input_count_command_doc-func-members}
+\Hypertarget{class_set_input_count_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_set_input_count_command_afa726b18d63e3bed5a69fe6c45602734}\index{SetInputCountCommand@{SetInputCountCommand}!redo@{redo}}
+\index{redo@{redo}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_afa726b18d63e3bed5a69fe6c45602734} 
+void Set\+Input\+Count\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00211}{211}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_set_input_count_command_a8f99cb51a4cae034627cd7175f4af996}\index{SetInputCountCommand@{SetInputCountCommand}!undo@{undo}}
+\index{undo@{undo}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_a8f99cb51a4cae034627cd7175f4af996} 
+void Set\+Input\+Count\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00221}{221}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_set_input_count_command_doc-variable-members}
+\Hypertarget{class_set_input_count_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_set_input_count_command_ac003f301381a60b116ac77b6167b9513}\index{SetInputCountCommand@{SetInputCountCommand}!after\_@{after\_}}
+\index{after\_@{after\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{after\_}{after\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_ac003f301381a60b116ac77b6167b9513} 
+int Set\+Input\+Count\+Command::\+after\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00195}{195}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_set_input_count_command_ad2d79d3c78ee2db23541c39b3f7e9195}\index{SetInputCountCommand@{SetInputCountCommand}!before\_@{before\_}}
+\index{before\_@{before\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{before\_}{before\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_ad2d79d3c78ee2db23541c39b3f7e9195} 
+int Set\+Input\+Count\+Command::\+before\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00194}{194}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_set_input_count_command_ac694e5cda1ef74dd0f41f56f1db995b7}\index{SetInputCountCommand@{SetInputCountCommand}!comp\_@{comp\_}}
+\index{comp\_@{comp\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{comp\_}{comp\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_ac694e5cda1ef74dd0f41f56f1db995b7} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Set\+Input\+Count\+Command::\+comp\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00193}{193}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_set_input_count_command_aa42787bf4cb70ae7edf7346c4d963a8d}\index{SetInputCountCommand@{SetInputCountCommand}!negated\_@{negated\_}}
+\index{negated\_@{negated\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{negated\_}{negated\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_aa42787bf4cb70ae7edf7346c4d963a8d} 
+QList$<$bool$>$ Set\+Input\+Count\+Command::\+negated\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00197}{197}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_set_input_count_command_a10deb19ab77156eee0fb3f93af62ec7c}\index{SetInputCountCommand@{SetInputCountCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_a10deb19ab77156eee0fb3f93af62ec7c} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Set\+Input\+Count\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00192}{192}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_set_input_count_command_a97bc5b13524f2de6f22efd8a6a88aaef}\index{SetInputCountCommand@{SetInputCountCommand}!wires\_@{wires\_}}
+\index{wires\_@{wires\_}!SetInputCountCommand@{SetInputCountCommand}}
+\doxysubsubsection{\texorpdfstring{wires\_}{wires\_}}
+{\footnotesize\ttfamily \label{class_set_input_count_command_a97bc5b13524f2de6f22efd8a6a88aaef} 
+QList$<$\doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}}$>$ Set\+Input\+Count\+Command::\+wires\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00196}{196}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

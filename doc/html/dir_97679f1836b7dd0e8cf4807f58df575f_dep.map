@@ -1,0 +1,13 @@
+<map id="src/ui/launchwindow" name="src/ui/launchwindow">
+<area shape="rect" id="node1" href="dir_8f16915a25eb1a6d92e26c0f63bea86f.html" title="mainwindow" alt="" coords="279,137,372,162"/>
+<area shape="poly" id="edge1" href="dir_000006_000007.html" alt="" coords="223,86,294,128,289,129,222,91"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000006_000007.html" title="1" alt="" coords="289,112,296,127"/>
+<area shape="rect" id="node3" href="dir_e83b1c1714c4cac6928795ec638ad98a.html" title="collabdialog" alt="" coords="38,137,127,162"/>
+<area shape="poly" id="edge3" href="dir_000006_000003.html" alt="" coords="181,90,117,131,114,126,186,87"/>
+<area shape="rect" id="edge3-headlabel" href="dir_000006_000003.html" title="1" alt="" coords="120,127,127,142"/>
+<area shape="rect" id="node4" href="dir_942bb4925ed00f86d6beff0eb6fa2714.html" title="recentprojects" alt="" coords="151,137,254,162"/>
+<area shape="poly" id="edge2" href="dir_000006_000017.html" alt="" coords="204,86,205,122,200,120,201,90"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000006_000017.html" title="1" alt="" coords="208,111,215,126"/>
+<area shape="rect" id="clust2" href="dir_97679f1836b7dd0e8cf4807f58df575f.html" alt="" coords="27,52,265,173"/>
+<area shape="rect" id="clust1" href="dir_da5c6b39c0a2f54e57df6799511cd3ab.html" title="ui" alt="" coords="16,16,383,184"/>
+</map>

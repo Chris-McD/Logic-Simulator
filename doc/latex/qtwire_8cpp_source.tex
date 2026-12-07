@@ -1,0 +1,183 @@
+\doxysection{qtwire.\+cpp}
+\hypertarget{qtwire_8cpp_source}{}\label{qtwire_8cpp_source}\index{src/ui/qtwrappers/qtwire/qtwire.cpp@{src/ui/qtwrappers/qtwire/qtwire.cpp}}
+\doxymbox{\hyperlink{qtwire_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtwire.cpp}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtWire\ class\ implementation\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00009}00009\ \textcolor{comment}{\ *\ Creates\ the\ wire\ attached\ to\ both\ pins,\ routes\ it\ with\ Manhattan\ routing,}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00010}00010\ \textcolor{comment}{\ *\ and\ paints\ it\ coloured\ by\ the\ source\ pin's\ state,\ plus\ junction\ dots\ for}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00011}00011\ \textcolor{comment}{\ *\ multiple\ wires\ sharing\ a\ trunk.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00012}00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00013}00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtwire_8h}{qtwire.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00016}00016\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00017}00017\ \textcolor{comment}{\ *\ @brief\ QtWire\ constructor,\ wires\ the\ wire\ to\ both\ pins}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00018}00018\ \textcolor{comment}{\ *\ @param[in]\ from\ Output\ pin\ the\ wire\ starts\ from}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00019}00019\ \textcolor{comment}{\ *\ @param[in]\ to\ Input\ pin\ the\ wire\ ends\ at}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00020}00020\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00021}00021\ \textcolor{comment}{\ *\ Sets\ the\ wire's\ transparent\ transparent\ pen,\ attaches\ it\ to\ both\ pins,}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00022}00022\ \textcolor{comment}{\ *\ and\ updates\ its\ path.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00023}00023\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00024}\doxymbox{\hyperlink{class_qt_wire_a35af53978de582d1d7296d02d045c50c}{00024}}\ \doxymbox{\hyperlink{class_qt_wire_a35af53978de582d1d7296d02d045c50c}{QtWire::QtWire}}(\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_wire_a86469bcfe0d8ea735ce29c60e9d4a079}{from}},\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_wire_a86d5417732aa54f4cbc4176509d052f0}{to}})}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00025}00025\ \ \ \ \ :\ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}(\doxymbox{\hyperlink{class_qt_wire_a86469bcfe0d8ea735ce29c60e9d4a079}{from}}),\ \doxymbox{\hyperlink{class_qt_wire_a7a7002bc1ec282f6576c27d15550dc9e}{to\_}}(\doxymbox{\hyperlink{class_qt_wire_a86d5417732aa54f4cbc4176509d052f0}{to}})}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00026}00026\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00027}00027\ \ \ \ \ setFlag(ItemIsSelectable);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00028}00028\ \ \ \ \ setZValue(-\/1);\ \textcolor{comment}{//\ so\ its\ drawn\ behind\ pins/components}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00029}00029\ \ \ \ \ \textcolor{comment}{//\ Transparent\ wide\ pen\ only\ so\ boundingRect()\ covers\ the\ selection\ halo.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00030}00030\ \ \ \ \ setPen(QPen(Qt::transparent,\ 9));}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00031}00031\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}{addWire}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00032}00032\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a7a7002bc1ec282f6576c27d15550dc9e}{to\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}{addWire}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00033}00033\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a40ee5d58041443dc9cb3960cb29f8578}{updatePath}}();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00034}00034\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00035}00035\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00036}00036\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00037}00037\ \textcolor{comment}{\ *\ @brief\ QtWire\ destructor,\ detaches\ the\ wire\ from\ both\ pins}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00038}00038\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00039}00039\ \textcolor{comment}{\ *\ Removes\ the\ wire\ from\ both\ pins\ so\ the\ pins\ are\ left\ unconnected.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00040}00040\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00041}\doxymbox{\hyperlink{class_qt_wire_a70e395362fc8878af816fe2d014f1c35}{00041}}\ \doxymbox{\hyperlink{class_qt_wire_a70e395362fc8878af816fe2d014f1c35}{QtWire::\string~QtWire}}()}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00042}00042\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00043}00043\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}{removeWire}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00044}00044\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a7a7002bc1ec282f6576c27d15550dc9e}{to\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}{removeWire}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00045}00045\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00046}00046\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00047}\doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{00047}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{snap}}(\textcolor{keywordtype}{double}\ v)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00048}00048\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00049}00049\ \ \ \ \ \textcolor{keywordflow}{return}\ std::round(v\ /\ \doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{Theme::GRID\_SIZE}})\ *\ \doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{Theme::GRID\_SIZE}};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00050}00050\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00051}00051\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00052}00052\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00053}00053\ \textcolor{comment}{\ *\ @brief\ QtWire\ route\ routes\ the\ wire\ between\ two\ points\ with\ Manhattan\ routing}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00054}00054\ \textcolor{comment}{\ *\ @param[in]\ a\ Point\ a}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00055}00055\ \textcolor{comment}{\ *\ @param[in]\ b\ Point\ b}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00056}00056\ \textcolor{comment}{\ *\ @return\ The\ routed\ path}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00057}00057\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00058}\doxymbox{\hyperlink{class_qt_wire_a0b08ed5e6f5bb3c23d8986378b5ed34a}{00058}}\ QPainterPath\ \doxymbox{\hyperlink{class_qt_wire_a0b08ed5e6f5bb3c23d8986378b5ed34a}{QtWire::route}}(\textcolor{keyword}{const}\ QPointF\&\ a,\ \textcolor{keyword}{const}\ QPointF\&\ b)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00059}00059\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00060}00060\ \ \ \ \ QPainterPath\ path(a);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00061}00061\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ stub\ =\ 20;}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00062}00062\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00063}00063\ \ \ \ \ \textcolor{keywordflow}{if}\ (b.x()\ >=\ a.x()\ +\ stub)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00064}00064\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00065}00065\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Normal\ left-\/to-\/right:\ out,\ across\ at\ the\ midpoint,\ in.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00066}00066\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ mid\_x\ =\ \doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{snap}}((a.x()\ +\ b.x())\ /\ 2);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00067}00067\ \ \ \ \ \ \ \ \ path.lineTo(mid\_x,\ a.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00068}00068\ \ \ \ \ \ \ \ \ path.lineTo(mid\_x,\ b.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00069}00069\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00070}00070\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00071}00071\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00072}00072\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Target\ is\ behind\ the\ source:\ loop\ around.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00073}00073\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ mid\_y\ =\ \doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{snap}}((a.y()\ +\ b.y())\ /\ 2);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00074}00074\ \ \ \ \ \ \ \ \ path.lineTo(a.x()\ +\ stub,\ a.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00075}00075\ \ \ \ \ \ \ \ \ path.lineTo(a.x()\ +\ stub,\ mid\_y);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00076}00076\ \ \ \ \ \ \ \ \ path.lineTo(b.x()\ -\/\ stub,\ mid\_y);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00077}00077\ \ \ \ \ \ \ \ \ path.lineTo(b.x()\ -\/\ stub,\ b.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00078}00078\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00079}00079\ \ \ \ \ path.lineTo(b);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00080}00080\ \ \ \ \ \textcolor{keywordflow}{return}\ path;}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00081}00081\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00082}00082\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00083}00083\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00084}00084\ \textcolor{comment}{\ *\ @brief\ QtWire\ updatePath\ updates\ the\ wire's\ path\ from\ its\ pins'\ positions}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00085}00085\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00086}\doxymbox{\hyperlink{class_qt_wire_a40ee5d58041443dc9cb3960cb29f8578}{00086}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_wire_a40ee5d58041443dc9cb3960cb29f8578}{QtWire::updatePath}}()}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00087}00087\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00088}00088\ \ \ \ \ setPath(\doxymbox{\hyperlink{class_qt_wire_a0b08ed5e6f5bb3c23d8986378b5ed34a}{route}}(\doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>scenePos(),\ \doxymbox{\hyperlink{class_qt_wire_a7a7002bc1ec282f6576c27d15550dc9e}{to\_}}-\/>scenePos()));}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00089}00089\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_wire_a35af53978de582d1d7296d02d045c50c}{QtWire}}*\ sibling\ :\ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}())\ \textcolor{comment}{//\ junction\ dots\ may\ have\ moved}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00090}00090\ \ \ \ \ \ \ \ \ sibling-\/>update();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00091}00091\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00092}00092\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00093}\doxymbox{\hyperlink{class_qt_wire_a9fab37f7247c202a9b1ea0ea87cd0a4c}{00093}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_wire_a9fab37f7247c202a9b1ea0ea87cd0a4c}{QtWire::setRemoteLock}}(\textcolor{keyword}{const}\ QColor\&\ color)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00094}00094\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00095}00095\ \ \ \ \ \textcolor{keywordflow}{if}\ (color\ ==\ \doxymbox{\hyperlink{class_qt_wire_a93c7d5635bb3db87639ede905c432750}{lock\_color\_}})}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00096}00096\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00097}00097\ \ \ \ \ \doxymbox{\hyperlink{class_qt_wire_a93c7d5635bb3db87639ede905c432750}{lock\_color\_}}\ =\ color;}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00098}00098\ \ \ \ \ \textcolor{keywordflow}{if}\ (color.isValid())}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00099}00099\ \ \ \ \ \ \ \ \ setSelected(\textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00100}00100\ \ \ \ \ setFlag(ItemIsSelectable,\ !color.isValid());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00101}00101\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00102}00102\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00103}00103\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00104}00104\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00105}00105\ \textcolor{comment}{\ *\ @brief\ QtWire\ shape\ returns\ the\ wire's\ shape\ (routed\ path,\ thickened)}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00106}00106\ \textcolor{comment}{\ *\ @return\ The\ wire's\ shape}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00107}00107\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00108}\doxymbox{\hyperlink{class_qt_wire_ab86a0f6c81264d01f0ddb9a95d33baad}{00108}}\ QPainterPath\ \doxymbox{\hyperlink{class_qt_wire_ab86a0f6c81264d01f0ddb9a95d33baad}{QtWire::shape}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00109}00109\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00110}00110\ \ \ \ \ QPainterPathStroker\ s;}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00111}00111\ \ \ \ \ s.setWidth(10);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00112}00112\ \ \ \ \ \textcolor{keywordflow}{return}\ s.createStroke(path());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00113}00113\ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00114}00114\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00115}00115\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00116}00116\ \textcolor{comment}{\ *\ @brief\ QtWire\ paint\ draws\ the\ wire\ with\ the\ source\ pin's\ state}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00117}00117\ \textcolor{comment}{\ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00118}00118\ \textcolor{comment}{\ *\ @param[in]\ opt\ QStyleOptionGraphicsItem}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00119}00119\ \textcolor{comment}{\ *\ @param[in]\ parent\ QWidget}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00120}00120\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00121}00121\ \textcolor{comment}{\ *\ Draws\ the\ selected\ wire's\ halo,\ then\ the\ wire\ body\ coloured\ by\ the\ source}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00122}00122\ \textcolor{comment}{\ *\ pin's\ state.\ Also\ draws\ junction\ dots\ for\ multiple\ wires\ sharing\ a\ trunk.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00123}00123\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00124}\doxymbox{\hyperlink{class_qt_wire_ab2b20aa87b6c024faa05be638b7a2587}{00124}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_wire_ab2b20aa87b6c024faa05be638b7a2587}{QtWire::paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00125}00125\ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00126}00126\ \ \ \ \ p-\/>setRenderHint(QPainter::Antialiasing);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00127}00127\ \ \ \ \ p-\/>setBrush(Qt::NoBrush);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00128}00128\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00129}00129\ \ \ \ \ \textcolor{keywordflow}{if}\ (isSelected())}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00130}00130\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00131}00131\ \ \ \ \ \ \ \ \ QColor\ halo\ =\ \doxymbox{\hyperlink{namespace_theme_a330aee173a69920f32b6695313289fe8}{Theme::ACCENT}};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00132}00132\ \ \ \ \ \ \ \ \ halo.setAlpha(120);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00133}00133\ \ \ \ \ \ \ \ \ p-\/>setPen(QPen(halo,\ 8,\ Qt::SolidLine,\ Qt::RoundCap,\ Qt::RoundJoin));}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00134}00134\ \ \ \ \ \ \ \ \ p-\/>drawPath(path());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00135}00135\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00136}00136\ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_qt_wire_a93c7d5635bb3db87639ede905c432750}{lock\_color\_}}.isValid())}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00137}00137\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00138}00138\ \ \ \ \ \ \ \ \ QColor\ halo\ =\ \doxymbox{\hyperlink{class_qt_wire_a93c7d5635bb3db87639ede905c432750}{lock\_color\_}};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00139}00139\ \ \ \ \ \ \ \ \ halo.setAlpha(150);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00140}00140\ \ \ \ \ \ \ \ \ p-\/>setPen(QPen(halo,\ 7,\ Qt::DashLine,\ Qt::FlatCap,\ Qt::RoundJoin));}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00141}00141\ \ \ \ \ \ \ \ \ p-\/>drawPath(path());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00142}00142\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00143}00143\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00144}00144\ \ \ \ \ \textcolor{keyword}{const}\ QColor\ c\ =\ \doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{Theme::stateColor}}(\doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{state}}());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00145}00145\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00146}00146\ \ \ \ \ p-\/>setPen(}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00147}00147\ \ \ \ \ \ \ \ \ QPen(c,\ \doxymbox{\hyperlink{namespace_theme_aefe031c958c1a99625871fb6c4ab1eab}{Theme::WIRE\_WIDTH}},\ Qt::SolidLine,\ Qt::RoundCap,\ Qt::RoundJoin));}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00148}00148\ \ \ \ \ p-\/>drawPath(path());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00149}00149\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00150}00150\ \ \ \ \ \textcolor{comment}{//\ Junction\ dots:\ where\ wires\ fanning\ out\ from\_\ the\ same\ output\ share\ a}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00151}00151\ \ \ \ \ \textcolor{comment}{//\ vertical\ trunk,\ mark\ the\ branch\ points\ so\ joins\ read\ differently}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00152}00152\ \ \ \ \ \textcolor{comment}{//\ from\_\ plain\ crossings.}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00153}00153\ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ a\ =\ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>scenePos(),\ b\ =\ \doxymbox{\hyperlink{class_qt_wire_a7a7002bc1ec282f6576c27d15550dc9e}{to\_}}-\/>scenePos();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00154}00154\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00155}00155\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}().size()\ <\ 2\ ||\ b.x()\ <\ a.x()\ +\ 20)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00156}00156\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00157}00157\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ mid\_x\ =\ \doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{snap}}((a.x()\ +\ b.x())\ /\ 2);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00158}00158\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00159}00159\ \ \ \ \ \textcolor{keywordtype}{double}\ y\_min\ =\ a.y(),\ y\_max\ =\ a.y();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00160}00160\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_wire_a35af53978de582d1d7296d02d045c50c}{QtWire}}*\ w\ :\ \doxymbox{\hyperlink{class_qt_wire_a9b395d324e3b4c85ccc9d9203f9ebf4b}{from\_}}-\/>\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}())}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00161}00161\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ wb\ =\ w-\/>to\_-\/>scenePos();}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00163}00163\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (wb.x()\ <\ a.x()\ +\ 20\ ||}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00164}00164\ \ \ \ \ \ \ \ \ \ \ \ \ !qFuzzyCompare(\doxymbox{\hyperlink{qtwire_8cpp_a45e4b38aff469e490c478df073661890}{snap}}((a.x()\ +\ wb.x())\ /\ 2)\ +\ 1,\ mid\_x\ +\ 1))}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ y\_min\ =\ qMin(y\_min,\ wb.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00167}00167\ \ \ \ \ \ \ \ \ y\_max\ =\ qMax(y\_max,\ wb.y());}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00168}00168\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00169}00169\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00170}00170\ \ \ \ \ p-\/>setPen(Qt::NoPen);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00171}00171\ \ \ \ \ p-\/>setBrush(c);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00172}00172\ }
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00173}00173\ \ \ \ \ \textcolor{keywordflow}{if}\ (b.y()\ >\ y\_min\ \&\&\ b.y()\ <\ y\_max)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00174}00174\ \ \ \ \ \ \ \ \ p-\/>drawEllipse(QPointF(mid\_x,\ b.y()),\ 4,\ 4);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00175}00175\ \ \ \ \ \textcolor{keywordflow}{if}\ (a.y()\ >\ y\_min\ \&\&\ a.y()\ <\ y\_max)}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00176}00176\ \ \ \ \ \ \ \ \ p-\/>drawEllipse(QPointF(mid\_x,\ a.y()),\ 4,\ 4);}
+\DoxyCodeLine{\Hypertarget{qtwire_8cpp_source_l00177}00177\ \}}
+
+\end{DoxyCode}

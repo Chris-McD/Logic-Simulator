@@ -1,0 +1,48 @@
+<map id="src/ui/qtwrappers/qtcircuit/qtcircuit.h" name="src/ui/qtwrappers/qtcircuit/qtcircuit.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="433,5,604,46"/>
+<area shape="rect" id="Node000002" href="$save_8cpp.html" title=" " alt="" coords="208,279,336,304"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="492,57,284,281,281,277,487,58"/>
+<area shape="rect" id="Node000003" href="$circuitscene_8cpp.html" title=" " alt="" coords="5,360,133,401"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="416,49,359,69,302,96,262,125,224,159,190,196,159,234,111,307,81,361,76,358,106,304,155,231,186,192,220,155,258,121,300,92,358,64,420,46"/>
+<area shape="rect" id="Node000004" href="$circuitsync_8cpp.html" title=" " alt="" coords="360,271,480,312"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="508,59,429,272,425,270,504,62"/>
+<area shape="rect" id="Node000005" href="$circuitview_8cpp.html" title=" " alt="" coords="157,360,277,401"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="450,54,385,88,309,135,272,164,238,197,209,233,185,272,180,295,184,317,193,339,205,360,199,359,188,342,179,319,174,294,180,270,204,230,234,193,269,160,306,131,382,83,454,51"/>
+<area shape="rect" id="Node000006" href="$mainwindow_8cpp.html" title=" " alt="" coords="1273,456,1502,482"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="619,31,877,51,1187,86,1330,109,1448,136,1494,150,1529,166,1551,183,1560,201,1560,293,1555,323,1544,351,1526,375,1505,398,1458,434,1415,458,1413,453,1455,429,1502,394,1522,372,1539,348,1550,322,1554,293,1554,202,1547,186,1526,170,1492,155,1447,141,1329,114,1186,92,876,57,620,36"/>
+<area shape="rect" id="Node000007" href="$qtcircuit_8cpp.html" title=" " alt="" coords="1594,94,1765,135"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="619,27,1037,45,1306,64,1576,91,1596,96,1591,97,1575,97,1305,69,1037,50,620,32"/>
+<area shape="rect" id="Node000008" href="$qtwrappers_8h.html" title=" " alt="" coords="517,102,717,127"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="552,54,606,101,601,101,551,59"/>
+<area shape="rect" id="Node000019" href="$subcircuit-json_8cpp.html" title=" " alt="" coords="1789,94,1962,135"/>
+<area shape="poly" id="edge27_Node000001_Node000019" title=" " alt="" coords="619,25,831,29,1118,39,1446,59,1613,74,1777,91,1791,95,1786,96,1777,97,1613,79,1445,65,1118,45,830,34,620,30"/>
+<area shape="poly" id="edge25_Node000008_Node000005" title=" " alt="" coords="499,125,422,141,338,168,298,187,260,211,226,239,198,273,190,294,191,316,198,339,208,360,203,359,193,341,186,317,185,293,193,270,223,235,257,206,295,182,336,163,421,136,504,122"/>
+<area shape="rect" id="Node000009" href="$circuitscene_8h.html" title=" " alt="" coords="652,183,779,223"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="643,135,696,182,691,182,642,140"/>
+<area shape="rect" id="Node000017" href="$qtcomponent_8cpp.html" title=" " alt="" coords="1294,279,1519,304"/>
+<area shape="poly" id="edge26_Node000008_Node000017" title=" " alt="" coords="687,128,1354,277,1350,280,686,134"/>
+<area shape="poly" id="edge9_Node000009_Node000002" title=" " alt="" coords="634,218,502,244,348,274,319,281,317,276,347,269,501,238,639,216"/>
+<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="635,228,481,275,479,270,640,226"/>
+<area shape="rect" id="Node000010" href="$undocommands_8h.html" title=" " alt="" coords="504,271,632,312"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="671,230,602,273,600,269,667,233"/>
+<area shape="rect" id="Node000012" href="$circuitview_8h.html" title=" " alt="" coords="656,271,775,312"/>
+<area shape="poly" id="edge14_Node000009_Node000012" title=" " alt="" coords="717,237,718,272,713,269,714,241"/>
+<area shape="rect" id="Node000013" href="$mainwindow_8h.html" title=" " alt="" coords="903,368,1118,393"/>
+<area shape="poly" id="edge19_Node000009_Node000013" title=" " alt="" coords="795,212,907,234,955,250,987,269,1003,293,1011,320,1013,369,1009,365,1006,321,998,295,983,273,953,255,905,240,795,217"/>
+<area shape="rect" id="Node000015" href="$propertiespanel_8h.html" title=" " alt="" coords="1048,271,1269,312"/>
+<area shape="poly" id="edge20_Node000009_Node000015" title=" " alt="" coords="794,217,1060,270,1055,271,794,222"/>
+<area shape="poly" id="edge23_Node000009_Node000017" title=" " alt="" coords="795,210,1281,269,1332,278,1326,278,1281,274,795,216"/>
+<area shape="rect" id="Node000018" href="$qtswitch_8cpp.html" title=" " alt="" coords="799,271,974,312"/>
+<area shape="poly" id="edge24_Node000009_Node000018" title=" " alt="" coords="768,228,850,271,845,271,767,233"/>
+<area shape="poly" id="edge11_Node000010_Node000003" title=" " alt="" coords="486,313,392,331,315,339,240,347,145,363,134,365,132,360,145,357,239,342,315,334,391,325,491,312"/>
+<area shape="rect" id="Node000011" href="$undocommands_8cpp.html" title=" " alt="" coords="496,360,639,401"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="569,326,570,361,565,358,566,330"/>
+<area shape="poly" id="edge15_Node000012_Node000005" title=" " alt="" coords="638,313,438,351,278,374,277,369,437,346,643,312"/>
+<area shape="poly" id="edge16_Node000012_Node000013" title=" " alt="" coords="791,312,972,367,966,367,790,317"/>
+<area shape="poly" id="edge18_Node000013_Node000006" title=" " alt="" coords="1078,394,1337,456,1332,456,1078,400"/>
+<area shape="rect" id="Node000014" href="$launchwindow_8cpp.html" title=" " alt="" coords="941,449,1080,489"/>
+<area shape="poly" id="edge17_Node000013_Node000014" title=" " alt="" coords="1012,407,1012,450,1008,447,1008,411"/>
+<area shape="poly" id="edge21_Node000015_Node000013" title=" " alt="" coords="1114,319,1032,369,1030,364,1109,321"/>
+<area shape="rect" id="Node000016" href="$propertiespanel_8cpp.html" title=" " alt="" coords="1142,360,1364,401"/>
+<area shape="poly" id="edge22_Node000015_Node000016" title=" " alt="" coords="1192,320,1234,360,1229,359,1190,325"/>
+</map>

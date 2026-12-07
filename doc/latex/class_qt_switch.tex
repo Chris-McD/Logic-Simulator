@@ -1,0 +1,319 @@
+\doxysection{Qt\+Switch Class Reference}
+\hypertarget{class_qt_switch}{}\label{class_qt_switch}\index{QtSwitch@{QtSwitch}}
+
+
+{\ttfamily \+\#include $<$qtswitch.\+h$>$}
+
+
+
+Inheritance diagram for Qt\+Switch:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=272pt]{class_qt_switch__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Qt\+Switch:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_qt_switch__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5}{Qt\+Switch}} (const std::\+string \&label)
+\item 
+void \doxymbox{\hyperlink{class_qt_switch_a5ff18a311a3f687a375ca266895d56f2}{paint}} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+QRectF \doxymbox{\hyperlink{class_qt_switch_a6e91f25509670662c8fffcac64552e34}{bounding\+Rect}} () const override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_component_a5558d6127c1d5a190a848fcf505818e3}{\texorpdfstring{$\sim$}{\string~}\+Qt\+Component}} () override
+\item 
+int \doxymbox{\hyperlink{class_qt_component_a6367248843546566091c4a7687e9d7d3}{type}} () const override
+\item 
+void \doxymbox{\hyperlink{class_qt_component_af296d9b3eada3180661f0d63e06ea138}{set\+Label}} (const QString \&label)
+\item 
+quint64 \doxymbox{\hyperlink{class_qt_component_a6e296fe611c3cc544e82ab0a3f9e0ee6}{net\+Id}} () const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a7682a36c821e893678ff961065264438}{set\+Net\+Id}} (quint64 id)
+\item 
+QList$<$ \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}} () const
+\item 
+const QList$<$ \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_qt_component_a98713c1b56f0e08f1495124fac8183ab}{input\+Pins}} () const
+\item 
+const QList$<$ \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_qt_component_a8ed62de6f668eab8ca0389b05359cbd4}{output\+Pins}} () const
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_component_a680be0b40407937069229ec2740b0b4d}{input\+Pin}} (int i) const
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_component_a44181d97464e2152d419b8755dd7098f}{output\+Pin}} (int i) const
+\item 
+QString \doxymbox{\hyperlink{class_qt_component_a092b1c3bbbfec4de05f5aa4d5863985b}{type\+Name}} () const
+\item 
+int \doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{min\+Inputs}} () const
+\item 
+int \doxymbox{\hyperlink{class_qt_component_a105e34bfabb7d51ca607486245be500e}{max\+Inputs}} () const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_ab552a32d982d6f8472db1ef9ff6ccbed}{set\+Input\+Count}} (int n)
+\item 
+bool \doxymbox{\hyperlink{class_qt_component_a5640c991006be672be1fd11689ed77d3}{can\+Negate\+Inputs}} () const
+\item 
+bool \doxymbox{\hyperlink{class_qt_component_ae218da6ef35ac196100942ec0df6abf8}{is\+Input\+Negated}} (int i) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a2ccaf859235bb0668ff8fa398161ded5}{set\+Input\+Negated}} (int i, bool negated)
+\item 
+\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} \doxymbox{\hyperlink{class_qt_component_a8f843d0de5d877a2459f2ad6e5aae426}{facing}} () const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a86d341a0a36a134fb8972081102ee2a1}{set\+Facing}} (\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} f)
+\item 
+virtual void \doxymbox{\hyperlink{class_qt_component_a9ad47e16be3da4c5224beffd83fabb75}{attach\+Scheduler}} (\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s)
+\item 
+virtual void \doxymbox{\hyperlink{class_qt_component_abdaa1e169adbc92cec39b88053c5127f}{queue\+All}} (\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s)
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a7bb309ed622674f5c1cb0b93504bee5c}{set}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s) override
+\item 
+void \doxymbox{\hyperlink{class_qt_component_ac58a3f936beb3c59a4f1d567a6fea651}{evaluate}} () override
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_component_a11bfda0de04742394f48c532b574aea5}{net\+Of}} (const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}pin) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_af59665315273109e1c40e0ed59cbe8fe}{input\+Wires\+Changed}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}pin)
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a8cca473aab35bb38ccb4a3ee5b149e6a}{sync\+Pins}} ()
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a031f0e4b59c4dbb487da568fc18a0180}{set\+Remote\+Lock}} (const QColor \&color)
+\item 
+bool \doxymbox{\hyperlink{class_qt_component_a7aa394e22ec1c4cd61cecc686a2b729f}{is\+Remotely\+Locked}} () const
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_basic_component}{Basic\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{Basic\+Component}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::\+\+OFF}})
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_basic_component_a8445029871073e5af0241a2562be337f}{set\+\_\+delay}} (std::\+uint64\+\_\+t delay, \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{Delay\+Model}} model=\doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235}{Delay\+Model::\+\+INERTIAL}})
+\item 
+std::\+uint64\+\_\+t \doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{delay}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{Delay\+Model}} \doxymbox{\hyperlink{class_basic_component_a253afd499e24520edc64f8fb04b20753}{delay\+\_\+model}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}} () const
+\item 
+void \doxymbox{\hyperlink{class_basic_component_af1e00d9abb78a6edf48c02f153f2a7e5}{set\+\_\+input\+\_\+negated}} (std::\+size\+\_\+t i, bool negated)
+\item 
+bool \doxymbox{\hyperlink{class_basic_component_a509b7b71a2f59882869247550b82bea6}{input\+\_\+negated}} (std::\+size\+\_\+t i) const
+\item 
+void \doxymbox{\hyperlink{class_basic_component_acef58325c6f22e724401673b94c67a55}{reset}} () override
+\item 
+void \doxymbox{\hyperlink{class_basic_component_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+virtual \doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{\texorpdfstring{$\sim$}{\string~}\+Component}} ()=default
+\item 
+\doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{Component}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& \doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{operator=}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}} () const
+\item 
+const std::\+string \& \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\+\_\+state}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_qt_switch_afc7135a702365c24db663753106bc1a1}{mouse\+Press\+Event}} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+void \doxymbox{\hyperlink{class_qt_switch_a1176902e9c25b03dce4510585a9c67c8}{mouse\+Release\+Event}} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{Qt\+Component}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind, const std::\+string \&label="{}"{})
+\item 
+\doxymbox{\hyperlink{class_qt_component_ab81dd0c387aac58b4dd3631eb50f9020}{Qt\+Component}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind, std::\+size\+\_\+t output\+\_\+count, const std::\+string \&label="{}"{})
+\item 
+\doxymbox{\hyperlink{class_qt_component_af9daa4c12d1571887dd425e1d16fc4e2}{Qt\+Component}} (\doxymbox{\hyperlink{class_circuit}{Circuit}} \texorpdfstring{$\ast$}{*}sub)
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{add\+Input}} (const QPointF \&pos)
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_component_aadb8297f5ac00d132559b0fba278fed4}{add\+Output}} (const QPointF \&pos)
+\item 
+QVariant \doxymbox{\hyperlink{class_qt_component_add7e80e7da4aeb5407562a57608da05e}{item\+Change}} (Graphics\+Item\+Change change, const QVariant \&value) override
+\item 
+void \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{draw\+Lead}} (QPainter \texorpdfstring{$\ast$}{*}p, const QPointF \&a, const QPointF \&b, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} v) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{draw\+Selection}} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{draw\+Label}} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{draw\+Upright\+Text}} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r, int flags, const QString \&text) const
+\item 
+void \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{update\+Wires}} ()
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{set\+\_\+state}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static QRectF \doxymbox{\hyperlink{class_qt_switch_a2ff42436715476f6325bb64f2f968afd}{body\+Rect}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+QPointF \doxymbox{\hyperlink{class_qt_switch_ad360185f5d8e672eaa1b9d797a4baef3}{press\+\_\+pos\_}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Public Types inherited from \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_component_a9c410625aedb153e84e73d3abcbf3bf5}{enum }}\{ \doxymbox{\hyperlink{class_qt_component_a9c410625aedb153e84e73d3abcbf3bf5af9281cd3618a2ed63ce557b319feb08a}{Type}} = User\+Type + 2
+ \}
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\+\_\+not}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\+\_\+and}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\+\_\+or}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\+\_\+xor}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+QList$<$ \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\+\_\+pins\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\+\_\+pins\_}}
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\+\_\+inputs\_}}
+\begin{DoxyCompactList}\small\item\em input components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\+\_\+outputs\_}}
+\begin{DoxyCompactList}\small\item\em output components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\+\_\+scheduler\_}} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+std::\+atomic$<$ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} $>$ \doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\_}} \{-\/1\}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8h_source_l00023}{23}} of file \doxymbox{\hyperlink{qtswitch_8h_source}{qtswitch.\+h}}.
+
+
+
+\label{class_qt_switch_doc-constructors}
+\Hypertarget{class_qt_switch_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5}\index{QtSwitch@{QtSwitch}!QtSwitch@{QtSwitch}}
+\index{QtSwitch@{QtSwitch}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{QtSwitch()}{QtSwitch()}}
+{\footnotesize\ttfamily \label{class_qt_switch_a7b7f3bc7ceeb41e8603d0fdf51b007c5} 
+Qt\+Switch::\+\+Qt\+Switch (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{label}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8cpp_source_l00021}{21}} of file \doxymbox{\hyperlink{qtswitch_8cpp_source}{qtswitch.\+cpp}}.
+
+
+
+\label{class_qt_switch_doc-func-members}
+\Hypertarget{class_qt_switch_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_qt_switch_a2ff42436715476f6325bb64f2f968afd}\index{QtSwitch@{QtSwitch}!bodyRect@{bodyRect}}
+\index{bodyRect@{bodyRect}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{bodyRect()}{bodyRect()}}
+{\footnotesize\ttfamily \label{class_qt_switch_a2ff42436715476f6325bb64f2f968afd} 
+QRectF Qt\+Switch::\+body\+Rect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8h_source_l00057}{57}} of file \doxymbox{\hyperlink{qtswitch_8h_source}{qtswitch.\+h}}.
+
+\Hypertarget{class_qt_switch_a6e91f25509670662c8fffcac64552e34}\index{QtSwitch@{QtSwitch}!boundingRect@{boundingRect}}
+\index{boundingRect@{boundingRect}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{boundingRect()}{boundingRect()}}
+{\footnotesize\ttfamily \label{class_qt_switch_a6e91f25509670662c8fffcac64552e34} 
+QRectF Qt\+Switch::\+bounding\+Rect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}, {\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8h_source_l00040}{40}} of file \doxymbox{\hyperlink{qtswitch_8h_source}{qtswitch.\+h}}.
+
+\Hypertarget{class_qt_switch_afc7135a702365c24db663753106bc1a1}\index{QtSwitch@{QtSwitch}!mousePressEvent@{mousePressEvent}}
+\index{mousePressEvent@{mousePressEvent}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{mousePressEvent()}{mousePressEvent()}}
+{\footnotesize\ttfamily \label{class_qt_switch_afc7135a702365c24db663753106bc1a1} 
+void Qt\+Switch::\+mouse\+Press\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8cpp_source_l00071}{71}} of file \doxymbox{\hyperlink{qtswitch_8cpp_source}{qtswitch.\+cpp}}.
+
+\Hypertarget{class_qt_switch_a1176902e9c25b03dce4510585a9c67c8}\index{QtSwitch@{QtSwitch}!mouseReleaseEvent@{mouseReleaseEvent}}
+\index{mouseReleaseEvent@{mouseReleaseEvent}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{mouseReleaseEvent()}{mouseReleaseEvent()}}
+{\footnotesize\ttfamily \label{class_qt_switch_a1176902e9c25b03dce4510585a9c67c8} 
+void Qt\+Switch::\+mouse\+Release\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8cpp_source_l00084}{84}} of file \doxymbox{\hyperlink{qtswitch_8cpp_source}{qtswitch.\+cpp}}.
+
+\Hypertarget{class_qt_switch_a5ff18a311a3f687a375ca266895d56f2}\index{QtSwitch@{QtSwitch}!paint@{paint}}
+\index{paint@{paint}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{paint()}{paint()}}
+{\footnotesize\ttfamily \label{class_qt_switch_a5ff18a311a3f687a375ca266895d56f2} 
+void Qt\+Switch::\+paint (\begin{DoxyParamCaption}\item[{QPainter \texorpdfstring{$\ast$}{*}}]{p}{, }\item[{const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}}]{}{, }\item[{QWidget \texorpdfstring{$\ast$}{*}}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8cpp_source_l00034}{34}} of file \doxymbox{\hyperlink{qtswitch_8cpp_source}{qtswitch.\+cpp}}.
+
+
+
+\label{class_qt_switch_doc-variable-members}
+\Hypertarget{class_qt_switch_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_qt_switch_ad360185f5d8e672eaa1b9d797a4baef3}\index{QtSwitch@{QtSwitch}!press\_pos\_@{press\_pos\_}}
+\index{press\_pos\_@{press\_pos\_}!QtSwitch@{QtSwitch}}
+\doxysubsubsection{\texorpdfstring{press\_pos\_}{press\_pos\_}}
+{\footnotesize\ttfamily \label{class_qt_switch_ad360185f5d8e672eaa1b9d797a4baef3} 
+QPointF Qt\+Switch::\+press\+\_\+pos\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtswitch_8h_source_l00058}{58}} of file \doxymbox{\hyperlink{qtswitch_8h_source}{qtswitch.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+qtwrappers/\+qtswitch/\doxymbox{\hyperlink{qtswitch_8h}{qtswitch.\+h}}\item 
+src/\+ui/\+qtwrappers/\+qtswitch/\doxymbox{\hyperlink{qtswitch_8cpp}{qtswitch.\+cpp}}\end{DoxyCompactItemize}

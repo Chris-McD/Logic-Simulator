@@ -1,0 +1,62 @@
+\doxysection{recentprojects.\+cpp}
+\hypertarget{recentprojects_8cpp_source}{}\label{recentprojects_8cpp_source}\index{src/ui/launchwindow/recentprojects/recentprojects.cpp@{src/ui/launchwindow/recentprojects/recentprojects.cpp}}
+\doxymbox{\hyperlink{recentprojects_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ recentprojects.cpp}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/21}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Implements\ the\ RecentProjects\ helpers.\ See\ recentprojects.h.}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00009}00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00010}00010\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{recentprojects_8h}{recentprojects.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <QFileInfo>}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <QSettings>}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00014}00014\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00015}\doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03}{00015}}\ \textcolor{keyword}{namespace}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00016}00016\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00017}\doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_a7c2a5f6d89ef6cb5e7e7bda9513582c6}{00017}}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{char}\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_a7c2a5f6d89ef6cb5e7e7bda9513582c6}{K\_KEY}}[]\ =\ \textcolor{stringliteral}{"{}recentProjects"{}};}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00018}00018\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00019}\doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_a566c8bb263de4f2216a4397c6b77cecf}{00019}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_a566c8bb263de4f2216a4397c6b77cecf}{store}}(\textcolor{keyword}{const}\ QStringList\&\ paths)}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00020}00020\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00021}00021\ \ \ \ \ QSettings().setValue(\doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_a7c2a5f6d89ef6cb5e7e7bda9513582c6}{K\_KEY}},\ paths);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00022}00022\ \}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00024}\doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_ab25316afb039185fd910234dba8f5311}{00024}}\ QString\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02recentprojects_8cpp_03_ab25316afb039185fd910234dba8f5311}{normalized}}(\textcolor{keyword}{const}\ QString\&\ path)}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00025}00025\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00026}00026\ \ \ \ \ \textcolor{keywordflow}{return}\ QFileInfo(path).absoluteFilePath();}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00027}00027\ \}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00028}00028\ \}\ \textcolor{comment}{//\ namespace}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00029}00029\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00030}\doxymbox{\hyperlink{namespace_recent_projects}{00030}}\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespace_recent_projects}{RecentProjects}}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00031}00031\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00033}\doxymbox{\hyperlink{namespace_recent_projects_a32c0c8bff284327fe1546182991ae84c}{00033}}\ QStringList\ \doxymbox{\hyperlink{namespace_recent_projects_a32c0c8bff284327fe1546182991ae84c}{list}}()}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00034}00034\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00035}00035\ \ \ \ \ \textcolor{keywordflow}{return}\ QSettings().value(K\_KEY).toStringList();}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00036}00036\ \}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00037}00037\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00038}\doxymbox{\hyperlink{namespace_recent_projects_a05df94da284e36275896332f099820e7}{00038}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespace_recent_projects_a05df94da284e36275896332f099820e7}{add}}(\textcolor{keyword}{const}\ QString\&\ path)}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00039}00039\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00040}00040\ \ \ \ \ \textcolor{keyword}{const}\ QString\ p\ =\ normalized(path);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00041}00041\ \ \ \ \ QStringList\ paths\ =\ \doxymbox{\hyperlink{namespace_recent_projects_a32c0c8bff284327fe1546182991ae84c}{list}}();}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00042}00042\ \ \ \ \ paths.removeAll(p);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00043}00043\ \ \ \ \ paths.prepend(p);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00044}00044\ \ \ \ \ \textcolor{keywordflow}{while}\ (paths.size()\ >\ \doxymbox{\hyperlink{namespace_recent_projects_a4f1aacae914be8b426c77a8edb9abdeb}{K\_MAX\_ENTRIES}})}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00045}00045\ \ \ \ \ \ \ \ \ paths.removeLast();}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00046}00046\ \ \ \ \ store(paths);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00047}00047\ \}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00048}00048\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00049}\doxymbox{\hyperlink{namespace_recent_projects_aec20b17e408b719911f7d9cc0456f085}{00049}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespace_recent_projects_aec20b17e408b719911f7d9cc0456f085}{remove}}(\textcolor{keyword}{const}\ QString\&\ path)}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00050}00050\ \{}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00051}00051\ \ \ \ \ QStringList\ paths\ =\ \doxymbox{\hyperlink{namespace_recent_projects_a32c0c8bff284327fe1546182991ae84c}{list}}();}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00052}00052\ \ \ \ \ paths.removeAll(normalized(path));}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00053}00053\ \ \ \ \ store(paths);}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00054}00054\ \}}
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00055}00055\ }
+\DoxyCodeLine{\Hypertarget{recentprojects_8cpp_source_l00056}00056\ \}\ \textcolor{comment}{//\ namespace\ RecentProjects}}
+
+\end{DoxyCode}

@@ -1,0 +1,205 @@
+\doxysection{componentlibrary.\+cpp}
+\hypertarget{componentlibrary_8cpp_source}{}\label{componentlibrary_8cpp_source}\index{src/ui/mainwindow/componentlibrary/componentlibrary.cpp@{src/ui/mainwindow/componentlibrary/componentlibrary.cpp}}
+\doxymbox{\hyperlink{componentlibrary_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ componentlibrary.cpp}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/19}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00005}00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ Implementation\ of\ the\ ComponentLibrary\ declared\ in\ componentlibrary.h.}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00008}00008\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00009}00009\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00010}00010\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{componentlibrary_8h}{componentlibrary.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <QHeaderView>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <QKeyEvent>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <QLineEdit>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QMimeData>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QStyle>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QTreeWidget>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QVBoxLayout>}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00019}00019\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00020}\doxymbox{\hyperlink{namespaceanonymous__namespace_02componentlibrary_8cpp_03}{00020}}\ \textcolor{keyword}{namespace}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00021}00021\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00022}00022\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00023}\doxymbox{\hyperlink{namespaceanonymous__namespace_02componentlibrary_8cpp_03_a7c7d64782cfd810aa21a845bdbc184d9}{00023}}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02componentlibrary_8cpp_03_a7c7d64782cfd810aa21a845bdbc184d9}{KIND\_ROLE}}\ =\ Qt::UserRole;\ \textcolor{comment}{//\ BasicComponents\ value,\ as\ int}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00024}00024\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00025}00025\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00026}00026\ \textcolor{comment}{\ *\ @brief\ The\ tree:\ drags\ carry\ the\ component\ kind,\ Enter\ places\ it}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00027}00027\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00028}\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree}{00028}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree}{LibraryTree}}\ :\ \textcolor{keyword}{public}\ QTreeWidget}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00029}00029\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00030}00030\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00031}\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aa9364f91e4514c9d0cab0e0a4beb3a82}{00031}}\ \ \ \ \ std::function<void(QTreeWidgetItem*)>\ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aa9364f91e4514c9d0cab0e0a4beb3a82}{activate}};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00032}00032\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00033}\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_a579529fb240270c62b987e60b39c0256}{00033}}\ \ \ \ \ [[nodiscard]]\ QStringList\ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_a579529fb240270c62b987e60b39c0256}{mimeTypes}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00034}00034\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00035}00035\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{QString::fromLatin1(\doxymbox{\hyperlink{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}{ComponentLibrary::MIME\_TYPE}})\};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00036}00036\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00037}00037\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00038}\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aeba631a6d99e6d52e00119a1d467edb2}{00038}}\ \ \ \ \ [[nodiscard]]\ QMimeData*\ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aeba631a6d99e6d52e00119a1d467edb2}{mimeData}}(}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00039}00039\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QList<QTreeWidgetItem*>\&\ items)\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00040}00040\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00041}00041\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (items.isEmpty()\ ||\ !items.first()-\/>data(0,\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02componentlibrary_8cpp_03_a7c7d64782cfd810aa21a845bdbc184d9}{KIND\_ROLE}}).isValid())}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00042}00042\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ folders\ don't\ drag}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00043}00043\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ mime\ =\ \textcolor{keyword}{new}\ QMimeData;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00044}00044\ \ \ \ \ \ \ \ \ mime-\/>setData(}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00045}00045\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}{ComponentLibrary::MIME\_TYPE}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00046}00046\ \ \ \ \ \ \ \ \ \ \ \ \ QByteArray::number(items.first()-\/>data(0,\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02componentlibrary_8cpp_03_a7c7d64782cfd810aa21a845bdbc184d9}{KIND\_ROLE}}).toInt()));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00047}00047\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ mime;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00048}00048\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00049}00049\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00050}\doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_a208dd984d7630f791eac2c296272ae48}{00050}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_a208dd984d7630f791eac2c296272ae48}{keyPressEvent}}(QKeyEvent*\ e)\textcolor{keyword}{\ override}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00051}00051\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00052}00052\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((e-\/>key()\ ==\ Qt::Key\_Return\ ||\ e-\/>key()\ ==\ Qt::Key\_Enter)\ \&\&}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00053}00053\ \ \ \ \ \ \ \ \ \ \ \ \ currentItem()\ \&\&\ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aa9364f91e4514c9d0cab0e0a4beb3a82}{activate}})}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00054}00054\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00055}00055\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classanonymous__namespace_02componentlibrary_8cpp_03_1_1_library_tree_aa9364f91e4514c9d0cab0e0a4beb3a82}{activate}}(currentItem());}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00056}00056\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00057}00057\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00058}00058\ \ \ \ \ \ \ \ \ QTreeWidget::keyPressEvent(e);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00059}00059\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00060}00060\ \};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00061}00061\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00062}00062\ \}\ \textcolor{comment}{//\ namespace}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00063}00063\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00064}00064\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00065}00065\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ constructor,\ builds\ the\ folders}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00066}00066\ \textcolor{comment}{\ *\ @param[in]\ makeIcon\ Returns\ the\ icon\ for\ a\ kind}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00067}00067\ \textcolor{comment}{\ *\ @param[in]\ parent\ Parent\ widget}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00068}00068\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00069}\doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{00069}}\ \doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{ComponentLibrary::ComponentLibrary}}(\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ make\_icon,\ QWidget*\ parent)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00070}00070\ \ \ \ \ :\ QWidget(parent),\ \doxymbox{\hyperlink{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}{make\_icon\_}}(std::move(make\_icon))}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00071}00071\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00072}00072\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}}\ =\ \textcolor{keyword}{new}\ QLineEdit;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00073}00073\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}}-\/>setPlaceholderText(tr(\textcolor{stringliteral}{"{}Filter\ components"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00074}00074\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}}-\/>setClearButtonEnabled(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00075}00075\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00076}00076\ \ \ \ \ \textcolor{keyword}{auto}*\ t\ =\ \textcolor{keyword}{new}\ LibraryTree;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00077}00077\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}\ =\ t;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00078}00078\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setHeaderHidden(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00079}00079\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setIconSize(QSize(36,\ 24));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00080}00080\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setRootIsDecorated(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00081}00081\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setAnimated(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00082}00082\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setDragEnabled(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00083}00083\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setDragDropMode(QAbstractItemView::DragOnly);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00084}00084\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setSelectionMode(QAbstractItemView::SingleSelection);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00085}00085\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>setUniformRowHeights(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00086}00086\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00087}00087\ \ \ \ \ \textcolor{keyword}{auto}*\ layout\ =\ \textcolor{keyword}{new}\ QVBoxLayout(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00088}00088\ \ \ \ \ layout-\/>setContentsMargins(4,\ 4,\ 4,\ 4);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00089}00089\ \ \ \ \ layout-\/>setSpacing(4);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00090}00090\ \ \ \ \ layout-\/>addWidget(\doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00091}00091\ \ \ \ \ layout-\/>addWidget(\doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00092}00092\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00093}00093\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Folders\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00094}00094\ \ \ \ \ QTreeWidgetItem*\ io\ =\ \doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{addFolder}}(tr(\textcolor{stringliteral}{"{}Input/Output"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00095}00095\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(io,\ tr(\textcolor{stringliteral}{"{}Input\ (switch)"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00096}00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Click\ to\ toggle\ between\ 0\ and\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00097}00097\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(io,\ tr(\textcolor{stringliteral}{"{}Output\ (LED)"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00098}00098\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Shows\ the\ value\ of\ its\ input"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00099}00099\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00100}00100\ \ \ \ \ QTreeWidgetItem*\ gates\ =\ \doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{addFolder}}(tr(\textcolor{stringliteral}{"{}Gates"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00101}00101\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}NOT"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}},\ tr(\textcolor{stringliteral}{"{}Inverter"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00102}00102\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}Buffer"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00103}00103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}Passes\ its\ input\ through"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00104}00104\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}AND"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00105}00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}1\ when\ every\ input\ is\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00106}00106\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}OR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00107}00107\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}1\ when\ any\ input\ is\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00108}00108\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}NAND"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}},\ tr(\textcolor{stringliteral}{"{}Inverted\ AND"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00109}00109\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}NOR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}},\ tr(\textcolor{stringliteral}{"{}Inverted\ OR"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00110}00110\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}XOR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00111}00111\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}1\ when\ an\ odd\ number\ of\ inputs\ are\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00112}00112\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}XNOR"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}},\ tr(\textcolor{stringliteral}{"{}Inverted\ XOR"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00113}00113\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}Even\ parity"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00114}00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}1\ when\ an\ even\ number\ of\ inputs\ are\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00115}00115\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(gates,\ tr(\textcolor{stringliteral}{"{}Odd\ parity"{}}),\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00116}00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ tr(\textcolor{stringliteral}{"{}1\ when\ an\ odd\ number\ of\ inputs\ are\ 1"{}}));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00117}00117\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00118}00118\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Signals\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00119}00119\ \ \ \ \ t-\/>activate\ =\ [\textcolor{keyword}{this}](QTreeWidgetItem*\ item)\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00120}00120\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QVariant\ k\ =\ item-\/>data(0,\ KIND\_ROLE);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00121}00121\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (k.isValid())}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00122}00122\ \ \ \ \ \ \ \ \ \ \ \ \ emit\ \doxymbox{\hyperlink{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}{placeRequested}}(\textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\textcolor{keyword}{>}(k.toInt()));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00123}00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00124}00124\ \ \ \ \ \ \ \ \ \ \ \ \ item-\/>setExpanded(!item-\/>isExpanded());\ \textcolor{comment}{//\ Enter\ on\ a\ folder}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00125}00125\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00126}00126\ \ \ \ \ connect(\doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}},\ \&QTreeWidget::itemActivated,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00127}00127\ \ \ \ \ \ \ \ \ \ \ \ \ [t](QTreeWidgetItem*\ item,\ \textcolor{keywordtype}{int})\ \{\ t-\/>activate(item);\ \});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00128}00128\ \ \ \ \ connect(\doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}},\ \&QLineEdit::textChanged,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00129}00129\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_component_library_a52421b11ce04088398dce1adb1abc8c1}{ComponentLibrary::applyFilter}});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00130}00130\ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00131}00131\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00132}00132\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00133}00133\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ decodeKind\ reads\ a\ kind\ from\ drag\ data}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00134}00134\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00135}\doxymbox{\hyperlink{class_component_library_ab7ce115d3462c2228c917b32fb06eed5}{00135}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_component_library_ab7ce115d3462c2228c917b32fb06eed5}{ComponentLibrary::decodeKind}}(\textcolor{keyword}{const}\ QByteArray\&\ data,\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}*\ kind)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00136}00136\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00137}00137\ \ \ \ \ \textcolor{keywordtype}{bool}\ ok\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00138}00138\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ k\ =\ data.toInt(\&ok);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00139}00139\ \ \ \ \ \textcolor{keywordflow}{if}\ (!ok\ ||\ k\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})\ ||}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00140}00140\ \ \ \ \ \ \ \ \ k\ >\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}))}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00141}00141\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00142}00142\ \ \ \ \ *kind\ =\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\textcolor{keyword}{>}(k);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00143}00143\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00144}00144\ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00145}00145\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00146}00146\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00147}00147\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ addFolder\ adds\ an\ expanded\ folder}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00148}00148\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00149}\doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{00149}}\ QTreeWidgetItem*\ \doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{ComponentLibrary::addFolder}}(\textcolor{keyword}{const}\ QString\&\ name)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00150}00150\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00151}00151\ \ \ \ \ \textcolor{keyword}{auto}*\ item\ =\ \textcolor{keyword}{new}\ QTreeWidgetItem(\doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}},\ \{name\});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00152}00152\ \ \ \ \ item-\/>setIcon(0,\ style()-\/>standardIcon(QStyle::SP\_DirIcon));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00153}00153\ \ \ \ \ item-\/>setFlags(Qt::ItemIsEnabled);\ \textcolor{comment}{//\ not\ selectable,\ not\ draggable}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00154}00154\ \ \ \ \ QFont\ f\ =\ item-\/>font(0);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00155}00155\ \ \ \ \ f.setBold(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00156}00156\ \ \ \ \ item-\/>setFont(0,\ f);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00157}00157\ \ \ \ \ item-\/>setExpanded(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00158}00158\ \ \ \ \ \textcolor{keywordflow}{return}\ item;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00159}00159\ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00160}00160\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00161}00161\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00162}00162\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ addComponent\ adds\ a\ component\ to\ a\ folder}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00163}00163\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00164}\doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{00164}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{ComponentLibrary::addComponent}}(QTreeWidgetItem*\ folder,}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ name,\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind,}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ tip)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00167}00167\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00168}00168\ \ \ \ \ \textcolor{keyword}{auto}*\ item\ =\ \textcolor{keyword}{new}\ QTreeWidgetItem(folder,\ \{name\});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00169}00169\ \ \ \ \ item-\/>setData(0,\ KIND\_ROLE,\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(kind));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00170}00170\ \ \ \ \ item-\/>setIcon(0,\ \doxymbox{\hyperlink{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}{make\_icon\_}}(kind));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00171}00171\ \ \ \ \ item-\/>setToolTip(}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00172}00172\ \ \ \ \ \ \ \ \ 0,\ tr(\textcolor{stringliteral}{"{}\%1\(\backslash\)nDouble-\/click\ to\ add,\ or\ drag\ onto\ the\ canvas"{}}).arg(tip));}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00173}00173\ \ \ \ \ item-\/>setFlags(Qt::ItemIsEnabled\ |\ Qt::ItemIsSelectable\ |}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00174}00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Qt::ItemIsDragEnabled);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00175}00175\ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00176}00176\ }
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00177}00177\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00178}00178\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ applyFilter\ shows\ only\ components\ whose\ name}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00179}00179\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ contains\ the\ text;\ folders\ with\ no\ match\ are\ hidden}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00180}00180\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00181}\doxymbox{\hyperlink{class_component_library_a52421b11ce04088398dce1adb1abc8c1}{00181}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_library_a52421b11ce04088398dce1adb1abc8c1}{ComponentLibrary::applyFilter}}(\textcolor{keyword}{const}\ QString\&\ text)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00182}00182\ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00183}00183\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ f\ =\ 0;\ f\ <\ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>topLevelItemCount();\ ++f)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00184}00184\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00185}00185\ \ \ \ \ \ \ \ \ QTreeWidgetItem*\ folder\ =\ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}}-\/>topLevelItem(f);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00186}00186\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ any\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00187}00187\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ folder-\/>childCount();\ ++i)}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00188}00188\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00189}00189\ \ \ \ \ \ \ \ \ \ \ \ \ QTreeWidgetItem*\ item\ =\ folder-\/>child(i);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00190}00190\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ match\ =}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ item-\/>text(0).contains(text,\ Qt::CaseInsensitive);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00192}00192\ \ \ \ \ \ \ \ \ \ \ \ \ item-\/>setHidden(!match);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00193}00193\ \ \ \ \ \ \ \ \ \ \ \ \ any\ |=\ match;}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00194}00194\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00195}00195\ \ \ \ \ \ \ \ \ folder-\/>setHidden(!any);}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00196}00196\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (any\ \&\&\ !text.isEmpty())}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00197}00197\ \ \ \ \ \ \ \ \ \ \ \ \ folder-\/>setExpanded(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00198}00198\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{componentlibrary_8cpp_source_l00199}00199\ \}}
+
+\end{DoxyCode}

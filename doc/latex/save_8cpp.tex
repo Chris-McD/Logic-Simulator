@@ -1,0 +1,100 @@
+\doxysection{src/\+save/\+save.cpp File Reference}
+\hypertarget{save_8cpp}{}\label{save_8cpp}\index{src/save/save.cpp@{src/save/save.cpp}}
+{\ttfamily \+\#include "{}save/\+save.\+h"{}}\newline
+{\ttfamily \+\#include $<$QFile$>$}\newline
+{\ttfamily \+\#include $<$QHash$>$}\newline
+{\ttfamily \+\#include $<$QJson\+Array$>$}\newline
+{\ttfamily \+\#include $<$QJson\+Document$>$}\newline
+{\ttfamily \+\#include $<$QJson\+Object$>$}\newline
+{\ttfamily \+\#include $<$algorithm$>$}\newline
+{\ttfamily \+\#include $<$optional$>$}\newline
+{\ttfamily \+\#include "{}core/\+utils.\+h"{}}\newline
+{\ttfamily \+\#include "{}ui/\+circuitscene/\+circuitscene.\+h"{}}\newline
+{\ttfamily \+\#include "{}ui/\+qtwrappers/\+qtcircuit/\+qtcircuit.\+h"{}}\newline
+{\ttfamily \+\#include "{}ui/\+subcircuit/\+subcircuit-\/json.\+h"{}}\newline
+{\ttfamily \+\#include "{}ui/\+subcircuit/\+subcircuitlibrary.\+h"{}}\newline
+Include dependency graph for save.\+cpp:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{save_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Namespaces}
+\begin{DoxyCompactItemize}
+\item 
+namespace \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03}{anonymous\+\_\+namespace\{save.\+cpp\}}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+QString \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a0152d4421c285b3f14bebb94686da914}{anonymous\+\_\+namespace\{save.\+cpp\}::\+kind\+To\+String}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} $>$ \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a0abac00d7c79641a4c22aedc50f85bd4}{anonymous\+\_\+namespace\{save.\+cpp\}::\+kind\+From\+String}} (const QString \&s)
+\item 
+QString \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a7db08b0c8cd592c11466c503f88c2799}{anonymous\+\_\+namespace\{save.\+cpp\}::\+facing\+To\+String}} (\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} f)
+\item 
+\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a3224d15a849ba87e836ca41071ce52f2}{anonymous\+\_\+namespace\{save.\+cpp\}::\+facing\+From\+String}} (const QString \&s)
+\item 
+QJson\+Object \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_aa17b2f0fba531c334e08be29365e7d27}{anonymous\+\_\+namespace\{save.\+cpp\}::\+pin\+Ref}} (const QHash$<$ const \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&index, const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}pin)
+\item 
+QByte\+Array \doxymbox{\hyperlink{save_8cpp_a4b06e51b92fffb19acd6fde009000199}{circuit\+To\+Json}} (const \doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&scene, const \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library)
+\item 
+bool \doxymbox{\hyperlink{save_8cpp_ad542634c91a1dc314948c2b91407dc75}{save\+Circuit}} (const \doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&scene, const std::\+string \&path, const \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library)
+\item 
+bool \doxymbox{\hyperlink{save_8cpp_a7188e8b19e0c833b842a40fcd6c7a6fe}{circuit\+From\+Json}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&scene, const QByte\+Array \&json, \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library)
+\item 
+bool \doxymbox{\hyperlink{save_8cpp_a6595f797abf6605afe935d5a8fd4b90c}{load\+Circuit}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&scene, const std::\+string \&path, \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const std::\+pair$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}, const char \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a9344229b9fa9e8faca3254efa29b21f9}{anonymous\+\_\+namespace\{save.\+cpp\}::\+\+K\+\_\+\+KIND\+\_\+\+NAMES}} \+[$\,$]
+\item 
+const std::\+pair$<$ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}, const char \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{namespaceanonymous__namespace_02save_8cpp_03_a8305be010a759450b264ba34c75dca12}{anonymous\+\_\+namespace\{save.\+cpp\}::\+\+K\+\_\+\+FACING\+\_\+\+NAMES}} \+[$\,$]
+\end{DoxyCompactItemize}
+
+
+\label{save_8cpp_doc-func-members}
+\Hypertarget{save_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{save_8cpp_a7188e8b19e0c833b842a40fcd6c7a6fe}\index{save.cpp@{save.cpp}!circuitFromJson@{circuitFromJson}}
+\index{circuitFromJson@{circuitFromJson}!save.cpp@{save.cpp}}
+\doxysubsubsection{\texorpdfstring{circuitFromJson()}{circuitFromJson()}}
+{\footnotesize\ttfamily \label{save_8cpp_a7188e8b19e0c833b842a40fcd6c7a6fe} 
+bool circuit\+From\+Json (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&}]{scene}{, }\item[{const QByte\+Array \&}]{json}{, }\item[{\doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}}]{library}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{save_8cpp_source_l00211}{211}} of file \doxymbox{\hyperlink{save_8cpp_source}{save.\+cpp}}.
+
+\Hypertarget{save_8cpp_a4b06e51b92fffb19acd6fde009000199}\index{save.cpp@{save.cpp}!circuitToJson@{circuitToJson}}
+\index{circuitToJson@{circuitToJson}!save.cpp@{save.cpp}}
+\doxysubsubsection{\texorpdfstring{circuitToJson()}{circuitToJson()}}
+{\footnotesize\ttfamily \label{save_8cpp_a4b06e51b92fffb19acd6fde009000199} 
+QByte\+Array circuit\+To\+Json (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&}]{scene}{, }\item[{const \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}}]{library}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{save_8cpp_source_l00126}{126}} of file \doxymbox{\hyperlink{save_8cpp_source}{save.\+cpp}}.
+
+\Hypertarget{save_8cpp_a6595f797abf6605afe935d5a8fd4b90c}\index{save.cpp@{save.cpp}!loadCircuit@{loadCircuit}}
+\index{loadCircuit@{loadCircuit}!save.cpp@{save.cpp}}
+\doxysubsubsection{\texorpdfstring{loadCircuit()}{loadCircuit()}}
+{\footnotesize\ttfamily \label{save_8cpp_a6595f797abf6605afe935d5a8fd4b90c} 
+bool load\+Circuit (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&}]{scene}{, }\item[{const std::\+string \&}]{path}{, }\item[{\doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}}]{library}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{save_8cpp_source_l00329}{329}} of file \doxymbox{\hyperlink{save_8cpp_source}{save.\+cpp}}.
+
+\Hypertarget{save_8cpp_ad542634c91a1dc314948c2b91407dc75}\index{save.cpp@{save.cpp}!saveCircuit@{saveCircuit}}
+\index{saveCircuit@{saveCircuit}!save.cpp@{save.cpp}}
+\doxysubsubsection{\texorpdfstring{saveCircuit()}{saveCircuit()}}
+{\footnotesize\ttfamily \label{save_8cpp_ad542634c91a1dc314948c2b91407dc75} 
+bool save\+Circuit (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \&}]{scene}{, }\item[{const std::\+string \&}]{path}{, }\item[{const \doxymbox{\hyperlink{class_subcircuit_library}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}}]{library}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{save_8cpp_source_l00199}{199}} of file \doxymbox{\hyperlink{save_8cpp_source}{save.\+cpp}}.
+

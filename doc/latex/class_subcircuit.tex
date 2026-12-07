@@ -1,0 +1,268 @@
+\doxysection{Subcircuit Class Reference}
+\hypertarget{class_subcircuit}{}\label{class_subcircuit}\index{Subcircuit@{Subcircuit}}
+
+
+{\ttfamily \+\#include $<$subcircuit.\+h$>$}
+
+
+
+Collaboration diagram for Subcircuit:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_subcircuit__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Component\+Def}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire}{Boundary\+Wire}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Endpoint\+Key}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{Union\+Find}}
+\item 
+class \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder}{Node\+Builder}}
+\item 
+struct \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}{instantiate}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in\+\_\+nets, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out\+\_\+nets, \doxymbox{\hyperlink{class_circuit}{Circuit}} \&target) const
+\item 
+\doxymbox{\hyperlink{class_subcircuit}{Subcircuit}} \doxymbox{\hyperlink{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53}{clone}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}} \doxymbox{\hyperlink{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}{extract}} (const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} $>$ \&selected, std::\+string name)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$ std::\+string $>$ \doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}
+\begin{DoxyCompactList}\small\item\em Name of the definition. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$ std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}} $>$ $>$ \doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}
+\item 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$ std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}} $>$ $>$ \doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}
+\begin{DoxyCompactList}\small\item\em Ordered ports. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$ std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Component\+Def}} $>$ $>$ \doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}
+\begin{DoxyCompactList}\small\item\em Internal gates. \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$ std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}} $>$ $>$ \doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}}
+\begin{DoxyCompactList}\small\item\em Internal and port-\/to-\/gate links. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static bool \doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{by\+Position}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} \&a, const \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} \&b)
+\item 
+static int \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pin\+Of}} (const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \&pins, \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}net)
+\item 
+static std::\+pair$<$ int, int $>$ \doxymbox{\hyperlink{class_subcircuit_a9dafce441b37626f45bafd4661792da4}{pin\+Counts}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\item 
+static \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Endpoint\+Key}} \doxymbox{\hyperlink{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}{key\+Of}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&e)
+\item 
+static \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{endpoint\+For}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c, \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}net, bool driver, const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&in\+\_\+index, const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&out\+\_\+index, const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&comp\+\_\+index)
+\item 
+static void \doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{collect\+Net}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}p, std::\+vector$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \&nets, std::\+set$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \&seen)
+\item 
+static void \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{capture\+Boundary}} (\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}} \&result, \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}outside, \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}net, bool driver, bool output\+\_\+side, int sub\+\_\+pin\+\_\+index)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00052}{52}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+\label{class_subcircuit_doc-func-members}
+\Hypertarget{class_subcircuit_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}\index{Subcircuit@{Subcircuit}!byPosition@{byPosition}}
+\index{byPosition@{byPosition}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{byPosition()}{byPosition()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f} 
+bool Subcircuit::\+by\+Position (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} \&}]{a}{, }\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} \&}]{b}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00286}{286}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}\index{Subcircuit@{Subcircuit}!captureBoundary@{captureBoundary}}
+\index{captureBoundary@{captureBoundary}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{captureBoundary()}{captureBoundary()}}
+{\footnotesize\ttfamily \label{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c} 
+void Subcircuit::\+capture\+Boundary (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}} \&}]{result}{, }\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{outside}{, }\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{net}{, }\item[{bool}]{driver}{, }\item[{bool}]{output\+\_\+side}{, }\item[{int}]{sub\+\_\+pin\+\_\+index}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00377}{377}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53}\index{Subcircuit@{Subcircuit}!clone@{clone}}
+\index{clone@{clone}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{clone()}{clone()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53} 
+\doxymbox{\hyperlink{class_subcircuit}{Subcircuit}} Subcircuit::\+clone (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00165}{165}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}\index{Subcircuit@{Subcircuit}!collectNet@{collectNet}}
+\index{collectNet@{collectNet}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{collectNet()}{collectNet()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8} 
+void Subcircuit::\+collect\+Net (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{p}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \&}]{nets}{, }\item[{std::\+set$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \&}]{seen}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00366}{366}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}\index{Subcircuit@{Subcircuit}!endpointFor@{endpointFor}}
+\index{endpointFor@{endpointFor}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{endpointFor()}{endpointFor()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396} 
+\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} Subcircuit::\+endpoint\+For (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{net}{, }\item[{bool}]{driver}{, }\item[{const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&}]{in\+\_\+index}{, }\item[{const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&}]{out\+\_\+index}{, }\item[{const std::\+map$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}, int $>$ \&}]{comp\+\_\+index}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00336}{336}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}\index{Subcircuit@{Subcircuit}!extract@{extract}}
+\index{extract@{extract}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{extract()}{extract()}}
+{\footnotesize\ttfamily \label{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80} 
+\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Subcircuit::\+\+Extraction}} Subcircuit::\+extract (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Selected\+Component}} $>$ \&}]{selected}{, }\item[{std::\+string}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00393}{393}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}\index{Subcircuit@{Subcircuit}!instantiate@{instantiate}}
+\index{instantiate@{instantiate}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{instantiate()}{instantiate()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31} 
+void Subcircuit::\+instantiate (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{in\+\_\+nets}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{out\+\_\+nets}{, }\item[{\doxymbox{\hyperlink{class_circuit}{Circuit}} \&}]{target}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00518}{518}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}\index{Subcircuit@{Subcircuit}!keyOf@{keyOf}}
+\index{keyOf@{keyOf}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{keyOf()}{keyOf()}}
+{\footnotesize\ttfamily \label{class_subcircuit_adccb9253bd1595447ded32de8ef524e2} 
+\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Subcircuit::\+\+Endpoint\+Key}} Subcircuit::\+key\+Of (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00327}{327}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a9dafce441b37626f45bafd4661792da4}\index{Subcircuit@{Subcircuit}!pinCounts@{pinCounts}}
+\index{pinCounts@{pinCounts}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{pinCounts()}{pinCounts()}}
+{\footnotesize\ttfamily \label{class_subcircuit_a9dafce441b37626f45bafd4661792da4} 
+std::\+pair$<$ int, int $>$ Subcircuit::\+pin\+Counts (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00309}{309}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}\index{Subcircuit@{Subcircuit}!pinOf@{pinOf}}
+\index{pinOf@{pinOf}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{pinOf()}{pinOf()}}
+{\footnotesize\ttfamily \label{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050} 
+int Subcircuit::\+pin\+Of (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \&}]{pins}{, }\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{net}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00297}{297}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+\label{class_subcircuit_doc-variable-members}
+\Hypertarget{class_subcircuit_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_subcircuit_ad5295d95f7c76d558419be38fec65519}\index{Subcircuit@{Subcircuit}!components@{components}}
+\index{components@{components}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{components}{components}}
+{\footnotesize\ttfamily \label{class_subcircuit_ad5295d95f7c76d558419be38fec65519} 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$std::\+vector$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Component\+Def}}$>$ $>$ Subcircuit::\+components}
+
+
+
+Internal gates. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00129}{129}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}\index{Subcircuit@{Subcircuit}!inputs@{inputs}}
+\index{inputs@{inputs}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{inputs}{inputs}}
+{\footnotesize\ttfamily \label{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8} 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$std::\+vector$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}$>$ $>$ Subcircuit::\+inputs}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00128}{128}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a003bd997d602212759e3328518f264c7}\index{Subcircuit@{Subcircuit}!name@{name}}
+\index{name@{name}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{name}{name}}
+{\footnotesize\ttfamily \label{class_subcircuit_a003bd997d602212759e3328518f264c7} 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$std::\+string$>$ Subcircuit::\+name}
+
+
+
+Name of the definition. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00127}{127}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}\index{Subcircuit@{Subcircuit}!outputs@{outputs}}
+\index{outputs@{outputs}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{outputs}{outputs}}
+{\footnotesize\ttfamily \label{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b} 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$std::\+vector$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}$>$ $>$ Subcircuit::\+outputs}
+
+
+
+Ordered ports. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00128}{128}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}\index{Subcircuit@{Subcircuit}!wires@{wires}}
+\index{wires@{wires}!Subcircuit@{Subcircuit}}
+\doxysubsubsection{\texorpdfstring{wires}{wires}}
+{\footnotesize\ttfamily \label{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5} 
+\doxymbox{\hyperlink{class_value_field}{Value\+Field}}$<$std::\+vector$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}}$>$ $>$ Subcircuit::\+wires}
+
+
+
+Internal and port-\/to-\/gate links. 
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00130}{130}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{subcircuit_8h}{subcircuit.\+h}}\end{DoxyCompactItemize}

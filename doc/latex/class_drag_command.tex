@@ -1,0 +1,142 @@
+\doxysection{Drag\+Command Class Reference}
+\hypertarget{class_drag_command}{}\label{class_drag_command}\index{DragCommand@{DragCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Drag\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=172pt]{class_drag_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Drag\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_drag_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_drag_command_a3686e7fd31b4d2192f65dfae826abd24}{Drag\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}comp, const QPointF \&before, const QPointF \&after)
+\item 
+void \doxymbox{\hyperlink{class_drag_command_a1b06e44bcc5fcb3ddbdf20b85d905ac7}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_drag_command_a6a51f85fd3224c9406f3168790dd9b00}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_drag_command_a532dbde0fe8e2b7dcd19e492db263cbe}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_drag_command_a45f2a8127e9eda0c05231422d89654bb}{comp\_}}
+\item 
+QPointF \doxymbox{\hyperlink{class_drag_command_ac4fd4e558a85b6e3609d52c904c8d221}{before\_}}
+\item 
+QPointF \doxymbox{\hyperlink{class_drag_command_aa74c335ef0a42ab7ab587df13eecd251}{after\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00145}{145}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_drag_command_doc-constructors}
+\Hypertarget{class_drag_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_drag_command_a3686e7fd31b4d2192f65dfae826abd24}\index{DragCommand@{DragCommand}!DragCommand@{DragCommand}}
+\index{DragCommand@{DragCommand}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{DragCommand()}{DragCommand()}}
+{\footnotesize\ttfamily \label{class_drag_command_a3686e7fd31b4d2192f65dfae826abd24} 
+Drag\+Command::\+\+Drag\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{comp}{, }\item[{const QPointF \&}]{before}{, }\item[{const QPointF \&}]{after}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00163}{163}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_drag_command_doc-func-members}
+\Hypertarget{class_drag_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_drag_command_a6a51f85fd3224c9406f3168790dd9b00}\index{DragCommand@{DragCommand}!redo@{redo}}
+\index{redo@{redo}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_drag_command_a6a51f85fd3224c9406f3168790dd9b00} 
+void Drag\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00170}{170}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_drag_command_a1b06e44bcc5fcb3ddbdf20b85d905ac7}\index{DragCommand@{DragCommand}!undo@{undo}}
+\index{undo@{undo}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_drag_command_a1b06e44bcc5fcb3ddbdf20b85d905ac7} 
+void Drag\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00175}{175}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_drag_command_doc-variable-members}
+\Hypertarget{class_drag_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_drag_command_aa74c335ef0a42ab7ab587df13eecd251}\index{DragCommand@{DragCommand}!after\_@{after\_}}
+\index{after\_@{after\_}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{after\_}{after\_}}
+{\footnotesize\ttfamily \label{class_drag_command_aa74c335ef0a42ab7ab587df13eecd251} 
+QPointF Drag\+Command::\+after\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00157}{157}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_drag_command_ac4fd4e558a85b6e3609d52c904c8d221}\index{DragCommand@{DragCommand}!before\_@{before\_}}
+\index{before\_@{before\_}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{before\_}{before\_}}
+{\footnotesize\ttfamily \label{class_drag_command_ac4fd4e558a85b6e3609d52c904c8d221} 
+QPointF Drag\+Command::\+before\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00156}{156}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_drag_command_a45f2a8127e9eda0c05231422d89654bb}\index{DragCommand@{DragCommand}!comp\_@{comp\_}}
+\index{comp\_@{comp\_}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{comp\_}{comp\_}}
+{\footnotesize\ttfamily \label{class_drag_command_a45f2a8127e9eda0c05231422d89654bb} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Drag\+Command::\+comp\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00155}{155}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_drag_command_a532dbde0fe8e2b7dcd19e492db263cbe}\index{DragCommand@{DragCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!DragCommand@{DragCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_drag_command_a532dbde0fe8e2b7dcd19e492db263cbe} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Drag\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00154}{154}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

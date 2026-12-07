@@ -1,0 +1,749 @@
+\doxysection{Circuit\+Sync Class Reference}
+\hypertarget{class_circuit_sync}{}\label{class_circuit_sync}\index{CircuitSync@{CircuitSync}}
+
+
+{\ttfamily \+\#include $<$circuitsync.\+h$>$}
+
+
+
+Inheritance diagram for Circuit\+Sync:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=147pt]{class_circuit_sync__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Circuit\+Sync:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_circuit_sync__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}{remote\+Edits\+Applied}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23}{remote\+Cursor\+Moved}} (quint16 user, const QPointF \&scene\+\_\+pos, const QColor \&color)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a40966a2a96fd230773085f1771123505}{remote\+Cursor\+Hidden}} (quint16 user)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5}{presence\+Cleared}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2}{user\+Id\+Assigned}} (quint16 user)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_aa30e9891ddc9376107e33750320c683c}{Circuit\+Sync}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}} \texorpdfstring{$\ast$}{*}client, QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a9fac1a79f0a46c6f5f09107b800605cf}{share\+Circuit}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a79b4d41678b8c2e67762f1474c223cfd}{reset}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_aa26082b96435b70d4705899a4c1f1118}{send\+Cursor}} (const QPointF \&scene\+\_\+pos)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a698e9be660feb3edbacff8fc0716f19a}{hide\+Cursor}} ()
+\item 
+quint16 \doxymbox{\hyperlink{class_circuit_sync_aa3f6c901bf0dabbdd6d7fc60ce479edc}{user\+Id}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static QColor \doxymbox{\hyperlink{class_circuit_sync_ac6ae49dd838d5f438b0fb7fc677767e9}{user\+Color}} (quint16 user)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_aa09287270f62814e11b4686408e2c497}{queue\+Op}} (const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&op)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_acbd950c8a6f7a547f35524dc1b457cdf}{flush}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_af67f52c690e3dd0a422c05592bc4e114}{on\+Component\+Added}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a5f3bfabbefef93ee5b47aa7c1b41ca6f}{on\+Component\+Removed}} (quint64 id)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a92cff6e9fa45eeeaab81fee07c1b5649}{on\+Wire}} (\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{proto::\+\+Op\+Type}} type, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a9ea5c9da38437d22f53b82caef00299b}{on\+Component\+Moved}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a767c1dc0e24ded4efc55e862f95f6151}{on\+Label\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_af4dccd12639ef0228ac0468cd2cccf16}{on\+Facing\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a4be5d8189abc6180b99360a0ea8bbdbf}{on\+Inputs\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a597b2dad6fb06b065d4fe6eb08f53215}{on\+Definition\+Changed}} (\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a2be64fd06ccb4ffbdcd4a42fb3664d7c}{on\+Switch\+Changed}} (\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_aa7e9494675954621fa8c52d858392b7a}{on\+Circuit\+Reset}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_ace5d2a1ff9c2fb7c1205eb9a279bbc52}{on\+Message\+Received}} (const QByte\+Array \&bytes)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a33d63e3b3e56592627bff5efb923a9f7}{process\+Incoming}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_ab624a70478dc971901b038cd43f4b142}{handle}} (const \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}} \&msg)
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_a8a589e25f51656af95ddc37899a24d63}{is\+Pending}} (const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&op) const
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a9a3b733bce9c34279d5fee3d227c9f1b}{apply\+Remote}} (const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&op)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a4403a1ce36bb9f17450201ea200ab7c1}{apply\+Remote\+Reset}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_ab6bbb517db14bfc8db97355f28eab4a7}{apply\+Remote\+Inputs}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int n\+\_\+in, quint64 negated)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_ab8a9ca6398175bbfbd3462d2a76ddb15}{remove\+Remote}} (const QList$<$ \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ \&comps)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a6f6b2789285ae434fe5834797efccaec}{handle\+Presence}} (const \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}} \&msg)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a01fc5242187c67f360ce9cc2c369a13e}{set\+Cursor}} (bool visible, const QPointF \&scene\+\_\+pos)
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a7cb7757dc9a407576ea1337142f54eb6}{flush\+Cursor}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_sync_a54f840b44b4d0ef0404ac136250db519}{send\+Selection}} ()
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_af3eadfa15b4ec03147ab20d852417f3b}{sending}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \doxymbox{\hyperlink{class_circuit_sync_aabe76902feab86dc7dd56fb52c73b0b3}{add\+Op}} (const \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+static \doxymbox{\hyperlink{structproto_1_1_pin_ref}{proto::\+\+Pin\+Ref}} \doxymbox{\hyperlink{class_circuit_sync_a8a5976780d8a55d549977824424b9015}{pin\+Ref}} (const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}p)
+\item 
+static quint64 \doxymbox{\hyperlink{class_circuit_sync_ad7bf0a4cdd45d37e51c421af079c2e85}{negated\+Mask}} (const \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_sync_ab013651e91e993bbf7a319392dad5424}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_sync_a0a139403e70d31c256d1fe4d5b65e118}{client\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} $>$ \doxymbox{\hyperlink{class_circuit_sync_a92c3a2cb004bca98413df2ab4017d1a4}{outgoing\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}} $>$ \doxymbox{\hyperlink{class_circuit_sync_af9c3f95b048a60451bf3a6674c02ae37}{outgoing\+\_\+keys\_}}
+\item 
+QTimer \doxymbox{\hyperlink{class_circuit_sync_aa3507f23df2d3195318fcc23a9f777cb}{flush\+\_\+timer\_}}
+\item 
+quint32 \doxymbox{\hyperlink{class_circuit_sync_aa0d4695d3826061293063d8a79c70ebb}{last\+\_\+seq\_}} = 0
+\item 
+QHash$<$ quint32, QList$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}} $>$ $>$ \doxymbox{\hyperlink{class_circuit_sync_a492b15c18fb502b60286b62684d09bb2}{in\+\_\+flight\_}}
+\item 
+QHash$<$ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}}, int $>$ \doxymbox{\hyperlink{class_circuit_sync_a9b1f05bc6f10e57c3758b0a413889890}{pending\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}} $>$ \doxymbox{\hyperlink{class_circuit_sync_a10ce3a26dc6cde5e1fd51e7ea1210e66}{incoming\_}}
+\item 
+QTimer \doxymbox{\hyperlink{class_circuit_sync_af903bf663eed5113c320091b7c4de3df}{retry\+\_\+timer\_}}
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_a08522a61ce40e3c07f5cc3a9090e03f3}{applying\+\_\+remote\_}} = false
+\item 
+quint16 \doxymbox{\hyperlink{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba}{my\+\_\+id\_}} = 0
+\item 
+QTimer \doxymbox{\hyperlink{class_circuit_sync_a472df97d3c5501ec09d577e6f30bce8c}{cursor\+\_\+timer\_}}
+\item 
+QPointF \doxymbox{\hyperlink{class_circuit_sync_aeb9565bd5788b29344402440c68a61a7}{cursor\+\_\+pos\_}}
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_af5b4c65645174c32dd54e6002ec8262d}{cursor\+\_\+visible\_}} = false
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_a23ccdf0b6d09278da7e71e6c7ec124c8}{cursor\+\_\+dirty\_}} = false
+\item 
+QTimer \doxymbox{\hyperlink{class_circuit_sync_a3096ac28cdae11c57adb47566ac2ff02}{select\+\_\+timer\_}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static constexpr int \doxymbox{\hyperlink{class_circuit_sync_ac24b47357566d45adf42bf4923a4274a}{K\+\_\+\+CURSOR\+\_\+\+INTERVAL\+\_\+\+MS}} = 33
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00051}{51}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+
+
+\label{class_circuit_sync_doc-constructors}
+\Hypertarget{class_circuit_sync_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_circuit_sync_aa30e9891ddc9376107e33750320c683c}\index{CircuitSync@{CircuitSync}!CircuitSync@{CircuitSync}}
+\index{CircuitSync@{CircuitSync}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{CircuitSync()}{CircuitSync()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa30e9891ddc9376107e33750320c683c} 
+Circuit\+Sync::\+\+Circuit\+Sync (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}} \texorpdfstring{$\ast$}{*}}]{client}{, }\item[{QObject \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00026}{26}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+
+
+\label{class_circuit_sync_doc-func-members}
+\Hypertarget{class_circuit_sync_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_circuit_sync_aabe76902feab86dc7dd56fb52c73b0b3}\index{CircuitSync@{CircuitSync}!addOp@{addOp}}
+\index{addOp@{addOp}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{addOp()}{addOp()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aabe76902feab86dc7dd56fb52c73b0b3} 
+\doxymbox{\hyperlink{struct_op}{Op}} Circuit\+Sync::\+add\+Op (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00154}{154}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a9a3b733bce9c34279d5fee3d227c9f1b}\index{CircuitSync@{CircuitSync}!applyRemote@{applyRemote}}
+\index{applyRemote@{applyRemote}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{applyRemote()}{applyRemote()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a9a3b733bce9c34279d5fee3d227c9f1b} 
+void Circuit\+Sync::\+apply\+Remote (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&}]{op}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00349}{349}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_ab6bbb517db14bfc8db97355f28eab4a7}\index{CircuitSync@{CircuitSync}!applyRemoteInputs@{applyRemoteInputs}}
+\index{applyRemoteInputs@{applyRemoteInputs}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{applyRemoteInputs()}{applyRemoteInputs()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ab6bbb517db14bfc8db97355f28eab4a7} 
+void Circuit\+Sync::\+apply\+Remote\+Inputs (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{int}]{n\+\_\+in}{, }\item[{quint64}]{negated}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00457}{457}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a4403a1ce36bb9f17450201ea200ab7c1}\index{CircuitSync@{CircuitSync}!applyRemoteReset@{applyRemoteReset}}
+\index{applyRemoteReset@{applyRemoteReset}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{applyRemoteReset()}{applyRemoteReset()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a4403a1ce36bb9f17450201ea200ab7c1} 
+void Circuit\+Sync::\+apply\+Remote\+Reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00482}{482}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_acbd950c8a6f7a547f35524dc1b457cdf}\index{CircuitSync@{CircuitSync}!flush@{flush}}
+\index{flush@{flush}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{flush()}{flush()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_acbd950c8a6f7a547f35524dc1b457cdf} 
+void Circuit\+Sync::\+flush (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00143}{143}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a7cb7757dc9a407576ea1337142f54eb6}\index{CircuitSync@{CircuitSync}!flushCursor@{flushCursor}}
+\index{flushCursor@{flushCursor}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{flushCursor()}{flushCursor()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a7cb7757dc9a407576ea1337142f54eb6} 
+void Circuit\+Sync::\+flush\+Cursor (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00590}{590}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_ab624a70478dc971901b038cd43f4b142}\index{CircuitSync@{CircuitSync}!handle@{handle}}
+\index{handle@{handle}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{handle()}{handle()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ab624a70478dc971901b038cd43f4b142} 
+void Circuit\+Sync::\+handle (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00321}{321}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a6f6b2789285ae434fe5834797efccaec}\index{CircuitSync@{CircuitSync}!handlePresence@{handlePresence}}
+\index{handlePresence@{handlePresence}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{handlePresence()}{handlePresence()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a6f6b2789285ae434fe5834797efccaec} 
+void Circuit\+Sync::\+handle\+Presence (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}} \&}]{msg}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00522}{522}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a698e9be660feb3edbacff8fc0716f19a}\index{CircuitSync@{CircuitSync}!hideCursor@{hideCursor}}
+\index{hideCursor@{hideCursor}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{hideCursor()}{hideCursor()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a698e9be660feb3edbacff8fc0716f19a} 
+void Circuit\+Sync::\+hide\+Cursor (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00564}{564}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a8a589e25f51656af95ddc37899a24d63}\index{CircuitSync@{CircuitSync}!isPending@{isPending}}
+\index{isPending@{isPending}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{isPending()}{isPending()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a8a589e25f51656af95ddc37899a24d63} 
+bool Circuit\+Sync::\+is\+Pending (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&}]{op}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00341}{341}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_ad7bf0a4cdd45d37e51c421af079c2e85}\index{CircuitSync@{CircuitSync}!negatedMask@{negatedMask}}
+\index{negatedMask@{negatedMask}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{negatedMask()}{negatedMask()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ad7bf0a4cdd45d37e51c421af079c2e85} 
+quint64 Circuit\+Sync::\+negated\+Mask (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00172}{172}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_aa7e9494675954621fa8c52d858392b7a}\index{CircuitSync@{CircuitSync}!onCircuitReset@{onCircuitReset}}
+\index{onCircuitReset@{onCircuitReset}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onCircuitReset()}{onCircuitReset()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa7e9494675954621fa8c52d858392b7a} 
+void Circuit\+Sync::\+on\+Circuit\+Reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00265}{265}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_af67f52c690e3dd0a422c05592bc4e114}\index{CircuitSync@{CircuitSync}!onComponentAdded@{onComponentAdded}}
+\index{onComponentAdded@{onComponentAdded}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onComponentAdded()}{onComponentAdded()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af67f52c690e3dd0a422c05592bc4e114} 
+void Circuit\+Sync::\+on\+Component\+Added (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00188}{188}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a9ea5c9da38437d22f53b82caef00299b}\index{CircuitSync@{CircuitSync}!onComponentMoved@{onComponentMoved}}
+\index{onComponentMoved@{onComponentMoved}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onComponentMoved()}{onComponentMoved()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a9ea5c9da38437d22f53b82caef00299b} 
+void Circuit\+Sync::\+on\+Component\+Moved (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00210}{210}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a5f3bfabbefef93ee5b47aa7c1b41ca6f}\index{CircuitSync@{CircuitSync}!onComponentRemoved@{onComponentRemoved}}
+\index{onComponentRemoved@{onComponentRemoved}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onComponentRemoved()}{onComponentRemoved()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a5f3bfabbefef93ee5b47aa7c1b41ca6f} 
+void Circuit\+Sync::\+on\+Component\+Removed (\begin{DoxyParamCaption}\item[{quint64}]{id}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00193}{193}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a597b2dad6fb06b065d4fe6eb08f53215}\index{CircuitSync@{CircuitSync}!onDefinitionChanged@{onDefinitionChanged}}
+\index{onDefinitionChanged@{onDefinitionChanged}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onDefinitionChanged()}{onDefinitionChanged()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a597b2dad6fb06b065d4fe6eb08f53215} 
+void Circuit\+Sync::\+on\+Definition\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00247}{247}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_af4dccd12639ef0228ac0468cd2cccf16}\index{CircuitSync@{CircuitSync}!onFacingChanged@{onFacingChanged}}
+\index{onFacingChanged@{onFacingChanged}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onFacingChanged()}{onFacingChanged()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af4dccd12639ef0228ac0468cd2cccf16} 
+void Circuit\+Sync::\+on\+Facing\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00228}{228}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a4be5d8189abc6180b99360a0ea8bbdbf}\index{CircuitSync@{CircuitSync}!onInputsChanged@{onInputsChanged}}
+\index{onInputsChanged@{onInputsChanged}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onInputsChanged()}{onInputsChanged()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a4be5d8189abc6180b99360a0ea8bbdbf} 
+void Circuit\+Sync::\+on\+Inputs\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00237}{237}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a767c1dc0e24ded4efc55e862f95f6151}\index{CircuitSync@{CircuitSync}!onLabelChanged@{onLabelChanged}}
+\index{onLabelChanged@{onLabelChanged}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onLabelChanged()}{onLabelChanged()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a767c1dc0e24ded4efc55e862f95f6151} 
+void Circuit\+Sync::\+on\+Label\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00219}{219}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_ace5d2a1ff9c2fb7c1205eb9a279bbc52}\index{CircuitSync@{CircuitSync}!onMessageReceived@{onMessageReceived}}
+\index{onMessageReceived@{onMessageReceived}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onMessageReceived()}{onMessageReceived()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ace5d2a1ff9c2fb7c1205eb9a279bbc52} 
+void Circuit\+Sync::\+on\+Message\+Received (\begin{DoxyParamCaption}\item[{const QByte\+Array \&}]{bytes}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00274}{274}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a2be64fd06ccb4ffbdcd4a42fb3664d7c}\index{CircuitSync@{CircuitSync}!onSwitchChanged@{onSwitchChanged}}
+\index{onSwitchChanged@{onSwitchChanged}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onSwitchChanged()}{onSwitchChanged()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a2be64fd06ccb4ffbdcd4a42fb3664d7c} 
+void Circuit\+Sync::\+on\+Switch\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}}]{sw}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00256}{256}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a92cff6e9fa45eeeaab81fee07c1b5649}\index{CircuitSync@{CircuitSync}!onWire@{onWire}}
+\index{onWire@{onWire}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{onWire()}{onWire()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a92cff6e9fa45eeeaab81fee07c1b5649} 
+void Circuit\+Sync::\+on\+Wire (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{proto::\+\+Op\+Type}}}]{type}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00201}{201}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a8a5976780d8a55d549977824424b9015}\index{CircuitSync@{CircuitSync}!pinRef@{pinRef}}
+\index{pinRef@{pinRef}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{pinRef()}{pinRef()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a8a5976780d8a55d549977824424b9015} 
+\doxymbox{\hyperlink{structproto_1_1_pin_ref}{proto::\+\+Pin\+Ref}} Circuit\+Sync::\+pin\+Ref (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{p}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00183}{183}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5}\index{CircuitSync@{CircuitSync}!presenceCleared@{presenceCleared}}
+\index{presenceCleared@{presenceCleared}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{presenceCleared}{presenceCleared}}
+{\footnotesize\ttfamily \label{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5} 
+void Circuit\+Sync::\+presence\+Cleared (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_sync_a33d63e3b3e56592627bff5efb923a9f7}\index{CircuitSync@{CircuitSync}!processIncoming@{processIncoming}}
+\index{processIncoming@{processIncoming}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{processIncoming()}{processIncoming()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a33d63e3b3e56592627bff5efb923a9f7} 
+void Circuit\+Sync::\+process\+Incoming (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00299}{299}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_aa09287270f62814e11b4686408e2c497}\index{CircuitSync@{CircuitSync}!queueOp@{queueOp}}
+\index{queueOp@{queueOp}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{queueOp()}{queueOp()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa09287270f62814e11b4686408e2c497} 
+void Circuit\+Sync::\+queue\+Op (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}} \&}]{op}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00128}{128}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a40966a2a96fd230773085f1771123505}\index{CircuitSync@{CircuitSync}!remoteCursorHidden@{remoteCursorHidden}}
+\index{remoteCursorHidden@{remoteCursorHidden}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{remoteCursorHidden}{remoteCursorHidden}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a40966a2a96fd230773085f1771123505} 
+void Circuit\+Sync::\+remote\+Cursor\+Hidden (\begin{DoxyParamCaption}\item[{quint16}]{user}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23}\index{CircuitSync@{CircuitSync}!remoteCursorMoved@{remoteCursorMoved}}
+\index{remoteCursorMoved@{remoteCursorMoved}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{remoteCursorMoved}{remoteCursorMoved}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23} 
+void Circuit\+Sync::\+remote\+Cursor\+Moved (\begin{DoxyParamCaption}\item[{quint16}]{user}{, }\item[{const QPointF \&}]{scene\+\_\+pos}{, }\item[{const QColor \&}]{color}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}\index{CircuitSync@{CircuitSync}!remoteEditsApplied@{remoteEditsApplied}}
+\index{remoteEditsApplied@{remoteEditsApplied}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{remoteEditsApplied}{remoteEditsApplied}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9} 
+void Circuit\+Sync::\+remote\+Edits\+Applied (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_sync_ab8a9ca6398175bbfbd3462d2a76ddb15}\index{CircuitSync@{CircuitSync}!removeRemote@{removeRemote}}
+\index{removeRemote@{removeRemote}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{removeRemote()}{removeRemote()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ab8a9ca6398175bbfbd3462d2a76ddb15} 
+void Circuit\+Sync::\+remove\+Remote (\begin{DoxyParamCaption}\item[{const QList$<$ \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ \&}]{comps}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00502}{502}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a79b4d41678b8c2e67762f1474c223cfd}\index{CircuitSync@{CircuitSync}!reset@{reset}}
+\index{reset@{reset}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a79b4d41678b8c2e67762f1474c223cfd} 
+void Circuit\+Sync::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00101}{101}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_aa26082b96435b70d4705899a4c1f1118}\index{CircuitSync@{CircuitSync}!sendCursor@{sendCursor}}
+\index{sendCursor@{sendCursor}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{sendCursor()}{sendCursor()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa26082b96435b70d4705899a4c1f1118} 
+void Circuit\+Sync::\+send\+Cursor (\begin{DoxyParamCaption}\item[{const QPointF \&}]{scene\+\_\+pos}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00559}{559}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_af3eadfa15b4ec03147ab20d852417f3b}\index{CircuitSync@{CircuitSync}!sending@{sending}}
+\index{sending@{sending}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{sending()}{sending()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af3eadfa15b4ec03147ab20d852417f3b} 
+bool Circuit\+Sync::\+sending (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00119}{119}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a54f840b44b4d0ef0404ac136250db519}\index{CircuitSync@{CircuitSync}!sendSelection@{sendSelection}}
+\index{sendSelection@{sendSelection}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{sendSelection()}{sendSelection()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a54f840b44b4d0ef0404ac136250db519} 
+void Circuit\+Sync::\+send\+Selection (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00603}{603}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a01fc5242187c67f360ce9cc2c369a13e}\index{CircuitSync@{CircuitSync}!setCursor@{setCursor}}
+\index{setCursor@{setCursor}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{setCursor()}{setCursor()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a01fc5242187c67f360ce9cc2c369a13e} 
+void Circuit\+Sync::\+set\+Cursor (\begin{DoxyParamCaption}\item[{bool}]{visible}{, }\item[{const QPointF \&}]{scene\+\_\+pos}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00573}{573}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_a9fac1a79f0a46c6f5f09107b800605cf}\index{CircuitSync@{CircuitSync}!shareCircuit@{shareCircuit}}
+\index{shareCircuit@{shareCircuit}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{shareCircuit()}{shareCircuit()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a9fac1a79f0a46c6f5f09107b800605cf} 
+void Circuit\+Sync::\+share\+Circuit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00085}{85}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_ac6ae49dd838d5f438b0fb7fc677767e9}\index{CircuitSync@{CircuitSync}!userColor@{userColor}}
+\index{userColor@{userColor}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{userColor()}{userColor()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ac6ae49dd838d5f438b0fb7fc677767e9} 
+QColor Circuit\+Sync::\+user\+Color (\begin{DoxyParamCaption}\item[{quint16}]{user}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8cpp_source_l00514}{514}} of file \doxymbox{\hyperlink{circuitsync_8cpp_source}{circuitsync.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_aa3f6c901bf0dabbdd6d7fc60ce479edc}\index{CircuitSync@{CircuitSync}!userId@{userId}}
+\index{userId@{userId}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{userId()}{userId()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa3f6c901bf0dabbdd6d7fc60ce479edc} 
+quint16 Circuit\+Sync::\+user\+Id (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00093}{93}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2}\index{CircuitSync@{CircuitSync}!userIdAssigned@{userIdAssigned}}
+\index{userIdAssigned@{userIdAssigned}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{userIdAssigned}{userIdAssigned}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2} 
+void Circuit\+Sync::\+user\+Id\+Assigned (\begin{DoxyParamCaption}\item[{quint16}]{user}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+
+
+\label{class_circuit_sync_doc-variable-members}
+\Hypertarget{class_circuit_sync_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_circuit_sync_a08522a61ce40e3c07f5cc3a9090e03f3}\index{CircuitSync@{CircuitSync}!applying\_remote\_@{applying\_remote\_}}
+\index{applying\_remote\_@{applying\_remote\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{applying\_remote\_}{applying\_remote\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a08522a61ce40e3c07f5cc3a9090e03f3} 
+bool Circuit\+Sync::\+applying\+\_\+remote\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00171}{171}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a0a139403e70d31c256d1fe4d5b65e118}\index{CircuitSync@{CircuitSync}!client\_@{client\_}}
+\index{client\_@{client\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{client\_}{client\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a0a139403e70d31c256d1fe4d5b65e118} 
+\doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}}\texorpdfstring{$\ast$}{*} Circuit\+Sync::\+client\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00160}{160}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a23ccdf0b6d09278da7e71e6c7ec124c8}\index{CircuitSync@{CircuitSync}!cursor\_dirty\_@{cursor\_dirty\_}}
+\index{cursor\_dirty\_@{cursor\_dirty\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{cursor\_dirty\_}{cursor\_dirty\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a23ccdf0b6d09278da7e71e6c7ec124c8} 
+bool Circuit\+Sync::\+cursor\+\_\+dirty\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00177}{177}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_aeb9565bd5788b29344402440c68a61a7}\index{CircuitSync@{CircuitSync}!cursor\_pos\_@{cursor\_pos\_}}
+\index{cursor\_pos\_@{cursor\_pos\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{cursor\_pos\_}{cursor\_pos\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aeb9565bd5788b29344402440c68a61a7} 
+QPointF Circuit\+Sync::\+cursor\+\_\+pos\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00175}{175}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a472df97d3c5501ec09d577e6f30bce8c}\index{CircuitSync@{CircuitSync}!cursor\_timer\_@{cursor\_timer\_}}
+\index{cursor\_timer\_@{cursor\_timer\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{cursor\_timer\_}{cursor\_timer\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a472df97d3c5501ec09d577e6f30bce8c} 
+QTimer Circuit\+Sync::\+cursor\+\_\+timer\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00174}{174}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_af5b4c65645174c32dd54e6002ec8262d}\index{CircuitSync@{CircuitSync}!cursor\_visible\_@{cursor\_visible\_}}
+\index{cursor\_visible\_@{cursor\_visible\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{cursor\_visible\_}{cursor\_visible\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af5b4c65645174c32dd54e6002ec8262d} 
+bool Circuit\+Sync::\+cursor\+\_\+visible\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00176}{176}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_aa3507f23df2d3195318fcc23a9f777cb}\index{CircuitSync@{CircuitSync}!flush\_timer\_@{flush\_timer\_}}
+\index{flush\_timer\_@{flush\_timer\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{flush\_timer\_}{flush\_timer\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa3507f23df2d3195318fcc23a9f777cb} 
+QTimer Circuit\+Sync::\+flush\+\_\+timer\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00164}{164}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a492b15c18fb502b60286b62684d09bb2}\index{CircuitSync@{CircuitSync}!in\_flight\_@{in\_flight\_}}
+\index{in\_flight\_@{in\_flight\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{in\_flight\_}{in\_flight\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a492b15c18fb502b60286b62684d09bb2} 
+QHash$<$quint32, QList$<$\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}}$>$ $>$ Circuit\+Sync::\+in\+\_\+flight\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00166}{166}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a10ce3a26dc6cde5e1fd51e7ea1210e66}\index{CircuitSync@{CircuitSync}!incoming\_@{incoming\_}}
+\index{incoming\_@{incoming\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{incoming\_}{incoming\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a10ce3a26dc6cde5e1fd51e7ea1210e66} 
+QList$<$\doxymbox{\hyperlink{structproto_1_1_message}{proto::\+\+Message}}$>$ Circuit\+Sync::\+incoming\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00169}{169}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_ac24b47357566d45adf42bf4923a4274a}\index{CircuitSync@{CircuitSync}!K\_CURSOR\_INTERVAL\_MS@{K\_CURSOR\_INTERVAL\_MS}}
+\index{K\_CURSOR\_INTERVAL\_MS@{K\_CURSOR\_INTERVAL\_MS}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{K\_CURSOR\_INTERVAL\_MS}{K\_CURSOR\_INTERVAL\_MS}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ac24b47357566d45adf42bf4923a4274a} 
+int Circuit\+Sync::\+\+K\+\_\+\+CURSOR\+\_\+\+INTERVAL\+\_\+\+MS = 33\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00155}{155}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_aa0d4695d3826061293063d8a79c70ebb}\index{CircuitSync@{CircuitSync}!last\_seq\_@{last\_seq\_}}
+\index{last\_seq\_@{last\_seq\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{last\_seq\_}{last\_seq\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_aa0d4695d3826061293063d8a79c70ebb} 
+quint32 Circuit\+Sync::\+last\+\_\+seq\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00165}{165}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba}\index{CircuitSync@{CircuitSync}!my\_id\_@{my\_id\_}}
+\index{my\_id\_@{my\_id\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{my\_id\_}{my\_id\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba} 
+quint16 Circuit\+Sync::\+my\+\_\+id\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00173}{173}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a92c3a2cb004bca98413df2ab4017d1a4}\index{CircuitSync@{CircuitSync}!outgoing\_@{outgoing\_}}
+\index{outgoing\_@{outgoing\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{outgoing\_}{outgoing\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a92c3a2cb004bca98413df2ab4017d1a4} 
+QList$<$\doxymbox{\hyperlink{structproto_1_1_op}{proto::\+\+Op}}$>$ Circuit\+Sync::\+outgoing\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00162}{162}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_af9c3f95b048a60451bf3a6674c02ae37}\index{CircuitSync@{CircuitSync}!outgoing\_keys\_@{outgoing\_keys\_}}
+\index{outgoing\_keys\_@{outgoing\_keys\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{outgoing\_keys\_}{outgoing\_keys\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af9c3f95b048a60451bf3a6674c02ae37} 
+QList$<$\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}}$>$ Circuit\+Sync::\+outgoing\+\_\+keys\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00163}{163}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a9b1f05bc6f10e57c3758b0a413889890}\index{CircuitSync@{CircuitSync}!pending\_@{pending\_}}
+\index{pending\_@{pending\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{pending\_}{pending\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a9b1f05bc6f10e57c3758b0a413889890} 
+QHash$<$\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{proto::\+\+Key}}, int$>$ Circuit\+Sync::\+pending\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00167}{167}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_af903bf663eed5113c320091b7c4de3df}\index{CircuitSync@{CircuitSync}!retry\_timer\_@{retry\_timer\_}}
+\index{retry\_timer\_@{retry\_timer\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{retry\_timer\_}{retry\_timer\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_af903bf663eed5113c320091b7c4de3df} 
+QTimer Circuit\+Sync::\+retry\+\_\+timer\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00170}{170}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_ab013651e91e993bbf7a319392dad5424}\index{CircuitSync@{CircuitSync}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_ab013651e91e993bbf7a319392dad5424} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Circuit\+Sync::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00159}{159}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+\Hypertarget{class_circuit_sync_a3096ac28cdae11c57adb47566ac2ff02}\index{CircuitSync@{CircuitSync}!select\_timer\_@{select\_timer\_}}
+\index{select\_timer\_@{select\_timer\_}!CircuitSync@{CircuitSync}}
+\doxysubsubsection{\texorpdfstring{select\_timer\_}{select\_timer\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_a3096ac28cdae11c57adb47566ac2ff02} 
+QTimer Circuit\+Sync::\+select\+\_\+timer\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitsync_8h_source_l00178}{178}} of file \doxymbox{\hyperlink{circuitsync_8h_source}{circuitsync.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitsync/\doxymbox{\hyperlink{circuitsync_8h}{circuitsync.\+h}}\item 
+src/\+ui/\+circuitsync/\doxymbox{\hyperlink{circuitsync_8cpp}{circuitsync.\+cpp}}\end{DoxyCompactItemize}

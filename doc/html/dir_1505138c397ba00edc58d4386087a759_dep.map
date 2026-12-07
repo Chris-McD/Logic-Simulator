@@ -1,0 +1,10 @@
+<map id="src/ui/circuitscene" name="src/ui/circuitscene">
+<area shape="rect" id="node1" href="dir_d0cb6cdb5a591a54a1614556e1a0436d.html" title="qtwrappers" alt="" coords="29,126,115,152"/>
+<area shape="rect" id="node2" href="dir_1505138c397ba00edc58d4386087a759.html" title="circuitscene" alt="" coords="26,52,118,78"/>
+<area shape="poly" id="edge2" href="dir_000000_000016.html" alt="" coords="73,76,75,111,69,110,71,80"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000000_000016.html" title="3" alt="" coords="77,100,84,115"/>
+<area shape="rect" id="node3" href="dir_aebb8dcc11953d78e620bbef0b9e2183.html" title="core" alt="" coords="138,126,184,152"/>
+<area shape="poly" id="edge1" href="dir_000000_000005.html" alt="" coords="88,76,137,115,132,117,86,81"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000000_000005.html" title="3" alt="" coords="134,100,141,115"/>
+<area shape="rect" id="clust1" href="dir_da5c6b39c0a2f54e57df6799511cd3ab.html" title="ui" alt="" coords="16,16,128,162"/>
+</map>

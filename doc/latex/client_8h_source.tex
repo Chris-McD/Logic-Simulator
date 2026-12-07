@@ -1,0 +1,106 @@
+\doxysection{client.\+h}
+\hypertarget{client_8h_source}{}\label{client_8h_source}\index{src/network/client.h@{src/network/client.h}}
+\doxymbox{\hyperlink{client_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00001}00001\ \textcolor{comment}{/******************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ client.h}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/09}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00008}00008\ \textcolor{comment}{\ *\ The\ collaborator's\ side\ of\ a\ shared\ session.\ Connects\ to\ a}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00009}00009\ \textcolor{comment}{\ *\ CircuitSyncServer\ (server.h)\ and\ moves\ binary\ protocol.h\ messages\ in}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00010}00010\ \textcolor{comment}{\ *\ both\ directions.\ It\ doesn't\ look\ inside\ them;\ CircuitSync\ (circuitsync.h)}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00011}00011\ \textcolor{comment}{\ *\ decides\ what\ to\ send\ and\ how\ to\ apply\ what\ arrives.}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00013}00013\ \textcolor{comment}{\ *\ Threading:\ the\ WebSocket\ lives\ on\ a\ thread\ of\ its\ own}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00014}00014\ \textcolor{comment}{\ *\ (CircuitSyncClientWorker,\ clientworker.h),\ so\ sending,\ receiving\ and}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00015}00015\ \textcolor{comment}{\ *\ framing\ messages\ (a\ snapshot\ can\ be\ megabytes)\ never\ stalls\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00016}00016\ \textcolor{comment}{\ *\ This\ object\ is\ the\ GUI\ thread's\ handle\ on\ it:\ call\ it\ and\ connect\ to\ it}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00017}00017\ \textcolor{comment}{\ *\ from\ the\ thread\ that\ made\ it,\ exactly\ as\ if\ the\ socket\ were\ local.}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00018}00018\ \textcolor{comment}{\ *\ Signals\ arrive\ in\ the\ order\ the\ socket\ produced\ them.}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00019}00019\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00020}00020\ \textcolor{comment}{\ *\ *****************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00021}00021\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00022}00022\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <QObject>}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00025}00025\ \textcolor{preprocessor}{\#include\ <QThread>}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00026}00026\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00027}00027\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_client_worker}{CircuitSyncClientWorker}};}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00028}00028\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00029}\doxymbox{\hyperlink{class_circuit_sync_client}{00029}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}\ :\ \textcolor{keyword}{public}\ QObject}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00030}00030\ \{}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00031}00031\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00032}00032\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00033}00033\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}(QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00034}00034\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00035}00035\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00036}00036\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disconnects\ and\ stops\ the\ socket's\ thread}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00038}00038\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{\string~CircuitSyncClient}}()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00039}00039\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00040}\doxymbox{\hyperlink{class_circuit_sync_client_a2116aa021b2931e465fef0292e2bc523}{00040}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client_a2116aa021b2931e465fef0292e2bc523}{CircuitSyncClient}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00041}\doxymbox{\hyperlink{class_circuit_sync_client_aa3d6da3c5841cf11ab93675458bb1d1f}{00041}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}\&\ \doxymbox{\hyperlink{class_circuit_sync_client_aa3d6da3c5841cf11ab93675458bb1d1f}{operator=}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_sync_client_a3c33f16d9a6baca6f9d89651523d6c1a}{CircuitSyncClient}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00042}00042\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Connects\ to\ a\ session.\ Emits\ sessionJoined()\ or\ sessionError().}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ host\ Host\ name\ or\ IP\ address\ of\ the\ session's\ server}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ the\ server\ listens\ on}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00047}00047\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00048}00048\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_a0a9f3688815d8c653bd33e4063da2cd8}{joinSession}}(\textcolor{keyword}{const}\ QString\&\ host,\ quint16\ port);}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00049}00049\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disconnects\ from\ the\ session,\ if\ connected}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00053}00053\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_adc97ae2554a769bb426fbcc84a80f23c}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00054}00054\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ true\ while\ connected\ to\ a\ session}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *\ Becomes\ true\ just\ before\ sessionJoined()\ is\ emitted\ and\ false\ as\ soon}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *\ as\ leaveSession()\ is\ called\ or\ sessionLeft()/sessionError()\ is\ emitted.}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00061}\doxymbox{\hyperlink{class_circuit_sync_client_ae633976170ec6448e982dae4c9881d5a}{00061}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_client_ae633976170ec6448e982dae4c9881d5a}{inSession}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_client_ac53f86ead069e5be1b4c9f3ef037bd6b}{in\_session\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00062}00062\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ a\ message\ to\ the\ server,\ if\ connected}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ message\ From\ proto::encode()}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00067}00067\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_a8e6a4b7ff2e40c597f4477b8d9114d7b}{sendMessage}}(\textcolor{keyword}{const}\ QByteArray\&\ message);}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00068}00068\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00069}00069\ signals:}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Connected\ to\ the\ session}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00073}\doxymbox{\hyperlink{class_circuit_sync_client_af98e5cebe8e967d4a29010da5ec6fef6}{00073}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_af98e5cebe8e967d4a29010da5ec6fef6}{sessionJoined}}();}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00074}00074\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disconnected,\ either\ by\ leaveSession()\ or\ by\ the\ server}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00078}\doxymbox{\hyperlink{class_circuit_sync_client_a59fb0719869cbf38cf5305544c60b0b7}{00078}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_a59fb0719869cbf38cf5305544c60b0b7}{sessionLeft}}();}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00079}00079\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ connection\ problem,\ as\ a\ message\ for\ the\ user}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00083}\doxymbox{\hyperlink{class_circuit_sync_client_a2b6a4b121cb6b7aac726051a120b76f2}{00083}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_a2b6a4b121cb6b7aac726051a120b76f2}{sessionError}}(\textcolor{keyword}{const}\ QString\&\ message);}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00084}00084\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ server\ sent\ a\ message}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ message\ For\ proto::decode()}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00089}\doxymbox{\hyperlink{class_circuit_sync_client_acdb02d8813046a4d44fd860fdfac2743}{00089}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_client_acdb02d8813046a4d44fd860fdfac2743}{messageReceived}}(\textcolor{keyword}{const}\ QByteArray\&\ message);}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00090}00090\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ How\ long\ joinSession()\ waits\ for\ the\ server\ before\ giving\ up}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00094}\doxymbox{\hyperlink{class_circuit_sync_client_a64d0b23cb0903fdb5a09bd14608929ce}{00094}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_circuit_sync_client_a64d0b23cb0903fdb5a09bd14608929ce}{K\_CONNECT\_TIMEOUT\_MS}}\ =\ 5000;}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00095}00095\ }
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00096}\doxymbox{\hyperlink{class_circuit_sync_client_a957dd76b7f8b2dbb4c0e36881a967bed}{00096}}\ \ \ \ \ QThread\ \doxymbox{\hyperlink{class_circuit_sync_client_a957dd76b7f8b2dbb4c0e36881a967bed}{thread\_}};}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00097}\doxymbox{\hyperlink{class_circuit_sync_client_a4342bd398a5900569ca578cc068626d4}{00097}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client_worker}{CircuitSyncClientWorker}}*\ \doxymbox{\hyperlink{class_circuit_sync_client_a4342bd398a5900569ca578cc068626d4}{worker\_}};\ \textcolor{comment}{//\ lives\ on\ thread\_}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00098}\doxymbox{\hyperlink{class_circuit_sync_client_a27c1c7972e189a253cb9fb9d534cdb23}{00098}}\ \ \ \ \ quint64\ \doxymbox{\hyperlink{class_circuit_sync_client_a27c1c7972e189a253cb9fb9d534cdb23}{attempt\_}}\ =\ 0;\ \ \ \ \ \textcolor{comment}{//\ current\ joinSession();\ older\ signals\ ignored}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00099}\doxymbox{\hyperlink{class_circuit_sync_client_ac53f86ead069e5be1b4c9f3ef037bd6b}{00099}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_client_ac53f86ead069e5be1b4c9f3ef037bd6b}{in\_session\_}}\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ only\ touched\ on\ this\ object's\ thread}}
+\DoxyCodeLine{\Hypertarget{client_8h_source_l00100}00100\ \};}
+
+\end{DoxyCode}

@@ -1,0 +1,111 @@
+\doxysection{Subcircuit::Node\+Builder Class Reference}
+\hypertarget{class_subcircuit_1_1_node_builder}{}\label{class_subcircuit_1_1_node_builder}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+
+
+Collaboration diagram for Subcircuit::Node\+Builder:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=199pt]{class_subcircuit_1_1_node_builder__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}{intern}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&e)
+\item 
+void \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf}{join}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&from, const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&to)
+\item 
+std::\+map$<$ int, std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} $>$ $>$ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba}{groups}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{Union\+Find}} \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{p\+\_\+sets\_}}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} $>$ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{p\+\_\+nodes\_}}
+\item 
+std::\+map$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Endpoint\+Key}}, int $>$ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{p\+\_\+index\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00222}{222}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+\label{class_subcircuit_1_1_node_builder_doc-func-members}
+\Hypertarget{class_subcircuit_1_1_node_builder_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!groups@{groups}}
+\index{groups@{groups}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{groups()}{groups()}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba} 
+std::\+map$<$ int, std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} $>$ $>$ Subcircuit::\+\+Node\+Builder::\+groups (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00240}{240}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!intern@{intern}}
+\index{intern@{intern}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{intern()}{intern()}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e} 
+int Subcircuit::\+\+Node\+Builder::\+intern (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00225}{225}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!join@{join}}
+\index{join@{join}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{join()}{join()}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf} 
+void Subcircuit::\+\+Node\+Builder::\+join (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&}]{from}{, }\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}} \&}]{to}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00236}{236}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+\label{class_subcircuit_1_1_node_builder_doc-variable-members}
+\Hypertarget{class_subcircuit_1_1_node_builder_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!p\_index\_@{p\_index\_}}
+\index{p\_index\_@{p\_index\_}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{p\_index\_}{p\_index\_}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36} 
+std::\+map$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Endpoint\+Key}}, int$>$ Subcircuit::\+\+Node\+Builder::\+p\+\_\+index\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00250}{250}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!p\_nodes\_@{p\_nodes\_}}
+\index{p\_nodes\_@{p\_nodes\_}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{p\_nodes\_}{p\_nodes\_}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351} 
+std::\+vector$<$\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}$>$ Subcircuit::\+\+Node\+Builder::\+p\+\_\+nodes\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00249}{249}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+\Hypertarget{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}\index{Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}!p\_sets\_@{p\_sets\_}}
+\index{p\_sets\_@{p\_sets\_}!Subcircuit::NodeBuilder@{Subcircuit::NodeBuilder}}
+\doxysubsubsection{\texorpdfstring{p\_sets\_}{p\_sets\_}}
+{\footnotesize\ttfamily \label{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46} 
+\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{Union\+Find}} Subcircuit::\+\+Node\+Builder::\+p\+\_\+sets\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit_8h_source_l00248}{248}} of file \doxymbox{\hyperlink{subcircuit_8h_source}{subcircuit.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{subcircuit_8h}{subcircuit.\+h}}\end{DoxyCompactItemize}

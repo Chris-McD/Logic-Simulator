@@ -1,0 +1,352 @@
+\doxysection{protocol.\+cpp}
+\hypertarget{protocol_8cpp_source}{}\label{protocol_8cpp_source}\index{src/network/protocol.cpp@{src/network/protocol.cpp}}
+\doxymbox{\hyperlink{protocol_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ protocol.cpp}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/16}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Implements\ the\ binary\ encoding\ of\ collaboration\ messages.\ See\ protocol.h.}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00009}00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00010}00010\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{protocol_8h}{network/protocol.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <QDataStream>}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <QIODevice>}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00014}00014\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00015}00015\ Q\_LOGGING\_CATEGORY(lcProto,\ \textcolor{stringliteral}{"{}logicsim.proto"{}},\ QtDebugMsg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00016}00016\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00017}\doxymbox{\hyperlink{namespaceproto}{00017}}\ namespace\ \doxymbox{\hyperlink{namespaceproto}{proto}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00018}00018\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00019}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03}{00019}}\ \textcolor{keyword}{namespace}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00020}00020\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00021}00021\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00022}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a7d006d99bb1bae7fb193e599565c2fce}{00022}}\ \textcolor{keyword}{constexpr}\ QDataStream::Version\ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a7d006d99bb1bae7fb193e599565c2fce}{K\_STREAM\_VERSION}}\ =\ QDataStream::Qt\_6\_0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00024}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ae771c1ee73a09485e48c9c48c52d4294}{00024}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ae771c1ee73a09485e48c9c48c52d4294}{writePin}}(QDataStream\&\ s,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\&\ p)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00025}00025\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00026}00026\ \ \ \ \ s\ <<\ p.\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}}\ <<\ p.\doxymbox{\hyperlink{structproto_1_1_pin_ref_abac054e341cd877f29d828e520a298d9}{pin}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00027}00027\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00028}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a1eaad779678130f811f38f9816a1763e}{00028}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a1eaad779678130f811f38f9816a1763e}{readPin}}(QDataStream\&\ s,\ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\&\ p)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00029}00029\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00030}00030\ \ \ \ \ s\ >>\ p.\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}}\ >>\ p.\doxymbox{\hyperlink{structproto_1_1_pin_ref_abac054e341cd877f29d828e520a298d9}{pin}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00031}00031\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00033}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ad07116bbc2792791b25ba6c37403fbbf}{00033}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ad07116bbc2792791b25ba6c37403fbbf}{writeOp}}(QDataStream\&\ s,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00034}00034\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00035}00035\ \ \ \ \ s\ <<\ quint8(op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00036}00036\ \ \ \ \ \textcolor{keywordflow}{switch}\ (op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00037}00037\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00038}00038\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{OpType::RESET}}:\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00039}00039\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{OpType::ADD}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00040}00040\ \ \ \ \ \ \ \ \ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae3ec116075bdb0e40cf8d210baecda7c}{kind}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_abb001776e7eea2bb6a07cc9c68a8588d}{nOut}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}.x()\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}.y()}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00041}00041\ \ \ \ \ \ \ \ \ \ \ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}}.toUtf8()\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00042}00042\ \ \ \ \ \ \ \ \ \ \ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00043}00043\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00044}00044\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{OpType::REMOVE}}:\ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00045}00045\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{OpType::CONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00046}00046\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{OpType::DISCONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00047}00047\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ae771c1ee73a09485e48c9c48c52d4294}{writePin}}(s,\ op.\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00048}00048\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_ae771c1ee73a09485e48c9c48c52d4294}{writePin}}(s,\ op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00049}00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00050}00050\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{OpType::MOVE}}:\ \ \ \ \ \ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}.x()\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}.y();\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00051}00051\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{OpType::SET\_LABEL}}:\ \ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}}.toUtf8();\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00052}00052\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{OpType::SET\_SWITCH}}:\ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00053}00053\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{OpType::SET\_FACING}}:\ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00054}00054\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{OpType::SET\_INPUTS}}:\ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00055}00055\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}:\ s\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00056}00056\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00057}00057\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00058}00058\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00059}00059\ \textcolor{comment}{//\ false\ on\ an\ unknown\ op\ type;\ truncation\ shows\ up\ in\ the\ stream\ status}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00060}\doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a8bfb2ff69ae4fbcd5eaa1eb9f91e1efd}{00060}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a8bfb2ff69ae4fbcd5eaa1eb9f91e1efd}{readOp}}(QDataStream\&\ s,\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00061}00061\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00062}00062\ \ \ \ \ quint8\ type\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00063}00063\ \ \ \ \ s\ >>\ type;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00064}00064\ \ \ \ \ \textcolor{keywordflow}{if}\ (type\ >\ quint8(\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00065}00065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00066}00066\ \ \ \ \ op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}}\ =\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{OpType}}(type);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00067}00067\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00068}00068\ \ \ \ \ \textcolor{keywordtype}{double}\ x\ =\ 0,\ y\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00069}00069\ \ \ \ \ QByteArray\ label;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00070}00070\ \ \ \ \ \textcolor{keywordflow}{switch}\ (op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00071}00071\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00072}00072\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{OpType::RESET}}:\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00073}00073\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{OpType::ADD}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00074}00074\ \ \ \ \ \ \ \ \ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae3ec116075bdb0e40cf8d210baecda7c}{kind}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_abb001776e7eea2bb6a07cc9c68a8588d}{nOut}}\ >>\ x\ >>\ y\ >>\ label\ >>}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00075}00075\ \ \ \ \ \ \ \ \ \ \ \ \ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00076}00076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00077}00077\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{OpType::REMOVE}}:\ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00078}00078\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{OpType::CONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00079}00079\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{OpType::DISCONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00080}00080\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a1eaad779678130f811f38f9816a1763e}{readPin}}(s,\ op.\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00081}00081\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03_a1eaad779678130f811f38f9816a1763e}{readPin}}(s,\ op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00082}00082\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00083}00083\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{OpType::MOVE}}:\ \ \ \ \ \ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ x\ >>\ y;\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00084}00084\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{OpType::SET\_LABEL}}:\ \ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ label;\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00085}00085\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{OpType::SET\_SWITCH}}:\ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00086}00086\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{OpType::SET\_FACING}}:\ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00087}00087\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{OpType::SET\_INPUTS}}:\ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00088}00088\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}:\ s\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ >>\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00089}00089\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00090}00090\ \ \ \ \ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}\ =\ QPointF(x,\ y);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00091}00091\ \ \ \ \ op.\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}}\ =\ QString::fromUtf8(label);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00092}00092\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00093}00093\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00094}00094\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00095}00095\ \}\ \textcolor{comment}{//\ namespace}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00096}00096\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00097}\doxymbox{\hyperlink{namespaceproto_a1b66e11be1ff456920cd8e1a1c1664cb}{00097}}\ QByteArray\ \doxymbox{\hyperlink{namespaceproto_a1b66e11be1ff456920cd8e1a1c1664cb}{encode}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_message}{Message}}\&\ msg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00098}00098\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00099}00099\ \ \ \ \ QByteArray\ bytes;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00100}00100\ \ \ \ \ QDataStream\ s(\&bytes,\ QIODevice::WriteOnly);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00101}00101\ \ \ \ \ s.setVersion(K\_STREAM\_VERSION);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00102}00102\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00103}00103\ \ \ \ \ s\ <<\ \doxymbox{\hyperlink{namespaceproto_a4ffe006d6f5feeb48cfb37a599525572}{K\_VERSION}}\ <<\ quint8(msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00104}00104\ \ \ \ \ \textcolor{keywordflow}{switch}\ (msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00105}00105\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00106}00106\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{MsgType::OPS}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00107}00107\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{MsgType::ACK}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00108}00108\ \ \ \ \ \ \ \ \ s\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00109}00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00110}00110\ \ \ \ \ \ \ \ \ \ \ \ \ writeOp(s,\ op);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00111}00111\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00112}00112\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{MsgType::WELCOME}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00113}00113\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{MsgType::LEFT}}:\ \ \ \ s\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00114}00114\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{MsgType::CURSOR}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00115}00115\ \ \ \ \ \ \ \ \ s\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_af6c365b4e0dcce2b700783f4bce3927a}{visible}}\ <<\ qint32(qRound(msg.\doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{cursor}}.x()))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00116}00116\ \ \ \ \ \ \ \ \ \ \ <<\ qint32(qRound(msg.\doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{cursor}}.y()));}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00117}00117\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00118}00118\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{MsgType::SELECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00119}00119\ \ \ \ \ \ \ \ \ s\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ <<\ quint32(msg.\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}}.size());}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00120}00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (quint64\ \textcolor{keywordtype}{id}\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00121}00121\ \ \ \ \ \ \ \ \ \ \ \ \ s\ <<\ id;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00122}00122\ \ \ \ \ \ \ \ \ s\ <<\ quint32(msg.\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}}.size());}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00123}00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\&\ p\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00124}00124\ \ \ \ \ \ \ \ \ \ \ \ \ writePin(s,\ p);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00125}00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00126}00126\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00127}00127\ \ \ \ \ \textcolor{keywordflow}{return}\ bytes;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00128}00128\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00129}00129\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00130}\doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{00130}}\ std::optional<Message>\ \doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{decode}}(\textcolor{keyword}{const}\ QByteArray\&\ bytes)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00131}00131\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00132}00132\ \ \ \ \ QDataStream\ s(bytes);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00133}00133\ \ \ \ \ s.setVersion(K\_STREAM\_VERSION);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00134}00134\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00135}00135\ \ \ \ \ quint8\ version\ =\ 0,\ type\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00136}00136\ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_message}{Message}}\ msg;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00137}00137\ \ \ \ \ s\ >>\ version\ >>\ type;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00138}00138\ \ \ \ \ \textcolor{keywordflow}{if}\ (s.status()\ !=\ QDataStream::Ok\ ||\ version\ !=\ \doxymbox{\hyperlink{namespaceproto_a4ffe006d6f5feeb48cfb37a599525572}{K\_VERSION}}\ ||}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00139}00139\ \ \ \ \ \ \ \ \ type\ <\ quint8(\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{MsgType::OPS}})\ ||\ type\ >\ quint8(\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{MsgType::LEFT}}))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00140}00140\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00141}00141\ \ \ \ \ msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}}\ =\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{MsgType}}(type);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00142}00142\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00143}00143\ \ \ \ \ \textcolor{comment}{//\ A\ count\ can't\ be\ larger\ than\ the\ bytes\ left,\ so\ a\ bad\ one\ can't\ make}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00144}00144\ \ \ \ \ \textcolor{comment}{//\ us\ allocate\ a\ huge\ list}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00145}00145\ \ \ \ \ \textcolor{keyword}{auto}\ read\_count\ =\ [\&](quint32\&\ n)\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00146}00146\ \ \ \ \ \ \ \ \ s\ >>\ n;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00147}00147\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s.status()\ ==\ QDataStream::Ok\ \&\&\ n\ <=\ quint32(bytes.size());}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00148}00148\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00149}00149\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00150}00150\ \ \ \ \ \textcolor{keywordflow}{switch}\ (msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00151}00151\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00152}00152\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{MsgType::OPS}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00153}00153\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{MsgType::ACK}}:\ s\ >>\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00154}00154\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{MsgType::WELCOME}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00155}00155\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{MsgType::LEFT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00156}00156\ \ \ \ \ \ \ \ \ s\ >>\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00157}00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s.status()\ ==\ QDataStream::Ok\ ?\ std::optional(msg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00158}00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00159}00159\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{MsgType::CURSOR}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00160}00160\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00161}00161\ \ \ \ \ \ \ \ \ qint32\ x\ =\ 0,\ y\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ s\ >>\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ >>\ msg.\doxymbox{\hyperlink{structproto_1_1_message_af6c365b4e0dcce2b700783f4bce3927a}{visible}}\ >>\ x\ >>\ y;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00163}00163\ \ \ \ \ \ \ \ \ msg.\doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{cursor}}\ =\ QPointF(x,\ y);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00164}00164\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s.status()\ ==\ QDataStream::Ok\ ?\ std::optional(msg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00166}00166\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00167}00167\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{MsgType::SELECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00168}00168\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00169}00169\ \ \ \ \ \ \ \ \ quint32\ n\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00170}00170\ \ \ \ \ \ \ \ \ s\ >>\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00171}00171\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!read\_count(n))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00172}00172\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00173}00173\ \ \ \ \ \ \ \ \ msg.\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}}.resize(n);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00174}00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (quint64\&\ \textcolor{keywordtype}{id}\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00175}00175\ \ \ \ \ \ \ \ \ \ \ \ \ s\ >>\ id;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00176}00176\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!read\_count(n))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00177}00177\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00178}00178\ \ \ \ \ \ \ \ \ msg.\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}}.resize(n);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\&\ p\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00180}00180\ \ \ \ \ \ \ \ \ \ \ \ \ readPin(s,\ p);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00181}00181\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ s.status()\ ==\ QDataStream::Ok\ ?\ std::optional(msg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00182}00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00183}00183\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00184}00184\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00185}00185\ \ \ \ \ \textcolor{keywordflow}{if}\ (s.status()\ !=\ QDataStream::Ok)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00186}00186\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00187}00187\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00188}00188\ \ \ \ \ \textcolor{keywordflow}{while}\ (!s.atEnd())}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00189}00189\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00190}00190\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\ op;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00191}00191\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!readOp(s,\ op)\ ||\ s.status()\ !=\ QDataStream::Ok)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00192}00192\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00193}00193\ \ \ \ \ \ \ \ \ msg.\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}}.append(op);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00194}00194\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00195}00195\ \ \ \ \ \textcolor{keywordflow}{return}\ msg;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00196}00196\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00197}00197\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00198}\doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{00198}}\ QList<Key>\ \doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{writes}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00199}00199\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00200}00200\ \ \ \ \ \textcolor{keywordflow}{switch}\ (op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00201}00201\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00202}00202\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{OpType::RESET}}:\ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(0,\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a56e591f0c8e18fcd60303753c16b7a43}{Field::EVERYTHING}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00203}00203\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{OpType::ADD}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00204}00204\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{Field::EXISTS}}),\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a1903f54cd46d54aa3200a4508c948db0}{Field::POS}}),}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00205}00205\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6f434c508ad901b8667ed22f713e52bb}{Field::LABEL}}),\ \ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a4239f063a3d4fb9d38a0182be6e39e76}{Field::SWITCH}}),}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00206}00206\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a08ed754e0ba42f9c6752c17eff41a93f}{Field::FACING}}),\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81ac7cab40575826be2d11c65614ca65692}{Field::INPUTS}}),}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a52f90e03a4ea208d52475028ad0250ef}{Field::DEFINITION}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00208}00208\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{OpType::REMOVE}}:\ \ \ \ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{Field::EXISTS}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00209}00209\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{OpType::CONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00210}00210\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{OpType::DISCONNECT}}:\ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}}.\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a0420dcd0a9b3fc40a86ae7e7b530bcbf}{Field::DRIVER}},\ op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}}.\doxymbox{\hyperlink{structproto_1_1_pin_ref_abac054e341cd877f29d828e520a298d9}{pin}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00211}00211\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{OpType::MOVE}}:\ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a1903f54cd46d54aa3200a4508c948db0}{Field::POS}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00212}00212\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{OpType::SET\_LABEL}}:\ \ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6f434c508ad901b8667ed22f713e52bb}{Field::LABEL}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00213}00213\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{OpType::SET\_SWITCH}}:\ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a4239f063a3d4fb9d38a0182be6e39e76}{Field::SWITCH}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00214}00214\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{OpType::SET\_FACING}}:\ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a08ed754e0ba42f9c6752c17eff41a93f}{Field::FACING}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00215}00215\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{OpType::SET\_INPUTS}}:\ \ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81ac7cab40575826be2d11c65614ca65692}{Field::INPUTS}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00216}00216\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}:\ \textcolor{keywordflow}{return}\ \{\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a52f90e03a4ea208d52475028ad0250ef}{Field::DEFINITION}})\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00217}00217\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00218}00218\ \ \ \ \ \textcolor{keywordflow}{return}\ \{\};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00219}00219\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00220}00220\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00221}\doxymbox{\hyperlink{namespaceproto_a4de4fdc45f2e344cbeee0bf31b2b8f94}{00221}}\ QList<Key>\ \doxymbox{\hyperlink{namespaceproto_a4de4fdc45f2e344cbeee0bf31b2b8f94}{touches}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00222}00222\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00223}00223\ \ \ \ \ QList<Key>\ keys\ =\ \doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{writes}}(op);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00224}00224\ \ \ \ \ \textcolor{keywordflow}{switch}\ (op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00225}00225\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00226}00226\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{OpType::CONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00227}00227\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{OpType::DISCONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00228}00228\ \ \ \ \ \ \ \ \ keys\ <<\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}}.\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{Field::EXISTS}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00229}00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}}.\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{Field::EXISTS}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00230}00230\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00231}00231\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{OpType::MOVE}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00232}00232\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{OpType::SET\_LABEL}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00233}00233\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{OpType::SET\_SWITCH}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00234}00234\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{OpType::SET\_FACING}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00235}00235\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{OpType::SET\_INPUTS}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00236}00236\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}:\ keys\ <<\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{Field::EXISTS}});\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00237}00237\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00238}00238\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00239}00239\ \ \ \ \ keys\ <<\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(0,\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a56e591f0c8e18fcd60303753c16b7a43}{Field::EVERYTHING}});\ \textcolor{comment}{//\ our\ own\ pending\ Reset\ beats\ anything}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00240}00240\ \ \ \ \ \textcolor{keywordflow}{return}\ keys;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00241}00241\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00242}00242\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00243}\doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{00243}}\ QDebug\ \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{operator<<}}(QDebug\ d,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00244}00244\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00245}00245\ \ \ \ \ QDebugStateSaver\ saver(d);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00246}00246\ \ \ \ \ d.nospace();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00247}00247\ \ \ \ \ \textcolor{keyword}{auto}\ pin\ =\ [](\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\&\ p)\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00248}00248\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}\%1:\%2"{}}).arg(p.comp).arg(\textcolor{keywordtype}{int}(p.pin));}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00249}00249\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00250}00250\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00251}00251\ \ \ \ \ \textcolor{keywordflow}{switch}\ (op.\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00252}00252\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00253}00253\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{OpType::RESET}}:\ d\ <<\ \textcolor{stringliteral}{"{}Reset"{}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00254}00254\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{OpType::ADD}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00255}00255\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Add\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ kind="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_ae3ec116075bdb0e40cf8d210baecda7c}{kind}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00256}00256\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ in="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}})\ <<\ \textcolor{stringliteral}{"{}\ out="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_abb001776e7eea2bb6a07cc9c68a8588d}{nOut}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00257}00257\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ pos="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}}\ <<\ \textcolor{stringliteral}{"{}\ label="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}}\ <<\ \textcolor{stringliteral}{"{}\ on="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00258}00258\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ facing="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}})\ <<\ \textcolor{stringliteral}{"{}\ negated=0x"{}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00259}00259\ \ \ \ \ \ \ \ \ \ \ <<\ QByteArray::number(op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}},\ 16).constData();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00260}00260\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}}.isEmpty())}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00261}00261\ \ \ \ \ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}\ def="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}}.size()\ <<\ \textcolor{stringliteral}{"{}B"{}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00262}00262\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00263}00263\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{OpType::REMOVE}}:\ d\ <<\ \textcolor{stringliteral}{"{}Remove\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00264}00264\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{OpType::CONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00265}00265\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Connect\ "{}}\ <<\ pin(op.\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}}).toUtf8().constData()\ <<\ \textcolor{stringliteral}{"{}\ -\/>\ "{}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00266}00266\ \ \ \ \ \ \ \ \ \ \ <<\ pin(op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}}).toUtf8().constData();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00267}00267\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00268}00268\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{OpType::DISCONNECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00269}00269\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Disconnect\ "{}}\ <<\ pin(op.\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}}).toUtf8().constData()\ <<\ \textcolor{stringliteral}{"{}\ -\/x\ "{}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00270}00270\ \ \ \ \ \ \ \ \ \ \ <<\ pin(op.\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}}).toUtf8().constData();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00271}00271\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00272}00272\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{OpType::MOVE}}:\ d\ <<\ \textcolor{stringliteral}{"{}Move\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ pos="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}};\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00273}00273\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{OpType::SET\_LABEL}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00274}00274\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}SetLabel\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ label="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00275}00275\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00276}00276\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{OpType::SET\_SWITCH}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00277}00277\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}SetSwitch\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ on="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00278}00278\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00279}00279\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{OpType::SET\_FACING}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00280}00280\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}SetFacing\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ facing="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00281}00281\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00282}00282\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{OpType::SET\_INPUTS}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00283}00283\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}SetInputs\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ in="{}}\ <<\ int(op.\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}})\ <<\ \textcolor{stringliteral}{"{}\ negated=0x"{}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00284}00284\ \ \ \ \ \ \ \ \ \ \ <<\ QByteArray::number(op.\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}},\ 16).constData();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00285}00285\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00286}00286\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{OpType::SET\_DEFINITION}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00287}00287\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}SetDefinition\ id="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{id}}\ <<\ \textcolor{stringliteral}{"{}\ def="{}}\ <<\ op.\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}}.size()\ <<\ \textcolor{stringliteral}{"{}B"{}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00288}00288\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00289}00289\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00290}00290\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00291}00291\ \ \ \ \ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00292}00292\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00293}00293\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00294}\doxymbox{\hyperlink{namespaceproto_a181e1b0f997a700c0397bc356df73df3}{00294}}\ QDebug\ \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{operator<<}}(QDebug\ d,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_message}{Message}}\&\ msg)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00295}00295\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00296}00296\ \ \ \ \ QDebugStateSaver\ saver(d);}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00297}00297\ \ \ \ \ d.nospace();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00298}00298\ \ \ \ \ \textcolor{keywordflow}{switch}\ (msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00299}00299\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00300}00300\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{MsgType::WELCOME}}:\ d\ <<\ \textcolor{stringliteral}{"{}Welcome\ user="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}};\ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00301}00301\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{MsgType::LEFT}}:\ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Left\ user="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}};\ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00302}00302\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{MsgType::CURSOR}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00303}00303\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Cursor\ user="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ <<\ \textcolor{stringliteral}{"{}\ visible="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_af6c365b4e0dcce2b700783f4bce3927a}{visible}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00304}00304\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ pos="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{cursor}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00305}00305\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00306}00306\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{MsgType::SELECT}}:}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00307}00307\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}Select\ user="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ <<\ \textcolor{stringliteral}{"{}\ comps="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}}.size()}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00308}00308\ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ wires="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}}.size();}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00309}00309\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00310}00310\ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00311}00311\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00312}00312\ \ \ \ \ d\ <<\ (msg.\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}}\ ==\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{MsgType::ACK}}\ ?\ \textcolor{stringliteral}{"{}Ack"{}}\ :\ \textcolor{stringliteral}{"{}Ops"{}})\ <<\ \textcolor{stringliteral}{"{}\ seq="{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00313}00313\ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ ("{}}\ <<\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}}.size()\ <<\ \textcolor{stringliteral}{"{}\ ops)"{}};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00314}00314\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{Op}}\&\ op\ :\ msg.\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00315}00315\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00316}00316\ \ \ \ \ \ \ \ \ d\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n\ \ \ \ \ "{}}\ <<\ op;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00317}00317\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00318}00318\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00319}00319\ \ \ \ \ \textcolor{keywordflow}{return}\ d;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00320}00320\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00321}00321\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00322}\doxymbox{\hyperlink{namespaceproto_adc38b8e69e517d1472b865c3e06a2b5d}{00322}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceproto_adc38b8e69e517d1472b865c3e06a2b5d}{logWire}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ direction,\ \textcolor{keyword}{const}\ QString\&\ peer,}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00323}00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QByteArray\&\ bytes)}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00324}00324\ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00325}00325\ \ \ \ \ \textcolor{keywordflow}{if}\ (!lcProto().isDebugEnabled())}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00326}00326\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00327}00327\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00328}00328\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00329}00329\ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ msg\ =\ \doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{decode}}(bytes))}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00330}00330\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00331}00331\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (msg-\/>type\ ==\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{MsgType::CURSOR}})}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00332}00332\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00333}00333\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00334}00334\ \ \ \ \ \ \ \ \ \}\ \textcolor{comment}{//\ \string~30\ a\ second:\ too\ chatty}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00335}00335\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00336}00336\ \ \ \ \ \ \ \ \ qCDebug(lcProto).noquote()}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00337}00337\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ direction\ <<\ peer\ <<\ bytes.size()\ <<\ \textcolor{stringliteral}{"{}B:"{}}\ <<\ *msg;}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00338}00338\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00339}00339\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00340}00340\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00341}00341\ \ \ \ \ \ \ \ \ qCDebug(lcProto).noquote()}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00342}00342\ \ \ \ \ \ \ \ \ \ \ \ \ <<\ direction\ <<\ peer\ <<\ \textcolor{stringliteral}{"{}UNDECODABLE:"{}}\ <<\ bytes.toHex(\textcolor{charliteral}{'\ '});}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00343}00343\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00344}00344\ \}}
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00345}00345\ }
+\DoxyCodeLine{\Hypertarget{protocol_8cpp_source_l00346}00346\ \}\ \textcolor{comment}{//\ namespace\ proto}}
+
+\end{DoxyCode}

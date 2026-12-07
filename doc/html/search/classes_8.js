@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['qtcomponent_0',['QtComponent',['../classQtComponent.html',1,'']]],
-  ['qtpin_1',['QtPin',['../classQtPin.html',1,'']]],
-  ['qtwire_2',['QtWire',['../classQtWire.html',1,'']]]
+  ['mainwindow_0',['MainWindow',['../class_main_window.html',1,'']]],
+  ['message_1',['Message',['../structproto_1_1_message.html',1,'proto']]]
 ];

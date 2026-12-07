@@ -209,3 +209,144 @@ TEST_CASE("network: leaving mid-connect ignores the stale attempt")
     REQUIRE(waitFor([&] { return joined.count() == 1; }));
     CHECK(client.inSession());
 }
+
+// ----- Subcircuits through a real session ---------------------------------
+
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitsync/circuitsync.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/subcircuit/subcircuit-json.h"
+
+namespace
+{
+/****************************************************************************
+ * @brief One NOT gate between one input and one output
+ ****************************************************************************/
+SubcircuitDef inverterDef()
+{
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 0}};
+    def.outputs = {{"Y", 100, 0}};
+    def.components = {{BasicComponents::NOT, "N", 50, 0, State::OFF}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    return def;
+}
+
+/****************************************************************************
+ * @brief A scene that is synced through its own client
+ ****************************************************************************/
+struct Peer
+{
+    CircuitScene scene {"main"};
+    CircuitSyncClient client;
+    CircuitSync sync {&scene, &client};
+
+    bool join(quint16 port)
+    {
+        QSignalSpy joined(&client, &CircuitSyncClient::sessionJoined);
+        client.joinSession(QStringLiteral("127.0.0.1"), port);
+        return waitFor([&] { return joined.count() == 1; }) &&
+               waitFor([&] { return sync.userId() != 0; });
+    }
+
+    [[nodiscard]] QtCircuit* circuit() const
+    {
+        for (QtComponent* c : scene.components())
+            if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+                return circuit;
+        return nullptr;
+    }
+};
+} // namespace
+
+TEST_CASE("network: subcircuits and their edits reach collaborators")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    host.sync.shareCircuit();
+
+    auto* sw = new QtSwitch("A");
+    host.scene.addComponent(sw, QPointF(-100, 0));
+    auto* placed = new QtCircuit(inverterDef());
+    host.scene.addComponent(placed, QPointF(0, 0));
+    REQUIRE(host.scene.connectPins(sw->outputPin(0), placed->inputPin(0)));
+
+    // a late joiner gets the subcircuit in the snapshot, wired up
+    Peer guest;
+    REQUIRE(guest.join(port));
+    REQUIRE(waitFor([&] { return guest.circuit() != nullptr; }));
+    QtCircuit* copy = guest.circuit();
+    CHECK(copy->netId() == placed->netId());
+    CHECK(copy->definition().name == "Inv");
+    CHECK(copy->definition().components[0].kind == BasicComponents::NOT);
+    REQUIRE(waitFor([&] { return copy->inputPin(0)->wires().size() == 1; }));
+    CHECK(copy->outputPin(0)->state() == State::ON); // NOT(off)
+
+    // editing the host's instance rebuilds the guest's
+    SubcircuitDef edited = placed->definition();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    REQUIRE(host.scene.doSetDefinition(placed, edited));
+    REQUIRE(waitFor([&] {
+        return copy->definition().components[0].kind ==
+               BasicComponents::BUFFER;
+    }));
+    CHECK(copy->outputPin(0)->state() == State::OFF); // BUFFER(off)
+
+    // ...and a joiner after the edit sees the edited version
+    Peer late;
+    REQUIRE(late.join(port));
+    REQUIRE(waitFor([&] { return late.circuit() != nullptr; }));
+    CHECK(late.circuit()->definition().components[0].kind ==
+          BasicComponents::BUFFER);
+}
+
+TEST_CASE("network: the server rejects a subcircuit whose pins don't match")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    CircuitSyncClient host;
+    CircuitSyncClient guest;
+    Inbox guest_in(guest);
+    QSignalSpy host_joined(&host, &CircuitSyncClient::sessionJoined);
+    QSignalSpy guest_joined(&guest, &CircuitSyncClient::sessionJoined);
+    host.joinSession(QStringLiteral("127.0.0.1"), port);
+    guest.joinSession(QStringLiteral("127.0.0.1"), port);
+    REQUIRE(waitFor([&] {
+        return host_joined.count() == 1 && guest_joined.count() == 1;
+    }));
+    REQUIRE(waitFor([&] { return bool(guest_in.last(proto::MsgType::WELCOME)); }));
+
+    proto::Op bad;
+    bad.type = proto::OpType::ADD;
+    bad.id = 1;
+    bad.kind = quint8(BasicComponents::QTCIRCUIT);
+    bad.nIn = 3; // inverterDef() has 1
+    bad.nOut = 1;
+    bad.def = subcircuitToBytes(inverterDef());
+
+    proto::Op garbage = bad;
+    garbage.id = 2;
+    garbage.nIn = 1;
+    garbage.def = "not json";
+
+    proto::Op good = bad;
+    good.id = 3;
+    good.nIn = 1;
+
+    host.sendMessage(
+        proto::encode({proto::MsgType::OPS, 1, {bad, garbage, good}}));
+    REQUIRE(waitFor([&] { return bool(guest_in.last(proto::MsgType::OPS)); }));
+    const auto relayed = guest_in.last(proto::MsgType::OPS);
+    REQUIRE(relayed->ops.size() == 1);
+    CHECK(relayed->ops[0].id == 3);
+}

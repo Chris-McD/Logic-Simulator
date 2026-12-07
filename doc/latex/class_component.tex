@@ -1,0 +1,395 @@
+\doxysection{Component Class Reference}
+\hypertarget{class_component}{}\label{class_component}\index{Component@{Component}}
+
+
+{\ttfamily \+\#include $<$component.\+h$>$}
+
+
+
+Inheritance diagram for Component:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_component__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Component:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_component__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+virtual \doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{\texorpdfstring{$\sim$}{\string~}\+Component}} ()=default
+\item 
+\doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{Component}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& \doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{operator=}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+virtual void \doxymbox{\hyperlink{class_component_a7241d3897bb16a27da9c0b6ac1474518}{evaluate}} ()=0
+\item 
+virtual void \doxymbox{\hyperlink{class_component_a6cc500dfed291d979d1219f52f55e4cb}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag)
+\item 
+virtual void \doxymbox{\hyperlink{class_component_a15cbde6bef8c5387080553818c41ba18}{set}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state)=0
+\item 
+virtual void \doxymbox{\hyperlink{class_component_ae63cdde20388b13928828c6219842920}{reset}} ()=0
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}} () const
+\item 
+const std::\+string \& \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\+\_\+state}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{set\+\_\+state}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\+\_\+not}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\+\_\+and}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\+\_\+or}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\+\_\+xor}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\+\_\+inputs\_}}
+\begin{DoxyCompactList}\small\item\em input components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\+\_\+outputs\_}}
+\begin{DoxyCompactList}\small\item\em output components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\+\_\+scheduler\_}} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+std::\+atomic$<$ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} $>$ \doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\_}} \{-\/1\}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+class \doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}
+\item 
+class \doxymbox{\hyperlink{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}{Circuit}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00034}{34}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+
+
+\label{class_component_doc-constructors}
+\Hypertarget{class_component_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_component_a38230347bc0c71cd88c8ceb42ba83cff}\index{Component@{Component}!Component@{Component}}
+\index{Component@{Component}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{Component()}{Component()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{class_component_a38230347bc0c71cd88c8ceb42ba83cff} 
+Component::\+\+Component (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{in}{ = {\ttfamily \{\}}, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{out}{ = {\ttfamily \{\}}, }\item[{std::\+string}]{label}{ = {\ttfamily "{}"{}}, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{ = {\ttfamily \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00047}{47}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_ad82d7393e339c1b19cc17a0d55b5674d}\index{Component@{Component}!````~Component@{\texorpdfstring{$\sim$}{\string~}Component}}
+\index{````~Component@{\texorpdfstring{$\sim$}{\string~}Component}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}Component()}{\string~Component()}}
+{\footnotesize\ttfamily \label{class_component_ad82d7393e339c1b19cc17a0d55b5674d} 
+virtual Component::\+\texorpdfstring{$\sim$}{\string~}\+Component (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [virtual]}, {\ttfamily [default]}}
+
+\Hypertarget{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}\index{Component@{Component}!Component@{Component}}
+\index{Component@{Component}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{Component()}{Component()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{class_component_aed2d7eb6cd97620b65456788dcdb4b4c} 
+Component::\+\+Component (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_component}{Component}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+\label{class_component_doc-func-members}
+\Hypertarget{class_component_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_component_a7241d3897bb16a27da9c0b6ac1474518}\index{Component@{Component}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{class_component_a7241d3897bb16a27da9c0b6ac1474518} 
+virtual void Component::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_basic_component_ac6a19dc27aef38bc193b03e21448b989}{Basic\+Component}}, \doxymbox{\hyperlink{class_circuit_a2fe17fe50ebc03335a5f71f1943f7714}{Circuit}}, \doxymbox{\hyperlink{class_net_ad301354aea38fcd669501bd2a81c6972}{Net}}, \doxymbox{\hyperlink{class_qt_circuit_a9ffac7e9e734852a3381d04c9f2195a8}{Qt\+Circuit}}, and \doxymbox{\hyperlink{class_qt_component_ac58a3f936beb3c59a4f1d567a6fea651}{Qt\+Component}}.
+
+\Hypertarget{class_component_a6cc500dfed291d979d1219f52f55e4cb}\index{Component@{Component}!evaluate\_delay@{evaluate\_delay}}
+\index{evaluate\_delay@{evaluate\_delay}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{evaluate\_delay()}{evaluate\_delay()}}
+{\footnotesize\ttfamily \label{class_component_a6cc500dfed291d979d1219f52f55e4cb} 
+virtual void Component::\+evaluate\+\_\+delay (\begin{DoxyParamCaption}\item[{std::\+uint64\+\_\+t}]{tag}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented in \doxymbox{\hyperlink{class_basic_component_a2d9b9eb399674c4a2c8f2c150e648b4b}{Basic\+Component}}.
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00085}{85}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_aa6d8cea75f4466729eabb60da78bfb1f}\index{Component@{Component}!get\_state@{get\_state}}
+\index{get\_state@{get\_state}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{get\_state()}{get\_state()}}
+{\footnotesize\ttfamily \label{class_component_aa6d8cea75f4466729eabb60da78bfb1f} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+get\+\_\+state (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00138}{138}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_aa42b34bc47da1f2b76bc9899516d7d79}\index{Component@{Component}!inputs@{inputs}}
+\index{inputs@{inputs}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{inputs()}{inputs()}}
+{\footnotesize\ttfamily \label{class_component_aa42b34bc47da1f2b76bc9899516d7d79} 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& Component::\+inputs (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00105}{105}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a828ddb06bf90db309a339aa8af8ae462}\index{Component@{Component}!label@{label}}
+\index{label@{label}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{label()}{label()}}
+{\footnotesize\ttfamily \label{class_component_a828ddb06bf90db309a339aa8af8ae462} 
+const std::\+string \& Component::\+label (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00123}{123}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_aabf73214e94dd627f6317f90ab6ed0bd}\index{Component@{Component}!logical\_and@{logical\_and}}
+\index{logical\_and@{logical\_and}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{logical\_and()}{logical\_and()}}
+{\footnotesize\ttfamily \label{class_component_aabf73214e94dd627f6317f90ab6ed0bd} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+logical\+\_\+and (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{a}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{b}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00168}{168}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a7288d13da484d0d26324a3fa6b45dc98}\index{Component@{Component}!logical\_not@{logical\_not}}
+\index{logical\_not@{logical\_not}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{logical\_not()}{logical\_not()}}
+{\footnotesize\ttfamily \label{class_component_a7288d13da484d0d26324a3fa6b45dc98} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+logical\+\_\+not (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{a}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00150}{150}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a035b4880bebc384f4eb801d6d0aed34d}\index{Component@{Component}!logical\_or@{logical\_or}}
+\index{logical\_or@{logical\_or}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{logical\_or()}{logical\_or()}}
+{\footnotesize\ttfamily \label{class_component_a035b4880bebc384f4eb801d6d0aed34d} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+logical\+\_\+or (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{a}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{b}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00186}{186}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_ad1fdd492b66a2117e42774b232f96985}\index{Component@{Component}!logical\_xor@{logical\_xor}}
+\index{logical\_xor@{logical\_xor}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{logical\_xor()}{logical\_xor()}}
+{\footnotesize\ttfamily \label{class_component_ad1fdd492b66a2117e42774b232f96985} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+logical\+\_\+xor (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{a}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{b}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00206}{206}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_ae152806e92e166c5794ba9cd7a1263bd}\index{Component@{Component}!operator=@{operator=}}
+\index{operator=@{operator=}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
+{\footnotesize\ttfamily \label{class_component_ae152806e92e166c5794ba9cd7a1263bd} 
+\doxymbox{\hyperlink{class_component}{Component}} \& Component::\+operator= (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_component}{Component}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+\Hypertarget{class_component_a5b0735817c2c3037f1c8d0a031908414}\index{Component@{Component}!outputs@{outputs}}
+\index{outputs@{outputs}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{outputs()}{outputs()}}
+{\footnotesize\ttfamily \label{class_component_a5b0735817c2c3037f1c8d0a031908414} 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& Component::\+outputs (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00114}{114}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_ae63cdde20388b13928828c6219842920}\index{Component@{Component}!reset@{reset}}
+\index{reset@{reset}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_component_ae63cdde20388b13928828c6219842920} 
+virtual void Component::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_basic_component_acef58325c6f22e724401673b94c67a55}{Basic\+Component}}, \doxymbox{\hyperlink{class_circuit_a18a1bdd82e388c3e14348472ddc45d65}{Circuit}}, and \doxymbox{\hyperlink{class_net_acf9953de33c788c12b21691010b96a01}{Net}}.
+
+\Hypertarget{class_component_a15cbde6bef8c5387080553818c41ba18}\index{Component@{Component}!set@{set}}
+\index{set@{set}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{set()}{set()}}
+{\footnotesize\ttfamily \label{class_component_a15cbde6bef8c5387080553818c41ba18} 
+virtual void Component::\+set (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [pure virtual]}}
+
+
+
+Implemented in \doxymbox{\hyperlink{class_basic_component_a3113a83a1a346b5b9e7a5a7d5c874862}{Basic\+Component}}, \doxymbox{\hyperlink{class_circuit_ad7e1401ac89f53c4ad7725bef824178b}{Circuit}}, \doxymbox{\hyperlink{class_net_a71fdd230a671c85f5adc68a88d998522}{Net}}, and \doxymbox{\hyperlink{class_qt_component_a7bb309ed622674f5c1cb0b93504bee5c}{Qt\+Component}}.
+
+\Hypertarget{class_component_a44ebb2df9200205d447860871e8daee5}\index{Component@{Component}!set\_state@{set\_state}}
+\index{set\_state@{set\_state}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{set\_state()}{set\_state()}}
+{\footnotesize\ttfamily \label{class_component_a44ebb2df9200205d447860871e8daee5} 
+void Component::\+set\+\_\+state (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{s}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00140}{140}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_aec9f691555e469fd12c517edec93b01d}\index{Component@{Component}!state@{state}}
+\index{state@{state}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{state()}{state()}}
+{\footnotesize\ttfamily \label{class_component_aec9f691555e469fd12c517edec93b01d} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+state (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00129}{129}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+
+
+\label{class_component_doc-related-members}
+\Hypertarget{class_component_doc-related-members}
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}\index{Component@{Component}!Circuit@{Circuit}}
+\index{Circuit@{Circuit}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{Circuit}{Circuit}}
+{\footnotesize\ttfamily \label{class_component_a120b136c2c9bc1938e0cd2cca80d91e4} 
+friend class \doxymbox{\hyperlink{class_circuit}{Circuit}}\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00235}{235}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}\index{Component@{Component}!Scheduler@{Scheduler}}
+\index{Scheduler@{Scheduler}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{Scheduler}{Scheduler}}
+{\footnotesize\ttfamily \label{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1} 
+friend class \doxymbox{\hyperlink{class_scheduler}{Scheduler}}\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00234}{234}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+
+
+\label{class_component_doc-variable-members}
+\Hypertarget{class_component_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}\index{Component@{Component}!evaluation\_marker\_@{evaluation\_marker\_}}
+\index{evaluation\_marker\_@{evaluation\_marker\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{evaluation\_marker\_}{evaluation\_marker\_}}
+{\footnotesize\ttfamily \label{class_component_afd1dbde69823ef4b49ccbc2309fc45b7} 
+std::\+atomic$<$\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}}$>$ Component::\+evaluation\+\_\+marker\_ \{-\/1\}\hspace{0.3cm}{\ttfamily [protected]}}
+
+Pass this component is queued for. Atomic because nets that share a load may be committed on different threads (see \doxylink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{Scheduler::\+step()}). 
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00232}{232}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a8ec56db85db56fc9caef208e4536f68f}\index{Component@{Component}!label\_@{label\_}}
+\index{label\_@{label\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{label\_}{label\_}}
+{\footnotesize\ttfamily \label{class_component_a8ec56db85db56fc9caef208e4536f68f} 
+std::\+string Component::\+label\_\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+name of this component 
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00225}{225}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a0e9b7ff61730e151f533a3025d75c8c3}\index{Component@{Component}!p\_inputs\_@{p\_inputs\_}}
+\index{p\_inputs\_@{p\_inputs\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{p\_inputs\_}{p\_inputs\_}}
+{\footnotesize\ttfamily \label{class_component_a0e9b7ff61730e151f533a3025d75c8c3} 
+std::\+vector$<$\doxymbox{\hyperlink{class_component}{Component}}\texorpdfstring{$\ast$}{*}$>$ Component::\+p\+\_\+inputs\_\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+input components/\+nets of this component 
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00222}{222}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}\index{Component@{Component}!p\_outputs\_@{p\_outputs\_}}
+\index{p\_outputs\_@{p\_outputs\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{p\_outputs\_}{p\_outputs\_}}
+{\footnotesize\ttfamily \label{class_component_a26f1c8bb784855fe3e8e08b2b380f69e} 
+std::\+vector$<$\doxymbox{\hyperlink{class_component}{Component}}\texorpdfstring{$\ast$}{*}$>$ Component::\+p\+\_\+outputs\_\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+output components/\+nets of this component 
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00224}{224}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_aa252aaec7328792a25a1f29754f43630}\index{Component@{Component}!p\_scheduler\_@{p\_scheduler\_}}
+\index{p\_scheduler\_@{p\_scheduler\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{p\_scheduler\_}{p\_scheduler\_}}
+{\footnotesize\ttfamily \label{class_component_aa252aaec7328792a25a1f29754f43630} 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}}\texorpdfstring{$\ast$}{*} Component::\+p\+\_\+scheduler\_ = nullptr\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+circuits scheduler 
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00228}{228}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+\Hypertarget{class_component_acdfa3179e414e3722fa51dbbbee66df0}\index{Component@{Component}!state\_@{state\_}}
+\index{state\_@{state\_}!Component@{Component}}
+\doxysubsubsection{\texorpdfstring{state\_}{state\_}}
+{\footnotesize\ttfamily \label{class_component_acdfa3179e414e3722fa51dbbbee66df0} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Component::\+state\_\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+current state of this component 
+
+
+
+Definition at line \doxymbox{\hyperlink{component_8h_source_l00226}{226}} of file \doxymbox{\hyperlink{component_8h_source}{component.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{component_8h}{component.\+h}}\end{DoxyCompactItemize}

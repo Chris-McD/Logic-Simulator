@@ -1,0 +1,1162 @@
+\doxysection{Circuit\+Scene Class Reference}
+\hypertarget{class_circuit_scene}{}\label{class_circuit_scene}\index{CircuitScene@{CircuitScene}}
+
+
+{\ttfamily \+\#include $<$circuitscene.\+h$>$}
+
+
+
+Inheritance diagram for Circuit\+Scene:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=243pt]{class_circuit_scene__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Circuit\+Scene:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_circuit_scene__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{struct_circuit_scene_1_1_remote_selection}{Remote\+Selection}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+enum class \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} \{ \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}{SETTLED}}
+, \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2}{PENDING}}
+, \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f}{UNSTABLE}}
+ \}
+\item 
+using \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} = QPair$<$quint64, int$>$
+\begin{DoxyCompactList}\small\item\em A wire, named by the input pin it drives: (component id, pin index). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a0d66483e7f024cc3eb2300983bd6260a}{component\+Added}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ac4f37080a6fbea012b5d1d0f2b4df28d}{component\+Removed}} (quint64 id)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_afd70b97357b3b4ac69bac7b16dd25bb0}{wire\+Connected}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a6dbd1bb2eb236a9631b28d067e533fd5}{wire\+Disconnected}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a6fe3973b13610b2d51a99fc79eb7674a}{component\+Moved}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a5f4d218219ecf9cb7779a27279ecdd19}{label\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a8e6a4c655ef8e6e53a859524e205f574}{facing\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ac8b782d8c16203d5bd1c0b7658e14425}{inputs\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a481e96e915a1b038d16322311e86733f}{definition\+Changed}} (\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a4a9496b1b740d17e73be34350b4207a7}{switch\+Changed}} (\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a6d7114cd4265224483a8c3edc06cd461}{circuit\+Reset}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a417ed32f447677702d0f0c0109897c58}{component\+Changed}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a2f7a7db759e47a94918fdb4f4f6ef420}{simulation\+Changed}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene_a02f12d8608efa9efef30daadbed4c2b1}{Circuit\+Scene}} (std::\+string label, QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\doxymbox{\hyperlink{class_circuit_scene_a8a2818b3f3a7f75eeaec25df2ff0e797}{\texorpdfstring{$\sim$}{\string~}\+Circuit\+Scene}} () override
+\item 
+QUndo\+Stack \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_ac3a50bb340907f6ea81291d468ba14b1}{undo\+Stack}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}{add\+Component}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&pos)
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06}{connect\+Pins}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}a, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}b)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_af249b6531983fc251922f91ed78f9cbf}{delete\+Selected}} ()
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ \doxymbox{\hyperlink{class_circuit_scene_a265b3072cb2c8d03babe58205b71b490}{create\+Subcircuit}} (const std::\+string \&name)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a4e08a1ca778f9f0c0fa3ad7d42577522}{clear\+Circuit}} ()
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_a2b1502e70ab0695f0c0ddf7cdb50e18c}{copy\+Selection}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ac33b0fe760ca4009031bc1ed29385cc1}{cut\+Selection}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a9bfee2d1005356b518975f457b47a61c}{paste}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a226df14a720749b71f3c42b38b523936}{toggle\+Switch}} (\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a8583088fcf5126df236723086dee9d89}{rename\+Label}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QString \&text)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a10577ca953c3b4f5ecc553c40dfe01ff}{drag\+Component}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, QPointF before)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_aa8de7e7dcd822c07c783624233a09a5a}{set\+Facing}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} f)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a0041a578d1dccbde46ef276ed9f59608}{set\+Input\+Count}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int n)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ada9b6a203ee947b44bc030f8b0bb652d}{set\+Input\+Negated}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int index, bool negated)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a24d9e3071ea2ec025427c70500eb86d9}{reset\+Circuit}} ()
+\item 
+QList$<$ \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_circuit_scene_a35d933219b218555761e6ed212ae864e}{components}} () const
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a05518304e13e4738b73e8d850ad64e1e}{select\+All\+Items}} ()
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2}{auto\+Run}} () const
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_aa0fa05ddefe709905cf1c37a6ec30107}{set\+Auto\+Run}} (bool on)
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_a4fb1a823498dc087722465ef42c77d6f}{component\+By\+Id}} (quint64 id) const
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a01864097078537438b9444cdf2821920}{set\+Remote\+Selection}} (quint16 user, const QColor \&color, const QList$<$ quint64 $>$ \&comps, const QList$<$ \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} $>$ \&wires)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ab6f47d9659c7540d10994c21e7bc2e43}{clear\+Remote\+Selections}} ()
+\item 
+\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_ae283529ce6f93c45cf63b5ab4ac1eeb2}{wire\+At}} (const \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} \&key) const
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_aa870385a67924c8f19817bd4eabaa844}{simulate}} ()
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_a0d9e3372a799f3228a191a553fac60cc}{step\+Simulation}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_af728c99ad5fecb406b401124dd65f469}{reset\+Simulation}} ()
+\item 
+\doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} \doxymbox{\hyperlink{class_circuit_scene_a5ac141796d27113c9639ef04144283ec}{sim\+Status}} () const
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a0f0fbc75f603d658b11a557009a09a25}{do\+Add\+Component}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&pos)
+\item 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ \doxymbox{\hyperlink{class_circuit_scene_a07741d11916eb34584b187bbecad92c4}{do\+Remove\+Component}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ae96d3f717dd20467b6174a4be2236540}{do\+Connect}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_aeb38e470c62f5880b7da41171d51c7a4}{do\+Disconnect}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a84d69f9ea0092da0b8ad466c64b5c284}{do\+Toggle\+Switch}} (\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} on)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a5bae5ad8ee100ffd9f5e9369b33bfd5d}{do\+Set\+Label}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QString \&text)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a4caac2afc282c5a903930dab46c9c015}{do\+Drag\+Component}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&point)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a2b4938b39e88972ed320e46c40b36113}{do\+Set\+Facing}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}} f)
+\item 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ \doxymbox{\hyperlink{class_circuit_scene_a260c98e8a65dc73b961d9ce390c17c5d}{do\+Set\+Input\+Count}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int n)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ac4ccd78535ff845f08e74cb3b98786cd}{do\+Set\+Input\+Negated}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int index, bool negated)
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_a27bee2ed66abbcde8763da9590a33547}{do\+Set\+Definition}} (\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}c, const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_circuit}{Circuit}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_a7ebfad2f31705c5a914fa2c607a4fd07}{Circuit}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+void \doxymbox{\hyperlink{class_circuit_a46bd5ee6345b482175ad39fbfaec5f74}{attach\+Scheduler}} (\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s)
+\item 
+\doxymbox{\hyperlink{class_circuit_acd43816b43c4f08e9b41b599e5e63a45}{Circuit}} (std::\+string label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12}{add\+\_\+net}} (const std::\+string \&label)
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a4a61da21a959ad234b3e990cafc4cc0e}{net}} (const std::\+string \&label) const
+\item 
+{\footnotesize template$<$typename T$>$ }\\T \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_ab87487e50834350d6be8bc171d2eb7df}{add}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a8fceeb629a83c36fb085c1123c2fc6af}{add}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} id, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a6961767259b05529ce552362d083342a}{add\+\_\+input}} (const std::\+string \&label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a30ec07d152caa51b82097a7011bfc781}{input}} (const std::\+string \&label) const
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a21a36ff0ebc8980cc0338c4221cac8f2}{add\+\_\+output}} (const std::\+string \&label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_basic_component}{Basic\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a5b94900744f1dac1db8c29e7eedd446d}{output}} (const std::\+string \&label) const
+\item 
+\doxymbox{\hyperlink{class_circuit}{Circuit}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_af72c8bc92e671980240b080aa0da0f1f}{add\+\_\+circuit}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label)
+\item 
+bool \doxymbox{\hyperlink{class_circuit_a13f9fb3892e8e4a2933637951eff5443}{step}} ()
+\item 
+bool \doxymbox{\hyperlink{class_circuit_ad32abfa6e0152e32c6b10eced5e61205}{settle}} (int max\+\_\+passes=100)
+\item 
+void \doxymbox{\hyperlink{class_circuit_a2fe17fe50ebc03335a5f71f1943f7714}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{class_circuit_ad7e1401ac89f53c4ad7725bef824178b}{set}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state) override
+\item 
+void \doxymbox{\hyperlink{class_circuit_a18a1bdd82e388c3e14348472ddc45d65}{reset}} () override
+\item 
+void \doxymbox{\hyperlink{class_circuit_a94472957a8c3247c363ff09380497dc4}{set\+\_\+parallel}} (bool enabled, std::\+size\+\_\+t min\+\_\+batch=\doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{Scheduler::\+\+K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}})
+\item 
+\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} \doxymbox{\hyperlink{class_circuit_a691d5636d4aca8778f52aee03ab17ecb}{time}} () const
+\item 
+std::\+uint64\+\_\+t \doxymbox{\hyperlink{class_circuit_afadd63314dc210ec82059d267c5d0fd1}{evaluations}} () const
+\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_circuit_ade7a95ba6336d9661b4ded883236d978}{leaf\+\_\+count}} () const
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_a66f4fe8d91c6a8974a57c7cad1117dad}{port\+\_\+in}} (std::\+size\+\_\+t i) const
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_ac3e608decaa7bb92079ad12fe80d5acc}{port\+\_\+out}} (std::\+size\+\_\+t i) const
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+virtual \doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{\texorpdfstring{$\sim$}{\string~}\+Component}} ()=default
+\item 
+\doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{Component}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& \doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{operator=}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+virtual void \doxymbox{\hyperlink{class_component_a6cc500dfed291d979d1219f52f55e4cb}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag)
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}} () const
+\item 
+const std::\+string \& \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\+\_\+state}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static bool \doxymbox{\hyperlink{class_circuit_scene_a29bb37c8b3ff77337b21c4be9c384e8a}{can\+Paste}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a73a7fbe14bcf2bd220fea50a71ea9fd8}{draw\+Background}} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&rect) override
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ab59c373ffdec5b07245c4db252d4918a}{mouse\+Press\+Event}} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a9e6bf897bf9e07c5fff4c7f8fdabb817}{mouse\+Move\+Event}} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a19fdc26878dceb6a1477b726a3f505d6}{mouse\+Release\+Event}} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{set\+\_\+state}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_aa95360d5fd26ada406f09ed334a2f844}{pin\+At}} (const QPointF \&scene\+\_\+pos) const
+\item 
+\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_ac184defa47bfa9bac5dde8b7718bd51e}{find\+Wire}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in) const
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ad47a24459f2f5a717b8697dc61fd93aa}{update\+Preview}} (const QPointF \&scene\+\_\+pos)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_ab6bcb82fbc1227d808baeaad5f2dc340}{set\+Target}} (\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}p)
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a31d9dabf9ec7fa43c09758b2bf479d23}{requeue\+All}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_aaba641e506d4552058aee3f1506bd4c9}{after\+Edit}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a271537cdabed2b4c48e8616037610040}{refresh\+Pins}} ()
+\item 
+void \doxymbox{\hyperlink{class_circuit_scene_a14c93fe57314332530723f4d9a0c2ef1}{delete\+Selected\+As}} (const QString \&undo\+\_\+text)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_a0d44adce87abdfa901813536c71ef93e}{make\+Component}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind, const std::\+string \&label)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+bool \doxymbox{\hyperlink{class_circuit_scene_a46828289bef81b88c60bea0e254e4eb0}{auto\+\_\+run\_}} = true
+\item 
+\doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} \doxymbox{\hyperlink{class_circuit_scene_a4fc8c0a9329e572c25bb3309e1d261e8}{sim\+\_\+status\_}} = \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}{Sim\+Status::\+\+SETTLED}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_a6e511494bdc65dacdc43feab74fbf74c}{drag\+\_\+pin\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_a4c51d64220f07eb0dbd89927bd95e959}{target\_}} = nullptr
+\item 
+QGraphics\+Path\+Item \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_scene_a489e513fb08813f6957dd34c403032fa}{wire\+\_\+preview\_}} = nullptr
+\item 
+QUndo\+Stack \doxymbox{\hyperlink{class_circuit_scene_aa465f0ed70eb1dc72bbd75757b840d10}{undo\+\_\+stk\_}}
+\item 
+QHash$<$ quint64, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_circuit_scene_a3ad58e026c5f8bb823e362bda18947da}{by\+\_\+id\_}}
+\item 
+quint64 \doxymbox{\hyperlink{class_circuit_scene_a47c963ef856e101fd234bffdd7a61a37}{next\+\_\+id\_}} = 0
+\item 
+int \doxymbox{\hyperlink{class_circuit_scene_a1bc171aeba4277f978a87bbd67af788b}{paste\+\_\+count\_}} = 0
+\item 
+QHash$<$ quint16, \doxymbox{\hyperlink{struct_circuit_scene_1_1_remote_selection}{Remote\+Selection}} $>$ \doxymbox{\hyperlink{class_circuit_scene_ae0ce572ff084d165e650e82d06461137}{remote\+\_\+sel\_}}
+\item 
+QHash$<$ quint64, QColor $>$ \doxymbox{\hyperlink{class_circuit_scene_a7d4ac5e999872c52c948a6a158bbbbe7}{comp\+\_\+lock\_}}
+\item 
+QHash$<$ \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}}, QColor $>$ \doxymbox{\hyperlink{class_circuit_scene_abfde3cf003433ecf156abcd687404df9}{wire\+\_\+lock\_}}
+\item 
+QHash$<$ quint64, QPointF $>$ \doxymbox{\hyperlink{class_circuit_scene_a0e98e9f67219aa7109bae8421a6b3f61}{drag\+\_\+start\_}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\+\_\+not}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\+\_\+and}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\+\_\+or}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\+\_\+xor}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\+\_\+inputs\_}}
+\begin{DoxyCompactList}\small\item\em input components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\+\_\+outputs\_}}
+\begin{DoxyCompactList}\small\item\em output components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\+\_\+scheduler\_}} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+std::\+atomic$<$ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} $>$ \doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\_}} \{-\/1\}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00057}{57}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+
+
+\label{class_circuit_scene_doc-typedef-members}
+\Hypertarget{class_circuit_scene_doc-typedef-members}
+\doxysubsection{Member Typedef Documentation}
+\Hypertarget{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}\index{CircuitScene@{CircuitScene}!WireKey@{WireKey}}
+\index{WireKey@{WireKey}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{WireKey}{WireKey}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e} 
+using \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Circuit\+Scene::\+\+Wire\+Key}} = QPair$<$quint64, int$>$}
+
+
+
+A wire, named by the input pin it drives: (component id, pin index). 
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00246}{246}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+
+
+\label{class_circuit_scene_doc-enum-members}
+\Hypertarget{class_circuit_scene_doc-enum-members}
+\doxysubsection{Member Enumeration Documentation}
+\Hypertarget{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}\index{CircuitScene@{CircuitScene}!SimStatus@{SimStatus}}
+\index{SimStatus@{SimStatus}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{SimStatus}{SimStatus}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aacdcd52077272e96f44dfff230f19767} 
+enum class \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Circuit\+Scene::\+\+Sim\+Status}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SETTLED@{SETTLED}!CircuitScene@{CircuitScene}}
+\index{CircuitScene@{CircuitScene}!SETTLED@{SETTLED}}
+}\Hypertarget{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}\label{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd} 
+SETTLED&nothing changing, nothing waiting \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{PENDING@{PENDING}!CircuitScene@{CircuitScene}}
+\index{CircuitScene@{CircuitScene}!PENDING@{PENDING}}
+}\Hypertarget{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2}\label{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2} 
+PENDING&work queued: step or run to see it propagate \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{UNSTABLE@{UNSTABLE}!CircuitScene@{CircuitScene}}
+\index{CircuitScene@{CircuitScene}!UNSTABLE@{UNSTABLE}}
+}\Hypertarget{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f}\label{class_circuit_scene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f} 
+UNSTABLE&\doxylink{class_circuit_ad32abfa6e0152e32c6b10eced5e61205}{settle()} hit its pass limit (oscillation?) \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00216}{216}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+
+
+\label{class_circuit_scene_doc-constructors}
+\Hypertarget{class_circuit_scene_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_circuit_scene_a02f12d8608efa9efef30daadbed4c2b1}\index{CircuitScene@{CircuitScene}!CircuitScene@{CircuitScene}}
+\index{CircuitScene@{CircuitScene}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{CircuitScene()}{CircuitScene()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a02f12d8608efa9efef30daadbed4c2b1} 
+Circuit\+Scene::\+\+Circuit\+Scene (\begin{DoxyParamCaption}\item[{std::\+string}]{label}{, }\item[{QObject \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00034}{34}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a8a2818b3f3a7f75eeaec25df2ff0e797}\index{CircuitScene@{CircuitScene}!````~CircuitScene@{\texorpdfstring{$\sim$}{\string~}CircuitScene}}
+\index{````~CircuitScene@{\texorpdfstring{$\sim$}{\string~}CircuitScene}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}CircuitScene()}{\string~CircuitScene()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a8a2818b3f3a7f75eeaec25df2ff0e797} 
+Circuit\+Scene::\+\texorpdfstring{$\sim$}{\string~}\+Circuit\+Scene (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00048}{48}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+
+
+\label{class_circuit_scene_doc-func-members}
+\Hypertarget{class_circuit_scene_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef}\index{CircuitScene@{CircuitScene}!addComponent@{addComponent}}
+\index{addComponent@{addComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{addComponent()}{addComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ab61267cd4f0f9a30f71748029b54f5ef} 
+void Circuit\+Scene::\+add\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QPointF \&}]{pos}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00105}{105}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_aaba641e506d4552058aee3f1506bd4c9}\index{CircuitScene@{CircuitScene}!afterEdit@{afterEdit}}
+\index{afterEdit@{afterEdit}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{afterEdit()}{afterEdit()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aaba641e506d4552058aee3f1506bd4c9} 
+void Circuit\+Scene::\+after\+Edit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00848}{848}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2}\index{CircuitScene@{CircuitScene}!autoRun@{autoRun}}
+\index{autoRun@{autoRun}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{autoRun()}{autoRun()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ae4fbae71a6145d08a6655b587695f7c2} 
+bool Circuit\+Scene::\+auto\+Run (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00225}{225}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a29bb37c8b3ff77337b21c4be9c384e8a}\index{CircuitScene@{CircuitScene}!canPaste@{canPaste}}
+\index{canPaste@{canPaste}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{canPaste()}{canPaste()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a29bb37c8b3ff77337b21c4be9c384e8a} 
+bool Circuit\+Scene::\+can\+Paste (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00369}{369}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a6d7114cd4265224483a8c3edc06cd461}\index{CircuitScene@{CircuitScene}!circuitReset@{circuitReset}}
+\index{circuitReset@{circuitReset}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{circuitReset}{circuitReset}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a6d7114cd4265224483a8c3edc06cd461} 
+void Circuit\+Scene::\+circuit\+Reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a4e08a1ca778f9f0c0fa3ad7d42577522}\index{CircuitScene@{CircuitScene}!clearCircuit@{clearCircuit}}
+\index{clearCircuit@{clearCircuit}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{clearCircuit()}{clearCircuit()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4e08a1ca778f9f0c0fa3ad7d42577522} 
+void Circuit\+Scene::\+clear\+Circuit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00268}{268}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ab6f47d9659c7540d10994c21e7bc2e43}\index{CircuitScene@{CircuitScene}!clearRemoteSelections@{clearRemoteSelections}}
+\index{clearRemoteSelections@{clearRemoteSelections}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{clearRemoteSelections()}{clearRemoteSelections()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ab6f47d9659c7540d10994c21e7bc2e43} 
+void Circuit\+Scene::\+clear\+Remote\+Selections (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00588}{588}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a0d66483e7f024cc3eb2300983bd6260a}\index{CircuitScene@{CircuitScene}!componentAdded@{componentAdded}}
+\index{componentAdded@{componentAdded}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{componentAdded}{componentAdded}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0d66483e7f024cc3eb2300983bd6260a} 
+void Circuit\+Scene::\+component\+Added (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a4fb1a823498dc087722465ef42c77d6f}\index{CircuitScene@{CircuitScene}!componentById@{componentById}}
+\index{componentById@{componentById}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{componentById()}{componentById()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4fb1a823498dc087722465ef42c77d6f} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+component\+By\+Id (\begin{DoxyParamCaption}\item[{quint64}]{id}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00238}{238}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a417ed32f447677702d0f0c0109897c58}\index{CircuitScene@{CircuitScene}!componentChanged@{componentChanged}}
+\index{componentChanged@{componentChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{componentChanged}{componentChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a417ed32f447677702d0f0c0109897c58} 
+void Circuit\+Scene::\+component\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a6fe3973b13610b2d51a99fc79eb7674a}\index{CircuitScene@{CircuitScene}!componentMoved@{componentMoved}}
+\index{componentMoved@{componentMoved}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{componentMoved}{componentMoved}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a6fe3973b13610b2d51a99fc79eb7674a} 
+void Circuit\+Scene::\+component\+Moved (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_ac4f37080a6fbea012b5d1d0f2b4df28d}\index{CircuitScene@{CircuitScene}!componentRemoved@{componentRemoved}}
+\index{componentRemoved@{componentRemoved}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{componentRemoved}{componentRemoved}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac4f37080a6fbea012b5d1d0f2b4df28d} 
+void Circuit\+Scene::\+component\+Removed (\begin{DoxyParamCaption}\item[{quint64}]{id}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a35d933219b218555761e6ed212ae864e}\index{CircuitScene@{CircuitScene}!components@{components}}
+\index{components@{components}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{components()}{components()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a35d933219b218555761e6ed212ae864e} 
+QList$<$ \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ Circuit\+Scene::\+components (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00061}{61}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06}\index{CircuitScene@{CircuitScene}!connectPins@{connectPins}}
+\index{connectPins@{connectPins}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{connectPins()}{connectPins()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ad6dce19b2592ee6b54e3554c7440af06} 
+bool Circuit\+Scene::\+connect\+Pins (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{a}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{b}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00120}{120}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a2b1502e70ab0695f0c0ddf7cdb50e18c}\index{CircuitScene@{CircuitScene}!copySelection@{copySelection}}
+\index{copySelection@{copySelection}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{copySelection()}{copySelection()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a2b1502e70ab0695f0c0ddf7cdb50e18c} 
+bool Circuit\+Scene::\+copy\+Selection (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00300}{300}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a265b3072cb2c8d03babe58205b71b490}\index{CircuitScene@{CircuitScene}!createSubcircuit@{createSubcircuit}}
+\index{createSubcircuit@{createSubcircuit}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{createSubcircuit()}{createSubcircuit()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a265b3072cb2c8d03babe58205b71b490} 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ Circuit\+Scene::\+create\+Subcircuit (\begin{DoxyParamCaption}\item[{const std::\+string \&}]{name}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00193}{193}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ac33b0fe760ca4009031bc1ed29385cc1}\index{CircuitScene@{CircuitScene}!cutSelection@{cutSelection}}
+\index{cutSelection@{cutSelection}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{cutSelection()}{cutSelection()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac33b0fe760ca4009031bc1ed29385cc1} 
+void Circuit\+Scene::\+cut\+Selection (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00359}{359}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a481e96e915a1b038d16322311e86733f}\index{CircuitScene@{CircuitScene}!definitionChanged@{definitionChanged}}
+\index{definitionChanged@{definitionChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{definitionChanged}{definitionChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a481e96e915a1b038d16322311e86733f} 
+void Circuit\+Scene::\+definition\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_af249b6531983fc251922f91ed78f9cbf}\index{CircuitScene@{CircuitScene}!deleteSelected@{deleteSelected}}
+\index{deleteSelected@{deleteSelected}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{deleteSelected()}{deleteSelected()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_af249b6531983fc251922f91ed78f9cbf} 
+void Circuit\+Scene::\+delete\+Selected (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00146}{146}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a14c93fe57314332530723f4d9a0c2ef1}\index{CircuitScene@{CircuitScene}!deleteSelectedAs@{deleteSelectedAs}}
+\index{deleteSelectedAs@{deleteSelectedAs}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{deleteSelectedAs()}{deleteSelectedAs()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a14c93fe57314332530723f4d9a0c2ef1} 
+void Circuit\+Scene::\+delete\+Selected\+As (\begin{DoxyParamCaption}\item[{const QString \&}]{undo\+\_\+text}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00155}{155}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a0f0fbc75f603d658b11a557009a09a25}\index{CircuitScene@{CircuitScene}!doAddComponent@{doAddComponent}}
+\index{doAddComponent@{doAddComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doAddComponent()}{doAddComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0f0fbc75f603d658b11a557009a09a25} 
+void Circuit\+Scene::\+do\+Add\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QPointF \&}]{pos}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00611}{611}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ae96d3f717dd20467b6174a4be2236540}\index{CircuitScene@{CircuitScene}!doConnect@{doConnect}}
+\index{doConnect@{doConnect}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doConnect()}{doConnect()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ae96d3f717dd20467b6174a4be2236540} 
+void Circuit\+Scene::\+do\+Connect (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00676}{676}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_aeb38e470c62f5880b7da41171d51c7a4}\index{CircuitScene@{CircuitScene}!doDisconnect@{doDisconnect}}
+\index{doDisconnect@{doDisconnect}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doDisconnect()}{doDisconnect()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aeb38e470c62f5880b7da41171d51c7a4} 
+void Circuit\+Scene::\+do\+Disconnect (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00700}{700}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a4caac2afc282c5a903930dab46c9c015}\index{CircuitScene@{CircuitScene}!doDragComponent@{doDragComponent}}
+\index{doDragComponent@{doDragComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doDragComponent()}{doDragComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4caac2afc282c5a903930dab46c9c015} 
+void Circuit\+Scene::\+do\+Drag\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QPointF \&}]{point}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00753}{753}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a07741d11916eb34584b187bbecad92c4}\index{CircuitScene@{CircuitScene}!doRemoveComponent@{doRemoveComponent}}
+\index{doRemoveComponent@{doRemoveComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doRemoveComponent()}{doRemoveComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a07741d11916eb34584b187bbecad92c4} 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ Circuit\+Scene::\+do\+Remove\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00640}{640}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a27bee2ed66abbcde8763da9590a33547}\index{CircuitScene@{CircuitScene}!doSetDefinition@{doSetDefinition}}
+\index{doSetDefinition@{doSetDefinition}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doSetDefinition()}{doSetDefinition()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a27bee2ed66abbcde8763da9590a33547} 
+bool Circuit\+Scene::\+do\+Set\+Definition (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00741}{741}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a2b4938b39e88972ed320e46c40b36113}\index{CircuitScene@{CircuitScene}!doSetFacing@{doSetFacing}}
+\index{doSetFacing@{doSetFacing}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doSetFacing()}{doSetFacing()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a2b4938b39e88972ed320e46c40b36113} 
+void Circuit\+Scene::\+do\+Set\+Facing (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}}]{f}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00768}{768}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a260c98e8a65dc73b961d9ce390c17c5d}\index{CircuitScene@{CircuitScene}!doSetInputCount@{doSetInputCount}}
+\index{doSetInputCount@{doSetInputCount}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doSetInputCount()}{doSetInputCount()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a260c98e8a65dc73b961d9ce390c17c5d} 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ Circuit\+Scene::\+do\+Set\+Input\+Count (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{int}]{n}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00786}{786}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ac4ccd78535ff845f08e74cb3b98786cd}\index{CircuitScene@{CircuitScene}!doSetInputNegated@{doSetInputNegated}}
+\index{doSetInputNegated@{doSetInputNegated}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doSetInputNegated()}{doSetInputNegated()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac4ccd78535ff845f08e74cb3b98786cd} 
+void Circuit\+Scene::\+do\+Set\+Input\+Negated (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{int}]{index}{, }\item[{bool}]{negated}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00816}{816}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a5bae5ad8ee100ffd9f5e9369b33bfd5d}\index{CircuitScene@{CircuitScene}!doSetLabel@{doSetLabel}}
+\index{doSetLabel@{doSetLabel}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doSetLabel()}{doSetLabel()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a5bae5ad8ee100ffd9f5e9369b33bfd5d} 
+void Circuit\+Scene::\+do\+Set\+Label (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QString \&}]{text}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00734}{734}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a84d69f9ea0092da0b8ad466c64b5c284}\index{CircuitScene@{CircuitScene}!doToggleSwitch@{doToggleSwitch}}
+\index{doToggleSwitch@{doToggleSwitch}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{doToggleSwitch()}{doToggleSwitch()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a84d69f9ea0092da0b8ad466c64b5c284} 
+void Circuit\+Scene::\+do\+Toggle\+Switch (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}}]{sw}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{on}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00721}{721}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a10577ca953c3b4f5ecc553c40dfe01ff}\index{CircuitScene@{CircuitScene}!dragComponent@{dragComponent}}
+\index{dragComponent@{dragComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{dragComponent()}{dragComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a10577ca953c3b4f5ecc553c40dfe01ff} 
+void Circuit\+Scene::\+drag\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{QPointF}]{before}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00484}{484}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a73a7fbe14bcf2bd220fea50a71ea9fd8}\index{CircuitScene@{CircuitScene}!drawBackground@{drawBackground}}
+\index{drawBackground@{drawBackground}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{drawBackground()}{drawBackground()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a73a7fbe14bcf2bd220fea50a71ea9fd8} 
+void Circuit\+Scene::\+draw\+Background (\begin{DoxyParamCaption}\item[{QPainter \texorpdfstring{$\ast$}{*}}]{p}{, }\item[{const QRectF \&}]{rect}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00954}{954}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a8e6a4c655ef8e6e53a859524e205f574}\index{CircuitScene@{CircuitScene}!facingChanged@{facingChanged}}
+\index{facingChanged@{facingChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{facingChanged}{facingChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a8e6a4c655ef8e6e53a859524e205f574} 
+void Circuit\+Scene::\+facing\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_ac184defa47bfa9bac5dde8b7718bd51e}\index{CircuitScene@{CircuitScene}!findWire@{findWire}}
+\index{findWire@{findWire}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{findWire()}{findWire()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac184defa47bfa9bac5dde8b7718bd51e} 
+\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+find\+Wire (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00832}{832}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ac8b782d8c16203d5bd1c0b7658e14425}\index{CircuitScene@{CircuitScene}!inputsChanged@{inputsChanged}}
+\index{inputsChanged@{inputsChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{inputsChanged}{inputsChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac8b782d8c16203d5bd1c0b7658e14425} 
+void Circuit\+Scene::\+inputs\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a5f4d218219ecf9cb7779a27279ecdd19}\index{CircuitScene@{CircuitScene}!labelChanged@{labelChanged}}
+\index{labelChanged@{labelChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{labelChanged}{labelChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a5f4d218219ecf9cb7779a27279ecdd19} 
+void Circuit\+Scene::\+label\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a0d44adce87abdfa901813536c71ef93e}\index{CircuitScene@{CircuitScene}!makeComponent@{makeComponent}}
+\index{makeComponent@{makeComponent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{makeComponent()}{makeComponent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0d44adce87abdfa901813536c71ef93e} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+make\+Component (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{, }\item[{const std::\+string \&}]{label}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [private]}}
+
+\Hypertarget{class_circuit_scene_a9e6bf897bf9e07c5fff4c7f8fdabb817}\index{CircuitScene@{CircuitScene}!mouseMoveEvent@{mouseMoveEvent}}
+\index{mouseMoveEvent@{mouseMoveEvent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{mouseMoveEvent()}{mouseMoveEvent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a9e6bf897bf9e07c5fff4c7f8fdabb817} 
+void Circuit\+Scene::\+mouse\+Move\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l01078}{1078}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ab59c373ffdec5b07245c4db252d4918a}\index{CircuitScene@{CircuitScene}!mousePressEvent@{mousePressEvent}}
+\index{mousePressEvent@{mousePressEvent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{mousePressEvent()}{mousePressEvent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ab59c373ffdec5b07245c4db252d4918a} 
+void Circuit\+Scene::\+mouse\+Press\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l01038}{1038}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a19fdc26878dceb6a1477b726a3f505d6}\index{CircuitScene@{CircuitScene}!mouseReleaseEvent@{mouseReleaseEvent}}
+\index{mouseReleaseEvent@{mouseReleaseEvent}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{mouseReleaseEvent()}{mouseReleaseEvent()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a19fdc26878dceb6a1477b726a3f505d6} 
+void Circuit\+Scene::\+mouse\+Release\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}}]{e}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l01095}{1095}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a9bfee2d1005356b518975f457b47a61c}\index{CircuitScene@{CircuitScene}!paste@{paste}}
+\index{paste@{paste}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{paste()}{paste()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a9bfee2d1005356b518975f457b47a61c} 
+void Circuit\+Scene::\+paste (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00379}{379}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_aa95360d5fd26ada406f09ed334a2f844}\index{CircuitScene@{CircuitScene}!pinAt@{pinAt}}
+\index{pinAt@{pinAt}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{pinAt()}{pinAt()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aa95360d5fd26ada406f09ed334a2f844} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+pin\+At (\begin{DoxyParamCaption}\item[{const QPointF \&}]{scene\+\_\+pos}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00988}{988}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a271537cdabed2b4c48e8616037610040}\index{CircuitScene@{CircuitScene}!refreshPins@{refreshPins}}
+\index{refreshPins@{refreshPins}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{refreshPins()}{refreshPins()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a271537cdabed2b4c48e8616037610040} 
+void Circuit\+Scene::\+refresh\+Pins (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00863}{863}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a8583088fcf5126df236723086dee9d89}\index{CircuitScene@{CircuitScene}!renameLabel@{renameLabel}}
+\index{renameLabel@{renameLabel}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{renameLabel()}{renameLabel()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a8583088fcf5126df236723086dee9d89} 
+void Circuit\+Scene::\+rename\+Label (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QString \&}]{text}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00474}{474}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a31d9dabf9ec7fa43c09758b2bf479d23}\index{CircuitScene@{CircuitScene}!requeueAll@{requeueAll}}
+\index{requeueAll@{requeueAll}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{requeueAll()}{requeueAll()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a31d9dabf9ec7fa43c09758b2bf479d23} 
+void Circuit\+Scene::\+requeue\+All (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00088}{88}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a24d9e3071ea2ec025427c70500eb86d9}\index{CircuitScene@{CircuitScene}!resetCircuit@{resetCircuit}}
+\index{resetCircuit@{resetCircuit}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{resetCircuit()}{resetCircuit()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a24d9e3071ea2ec025427c70500eb86d9} 
+void Circuit\+Scene::\+reset\+Circuit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00546}{546}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_af728c99ad5fecb406b401124dd65f469}\index{CircuitScene@{CircuitScene}!resetSimulation@{resetSimulation}}
+\index{resetSimulation@{resetSimulation}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{resetSimulation()}{resetSimulation()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_af728c99ad5fecb406b401124dd65f469} 
+void Circuit\+Scene::\+reset\+Simulation (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00924}{924}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a05518304e13e4738b73e8d850ad64e1e}\index{CircuitScene@{CircuitScene}!selectAllItems@{selectAllItems}}
+\index{selectAllItems@{selectAllItems}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{selectAllItems()}{selectAllItems()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a05518304e13e4738b73e8d850ad64e1e} 
+void Circuit\+Scene::\+select\+All\+Items (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00077}{77}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_aa0fa05ddefe709905cf1c37a6ec30107}\index{CircuitScene@{CircuitScene}!setAutoRun@{setAutoRun}}
+\index{setAutoRun@{setAutoRun}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setAutoRun()}{setAutoRun()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aa0fa05ddefe709905cf1c37a6ec30107} 
+void Circuit\+Scene::\+set\+Auto\+Run (\begin{DoxyParamCaption}\item[{bool}]{on}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00904}{904}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_aa8de7e7dcd822c07c783624233a09a5a}\index{CircuitScene@{CircuitScene}!setFacing@{setFacing}}
+\index{setFacing@{setFacing}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setFacing()}{setFacing()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aa8de7e7dcd822c07c783624233a09a5a} 
+void Circuit\+Scene::\+set\+Facing (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}}]{f}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00498}{498}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a0041a578d1dccbde46ef276ed9f59608}\index{CircuitScene@{CircuitScene}!setInputCount@{setInputCount}}
+\index{setInputCount@{setInputCount}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setInputCount()}{setInputCount()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0041a578d1dccbde46ef276ed9f59608} 
+void Circuit\+Scene::\+set\+Input\+Count (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{int}]{n}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00511}{511}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ada9b6a203ee947b44bc030f8b0bb652d}\index{CircuitScene@{CircuitScene}!setInputNegated@{setInputNegated}}
+\index{setInputNegated@{setInputNegated}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setInputNegated()}{setInputNegated()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ada9b6a203ee947b44bc030f8b0bb652d} 
+void Circuit\+Scene::\+set\+Input\+Negated (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{int}]{index}{, }\item[{bool}]{negated}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00528}{528}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a01864097078537438b9444cdf2821920}\index{CircuitScene@{CircuitScene}!setRemoteSelection@{setRemoteSelection}}
+\index{setRemoteSelection@{setRemoteSelection}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setRemoteSelection()}{setRemoteSelection()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a01864097078537438b9444cdf2821920} 
+void Circuit\+Scene::\+set\+Remote\+Selection (\begin{DoxyParamCaption}\item[{quint16}]{user}{, }\item[{const QColor \&}]{color}{, }\item[{const QList$<$ quint64 $>$ \&}]{comps}{, }\item[{const QList$<$ \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} $>$ \&}]{wires}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00561}{561}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ab6bcb82fbc1227d808baeaad5f2dc340}\index{CircuitScene@{CircuitScene}!setTarget@{setTarget}}
+\index{setTarget@{setTarget}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{setTarget()}{setTarget()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ab6bcb82fbc1227d808baeaad5f2dc340} 
+void Circuit\+Scene::\+set\+Target (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{p}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l01002}{1002}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a5ac141796d27113c9639ef04144283ec}\index{CircuitScene@{CircuitScene}!simStatus@{simStatus}}
+\index{simStatus@{simStatus}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{simStatus()}{simStatus()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a5ac141796d27113c9639ef04144283ec} 
+\doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} Circuit\+Scene::\+sim\+Status (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00295}{295}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_aa870385a67924c8f19817bd4eabaa844}\index{CircuitScene@{CircuitScene}!simulate@{simulate}}
+\index{simulate@{simulate}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{simulate()}{simulate()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aa870385a67924c8f19817bd4eabaa844} 
+bool Circuit\+Scene::\+simulate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00880}{880}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a2f7a7db759e47a94918fdb4f4f6ef420}\index{CircuitScene@{CircuitScene}!simulationChanged@{simulationChanged}}
+\index{simulationChanged@{simulationChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{simulationChanged}{simulationChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a2f7a7db759e47a94918fdb4f4f6ef420} 
+void Circuit\+Scene::\+simulation\+Changed (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a0d9e3372a799f3228a191a553fac60cc}\index{CircuitScene@{CircuitScene}!stepSimulation@{stepSimulation}}
+\index{stepSimulation@{stepSimulation}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{stepSimulation()}{stepSimulation()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0d9e3372a799f3228a191a553fac60cc} 
+bool Circuit\+Scene::\+step\+Simulation (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00892}{892}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_a4a9496b1b740d17e73be34350b4207a7}\index{CircuitScene@{CircuitScene}!switchChanged@{switchChanged}}
+\index{switchChanged@{switchChanged}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{switchChanged}{switchChanged}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4a9496b1b740d17e73be34350b4207a7} 
+void Circuit\+Scene::\+switch\+Changed (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}}]{sw}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a226df14a720749b71f3c42b38b523936}\index{CircuitScene@{CircuitScene}!toggleSwitch@{toggleSwitch}}
+\index{toggleSwitch@{toggleSwitch}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{toggleSwitch()}{toggleSwitch()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a226df14a720749b71f3c42b38b523936} 
+void Circuit\+Scene::\+toggle\+Switch (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_switch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}}]{sw}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00461}{461}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ac3a50bb340907f6ea81291d468ba14b1}\index{CircuitScene@{CircuitScene}!undoStack@{undoStack}}
+\index{undoStack@{undoStack}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{undoStack()}{undoStack()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ac3a50bb340907f6ea81291d468ba14b1} 
+QUndo\+Stack \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+undo\+Stack (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00079}{79}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_ad47a24459f2f5a717b8697dc61fd93aa}\index{CircuitScene@{CircuitScene}!updatePreview@{updatePreview}}
+\index{updatePreview@{updatePreview}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{updatePreview()}{updatePreview()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ad47a24459f2f5a717b8697dc61fd93aa} 
+void Circuit\+Scene::\+update\+Preview (\begin{DoxyParamCaption}\item[{const QPointF \&}]{scene\+\_\+pos}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l01019}{1019}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_ae283529ce6f93c45cf63b5ab4ac1eeb2}\index{CircuitScene@{CircuitScene}!wireAt@{wireAt}}
+\index{wireAt@{wireAt}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{wireAt()}{wireAt()}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ae283529ce6f93c45cf63b5ab4ac1eeb2} 
+\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} Circuit\+Scene::\+wire\+At (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} \&}]{key}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8cpp_source_l00594}{594}} of file \doxymbox{\hyperlink{circuitscene_8cpp_source}{circuitscene.\+cpp}}.
+
+\Hypertarget{class_circuit_scene_afd70b97357b3b4ac69bac7b16dd25bb0}\index{CircuitScene@{CircuitScene}!wireConnected@{wireConnected}}
+\index{wireConnected@{wireConnected}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{wireConnected}{wireConnected}}
+{\footnotesize\ttfamily \label{class_circuit_scene_afd70b97357b3b4ac69bac7b16dd25bb0} 
+void Circuit\+Scene::\+wire\+Connected (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+\Hypertarget{class_circuit_scene_a6dbd1bb2eb236a9631b28d067e533fd5}\index{CircuitScene@{CircuitScene}!wireDisconnected@{wireDisconnected}}
+\index{wireDisconnected@{wireDisconnected}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{wireDisconnected}{wireDisconnected}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a6dbd1bb2eb236a9631b28d067e533fd5} 
+void Circuit\+Scene::\+wire\+Disconnected (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [signal]}}
+
+
+
+\label{class_circuit_scene_doc-variable-members}
+\Hypertarget{class_circuit_scene_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_circuit_scene_a46828289bef81b88c60bea0e254e4eb0}\index{CircuitScene@{CircuitScene}!auto\_run\_@{auto\_run\_}}
+\index{auto\_run\_@{auto\_run\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{auto\_run\_}{auto\_run\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a46828289bef81b88c60bea0e254e4eb0} 
+bool Circuit\+Scene::\+auto\+\_\+run\_ = true\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00443}{443}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a3ad58e026c5f8bb823e362bda18947da}\index{CircuitScene@{CircuitScene}!by\_id\_@{by\_id\_}}
+\index{by\_id\_@{by\_id\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{by\_id\_}{by\_id\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a3ad58e026c5f8bb823e362bda18947da} 
+QHash$<$quint64, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*}$>$ Circuit\+Scene::\+by\+\_\+id\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00449}{449}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a7d4ac5e999872c52c948a6a158bbbbe7}\index{CircuitScene@{CircuitScene}!comp\_lock\_@{comp\_lock\_}}
+\index{comp\_lock\_@{comp\_lock\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{comp\_lock\_}{comp\_lock\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a7d4ac5e999872c52c948a6a158bbbbe7} 
+QHash$<$quint64, QColor$>$ Circuit\+Scene::\+comp\+\_\+lock\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00458}{458}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a6e511494bdc65dacdc43feab74fbf74c}\index{CircuitScene@{CircuitScene}!drag\_pin\_@{drag\_pin\_}}
+\index{drag\_pin\_@{drag\_pin\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{drag\_pin\_}{drag\_pin\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a6e511494bdc65dacdc43feab74fbf74c} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Circuit\+Scene::\+drag\+\_\+pin\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00445}{445}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a0e98e9f67219aa7109bae8421a6b3f61}\index{CircuitScene@{CircuitScene}!drag\_start\_@{drag\_start\_}}
+\index{drag\_start\_@{drag\_start\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{drag\_start\_}{drag\_start\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a0e98e9f67219aa7109bae8421a6b3f61} 
+QHash$<$quint64, QPointF$>$ Circuit\+Scene::\+drag\+\_\+start\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00460}{460}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a47c963ef856e101fd234bffdd7a61a37}\index{CircuitScene@{CircuitScene}!next\_id\_@{next\_id\_}}
+\index{next\_id\_@{next\_id\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{next\_id\_}{next\_id\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a47c963ef856e101fd234bffdd7a61a37} 
+quint64 Circuit\+Scene::\+next\+\_\+id\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00450}{450}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a1bc171aeba4277f978a87bbd67af788b}\index{CircuitScene@{CircuitScene}!paste\_count\_@{paste\_count\_}}
+\index{paste\_count\_@{paste\_count\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{paste\_count\_}{paste\_count\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a1bc171aeba4277f978a87bbd67af788b} 
+int Circuit\+Scene::\+paste\+\_\+count\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00451}{451}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_ae0ce572ff084d165e650e82d06461137}\index{CircuitScene@{CircuitScene}!remote\_sel\_@{remote\_sel\_}}
+\index{remote\_sel\_@{remote\_sel\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{remote\_sel\_}{remote\_sel\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_ae0ce572ff084d165e650e82d06461137} 
+QHash$<$quint16, \doxymbox{\hyperlink{struct_circuit_scene_1_1_remote_selection}{Remote\+Selection}}$>$ Circuit\+Scene::\+remote\+\_\+sel\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00457}{457}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a4fc8c0a9329e572c25bb3309e1d261e8}\index{CircuitScene@{CircuitScene}!sim\_status\_@{sim\_status\_}}
+\index{sim\_status\_@{sim\_status\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{sim\_status\_}{sim\_status\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4fc8c0a9329e572c25bb3309e1d261e8} 
+\doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} Circuit\+Scene::\+sim\+\_\+status\_ = \doxymbox{\hyperlink{class_circuit_scene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}{Sim\+Status::\+\+SETTLED}}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00444}{444}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a4c51d64220f07eb0dbd89927bd95e959}\index{CircuitScene@{CircuitScene}!target\_@{target\_}}
+\index{target\_@{target\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{target\_}{target\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a4c51d64220f07eb0dbd89927bd95e959} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Circuit\+Scene::\+target\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00446}{446}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_aa465f0ed70eb1dc72bbd75757b840d10}\index{CircuitScene@{CircuitScene}!undo\_stk\_@{undo\_stk\_}}
+\index{undo\_stk\_@{undo\_stk\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{undo\_stk\_}{undo\_stk\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_aa465f0ed70eb1dc72bbd75757b840d10} 
+QUndo\+Stack Circuit\+Scene::\+undo\+\_\+stk\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00448}{448}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_abfde3cf003433ecf156abcd687404df9}\index{CircuitScene@{CircuitScene}!wire\_lock\_@{wire\_lock\_}}
+\index{wire\_lock\_@{wire\_lock\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{wire\_lock\_}{wire\_lock\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_abfde3cf003433ecf156abcd687404df9} 
+QHash$<$\doxymbox{\hyperlink{class_circuit_scene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}}, QColor$>$ Circuit\+Scene::\+wire\+\_\+lock\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00459}{459}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+\Hypertarget{class_circuit_scene_a489e513fb08813f6957dd34c403032fa}\index{CircuitScene@{CircuitScene}!wire\_preview\_@{wire\_preview\_}}
+\index{wire\_preview\_@{wire\_preview\_}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{wire\_preview\_}{wire\_preview\_}}
+{\footnotesize\ttfamily \label{class_circuit_scene_a489e513fb08813f6957dd34c403032fa} 
+QGraphics\+Path\+Item\texorpdfstring{$\ast$}{*} Circuit\+Scene::\+wire\+\_\+preview\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{circuitscene_8h_source_l00447}{447}} of file \doxymbox{\hyperlink{circuitscene_8h_source}{circuitscene.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{circuitscene_8h}{circuitscene.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{circuitscene_8cpp}{circuitscene.\+cpp}}\end{DoxyCompactItemize}

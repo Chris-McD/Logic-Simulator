@@ -1,0 +1,56 @@
+\doxysection{facing.\+h}
+\hypertarget{facing_8h_source}{}\label{facing_8h_source}\index{src/ui/qtwrappers/facing.h@{src/ui/qtwrappers/facing.h}}
+\doxymbox{\hyperlink{facing_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @file\ facing.h}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/19}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00008}00008\ \textcolor{comment}{\ *\ The\ direction\ a\ component's\ outputs\ point.\ Inputs\ are\ on\ the\ opposite}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00009}00009\ \textcolor{comment}{\ *\ side.\ East\ is\ the\ default\ (inputs\ on\ the\ left,\ outputs\ on\ the\ right).}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00010}00010\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00011}00011\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00012}00012\ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00016}00016\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00017}00017\ \textcolor{comment}{\ *\ @brief\ Facing\ enum.\ Which\ way\ a\ component's\ outputs\ point.}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00018}00018\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00019}00019\ \textcolor{comment}{\ *\ The\ values\ are\ quarter\ turns\ clockwise\ from\ East,\ so}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00020}00020\ \textcolor{comment}{\ *\ rotationDegrees(f)\ ==\ 90\ *\ int(f).}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00021}00021\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00022}\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{00022}}\ \textcolor{keyword}{enum\ class}\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ \{}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00023}\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a45ac78bf3d4882ac520f4e7fb08d55c5}{00023}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a45ac78bf3d4882ac520f4e7fb08d55c5}{EAST}}\ =\ 0,\ \ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00024}\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a96e44fa82e5a5263fb92337be422d3eb}{00024}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a96e44fa82e5a5263fb92337be422d3eb}{SOUTH}}\ =\ 1,\ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00025}\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a83c9f5692281bf59471b13dfddb3af91}{00025}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a83c9f5692281bf59471b13dfddb3af91}{WEST}}\ =\ 2,\ \ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00026}\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a2bf8f791695c70efa9c14e6f1c326403}{00026}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a2bf8f791695c70efa9c14e6f1c326403}{NORTH}}\ =\ 3\ \ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00027}00027\ \};}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00028}00028\ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00029}00029\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00030}00030\ \textcolor{comment}{\ *\ @brief\ Clockwise\ rotation\ in\ degrees\ for\ a\ facing,\ for\ setRotation()}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00031}00031\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00032}\doxymbox{\hyperlink{facing_8h_a575ff2afb253adecf27de1fe65b870d7}{00032}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{facing_8h_a575ff2afb253adecf27de1fe65b870d7}{rotationDegrees}}(\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ f)}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00033}00033\ \{}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00034}00034\ \ \ \ \ \textcolor{keywordflow}{return}\ 90.0\ *\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(f);}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00035}00035\ \}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00036}00036\ }
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00037}00037\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00038}00038\ \textcolor{comment}{\ *\ @brief\ Name\ of\ a\ facing,\ for\ display}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00039}00039\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00040}\doxymbox{\hyperlink{facing_8h_ac85f36d4dd11552725863367a0393f20}{00040}}\ \textcolor{keyword}{inline}\ QString\ \doxymbox{\hyperlink{facing_8h_ac85f36d4dd11552725863367a0393f20}{facingName}}(\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ f)}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00041}00041\ \{}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00042}00042\ \ \ \ \ \textcolor{keywordflow}{switch}\ (f)}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00043}00043\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00044}00044\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a45ac78bf3d4882ac520f4e7fb08d55c5}{Facing::EAST}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}East\ (→)"{}});}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00045}00045\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a96e44fa82e5a5263fb92337be422d3eb}{Facing::SOUTH}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}South\ (↓)"{}});}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00046}00046\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a83c9f5692281bf59471b13dfddb3af91}{Facing::WEST}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}West\ (←)"{}});}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00047}00047\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a2bf8f791695c70efa9c14e6f1c326403}{Facing::NORTH}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}North\ (↑)"{}});}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00048}00048\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00049}00049\ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}East\ (→)"{}});}
+\DoxyCodeLine{\Hypertarget{facing_8h_source_l00050}00050\ \}}
+
+\end{DoxyCode}

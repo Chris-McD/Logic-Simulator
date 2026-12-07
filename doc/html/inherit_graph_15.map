@@ -1,0 +1,23 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,228,128,254"/>
+<area shape="rect" id="Node000001" href="$class_add_component_command.html" title=" " alt="" coords="189,5,360,31"/>
+<area shape="poly" id="edge24_Node000000_Node000001" title=" " alt="" coords="72,213,86,174,106,127,135,80,174,40,196,29,192,34,177,44,140,83,111,129,90,175,78,214"/>
+<area shape="rect" id="Node000002" href="$class_connect_command.html" title=" " alt="" coords="209,55,340,80"/>
+<area shape="poly" id="edge25_Node000000_Node000002" title=" " alt="" coords="78,213,115,150,142,117,174,89,211,75,207,78,177,94,146,121,119,153,82,215"/>
+<area shape="rect" id="Node000003" href="$class_disconnect_command.html" title=" " alt="" coords="201,104,348,130"/>
+<area shape="poly" id="edge26_Node000000_Node000003" title=" " alt="" coords="86,215,124,175,148,155,174,138,203,128,199,132,177,143,151,160,128,179,90,218"/>
+<area shape="rect" id="Node000004" href="$class_drag_command.html" title=" " alt="" coords="220,153,329,179"/>
+<area shape="poly" id="edge27_Node000000_Node000004" title=" " alt="" coords="104,219,175,188,221,176,217,179,177,193,107,223"/>
+<area shape="rect" id="Node000005" href="$class_remove_component_command.html" title=" " alt="" coords="176,203,373,228"/>
+<area shape="poly" id="edge28_Node000000_Node000005" title=" " alt="" coords="142,229,177,226,173,229,145,234"/>
+<area shape="rect" id="Node000006" href="$class_rename_label_command.html" title=" " alt="" coords="194,252,355,278"/>
+<area shape="poly" id="edge29_Node000000_Node000006" title=" " alt="" coords="143,247,195,254,191,257,144,252"/>
+<area shape="rect" id="Node000007" href="$class_set_facing_command.html" title=" " alt="" coords="204,301,344,327"/>
+<area shape="poly" id="edge30_Node000000_Node000007" title=" " alt="" coords="107,258,177,288,214,300,209,302,175,293,107,264"/>
+<area shape="rect" id="Node000008" href="$class_set_input_count_command.html" title=" " alt="" coords="192,351,357,376"/>
+<area shape="poly" id="edge31_Node000000_Node000008" title=" " alt="" coords="88,263,128,302,177,337,203,350,198,351,174,342,125,306,88,268"/>
+<area shape="rect" id="Node000009" href="$class_set_input_negated_command.html" title=" " alt="" coords="185,400,364,426"/>
+<area shape="poly" id="edge32_Node000000_Node000009" title=" " alt="" coords="81,265,119,328,146,360,177,387,199,399,194,400,174,391,142,364,115,331,80,271"/>
+<area shape="rect" id="Node000010" href="$class_toggle_switch_command.html" title=" " alt="" coords="195,449,354,475"/>
+<area shape="poly" id="edge33_Node000000_Node000010" title=" " alt="" coords="75,266,91,306,111,352,140,397,177,436,197,449,192,449,174,440,136,401,106,354,86,308,75,271"/>
+</map>

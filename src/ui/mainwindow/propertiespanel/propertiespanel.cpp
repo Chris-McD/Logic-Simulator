@@ -136,7 +136,7 @@ QtComponent* PropertiesPanel::selectedComponent() const
     const QList<QGraphicsItem*> sel = scene_->selectedItems();
     if (sel.size() != 1)
         return nullptr;
-    return qgraphicsitem_cast<QtComponent*>(sel.first());
+    return dynamic_cast<QtComponent*>(sel.first());
 }
 
 /*****************************************************************************

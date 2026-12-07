@@ -1,0 +1,389 @@
+\doxysection{subcircuit-\/json.cpp}
+\hypertarget{subcircuit-json_8cpp_source}{}\label{subcircuit-json_8cpp_source}\index{src/ui/subcircuit/subcircuit-\/json.cpp@{src/ui/subcircuit/subcircuit-\/json.cpp}}
+\doxymbox{\hyperlink{subcircuit-json_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ subcircuit-\/json.cpp}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/25}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00005}00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ Implements\ the\ subcircuit\ JSON\ hooks.\ Kind\ and\ state\ names\ use\ the\ uppercase}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ spelling\ of\ the\ corresponding\ enum\ values,\ matching\ the\ prototype\ schema.}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00009}00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00010}00010\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{subcircuit-json_8h}{subcircuit-\/json.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <QJsonDocument>}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <limits>}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00017}00017\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcircuit_8h}{ui/qtwrappers/qtcircuit/qtcircuit.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00018}00018\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00019}00019\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00020}00020\ \textcolor{comment}{\ *\ @brief\ Explicit\ kind-\/name\ table,\ independent\ of\ enum\ ordering}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00021}00021\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00022}\doxymbox{\hyperlink{struct_kind_name}{00022}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_kind_name}{KindName}}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00023}00023\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00024}\doxymbox{\hyperlink{struct_kind_name_aeaf792ba00f0f1d682c35fe9a80886d3}{00024}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{struct_kind_name_aeaf792ba00f0f1d682c35fe9a80886d3}{kind}};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00025}\doxymbox{\hyperlink{struct_kind_name_afa59fd3cd1f1c704dcf5b4562f88602c}{00025}}\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \doxymbox{\hyperlink{struct_kind_name_afa59fd3cd1f1c704dcf5b4562f88602c}{name}};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00026}00026\ \};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00027}00027\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00028}\doxymbox{\hyperlink{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}{00028}}\ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_kind_name}{KindName}}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}{KIND\_NAMES}}[]\ =\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00029}00029\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}},\ \textcolor{stringliteral}{"{}QTCIRCUIT"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00030}00030\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}},\ \textcolor{stringliteral}{"{}LED"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00031}00031\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}},\ \textcolor{stringliteral}{"{}SWITCH"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00032}00032\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}},\ \textcolor{stringliteral}{"{}NOT"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00033}00033\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}},\ \textcolor{stringliteral}{"{}BUFFER"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00034}00034\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}},\ \textcolor{stringliteral}{"{}CONTROLLED\_BUFFER"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00035}00035\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}},\ \textcolor{stringliteral}{"{}AND"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00036}00036\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}},\ \textcolor{stringliteral}{"{}NAND"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00037}00037\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}},\ \textcolor{stringliteral}{"{}OR"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00038}00038\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}},\ \textcolor{stringliteral}{"{}XOR"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00039}00039\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}},\ \textcolor{stringliteral}{"{}NOR"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00040}00040\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}},\ \textcolor{stringliteral}{"{}XNOR"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00041}00041\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}},\ \textcolor{stringliteral}{"{}CONTROLLED\_INVERTER"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00042}00042\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}},\ \textcolor{stringliteral}{"{}EVEN\_PARITY"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00043}00043\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}},\ \textcolor{stringliteral}{"{}ODD\_PARITY"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00044}00044\ \};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00045}00045\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00046}00046\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00047}00047\ \textcolor{comment}{\ *\ @brief\ Explicit\ state-\/name\ table}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00048}00048\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00049}\doxymbox{\hyperlink{struct_state_name}{00049}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_state_name}{StateName}}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00050}00050\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00051}\doxymbox{\hyperlink{struct_state_name_a1d4cd65f662fb2e1f35d7472b0befe71}{00051}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{struct_state_name_a1d4cd65f662fb2e1f35d7472b0befe71}{state}};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00052}\doxymbox{\hyperlink{struct_state_name_af91e19f043551bd1f5894f8c65534d19}{00052}}\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \doxymbox{\hyperlink{struct_state_name_af91e19f043551bd1f5894f8c65534d19}{name}};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00053}00053\ \};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00054}00054\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00055}\doxymbox{\hyperlink{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}{00055}}\ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_state_name}{StateName}}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}{STATE\_NAMES}}[]\ =\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00056}00056\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}},\ \textcolor{stringliteral}{"{}ON"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00057}00057\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}},\ \textcolor{stringliteral}{"{}OFF"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00058}00058\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}},\ \textcolor{stringliteral}{"{}Z"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00059}00059\ \ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}},\ \textcolor{stringliteral}{"{}U"{}}\},}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00060}00060\ \};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00061}00061\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00062}00062\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00063}00063\ \textcolor{comment}{\ *\ @brief\ Converts\ a\ kind\ to\ its\ uppercase\ JSON\ name}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00064}00064\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00065}\doxymbox{\hyperlink{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66}{00065}}\ \textcolor{keyword}{static}\ QString\ \doxymbox{\hyperlink{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66}{kindToString}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00066}00066\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00067}00067\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_kind_name}{KindName}}\&\ entry\ :\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}{KIND\_NAMES}})}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00068}00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (entry.kind\ ==\ kind)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00069}00069\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QString::fromLatin1(entry.name);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00070}00070\ \ \ \ \ \textcolor{keywordflow}{return}\ \{\};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00071}00071\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00072}00072\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00073}00073\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00074}00074\ \textcolor{comment}{\ *\ @brief\ Converts\ an\ uppercase\ JSON\ name\ to\ a\ kind,\ if\ it\ is\ known}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00075}00075\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00076}\doxymbox{\hyperlink{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d}{00076}}\ \textcolor{keyword}{static}\ std::optional<BasicComponents>\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d}{kindFromString}}(\textcolor{keyword}{const}\ QString\&\ name)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00077}00077\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00078}00078\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_kind_name}{KindName}}\&\ entry\ :\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}{KIND\_NAMES}})}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00079}00079\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (name\ ==\ QLatin1String(entry.name))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00080}00080\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ entry.kind;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00081}00081\ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00082}00082\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00083}00083\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00084}00084\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00085}00085\ \textcolor{comment}{\ *\ @brief\ Converts\ a\ state\ to\ its\ uppercase\ JSON\ name}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00086}00086\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00087}\doxymbox{\hyperlink{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf}{00087}}\ \textcolor{keyword}{static}\ QString\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf}{stateToString}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ state)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00088}00088\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00089}00089\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_state_name}{StateName}}\&\ entry\ :\ \doxymbox{\hyperlink{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}{STATE\_NAMES}})}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00090}00090\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (entry.state\ ==\ state)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00091}00091\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QString::fromLatin1(entry.name);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00092}00092\ \ \ \ \ \textcolor{keywordflow}{return}\ \{\};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00093}00093\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00094}00094\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00095}00095\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00096}00096\ \textcolor{comment}{\ *\ @brief\ Converts\ an\ uppercase\ JSON\ name\ to\ a\ state,\ if\ it\ is\ known}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00097}00097\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00098}\doxymbox{\hyperlink{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590}{00098}}\ \textcolor{keyword}{static}\ std::optional<State>\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590}{stateFromString}}(\textcolor{keyword}{const}\ QString\&\ name)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00099}00099\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00100}00100\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_state_name}{StateName}}\&\ entry\ :\ \doxymbox{\hyperlink{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}{STATE\_NAMES}})}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00101}00101\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (name\ ==\ QLatin1String(entry.name))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00102}00102\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ entry.state;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00103}00103\ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00104}00104\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00105}00105\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00106}00106\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00107}00107\ \textcolor{comment}{\ *\ @brief\ True\ when\ a\ JSON\ value\ is\ a\ finite\ number}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00108}00108\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00109}\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{00109}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(\textcolor{keyword}{const}\ QJsonValue\&\ value)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00110}00110\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00111}00111\ \ \ \ \ \textcolor{keywordflow}{return}\ value.isDouble()\ \&\&\ std::isfinite(value.toDouble());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00112}00112\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00113}00113\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00114}00114\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00115}00115\ \textcolor{comment}{\ *\ @brief\ True\ when\ a\ JSON\ value\ is\ an\ integer\ inside\ the\ int\ range}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00116}00116\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00117}\doxymbox{\hyperlink{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}{00117}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}{isInteger}}(\textcolor{keyword}{const}\ QJsonValue\&\ value)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00118}00118\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00119}00119\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(value))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00120}00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00121}00121\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ number\ =\ value.toDouble();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00122}00122\ \ \ \ \ \textcolor{keywordflow}{return}\ std::floor(number)\ ==\ number\ \&\&}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00123}00123\ \ \ \ \ \ \ \ \ \ \ \ number\ >=\ std::numeric\_limits<int>::min()\ \&\&}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00124}00124\ \ \ \ \ \ \ \ \ \ \ \ number\ <=\ std::numeric\_limits<int>::max();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00125}00125\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00126}00126\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00127}00127\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00128}00128\ \textcolor{comment}{\ *\ @brief\ Writes\ one\ pin\ list}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00129}00129\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00130}\doxymbox{\hyperlink{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}{00130}}\ \textcolor{keyword}{static}\ QJsonArray\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}{pinsToJson}}(\textcolor{keyword}{const}\ std::vector<Subcircuit::Pin>\&\ pins)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00131}00131\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00132}00132\ \ \ \ \ QJsonArray\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00133}00133\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::Pin}}\&\ pin\ :\ pins)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00134}00134\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00135}00135\ \ \ \ \ \ \ \ \ QJsonObject\ obj;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00136}00136\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}label"{}},\ QString::fromStdString(pin.label));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00137}00137\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}x"{}},\ pin.x);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00138}00138\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}y"{}},\ pin.y);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00139}00139\ \ \ \ \ \ \ \ \ out.append(obj);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00140}00140\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00141}00141\ \ \ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00142}00142\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00143}00143\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00144}00144\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00145}00145\ \textcolor{comment}{\ *\ @brief\ Reads\ one\ pin\ list,\ rejecting\ anything\ but\ the\ full\ schema}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00146}00146\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00147}\doxymbox{\hyperlink{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}{00147}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}{pinsFromJson}}(\textcolor{keyword}{const}\ QJsonObject\&\ root,\ \textcolor{keyword}{const}\ QString\&\ key,}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00148}00148\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Subcircuit::Pin>\&\ out)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00149}00149\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00150}00150\ \ \ \ \ \textcolor{keywordflow}{if}\ (!root.value(key).isArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00151}00151\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00152}00152\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ QJsonValue\&\ value\ :\ root.value(key).toArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00153}00153\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00154}00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!value.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00155}00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00156}00156\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QJsonObject\ obj\ =\ value.toObject();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00157}00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!obj.value(\textcolor{stringliteral}{"{}label"{}}).isString()\ ||\ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(obj.value(\textcolor{stringliteral}{"{}x"{}}))\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00158}00158\ \ \ \ \ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(obj.value(\textcolor{stringliteral}{"{}y"{}})))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00159}00159\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00160}00160\ \ \ \ \ \ \ \ \ out.push\_back(\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::Pin}}\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00161}00161\ \ \ \ \ \ \ \ \ \ \ \ \ obj.value(\textcolor{stringliteral}{"{}label"{}}).toString().toStdString(),}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ \ \ \ \ obj.value(\textcolor{stringliteral}{"{}x"{}}).toDouble(),\ obj.value(\textcolor{stringliteral}{"{}y"{}}).toDouble()\});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00163}00163\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00164}00164\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00165}00165\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00166}00166\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00167}00167\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00168}00168\ \textcolor{comment}{\ *\ @brief\ Writes\ all\ internal\ gate\ descriptions}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00169}00169\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00170}\doxymbox{\hyperlink{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb}{00170}}\ \textcolor{keyword}{static}\ QJsonArray\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb}{componentsToJson}}(}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00171}00171\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Subcircuit::ComponentDef>\&\ components)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00172}00172\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00173}00173\ \ \ \ \ QJsonArray\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00174}00174\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::ComponentDef}}\&\ component\ :\ components)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00175}00175\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00176}00176\ \ \ \ \ \ \ \ \ QJsonObject\ obj;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00177}00177\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}kind"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66}{kindToString}}(component.kind));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00178}00178\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}label"{}},\ QString::fromStdString(component.label));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}x"{}},\ component.x);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00180}00180\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}y"{}},\ component.y);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00181}00181\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}state"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf}{stateToString}}(component.state));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00182}00182\ \ \ \ \ \ \ \ \ out.append(obj);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00183}00183\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00184}00184\ \ \ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00185}00185\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00186}00186\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00187}00187\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00188}00188\ \textcolor{comment}{\ *\ @brief\ Reads\ all\ internal\ gate\ descriptions}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00189}00189\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00190}\doxymbox{\hyperlink{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4}{00190}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4}{componentsFromJson}}(\textcolor{keyword}{const}\ QJsonObject\&\ root,}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Subcircuit::ComponentDef>\&\ out)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00192}00192\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00193}00193\ \ \ \ \ \textcolor{keywordflow}{if}\ (!root.value(\textcolor{stringliteral}{"{}components"{}}).isArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00194}00194\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00195}00195\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ QJsonValue\&\ value\ :\ root.value(\textcolor{stringliteral}{"{}components"{}}).toArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00196}00196\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00197}00197\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!value.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00198}00198\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00199}00199\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QJsonObject\ obj\ =\ value.toObject();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00200}00200\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!obj.value(\textcolor{stringliteral}{"{}kind"{}}).isString()\ ||\ !obj.value(\textcolor{stringliteral}{"{}label"{}}).isString()\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00201}00201\ \ \ \ \ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(obj.value(\textcolor{stringliteral}{"{}x"{}}))\ ||\ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(obj.value(\textcolor{stringliteral}{"{}y"{}}))\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00202}00202\ \ \ \ \ \ \ \ \ \ \ \ \ !obj.value(\textcolor{stringliteral}{"{}state"{}}).isString())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00203}00203\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00204}00204\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::optional<BasicComponents>\ kind\ =}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00205}00205\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d}{kindFromString}}(obj.value(\textcolor{stringliteral}{"{}kind"{}}).toString());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00206}00206\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::optional<State>\ state\ =}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590}{stateFromString}}(obj.value(\textcolor{stringliteral}{"{}state"{}}).toString());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00208}00208\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!kind.has\_value()\ ||\ !state.has\_value())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00209}00209\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00210}00210\ \ \ \ \ \ \ \ \ out.push\_back(\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::ComponentDef}}\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00211}00211\ \ \ \ \ \ \ \ \ \ \ \ \ *kind,\ obj.value(\textcolor{stringliteral}{"{}label"{}}).toString().toStdString(),}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00212}00212\ \ \ \ \ \ \ \ \ \ \ \ \ obj.value(\textcolor{stringliteral}{"{}x"{}}).toDouble(),\ obj.value(\textcolor{stringliteral}{"{}y"{}}).toDouble(),\ *state\});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00213}00213\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00214}00214\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00215}00215\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00216}00216\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00217}00217\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00218}00218\ \textcolor{comment}{\ *\ @brief\ Writes\ one\ wire\ endpoint}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00219}00219\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00220}\doxymbox{\hyperlink{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}{00220}}\ \textcolor{keyword}{static}\ QJsonObject\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}{endpointToJson}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::Endpoint}}\&\ endpoint)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00221}00221\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00222}00222\ \ \ \ \ QJsonObject\ obj;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00223}00223\ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}comp"{}},\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00224}00224\ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}pin"{}},\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00225}00225\ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}sub\_pin"{}},\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00226}00226\ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}output"{}},\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00227}00227\ \ \ \ \ \textcolor{keywordflow}{return}\ obj;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00228}00228\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00229}00229\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00230}00230\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00231}00231\ \textcolor{comment}{\ *\ @brief\ True\ when\ an\ endpoint\ refers\ to\ a\ gate\ or\ port\ that\ exists}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00232}00232\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00233}\doxymbox{\hyperlink{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275}{00233}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275}{endpointInRange}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::Endpoint}}\&\ endpoint,}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00234}00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00235}00235\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00236}00236\ \ \ \ \ \textcolor{keywordflow}{if}\ (endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ <\ 0\ ||\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ <\ 0)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00237}00237\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00238}00238\ \ \ \ \ \textcolor{keywordflow}{if}\ (!endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}})}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00239}00239\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00240}00240\ \ \ \ \ \textcolor{keyword}{const}\ std::size\_t\ ports\ =}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00241}00241\ \ \ \ \ \ \ \ \ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\ ?\ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size()\ :\ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00242}00242\ \ \ \ \ \textcolor{keywordflow}{return}\ endpoint.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(ports);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00243}00243\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00244}00244\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00245}00245\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00246}00246\ \textcolor{comment}{\ *\ @brief\ Reads\ one\ wire\ endpoint,\ validating\ its\ whole\ schema}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00247}00247\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00248}\doxymbox{\hyperlink{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}{00248}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}{endpointFromJson}}(\textcolor{keyword}{const}\ QJsonValue\&\ value,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def,}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00249}00249\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::Endpoint}}\&\ out)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00250}00250\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00251}00251\ \ \ \ \ \textcolor{keywordflow}{if}\ (!value.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00252}00252\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00253}00253\ \ \ \ \ \textcolor{keyword}{const}\ QJsonObject\ obj\ =\ value.toObject();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00254}00254\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}{isInteger}}(obj.value(\textcolor{stringliteral}{"{}comp"{}}))\ ||\ !\doxymbox{\hyperlink{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}{isInteger}}(obj.value(\textcolor{stringliteral}{"{}pin"{}}))\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00255}00255\ \ \ \ \ \ \ \ \ !obj.value(\textcolor{stringliteral}{"{}sub\_pin"{}}).isBool()\ ||\ !obj.value(\textcolor{stringliteral}{"{}output"{}}).isBool())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00256}00256\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00257}00257\ \ \ \ \ out.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ =\ obj.value(\textcolor{stringliteral}{"{}comp"{}}).toInt();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00258}00258\ \ \ \ \ out.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ =\ obj.value(\textcolor{stringliteral}{"{}pin"{}}).toInt();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00259}00259\ \ \ \ \ out.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ =\ obj.value(\textcolor{stringliteral}{"{}sub\_pin"{}}).toBool();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00260}00260\ \ \ \ \ out.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\ =\ obj.value(\textcolor{stringliteral}{"{}output"{}}).toBool();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00261}00261\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275}{endpointInRange}}(out,\ def);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00262}00262\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00263}00263\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00264}00264\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00265}00265\ \textcolor{comment}{\ *\ @brief\ Writes\ all\ wires}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00266}00266\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00267}\doxymbox{\hyperlink{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b}{00267}}\ \textcolor{keyword}{static}\ QJsonArray\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b}{wiresToJson}}(\textcolor{keyword}{const}\ std::vector<Subcircuit::Wire>\&\ wires)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00268}00268\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00269}00269\ \ \ \ \ QJsonArray\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00270}00270\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::Wire}}\&\ wire\ :\ wires)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00271}00271\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00272}00272\ \ \ \ \ \ \ \ \ QJsonObject\ obj;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00273}00273\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}from"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}{endpointToJson}}(wire.from));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00274}00274\ \ \ \ \ \ \ \ \ obj.insert(\textcolor{stringliteral}{"{}to"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}{endpointToJson}}(wire.to));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00275}00275\ \ \ \ \ \ \ \ \ out.append(obj);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00276}00276\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00277}00277\ \ \ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00278}00278\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00279}00279\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00280}00280\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00281}00281\ \textcolor{comment}{\ *\ @brief\ Reads\ all\ wires,\ checking\ both\ endpoints\ of\ each\ one}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00282}00282\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00283}\doxymbox{\hyperlink{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087}{00283}}\ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087}{wiresFromJson}}(\textcolor{keyword}{const}\ QJsonObject\&\ root,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def,}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00284}00284\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Subcircuit::Wire>\&\ out)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00285}00285\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00286}00286\ \ \ \ \ \textcolor{keywordflow}{if}\ (!root.value(\textcolor{stringliteral}{"{}wires"{}}).isArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00287}00287\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00288}00288\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ QJsonValue\&\ value\ :\ root.value(\textcolor{stringliteral}{"{}wires"{}}).toArray())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00289}00289\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00290}00290\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!value.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00291}00291\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00292}00292\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QJsonObject\ obj\ =\ value.toObject();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00293}00293\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::Wire}}\ wire;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00294}00294\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}{endpointFromJson}}(obj.value(\textcolor{stringliteral}{"{}from"{}}),\ def,\ wire.\doxymbox{\hyperlink{struct_subcircuit_1_1_wire_aa3c77a85846bdd4a348d699d0e3893a9}{from}})\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00295}00295\ \ \ \ \ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}{endpointFromJson}}(obj.value(\textcolor{stringliteral}{"{}to"{}}),\ def,\ wire.\doxymbox{\hyperlink{struct_subcircuit_1_1_wire_ac7a42e77b56cfe4532c24796fa984e8d}{to}}))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00296}00296\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00297}00297\ \ \ \ \ \ \ \ \ out.push\_back(wire);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00298}00298\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00299}00299\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00300}00300\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00301}00301\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00302}\doxymbox{\hyperlink{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}{00302}}\ QJsonObject\ \doxymbox{\hyperlink{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}{subcircuitToJson}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00303}00303\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00304}00304\ \ \ \ \ QJsonObject\ json;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00305}00305\ \ \ \ \ json.insert(\textcolor{stringliteral}{"{}name"{}},\ QString::fromStdString(def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00306}00306\ \ \ \ \ json.insert(\textcolor{stringliteral}{"{}inputs"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}{pinsToJson}}(def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}()));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00307}00307\ \ \ \ \ json.insert(\textcolor{stringliteral}{"{}outputs"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}{pinsToJson}}(def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}()));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00308}00308\ \ \ \ \ json.insert(\textcolor{stringliteral}{"{}components"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb}{componentsToJson}}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}()));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00309}00309\ \ \ \ \ json.insert(\textcolor{stringliteral}{"{}wires"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b}{wiresToJson}}(def.\doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}}()));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00310}00310\ \ \ \ \ \textcolor{keywordflow}{return}\ json;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00311}00311\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00312}00312\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00313}\doxymbox{\hyperlink{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}{00313}}\ std::optional<SubcircuitDef>\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}{subcircuitFromJson}}(\textcolor{keyword}{const}\ QJsonObject\&\ json)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00314}00314\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00315}00315\ \ \ \ \ \textcolor{keywordflow}{if}\ (!json.value(\textcolor{stringliteral}{"{}name"{}}).isString())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00316}00316\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00317}00317\ \ \ \ \ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ def;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00318}00318\ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}\ =\ json.value(\textcolor{stringliteral}{"{}name"{}}).toString().toStdString();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00319}00319\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}{pinsFromJson}}(json,\ \textcolor{stringliteral}{"{}inputs"{}},\ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}})\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00320}00320\ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}{pinsFromJson}}(json,\ \textcolor{stringliteral}{"{}outputs"{}},\ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}})\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00321}00321\ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4}{componentsFromJson}}(json,\ def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}})\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00322}00322\ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087}{wiresFromJson}}(json,\ def,\ def.\doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}}))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00323}00323\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00324}00324\ \ \ \ \ \textcolor{keywordflow}{return}\ def;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00325}00325\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00326}00326\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00327}\doxymbox{\hyperlink{subcircuit-json_8cpp_a44f813c94ff997fd8d8f09eeee881f39}{00327}}\ QByteArray\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a44f813c94ff997fd8d8f09eeee881f39}{subcircuitToBytes}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00328}00328\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00329}00329\ \ \ \ \ \textcolor{keywordflow}{return}\ QJsonDocument(\doxymbox{\hyperlink{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}{subcircuitToJson}}(def)).toJson(QJsonDocument::Compact);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00330}00330\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00331}00331\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00332}\doxymbox{\hyperlink{subcircuit-json_8cpp_a59022b3753039e32fb4f4675e369de19}{00332}}\ std::optional<SubcircuitDef>\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a59022b3753039e32fb4f4675e369de19}{subcircuitFromBytes}}(\textcolor{keyword}{const}\ QByteArray\&\ bytes)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00333}00333\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00334}00334\ \ \ \ \ QJsonParseError\ err;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00335}00335\ \ \ \ \ \textcolor{keyword}{const}\ QJsonDocument\ doc\ =\ QJsonDocument::fromJson(bytes,\ \&err);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00336}00336\ \ \ \ \ \textcolor{keywordflow}{if}\ (err.error\ !=\ QJsonParseError::NoError\ ||\ !doc.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00337}00337\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::nullopt;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00338}00338\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}{subcircuitFromJson}}(doc.object());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00339}00339\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00340}00340\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00341}\doxymbox{\hyperlink{subcircuit-json_8cpp_a32b9eafe49e55112a198a780a4250560}{00341}}\ QJsonArray\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a32b9eafe49e55112a198a780a4250560}{subcircuitInstancesToJson}}(}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00342}00342\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<const\ QtCircuit*>\&\ instances)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00343}00343\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00344}00344\ \ \ \ \ QJsonArray\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00345}00345\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_circuit}{QtCircuit}}*\ item\ :\ instances)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00346}00346\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00347}00347\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!item)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00348}00348\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00349}00349\ \ \ \ \ \ \ \ \ QJsonObject\ entry;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00350}00350\ \ \ \ \ \ \ \ \ entry.insert(\textcolor{stringliteral}{"{}definition"{}},\ \doxymbox{\hyperlink{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}{subcircuitToJson}}(item-\/>definition()));}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00351}00351\ \ \ \ \ \ \ \ \ QJsonObject\ pos;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00352}00352\ \ \ \ \ \ \ \ \ pos.insert(\textcolor{stringliteral}{"{}x"{}},\ item-\/>pos().x());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00353}00353\ \ \ \ \ \ \ \ \ pos.insert(\textcolor{stringliteral}{"{}y"{}},\ item-\/>pos().y());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00354}00354\ \ \ \ \ \ \ \ \ entry.insert(\textcolor{stringliteral}{"{}pos"{}},\ pos);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00355}00355\ \ \ \ \ \ \ \ \ out.append(entry);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00356}00356\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00357}00357\ \ \ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00358}00358\ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00359}00359\ }
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00360}\doxymbox{\hyperlink{subcircuit-json_8cpp_a3705b08c1ebef79957f8660ac3609d39}{00360}}\ std::vector<std::pair<SubcircuitDef,\ QPointF>>\ \doxymbox{\hyperlink{subcircuit-json_8cpp_a3705b08c1ebef79957f8660ac3609d39}{subcircuitInstancesFromJson}}(}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00361}00361\ \ \ \ \ \textcolor{keyword}{const}\ QJsonArray\&\ json)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00362}00362\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00363}00363\ \ \ \ \ std::vector<std::pair<SubcircuitDef,\ QPointF>>\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00364}00364\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ QJsonValue\&\ value\ :\ json)}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00365}00365\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00366}00366\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!value.isObject())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00367}00367\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00368}00368\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QJsonObject\ entry\ =\ value.toObject();}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00369}00369\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QJsonValue\ pos\_value\ =\ entry.value(\textcolor{stringliteral}{"{}pos"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00370}00370\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!pos\_value.isObject()\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00371}00371\ \ \ \ \ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(pos\_value.toObject().value(\textcolor{stringliteral}{"{}x"{}}))\ ||}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00372}00372\ \ \ \ \ \ \ \ \ \ \ \ \ !\doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{isNumber}}(pos\_value.toObject().value(\textcolor{stringliteral}{"{}y"{}})))}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00373}00373\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00374}00374\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::optional<SubcircuitDef>\ def\ =}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00375}00375\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}{subcircuitFromJson}}(entry.value(\textcolor{stringliteral}{"{}definition"{}}).toObject());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00376}00376\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!def.has\_value())}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00377}00377\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00378}00378\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ pos(pos\_value.toObject().value(\textcolor{stringliteral}{"{}x"{}}).toDouble(),}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00379}00379\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pos\_value.toObject().value(\textcolor{stringliteral}{"{}y"{}}).toDouble());}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00380}00380\ \ \ \ \ \ \ \ \ out.emplace\_back(*def,\ pos);}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00381}00381\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00382}00382\ \ \ \ \ \textcolor{keywordflow}{return}\ out;}
+\DoxyCodeLine{\Hypertarget{subcircuit-json_8cpp_source_l00383}00383\ \}}
+
+\end{DoxyCode}

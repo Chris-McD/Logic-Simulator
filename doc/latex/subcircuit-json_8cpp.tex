@@ -1,0 +1,346 @@
+\doxysection{src/\+ui/\+subcircuit/\+subcircuit-\/json.cpp File Reference}
+\hypertarget{subcircuit-json_8cpp}{}\label{subcircuit-json_8cpp}\index{src/ui/subcircuit/subcircuit-\/json.cpp@{src/ui/subcircuit/subcircuit-\/json.cpp}}
+{\ttfamily \+\#include "{}subcircuit-\/json.\+h"{}}\newline
+{\ttfamily \+\#include $<$QJson\+Document$>$}\newline
+{\ttfamily \+\#include $<$cmath$>$}\newline
+{\ttfamily \+\#include $<$cstddef$>$}\newline
+{\ttfamily \+\#include $<$limits$>$}\newline
+{\ttfamily \+\#include $<$string$>$}\newline
+{\ttfamily \+\#include "{}ui/\+qtwrappers/\+qtcircuit/\+qtcircuit.\+h"{}}\newline
+Include dependency graph for subcircuit-\/json.cpp:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{subcircuit-json_8cpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{struct_kind_name}{Kind\+Name}}
+\item 
+struct \doxymbox{\hyperlink{struct_state_name}{State\+Name}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+static QString \doxymbox{\hyperlink{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66}{kind\+To\+String}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\item 
+static std::\+optional$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} $>$ \doxymbox{\hyperlink{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d}{kind\+From\+String}} (const QString \&name)
+\item 
+static QString \doxymbox{\hyperlink{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf}{state\+To\+String}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state)
+\item 
+static std::\+optional$<$ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} $>$ \doxymbox{\hyperlink{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590}{state\+From\+String}} (const QString \&name)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}{is\+Number}} (const QJson\+Value \&value)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}{is\+Integer}} (const QJson\+Value \&value)
+\item 
+static QJson\+Array \doxymbox{\hyperlink{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}{pins\+To\+Json}} (const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::\+\+Pin}} $>$ \&pins)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}{pins\+From\+Json}} (const QJson\+Object \&root, const QString \&key, std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::\+\+Pin}} $>$ \&out)
+\item 
+static QJson\+Array \doxymbox{\hyperlink{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb}{components\+To\+Json}} (const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::\+\+Component\+Def}} $>$ \&components)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4}{components\+From\+Json}} (const QJson\+Object \&root, std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::\+\+Component\+Def}} $>$ \&out)
+\item 
+static QJson\+Object \doxymbox{\hyperlink{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}{endpoint\+To\+Json}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&endpoint)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275}{endpoint\+In\+Range}} (const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&endpoint, const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}{endpoint\+From\+Json}} (const QJson\+Value \&value, const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def, \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&out)
+\item 
+static QJson\+Array \doxymbox{\hyperlink{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b}{wires\+To\+Json}} (const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::\+\+Wire}} $>$ \&wires)
+\item 
+static bool \doxymbox{\hyperlink{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087}{wires\+From\+Json}} (const QJson\+Object \&root, const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def, std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::\+\+Wire}} $>$ \&out)
+\item 
+QJson\+Object \doxymbox{\hyperlink{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}{subcircuit\+To\+Json}} (const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def)
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ \doxymbox{\hyperlink{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}{subcircuit\+From\+Json}} (const QJson\+Object \&json)
+\item 
+QByte\+Array \doxymbox{\hyperlink{subcircuit-json_8cpp_a44f813c94ff997fd8d8f09eeee881f39}{subcircuit\+To\+Bytes}} (const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&def)
+\item 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ \doxymbox{\hyperlink{subcircuit-json_8cpp_a59022b3753039e32fb4f4675e369de19}{subcircuit\+From\+Bytes}} (const QByte\+Array \&bytes)
+\item 
+QJson\+Array \doxymbox{\hyperlink{subcircuit-json_8cpp_a32b9eafe49e55112a198a780a4250560}{subcircuit\+Instances\+To\+Json}} (const std::\+vector$<$ const \doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*} $>$ \&instances)
+\item 
+std::\+vector$<$ std::\+pair$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}}, QPointF $>$ $>$ \doxymbox{\hyperlink{subcircuit-json_8cpp_a3705b08c1ebef79957f8660ac3609d39}{subcircuit\+Instances\+From\+Json}} (const QJson\+Array \&json)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+static const \doxymbox{\hyperlink{struct_kind_name}{Kind\+Name}} \doxymbox{\hyperlink{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}{KIND\+\_\+\+NAMES}} \+[$\,$]
+\item 
+static const \doxymbox{\hyperlink{struct_state_name}{State\+Name}} \doxymbox{\hyperlink{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}{STATE\+\_\+\+NAMES}} \+[$\,$]
+\end{DoxyCompactItemize}
+
+
+\label{subcircuit-json_8cpp_doc-func-members}
+\Hypertarget{subcircuit-json_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!componentsFromJson@{componentsFromJson}}
+\index{componentsFromJson@{componentsFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{componentsFromJson()}{componentsFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a5ce000203a4f3406a811ac59313a57d4} 
+bool components\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Object \&}]{root}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::\+\+Component\+Def}} $>$ \&}]{out}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00190}{190}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!componentsToJson@{componentsToJson}}
+\index{componentsToJson@{componentsToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{componentsToJson()}{componentsToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a35817021bc1d4bda299bc9446f1f55cb} 
+QJson\+Array components\+To\+Json (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::\+\+Component\+Def}} $>$ \&}]{components}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00170}{170}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!endpointFromJson@{endpointFromJson}}
+\index{endpointFromJson@{endpointFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{endpointFromJson()}{endpointFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_aeb0bd40965bd46d2da51d69a0f5ac2f9} 
+bool endpoint\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Value \&}]{value}{, }\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{, }\item[{\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&}]{out}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00248}{248}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!endpointInRange@{endpointInRange}}
+\index{endpointInRange@{endpointInRange}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{endpointInRange()}{endpointInRange()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a4fbbf3aa667d5cb617c57ac4a4ad2275} 
+bool endpoint\+In\+Range (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&}]{endpoint}{, }\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00233}{233}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!endpointToJson@{endpointToJson}}
+\index{endpointToJson@{endpointToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{endpointToJson()}{endpointToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ad424ca335523e01794b6ac0c660e819e} 
+QJson\+Object endpoint\+To\+Json (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::\+\+Endpoint}} \&}]{endpoint}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00220}{220}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!isInteger@{isInteger}}
+\index{isInteger@{isInteger}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{isInteger()}{isInteger()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ace9d06c38500c910446e519682d2048a} 
+bool is\+Integer (\begin{DoxyParamCaption}\item[{const QJson\+Value \&}]{value}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00117}{117}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!isNumber@{isNumber}}
+\index{isNumber@{isNumber}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{isNumber()}{isNumber()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a955386386a88aa090eb1bb1d7d4caf32} 
+bool is\+Number (\begin{DoxyParamCaption}\item[{const QJson\+Value \&}]{value}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00109}{109}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!kindFromString@{kindFromString}}
+\index{kindFromString@{kindFromString}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{kindFromString()}{kindFromString()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a3052917dc373da829dc807755da7f02d} 
+std::\+optional$<$ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} $>$ kind\+From\+String (\begin{DoxyParamCaption}\item[{const QString \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00076}{76}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!kindToString@{kindToString}}
+\index{kindToString@{kindToString}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{kindToString()}{kindToString()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_aee344ee31e26d19319e92926029cad66} 
+QString kind\+To\+String (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00065}{65}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!pinsFromJson@{pinsFromJson}}
+\index{pinsFromJson@{pinsFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{pinsFromJson()}{pinsFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ad37e69b50ab6c5e74a956dad2ca9f823} 
+bool pins\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Object \&}]{root}{, }\item[{const QString \&}]{key}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::\+\+Pin}} $>$ \&}]{out}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00147}{147}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!pinsToJson@{pinsToJson}}
+\index{pinsToJson@{pinsToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{pinsToJson()}{pinsToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ad16df3016bf3b9f32c8b38c60b61debc} 
+QJson\+Array pins\+To\+Json (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Subcircuit::\+\+Pin}} $>$ \&}]{pins}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00130}{130}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!stateFromString@{stateFromString}}
+\index{stateFromString@{stateFromString}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{stateFromString()}{stateFromString()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a6f935373a7f06ca818b1d331eab72590} 
+std::\+optional$<$ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} $>$ state\+From\+String (\begin{DoxyParamCaption}\item[{const QString \&}]{name}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00098}{98}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!stateToString@{stateToString}}
+\index{stateToString@{stateToString}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{stateToString()}{stateToString()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a82b599d00f5d69a8deba63e8f2d779bf} 
+QString state\+To\+String (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00087}{87}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a59022b3753039e32fb4f4675e369de19}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitFromBytes@{subcircuitFromBytes}}
+\index{subcircuitFromBytes@{subcircuitFromBytes}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitFromBytes()}{subcircuitFromBytes()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a59022b3753039e32fb4f4675e369de19} 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ subcircuit\+From\+Bytes (\begin{DoxyParamCaption}\item[{const QByte\+Array \&}]{bytes}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00332}{332}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitFromJson@{subcircuitFromJson}}
+\index{subcircuitFromJson@{subcircuitFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitFromJson()}{subcircuitFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a907cc2d7c854529ce11c5c47bcc76697} 
+std::\+optional$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} $>$ subcircuit\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Object \&}]{json}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00313}{313}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a3705b08c1ebef79957f8660ac3609d39}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitInstancesFromJson@{subcircuitInstancesFromJson}}
+\index{subcircuitInstancesFromJson@{subcircuitInstancesFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitInstancesFromJson()}{subcircuitInstancesFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a3705b08c1ebef79957f8660ac3609d39} 
+std::\+vector$<$ std::\+pair$<$ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}}, QPointF $>$ $>$ subcircuit\+Instances\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Array \&}]{json}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00360}{360}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a32b9eafe49e55112a198a780a4250560}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitInstancesToJson@{subcircuitInstancesToJson}}
+\index{subcircuitInstancesToJson@{subcircuitInstancesToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitInstancesToJson()}{subcircuitInstancesToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a32b9eafe49e55112a198a780a4250560} 
+QJson\+Array subcircuit\+Instances\+To\+Json (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ const \doxymbox{\hyperlink{class_qt_circuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*} $>$ \&}]{instances}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00341}{341}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a44f813c94ff997fd8d8f09eeee881f39}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitToBytes@{subcircuitToBytes}}
+\index{subcircuitToBytes@{subcircuitToBytes}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitToBytes()}{subcircuitToBytes()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a44f813c94ff997fd8d8f09eeee881f39} 
+QByte\+Array subcircuit\+To\+Bytes (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00327}{327}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!subcircuitToJson@{subcircuitToJson}}
+\index{subcircuitToJson@{subcircuitToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{subcircuitToJson()}{subcircuitToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_af5d004ebd8872051a7d0ca0117b48421} 
+QJson\+Object subcircuit\+To\+Json (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00302}{302}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!wiresFromJson@{wiresFromJson}}
+\index{wiresFromJson@{wiresFromJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{wiresFromJson()}{wiresFromJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_a91707e64c64dc9f61964f22a5c1d3087} 
+bool wires\+From\+Json (\begin{DoxyParamCaption}\item[{const QJson\+Object \&}]{root}{, }\item[{const \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{Subcircuit\+Def}} \&}]{def}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::\+\+Wire}} $>$ \&}]{out}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00283}{283}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!wiresToJson@{wiresToJson}}
+\index{wiresToJson@{wiresToJson}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{wiresToJson()}{wiresToJson()}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ac06a185b648e238b9b4b6eda6609fd5b} 
+QJson\+Array wires\+To\+Json (\begin{DoxyParamCaption}\item[{const std::\+vector$<$ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Subcircuit::\+\+Wire}} $>$ \&}]{wires}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00267}{267}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+
+
+\label{subcircuit-json_8cpp_doc-var-members}
+\Hypertarget{subcircuit-json_8cpp_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!KIND\_NAMES@{KIND\_NAMES}}
+\index{KIND\_NAMES@{KIND\_NAMES}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{KIND\_NAMES}{KIND\_NAMES}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_ac38a251eadd966bb20880d0010973eb5} 
+const \doxymbox{\hyperlink{struct_kind_name}{Kind\+Name}} KIND\+\_\+\+NAMES\+[$\,$]\hspace{0.3cm}{\ttfamily [static]}}
+
+{\bfseries Initial value:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \{}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}},\ \textcolor{stringliteral}{"{}QTCIRCUIT"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}},\ \textcolor{stringliteral}{"{}LED"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}},\ \textcolor{stringliteral}{"{}SWITCH"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}},\ \textcolor{stringliteral}{"{}NOT"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}},\ \textcolor{stringliteral}{"{}BUFFER"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}},\ \textcolor{stringliteral}{"{}CONTROLLED\_BUFFER"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}},\ \textcolor{stringliteral}{"{}AND"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}},\ \textcolor{stringliteral}{"{}NAND"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}},\ \textcolor{stringliteral}{"{}OR"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}},\ \textcolor{stringliteral}{"{}XOR"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}},\ \textcolor{stringliteral}{"{}NOR"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}},\ \textcolor{stringliteral}{"{}XNOR"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}},\ \textcolor{stringliteral}{"{}CONTROLLED\_INVERTER"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}},\ \textcolor{stringliteral}{"{}EVEN\_PARITY"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}},\ \textcolor{stringliteral}{"{}ODD\_PARITY"{}}\},}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00028}{28}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+
+\Hypertarget{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d}\index{subcircuit-\/json.cpp@{subcircuit-\/json.cpp}!STATE\_NAMES@{STATE\_NAMES}}
+\index{STATE\_NAMES@{STATE\_NAMES}!subcircuit-\/json.cpp@{subcircuit-\/json.cpp}}
+\doxysubsubsection{\texorpdfstring{STATE\_NAMES}{STATE\_NAMES}}
+{\footnotesize\ttfamily \label{subcircuit-json_8cpp_adbb7288b3151d4ca940c8e01e792e02d} 
+const \doxymbox{\hyperlink{struct_state_name}{State\+Name}} STATE\+\_\+\+NAMES\+[$\,$]\hspace{0.3cm}{\ttfamily [static]}}
+
+{\bfseries Initial value:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \{}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}},\ \textcolor{stringliteral}{"{}ON"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}},\ \textcolor{stringliteral}{"{}OFF"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}},\ \textcolor{stringliteral}{"{}Z"{}}\},}
+\DoxyCodeLine{\ \ \ \ \{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}},\ \textcolor{stringliteral}{"{}U"{}}\},}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+
+
+Definition at line \doxymbox{\hyperlink{subcircuit-json_8cpp_source_l00055}{55}} of file \doxymbox{\hyperlink{subcircuit-json_8cpp_source}{subcircuit-\/json.\+cpp}}.
+

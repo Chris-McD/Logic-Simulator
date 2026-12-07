@@ -72,7 +72,10 @@ private:
 class ConnectCommand : public QUndoCommand
 {
 public:
-    /// @param replacedOut Output pin that used to drive @p in, or nullptr
+    /// @param scene Scene the wire is made in
+    /// @param out Output pin the wire starts at
+    /// @param in Input pin the wire drives
+    /// @param replaced_out Output pin that used to drive @p in, or nullptr
     ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
                    QtPin* replaced_out);
 

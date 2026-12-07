@@ -1,0 +1,270 @@
+\doxysection{qtcircuit.\+cpp}
+\hypertarget{qtcircuit_8cpp_source}{}\label{qtcircuit_8cpp_source}\index{src/ui/qtwrappers/qtcircuit/qtcircuit.cpp@{src/ui/qtwrappers/qtcircuit/qtcircuit.cpp}}
+\doxymbox{\hyperlink{qtcircuit_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtcircuit.cpp}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/25}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00005}00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ Implements\ the\ QtCircuit\ item:\ variable\ pins,\ an\ instance-\/owned\ inner}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ circuit,\ non-\/driving\ evaluation\ and\ scheduler-\/aware\ teardown.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00009}00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00010}00010\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcircuit_8h}{qtcircuit.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtpin_8h}{ui/qtwrappers/qtpin/qtpin.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00016}\doxymbox{\hyperlink{class_qt_circuit_afaee39e6bd11f3e230f5acbd9dfa2397}{00016}}\ \doxymbox{\hyperlink{class_qt_circuit_afaee39e6bd11f3e230f5acbd9dfa2397}{QtCircuit::QtCircuit}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def,\ QGraphicsItem*\ parent)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00017}00017\ \ \ \ \ :\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}::\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{QTCIRCUIT}},\ def.\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}.size(),\ def.name),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00018}00018\ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}(def),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00019}00019\ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a43b771110c3eb72badb50e8729280aee}{p\_inner\_}}(std::make\_unique<\doxymbox{\hyperlink{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}{Circuit}}>(def.name))}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00020}00020\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00021}00021\ \ \ \ \ \textcolor{keywordflow}{if}\ (parent)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00022}00022\ \ \ \ \ \ \ \ \ setParentItem(parent);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00024}00024\ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00025}00025\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00026}00026\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ net\ =\ std::make\_unique<Net>(def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}\ +\ \textcolor{stringliteral}{"{}.in"{}}\ +}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00027}00027\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::to\_string(\doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}}.size()));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00028}00028\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ The\ inner\ gates\ read\ this\ port\ net;\ the\ wrapper\ drives\ it\ from}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00029}00029\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ whatever\ net\ the\ pin\ is\ currently\ wired\ to\ (see\ evaluate()).}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00030}00030\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_ac96f61bfd8a15e7f9199873e762c4a94}{p\_in\_slots\_}}.push\_back(net-\/>add\_driver(\textcolor{keyword}{this}));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00031}00031\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.push\_back(net.get());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00032}00032\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}}.push\_back(std::move(net));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00033}00033\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{addInput}}(\doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{canonicalPinPos}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{QtPin::INPUT}},\ i,\ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size(),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00034}00034\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size()));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00035}00035\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00036}00036\ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ j\ =\ 0;\ j\ <\ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size();\ ++j)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00037}00037\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_aadb8297f5ac00d132559b0fba278fed4}{addOutput}}(\doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{canonicalPinPos}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{QtPin::OUTPUT}},\ j,\ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size(),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00038}00038\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size()));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00039}00039\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00040}00040\ \ \ \ \ setToolTip(QString::fromStdString(def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00041}00041\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00042}00042\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00043}00043\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00044}00044\ \textcolor{comment}{\ *\ @brief\ Maps\ a\ definition\ port\ to\ its\ canonical\ local\ position}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00045}00045\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00046}\doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{00046}}\ QPointF\ \doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{QtCircuit::canonicalPinPos}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{QtPin::Direction}}\ dir,\ std::size\_t\ index,}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00047}00047\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ input\_count,}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00048}00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ output\_count)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00049}00049\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00050}00050\ \ \ \ \ \textcolor{keywordflow}{if}\ (dir\ ==\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{QtPin::INPUT}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00051}00051\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{0,\ 10\ +\ 20\ *\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(index)\};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00052}00052\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00053}00053\ \ \ \ \ \textcolor{comment}{//\ Centre\ a\ smaller\ output\ set\ against\ the\ taller\ input\ column.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00054}00054\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ offset\ =}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00055}00055\ \ \ \ \ \ \ \ \ (\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(std::max(input\_count,\ output\_count))\ -\/}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00056}00056\ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(output\_count))\ /}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00057}00057\ \ \ \ \ \ \ \ \ 2.0;}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00058}00058\ \ \ \ \ \textcolor{keywordflow}{return}\ \{80,\ 10\ +\ 20\ *\ (\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{double}\textcolor{keyword}{>}(index)\ +\ offset)\};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00059}00059\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00060}00060\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00061}00061\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00062}00062\ \textcolor{comment}{\ *\ @brief\ Re-\/applies\ the\ canonical\ layout\ and\ re-\/routes\ all\ attached\ wires}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00063}00063\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00064}\doxymbox{\hyperlink{class_qt_circuit_a3a2a5ff997e148970539546b864db028}{00064}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a3a2a5ff997e148970539546b864db028}{QtCircuit::applyCanonicalLayout}}()}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00065}00065\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00066}00066\ \ \ \ \ prepareGeometryChange();\ \textcolor{comment}{//\ the\ body\ is\ derived\ from\ the\ pin\ positions}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00067}00067\ \ \ \ \ \textcolor{keyword}{const}\ std::size\_t\ \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}\ =\ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00068}00068\ \ \ \ \ \textcolor{keyword}{const}\ std::size\_t\ \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}\ =\ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00069}00069\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00070}00070\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[i]-\/>setPos(}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00071}00071\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{canonicalPinPos}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{QtPin::INPUT}},\ std::size\_t(i),\ \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}},\ \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00072}00072\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.size();\ ++j)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00073}00073\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}[j]-\/>setPos(}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00074}00074\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a06a2c9676a1ce47e6a8a31455781e675}{canonicalPinPos}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{QtPin::OUTPUT}},\ std::size\_t(j),\ \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}},\ \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00075}00075\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin\ :\ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}}())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00076}00076\ \ \ \ \ \ \ \ \ pin-\/>refreshWires();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00077}00077\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00078}00078\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00079}\doxymbox{\hyperlink{class_qt_circuit_a78711e70a6cd6548022524fecd6fd700}{00079}}\ \doxymbox{\hyperlink{class_qt_circuit_a78711e70a6cd6548022524fecd6fd700}{QtCircuit::\string~QtCircuit}}()}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00080}00080\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00081}00081\ \ \ \ \ \textcolor{comment}{//\ Do\ not\ touch\ the\ scheduler\ here:\ it\ may\ already\ be\ gone\ during\ scene}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00082}00082\ \ \ \ \ \textcolor{comment}{//\ teardown.\ Only\ the\ loads\ on\ nets\ that\ outlive\ us\ need\ unregistering.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00083}00083\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a077c1ae8ab907be84e381116163cc9d8}{unregisterInnerGates}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00084}00084\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00085}00085\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00086}00086\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00087}00087\ \textcolor{comment}{\ *\ @brief\ Drops\ inner\ gates\ as\ loads\ of\ nets\ that\ outlive\ the\ inner\ circuit}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00088}00088\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00089}\doxymbox{\hyperlink{class_qt_circuit_a077c1ae8ab907be84e381116163cc9d8}{00089}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a077c1ae8ab907be84e381116163cc9d8}{QtCircuit::unregisterInnerGates}}()}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00090}00090\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00091}00091\ \ \ \ \ \textcolor{comment}{//\ BasicComponent\ never\ unregisters\ from\ a\ net.\ The\ scheduler\ commits\ dirty}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00092}00092\ \ \ \ \ \textcolor{comment}{//\ nets\ by\ scheduling\ every\ load,\ so\ a\ stale\ load\ pointer\ would\ be\ used}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00093}00093\ \ \ \ \ \textcolor{comment}{//\ after\ these\ gates\ are\ destroyed.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00094}00094\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}*\ gate\ :\ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00095}00095\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}\ :\ gate-\/>inputs())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00096}00096\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}})-\/>\doxymbox{\hyperlink{class_net_a8529cf6c22572ed2b007a6cc2d950aee}{remove\_load}}(gate);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00097}00097\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00098}00098\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00099}00099\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00100}00100\ \textcolor{comment}{\ *\ @brief\ Rebuilds\ this\ instance's\ inner\ circuit\ without\ replacing\ its\ ports}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00101}00101\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00102}\doxymbox{\hyperlink{class_qt_circuit_a7bab50c5565a8641c4d3494e1b2895b1}{00102}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_circuit_a7bab50c5565a8641c4d3494e1b2895b1}{QtCircuit::rebuild}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00103}00103\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00104}00104\ \ \ \ \ \textcolor{keywordflow}{if}\ (def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size()\ !=\ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.size()\ ||}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00105}00105\ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size()\ !=\ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00106}00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00107}00107\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00108}00108\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00109}00109\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00110}00110\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Drop\ queued\ work\ for\ the\ gates\ being\ replaced.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00111}00111\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}{clear}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00112}00112\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Port\ nets\ outlive\ their\ drivers.\ Leave\ a\ Z\ in\ each\ old\ driver\ slot}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00113}00113\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ so\ a\ stale\ value\ cannot\ win\ the\ next\ commit.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00114}00114\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}*\ gate\ :\ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00115}00115\ \ \ \ \ \ \ \ \ \ \ \ \ gate-\/>set(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}});}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00116}00116\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}{clear}}();\ \textcolor{comment}{//\ set()\ requeued\ those\ gates}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00117}00117\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00118}00118\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00119}00119\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a077c1ae8ab907be84e381116163cc9d8}{unregisterInnerGates}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00120}00120\ \ \ \ \ \textcolor{comment}{//\ Net\ has\ no\ unregister-\/driver\ API,\ so\ the\ old\ drivers\ must\ stay\ alive\ on}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00121}00121\ \ \ \ \ \textcolor{comment}{//\ the\ surviving\ port\ nets.\ They\ are\ retained\ by\ p\_inner\_\ but\ never\ queued.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00122}00122\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a9f222b751945f2264cbf0640e3861005}{p\_retired\_gates\_}}.insert(\doxymbox{\hyperlink{class_qt_circuit_a9f222b751945f2264cbf0640e3861005}{p\_retired\_gates\_}}.end(),\ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.begin(),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00123}00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.end());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00124}00124\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.clear();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00125}00125\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}}.clear();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00126}00126\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}}\ =\ def;}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00127}00127\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a3a2a5ff997e148970539546b864db028}{applyCanonicalLayout}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00128}00128\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00129}00129\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00130}00130\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00131}00131\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a6e33d488ccadcbf10e69bb926dfd7f59}{buildInner}}(\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}});}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00132}00132\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a26b2ddead0c186bf92d0d46c984b8b20}{queueAll}}(\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}});}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00133}00133\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00134}00134\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00135}00135\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00136}00136\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00137}00137\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00138}00138\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00139}00139\ \textcolor{comment}{\ *\ @brief\ Walks\ the\ net\ graph\ to\ cache\ the\ gates\ and\ nets\ instantiate()\ made}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00140}00140\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00141}\doxymbox{\hyperlink{class_qt_circuit_af27d81ae05fe6c3e82a89ee91fe3c923}{00141}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_af27d81ae05fe6c3e82a89ee91fe3c923}{QtCircuit::cacheInnerParts}}()}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00142}00142\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00143}00143\ \ \ \ \ std::vector<Component*>\ frontier;}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00144}00144\ \ \ \ \ frontier.reserve(\doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}}.size());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00145}00145\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ net\ :\ \doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00146}00146\ \ \ \ \ \ \ \ \ frontier.push\_back(net.get());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00147}00147\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ net\ :\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00148}00148\ \ \ \ \ \ \ \ \ frontier.push\_back(net);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00149}00149\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00150}00150\ \ \ \ \ \textcolor{keywordflow}{while}\ (!frontier.empty())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00151}00151\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00152}00152\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ net\ =\ frontier.back();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00153}00153\ \ \ \ \ \ \ \ \ frontier.pop\_back();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00154}00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(net)\ ==\ \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00155}00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00156}00156\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (std::find(\doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}}.begin(),\ \doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}}.end(),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00157}00157\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(net))\ !=\ \doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}}.end())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00158}00158\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00159}00159\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}}.push\_back(\textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(net));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00160}00160\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00161}00161\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ visit\ =\ [\&](\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c)\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00162}00162\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c\ ==\ \textcolor{keyword}{this}\ ||\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(c)\ !=\ \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00163}00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00164}00164\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Loads\ on\ our\ output\ port\ nets\ include\ outside\ components\ (LEDs,}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00165}00165\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ other\ gates).\ They\ are\ not\ part\ of\ this\ instance's\ inner\ circuit.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00166}00166\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}*\textcolor{keyword}{>}(c)\ !=\ \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00167}00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00168}00168\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Retired\ gates\ still\ hold\ driver\ slots\ on\ port\ nets:\ Net\ has\ no}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00169}00169\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ unregister-\/driver\ API,\ so\ they\ stay\ alive\ but\ must\ not\ run.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00170}00170\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (std::find(\doxymbox{\hyperlink{class_qt_circuit_a9f222b751945f2264cbf0640e3861005}{p\_retired\_gates\_}}.begin(),\ \doxymbox{\hyperlink{class_qt_circuit_a9f222b751945f2264cbf0640e3861005}{p\_retired\_gates\_}}.end(),}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00171}00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ c)\ !=\ \doxymbox{\hyperlink{class_qt_circuit_a9f222b751945f2264cbf0640e3861005}{p\_retired\_gates\_}}.end())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00172}00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00173}00173\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (std::find(\doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.begin(),\ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.end(),\ c)\ !=}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00174}00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.end())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00175}00175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00176}00176\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}}.push\_back(\textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}*\textcolor{keyword}{>}(c));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00177}00177\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ n\ :\ c-\/>inputs())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00178}00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ frontier.push\_back(n);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00179}00179\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ n\ :\ c-\/>outputs())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00180}00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ frontier.push\_back(n);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00181}00181\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00182}00182\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c\ :\ net-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00183}00183\ \ \ \ \ \ \ \ \ \ \ \ \ visit(c);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00184}00184\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c\ :\ net-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00185}00185\ \ \ \ \ \ \ \ \ \ \ \ \ visit(c);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00186}00186\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00187}00187\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00188}00188\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00189}00189\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00190}00190\ \textcolor{comment}{\ *\ @brief\ Builds\ the\ inner\ gates\ against\ the\ instance\ port\ nets}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00191}00191\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00192}00192\ \textcolor{comment}{\ *\ Must\ run\ after\ attachScheduler():\ instantiate()\ creates\ nets\ and\ gates\ with}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00193}00193\ \textcolor{comment}{\ *\ the\ Circuit's\ current\ scheduler,\ so\ the\ scene\ scheduler\ has\ to\ be\ installed}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00194}00194\ \textcolor{comment}{\ *\ first.\ Building\ only\ once\ keeps\ undo\ remove/re-\/add\ from\ cloning\ again.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00195}00195\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00196}\doxymbox{\hyperlink{class_qt_circuit_a6e33d488ccadcbf10e69bb926dfd7f59}{00196}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a6e33d488ccadcbf10e69bb926dfd7f59}{QtCircuit::buildInner}}(\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ s)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00197}00197\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00198}00198\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a43b771110c3eb72badb50e8729280aee}{p\_inner\_}}-\/>attachScheduler(s);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00199}00199\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00200}00200\ \ \ \ \ std::vector<Component*>\ ins,\ outs;}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00201}00201\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ net\ :\ \doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00202}00202\ \ \ \ \ \ \ \ \ ins.push\_back(net.get());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00203}00203\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ net\ :\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00204}00204\ \ \ \ \ \ \ \ \ outs.push\_back(net);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00205}00205\ \ \ \ \ \doxymbox{\hyperlink{subcircuit_8h_a7746b5c3574cc17bfb4438072a3f040e}{instantiate}}(\doxymbox{\hyperlink{class_qt_circuit_af39c8c92e3246b989538c5d755097ebe}{p\_def\_}},\ std::move(ins),\ std::move(outs),\ *\doxymbox{\hyperlink{class_qt_circuit_a43b771110c3eb72badb50e8729280aee}{p\_inner\_}});}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00206}00206\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00207}00207\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_af27d81ae05fe6c3e82a89ee91fe3c923}{cacheInnerParts}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00208}00208\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a6206d8a0dfb437f17a47b9b015e7eddd}{p\_built\_}}\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00209}00209\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00210}00210\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00211}\doxymbox{\hyperlink{class_qt_circuit_a493bfd8dbaa1ad5f4fd6374c8f158584}{00211}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a493bfd8dbaa1ad5f4fd6374c8f158584}{QtCircuit::attachScheduler}}(\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ s)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00212}00212\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00213}00213\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a9ad47e16be3da4c5224beffd83fabb75}{QtComponent::attachScheduler}}(s);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00214}00214\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_qt_circuit_a43b771110c3eb72badb50e8729280aee}{p\_inner\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00215}00215\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00216}00216\ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_qt_circuit_a6206d8a0dfb437f17a47b9b015e7eddd}{p\_built\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00217}00217\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a6e33d488ccadcbf10e69bb926dfd7f59}{buildInner}}(s);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00218}00218\ \ \ \ \ \doxymbox{\hyperlink{class_qt_circuit_a26b2ddead0c186bf92d0d46c984b8b20}{queueAll}}(s);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00219}00219\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00220}00220\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00221}\doxymbox{\hyperlink{class_qt_circuit_a26b2ddead0c186bf92d0d46c984b8b20}{00221}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a26b2ddead0c186bf92d0d46c984b8b20}{QtCircuit::queueAll}}(\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ s)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00222}00222\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00223}00223\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_abdaa1e169adbc92cec39b88053c5127f}{QtComponent::queueAll}}(s);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00224}00224\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}*\ gate\ :\ \doxymbox{\hyperlink{class_qt_circuit_a166ec8c0ea39f871d6fc7b20ba3fe622}{p\_gates\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00225}00225\ \ \ \ \ \ \ \ \ s-\/>\doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\_eval}}(gate);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00226}00226\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_net}{Net}}*\ net\ :\ \doxymbox{\hyperlink{class_qt_circuit_a0d63a63d8dac8ef2447cd6bf77cdd60d}{p\_inner\_nets\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00227}00227\ \ \ \ \ \ \ \ \ s-\/>\doxymbox{\hyperlink{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}{mark\_dirty}}(net);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00228}00228\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00229}00229\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00230}\doxymbox{\hyperlink{class_qt_circuit_a9ffac7e9e734852a3381d04c9f2195a8}{00230}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a9ffac7e9e734852a3381d04c9f2195a8}{QtCircuit::evaluate}}()}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00231}00231\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00232}00232\ \ \ \ \ \textcolor{comment}{//\ QTCIRCUIT\ has\ no\ compute()\ case,\ so\ BasicComponent::evaluate()\ would}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00233}00233\ \ \ \ \ \textcolor{comment}{//\ drive\ State::U\ onto\ the\ output\ nets\ that\ the\ inner\ gates\ drive.\ Instead}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00234}00234\ \ \ \ \ \textcolor{comment}{//\ bridge\ each\ pin's\ net\ onto\ the\ port\ net\ its\ inner\ gates\ read.\ The\ pin's}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00235}00235\ \ \ \ \ \textcolor{comment}{//\ net\ follows\ the\ wiring\ (QtComponent::inputWiresChanged);\ only\ these}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00236}00236\ \ \ \ \ \textcolor{comment}{//\ input\ port\ nets\ get\ extra\ drivers\ -\/\ the\ output\ nets\ stay\ gate-\/owned.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00237}00237\ \ \ \ \ \textcolor{comment}{//\ Never\ call\ inner-\/>settle()\ here:\ the\ scheduler\ queues\ are\ shared.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00238}00238\ \ \ \ \ \textcolor{comment}{//\ May\ run\ on\ a\ simulation\ worker\ thread,\ so\ no\ update()\ either;}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00239}00239\ \ \ \ \ \textcolor{comment}{//\ CircuitScene::refreshPins()\ repaints\ afterwards.}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00240}00240\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}})}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00241}00241\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00242}00242\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{drive}}(\doxymbox{\hyperlink{class_qt_circuit_a1e3722598a6666234c0b95b6ee6cf740}{p\_in\_nets\_}}[i].get(),\ \doxymbox{\hyperlink{class_qt_circuit_ac96f61bfd8a15e7f9199873e762c4a94}{p\_in\_slots\_}}[i],}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00243}00243\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[i]-\/>get\_state());}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00244}00244\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00245}00245\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00246}\doxymbox{\hyperlink{class_qt_circuit_a6798ce39dafcb0910c05979430e74bc6}{00246}}\ QRectF\ \doxymbox{\hyperlink{class_qt_circuit_a6798ce39dafcb0910c05979430e74bc6}{QtCircuit::boundingRect}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00247}00247\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00248}00248\ \ \ \ \ QRectF\ r(0,\ 0,\ 1,\ 1);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00249}00249\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin\ :\ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}}())}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00250}00250\ \ \ \ \ \ \ \ \ r\ |=\ QRectF(pin-\/>pos(),\ QSizeF(1,\ 1));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00251}00251\ \ \ \ \ \textcolor{keywordflow}{return}\ r.adjusted(-\/12,\ -\/14,\ 14,\ 14);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00252}00252\ \}}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00253}00253\ }
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00254}\doxymbox{\hyperlink{class_qt_circuit_a07f2c56e27340d853e4d3c653bc152b3}{00254}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_circuit_a07f2c56e27340d853e4d3c653bc152b3}{QtCircuit::paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00255}00255\ \{}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00256}00256\ \ \ \ \ p-\/>setRenderHint(QPainter::Antialiasing);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00257}00257\ \ \ \ \ \textcolor{keyword}{const}\ QRectF\ outer\ =\ \doxymbox{\hyperlink{class_qt_circuit_a6798ce39dafcb0910c05979430e74bc6}{boundingRect}}();}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00258}00258\ \ \ \ \ \textcolor{keyword}{const}\ QRectF\ body\ =\ outer.adjusted(6,\ 6,\ -\/6,\ -\/6);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00259}00259\ \ \ \ \ p-\/>setPen(QPen(\doxymbox{\hyperlink{namespace_theme_afddc642a57922bd97f555729b2fe38fa}{Theme::OUTLINE}},\ \doxymbox{\hyperlink{namespace_theme_adb7d96aef590a8f8f5f0fe685cfe6423}{Theme::BODY\_PEN}}));}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00260}00260\ \ \ \ \ p-\/>setBrush(\doxymbox{\hyperlink{namespace_theme_a918df11e477a3eb2d1a544e60309c2ce}{Theme::BODY}});}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00261}00261\ \ \ \ \ p-\/>drawRoundedRect(body,\ 6,\ 6);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00262}00262\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{drawSelection}}(p,\ outer);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00263}00263\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{drawLabel}}(p,\ body);}
+\DoxyCodeLine{\Hypertarget{qtcircuit_8cpp_source_l00264}00264\ \}}
+
+\end{DoxyCode}

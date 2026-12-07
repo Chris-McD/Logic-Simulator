@@ -1,0 +1,22 @@
+var searchData=
+[
+  ['k_5fcircuit_5fformat_0',['K_CIRCUIT_FORMAT',['../save_8h.html#af173556b4e5bb0dc076e0ff6e5853ce1',1,'save.h']]],
+  ['k_5fclipboard_5fmime_1',['K_CLIPBOARD_MIME',['../namespaceanonymous__namespace_02circuitscene_8cpp_03.html#ab60f8eb846b1423d6a240789c3fe1db7',1,'anonymous_namespace{circuitscene.cpp}']]],
+  ['k_5fconnect_5ftimeout_5fms_2',['K_CONNECT_TIMEOUT_MS',['../class_circuit_sync_client.html#a64d0b23cb0903fdb5a09bd14608929ce',1,'CircuitSyncClient']]],
+  ['k_5fcursor_5finterval_5fms_3',['K_CURSOR_INTERVAL_MS',['../class_circuit_sync.html#ac24b47357566d45adf42bf4923a4274a',1,'CircuitSync']]],
+  ['k_5fdefault_5fport_4',['K_DEFAULT_PORT',['../class_collab_dialog.html#a5fa549be119ad5452dc03672a7576c83',1,'CollabDialog']]],
+  ['k_5ffacing_5fnames_5',['K_FACING_NAMES',['../namespaceanonymous__namespace_02save_8cpp_03.html#a8305be010a759450b264ba34c75dca12',1,'anonymous_namespace{save.cpp}']]],
+  ['k_5fkey_6',['K_KEY',['../namespaceanonymous__namespace_02recentprojects_8cpp_03.html#a7c2a5f6d89ef6cb5e7e7bda9513582c6',1,'anonymous_namespace{recentprojects.cpp}']]],
+  ['k_5fkind_5fnames_7',['K_KIND_NAMES',['../namespaceanonymous__namespace_02save_8cpp_03.html#a9344229b9fa9e8faca3254efa29b21f9',1,'anonymous_namespace{save.cpp}']]],
+  ['k_5fmax_5fentries_8',['K_MAX_ENTRIES',['../namespace_recent_projects.html#a4f1aacae914be8b426c77a8edb9abdeb',1,'RecentProjects']]],
+  ['k_5fmax_5ffacing_9',['K_MAX_FACING',['../namespaceproto.html#ad6e1ed14fdf77a2e52cdced5065d5905',1,'proto']]],
+  ['k_5fmax_5finputs_10',['K_MAX_INPUTS',['../namespaceproto.html#aba931a3bcf15bda4ce44b15b185b2cd1',1,'proto']]],
+  ['k_5fmax_5fmessage_5fbytes_11',['K_MAX_MESSAGE_BYTES',['../namespaceproto.html#ab8dd8b5f70afda38b7e68d6cf36ee5fa',1,'proto']]],
+  ['k_5fparallel_5fmin_5fbatch_12',['K_PARALLEL_MIN_BATCH',['../class_scheduler.html#a6ccc1e6f5be3e679f8fe455592d31846',1,'Scheduler']]],
+  ['k_5fstream_5fversion_13',['K_STREAM_VERSION',['../namespaceproto_1_1anonymous__namespace_02protocol_8cpp_03.html#a7d006d99bb1bae7fb193e599565c2fce',1,'proto::anonymous_namespace{protocol.cpp}']]],
+  ['k_5fversion_14',['K_VERSION',['../namespaceproto.html#a4ffe006d6f5feeb48cfb37a599525572',1,'proto']]],
+  ['kind_15',['kind',['../struct_subcircuit_1_1_component_def.html#ab89cf0bf0f2b2a6821d487a58c0b9182',1,'Subcircuit::ComponentDef::kind'],['../structproto_1_1_op.html#ae3ec116075bdb0e40cf8d210baecda7c',1,'proto::Op::kind'],['../struct_kind_name.html#aeaf792ba00f0f1d682c35fe9a80886d3',1,'KindName::kind'],['../struct_op.html#ae3ec116075bdb0e40cf8d210baecda7c',1,'Op::kind']]],
+  ['kind_5f_16',['kind_',['../class_basic_component.html#aef01f7ccd413ce0f9d3289e4383a76fc',1,'BasicComponent']]],
+  ['kind_5fnames_17',['KIND_NAMES',['../subcircuit-json_8cpp.html#ac38a251eadd966bb20880d0010973eb5',1,'subcircuit-json.cpp']]],
+  ['kind_5frole_18',['KIND_ROLE',['../namespaceanonymous__namespace_02componentlibrary_8cpp_03.html#a7c7d64782cfd810aa21a845bdbc184d9',1,'anonymous_namespace{componentlibrary.cpp}']]]
+];

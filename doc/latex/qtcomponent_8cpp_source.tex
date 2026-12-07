@@ -1,0 +1,441 @@
+\doxysection{qtcomponent.\+cpp}
+\hypertarget{qtcomponent_8cpp_source}{}\label{qtcomponent_8cpp_source}\index{src/ui/qtwrappers/qtcomponent.cpp@{src/ui/qtwrappers/qtcomponent.cpp}}
+\doxymbox{\hyperlink{qtcomponent_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtcomponent.cpp}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtComponent\ class\ implementation\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00009}00009\ \textcolor{comment}{\ *\ Implements\ the\ component\ drawing,\ pin\ creation,\ net\ lookup,\ wire-\/change}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00010}00010\ \textcolor{comment}{\ *\ handling,\ and\ simulation\ hook\ methods\ used\ by\ the\ scene\ and\ pins.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00011}00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00013}00013\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <QGraphicsSceneMouseEvent>}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QPainter>}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QPainterPathStroker>}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QStyleOptionGraphicsItem>}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00019}00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitscene_8h}{ui/circuitscene/circuitscene.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00020}00020\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtwrappers_8h}{ui/qtwrappers/qtwrappers.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00021}00021\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00022}00022\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00023}\doxymbox{\hyperlink{class_qt_component_a43ed69fb3c7ca1199f448f3ea6f8bc14}{00023}}\ std::vector<Component*>\ \doxymbox{\hyperlink{class_qt_component_a43ed69fb3c7ca1199f448f3ea6f8bc14}{QtComponent::makeOutputNets}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00024}00024\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}},}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00025}00025\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ count)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00026}00026\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00027}00027\ \ \ \ \ std::vector<Component*>\ nets;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00028}00028\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00029}00029\ \ \ \ \ \textcolor{comment}{//\ An\ LED\ drives\ nothing;\ other\ kinds\ drive\ \`{}count`\ nets\ (one\ for}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00030}00030\ \ \ \ \ \textcolor{comment}{//\ ordinary\ gates,\ one\ per\ declared\ output\ for\ a\ QtCircuit).}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00031}00031\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00032}00032\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ nets;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00033}00033\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00034}00034\ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ count;\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00035}00035\ \ \ \ \ \ \ \ \ nets.push\_back(\textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_net}{Net}}(}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00036}00036\ \ \ \ \ \ \ \ \ \ \ \ \ count\ ==\ 1\ ?\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ +\ \textcolor{stringliteral}{"{}.out"{}}\ :\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ +\ \textcolor{stringliteral}{"{}.out"{}}\ +\ std::to\_string(i)));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00037}00037\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00038}00038\ \ \ \ \ \textcolor{keywordflow}{return}\ nets;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00039}00039\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00040}00040\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00041}\doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{00041}}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent::QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00042}00042\ \ \ \ \ :\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}::\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{LED}}\ ?\ 0\ :\ 1,\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00043}00043\ \{\}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00044}00044\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00045}\doxymbox{\hyperlink{class_qt_component_ab81dd0c387aac58b4dd3631eb50f9020}{00045}}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent::QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ std::size\_t\ output\_count,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00046}00046\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00047}00047\ \ \ \ \ :\ \doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}(\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \{\},\ makeOutputNets(kind,\ label,\ output\_count),\ label)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00048}00048\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00049}00049\ \ \ \ \ \textcolor{comment}{//\ without\ these\ the\ item\ can't\ be\ selected\ or\ dragged,\ and\ Qt\ never}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00050}00050\ \ \ \ \ \textcolor{comment}{//\ delivers\ ItemPositionChange\ (needed\ for\ grid\ snapping\ /\ wire\ updates).}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00051}00051\ \ \ \ \ setFlags(ItemIsMovable\ |\ ItemIsSelectable\ |\ ItemSendsGeometryChanges);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00052}00052\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00053}00053\ \ \ \ \ \textcolor{comment}{//\ A\ QtCircuit\ adds\ one\ pin\ per\ declared\ port\ itself;\ no\ default\ pins.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00054}00054\ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\ !=\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00055}00055\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00056}00056\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (kind)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00057}00057\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00058}00058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}}:\ \ \ \ addInput(\{10,\ 20\});\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00059}00059\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00060}00060\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ addInput(\{0,\ 20\});\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00061}00061\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00062}00062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00063}00063\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00064}00064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00065}00065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00066}00066\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00067}00067\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00068}00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00069}00069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00070}00070\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00071}00071\ \ \ \ \ \ \ \ \ \ \ \ \ addInput(\{0,\ 10\});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00072}00072\ \ \ \ \ \ \ \ \ \ \ \ \ addInput(\{0,\ 30\});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00073}00073\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00074}00074\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00075}00075\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00076}00076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}}:\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00077}00077\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00078}00078\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00079}00079\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00080}00080\ \ \ \ \ \ \ \ \ \ \ \ \ addOutput(\{60,\ 20\});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00081}00081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (kind\ !=\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00082}00082\ \ \ \ \ \ \ \ \ \ \ \ \ addOutput(\{80,\ 20\});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00083}00083\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00084}00084\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00085}00085\ \ \ \ \ \textcolor{comment}{//\ BasicComponent\ registered\ us\ as\ a\ driver\ of\ the\ nets\ from}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00086}00086\ \ \ \ \ \textcolor{comment}{//\ makeOutputNets();\ we\ are\ now\ the\ owner\ of\ those\ nets.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00087}00087\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ c\ :\ p\_outputs\_)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00088}00088\ \ \ \ \ \ \ \ \ out\_nets\_.emplace\_back(\textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(c));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00089}00089\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00090}00090\ \ \ \ \ \textcolor{comment}{//\ A\ single\ shared\ net\ for\ all\ unwired\ input\ pins:\ it\ stays\ U\ until\ a}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00091}00091\ \ \ \ \ \textcolor{comment}{//\ pin\ is\ wired,\ at\ which\ point\ inputWiresChanged()\ repoints\ that\ pin}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00092}00092\ \ \ \ \ \textcolor{comment}{//\ at\ the\ source\ net\ (dropping\ the\ load).\ One\ net\ per\ component,\ not}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00093}00093\ \ \ \ \ \textcolor{comment}{//\ one\ per\ input\ pin\ -\/-\/\ it\ is\ not\ part\ of\ any\ wire\ group.\ The\ component}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00094}00094\ \ \ \ \ \textcolor{comment}{//\ owns\ it\ (deletes\ it\ in\ its\ destructor,\ like\ out\_nets\_).}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00095}00095\ \ \ \ \ floating\_\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}(label\_\ +\ \textcolor{stringliteral}{"{}.in"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00096}00096\ \ \ \ \ floating\_-\/>add\_load(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00097}00097\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00098}00098\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ in\_pins\_.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00099}00099\ \ \ \ \ \ \ \ \ p\_inputs\_.push\_back(floating\_);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00100}00100\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00101}00101\ \ \ \ \ setToolTip(QString::fromStdString(label\_));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00102}00102\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00103}00103\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00104}00104\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00105}00105\ \textcolor{comment}{//\ project\ the\ circuit\ into\ a\ QtComponent\ (BasicComponent)}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00106}\doxymbox{\hyperlink{class_qt_component_af9daa4c12d1571887dd425e1d16fc4e2}{00106}}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent::QtComponent}}(\doxymbox{\hyperlink{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}{Circuit}}*\ circuit)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00107}00107\ \ \ \ \ :\ \doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}::\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{QTCIRCUIT}},\ circuit-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}(),}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00108}00108\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ circuit-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}(),\ circuit-\/>\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00109}00109\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00110}00110\ \ \ \ \ setFlags(ItemIsMovable\ |\ ItemIsSelectable\ |\ ItemSendsGeometryChanges);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00111}00111\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00112}00112\ \ \ \ \ setToolTip(QString::fromStdString(\doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00113}00113\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00114}00114\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00115}00115\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00116}\doxymbox{\hyperlink{class_qt_component_af296d9b3eada3180661f0d63e06ea138}{00116}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_af296d9b3eada3180661f0d63e06ea138}{QtComponent::setLabel}}(\textcolor{keyword}{const}\ QString\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00117}00117\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00118}00118\ \ \ \ \ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}\ =\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}.toStdString();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00119}00119\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00120}00120\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00121}00121\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00122}00122\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00123}\doxymbox{\hyperlink{class_qt_component_a5558d6127c1d5a190a848fcf505818e3}{00123}}\ \doxymbox{\hyperlink{class_qt_component_a5558d6127c1d5a190a848fcf505818e3}{QtComponent::\string~QtComponent}}()}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00124}00124\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00125}00125\ \ \ \ \ \textcolor{comment}{//\ Wires\ detach\ themselves\ from\ both\ pins\ in\ their\ destructor\ (which\ also}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00126}00126\ \ \ \ \ \textcolor{comment}{//\ unhooks\ the\ simulator\ nets),\ so\ iterate\ over\ a\ copy.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00127}00127\ \ \ \ \ \textcolor{comment}{//\ Must\ not\ touch\ the\ scheduler\ here:\ during\ scene\ teardown\ it\ may}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00128}00128\ \ \ \ \ \textcolor{comment}{//\ already\ be\ gone.\ The\ scene\ clears\ the\ queues\ before\ deleting.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00129}00129\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin\ :\ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00130}00130\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00131}00131\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QList<QtWire*>\ ws\ =\ pin-\/>wires();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00132}00132\ \ \ \ \ \ \ \ \ qDeleteAll(ws);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00133}00133\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00134}00134\ \ \ \ \ \textcolor{comment}{//\ Own\ the\ shared\ floating\ net\ (like\ out\_nets\_):\ release\ it\ here,\ the}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00135}00135\ \ \ \ \ \textcolor{comment}{//\ pins\ are\ already\ gone\ so\ nothing\ else\ references\ it.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00136}00136\ \ \ \ \ \textcolor{keyword}{delete}\ \doxymbox{\hyperlink{class_qt_component_ae6c4d1a7032a04ee3e838d8d78a58f77}{floating\_}};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00137}00137\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00138}00138\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00139}00139\ \textcolor{comment}{//\ ===========================================================================}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00140}00140\ \textcolor{comment}{//\ Properties}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00141}00141\ \textcolor{comment}{//\ ===========================================================================}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00142}00142\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00143}\doxymbox{\hyperlink{class_qt_component_a092b1c3bbbfec4de05f5aa4d5863985b}{00143}}\ QString\ \doxymbox{\hyperlink{class_qt_component_a092b1c3bbbfec4de05f5aa4d5863985b}{QtComponent::typeName}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00144}00144\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00145}00145\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00146}00146\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00147}00147\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}LED"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00148}00148\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Switch"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00149}00149\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NOT"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00150}00150\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Buffer"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00151}00151\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00152}00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Controlled\ buffer"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00153}00153\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}AND"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00154}00154\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NAND"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00155}00155\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:\ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}OR"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00156}00156\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}XOR"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00157}00157\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NOR"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00158}00158\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}XNOR"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00159}00159\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00160}00160\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Controlled\ inverter"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00161}00161\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Even\ parity"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00162}00162\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Odd\ parity"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00163}00163\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}}:\ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Circuit"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00164}00164\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00165}00165\ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}Component"{}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00166}00166\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00167}00167\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00168}\doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{00168}}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{QtComponent::minInputs}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00169}00169\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00170}00170\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00171}00171\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00172}00172\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}:\ \textcolor{keywordflow}{return}\ 0;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00173}00173\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00174}00174\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00175}00175\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \textcolor{keywordflow}{return}\ 1;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00176}00176\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 2;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00177}00177\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00178}00178\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00179}00179\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00180}\doxymbox{\hyperlink{class_qt_component_a105e34bfabb7d51ca607486245be500e}{00180}}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_component_a105e34bfabb7d51ca607486245be500e}{QtComponent::maxInputs}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00181}00181\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00182}00182\ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00183}00183\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00184}00184\ \ \ \ \ \textcolor{comment}{//\ compute()\ folds\ any\ number\ of\ inputs\ for\ these}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00185}00185\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00186}00186\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00187}00187\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00188}00188\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00189}00189\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00190}00190\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00191}00191\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00192}00192\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:\ \ \textcolor{keywordflow}{return}\ 8;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00193}00193\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{minInputs}}();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00194}00194\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00195}00195\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00196}00196\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00197}\doxymbox{\hyperlink{class_qt_component_a5640c991006be672be1fd11689ed77d3}{00197}}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_component_a5640c991006be672be1fd11689ed77d3}{QtComponent::canNegateInputs}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00198}00198\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00199}00199\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ !=\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}\ \&\&\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\ !=\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00200}00200\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00201}00201\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00202}\doxymbox{\hyperlink{class_qt_component_a2ccaf859235bb0668ff8fa398161ded5}{00202}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a2ccaf859235bb0668ff8fa398161ded5}{QtComponent::setInputNegated}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{bool}\ negated)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00203}00203\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00204}00204\ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_af1e00d9abb78a6edf48c02f153f2a7e5}{set\_input\_negated}}(std::size\_t(i),\ negated);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00205}00205\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00206}00206\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00207}00207\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00208}\doxymbox{\hyperlink{class_qt_component_ab552a32d982d6f8472db1ef9ff6ccbed}{00208}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ab552a32d982d6f8472db1ef9ff6ccbed}{QtComponent::setInputCount}}(\textcolor{keywordtype}{int}\ n)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00209}00209\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00210}00210\ \ \ \ \ n\ =\ qBound(\doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{minInputs}}(),\ n,\ \doxymbox{\hyperlink{class_qt_component_a105e34bfabb7d51ca607486245be500e}{maxInputs}}());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00211}00211\ \ \ \ \ \textcolor{keywordflow}{if}\ (n\ ==\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00212}00212\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00213}00213\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00214}00214\ \ \ \ \ prepareGeometryChange();\ \textcolor{comment}{//\ the\ body\ may\ grow\ or\ shrink\ with\ the\ pins}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00215}00215\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00216}00216\ \ \ \ \ \textcolor{comment}{//\ Shrink:\ park\ the\ last\ pins.\ The\ scene\ already\ deleted\ their\ wires,\ so}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00217}00217\ \ \ \ \ \textcolor{comment}{//\ they\ read\ the\ floating\ net.\ Their\ negation\ is\ cleared\ so\ a\ later\ grow}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00218}00218\ \ \ \ \ \textcolor{comment}{//\ starts\ clean\ (SetInputCountCommand\ restores\ it\ on\ undo).}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00219}00219\ \ \ \ \ \textcolor{keywordflow}{while}\ (\doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size()\ >\ n)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00220}00220\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00221}00221\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin\ =\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.takeLast();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00222}00222\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_af1e00d9abb78a6edf48c02f153f2a7e5}{set\_input\_negated}}(std::size\_t(pin-\/>\doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}}()),\ \textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00223}00223\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.pop\_back();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00224}00224\ \ \ \ \ \ \ \ \ pin-\/>hide();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00225}00225\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_af5ffd7ff68efa566064425335c6d753e}{parked\_in\_pins\_}}.append(pin);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00226}00226\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00227}00227\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00228}00228\ \ \ \ \ \textcolor{comment}{//\ Grow:\ reuse\ parked\ pins\ (the\ most\ recently\ parked\ has\ the\ lowest}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00229}00229\ \ \ \ \ \textcolor{comment}{//\ index,\ which\ is\ the\ next\ one\ needed),\ else\ make\ new\ ones.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00230}00230\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ x\ =\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.isEmpty()\ ?\ 0.0\ :\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.first()-\/>pos().x();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00231}00231\ \ \ \ \ \textcolor{keywordflow}{while}\ (\doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size()\ <\ n)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00232}00232\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00233}00233\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00234}00234\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_qt_component_af5ffd7ff68efa566064425335c6d753e}{parked\_in\_pins\_}}.isEmpty())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00235}00235\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00236}00236\ \ \ \ \ \ \ \ \ \ \ \ \ pin\ =\ \doxymbox{\hyperlink{class_qt_component_af5ffd7ff68efa566064425335c6d753e}{parked\_in\_pins\_}}.takeLast();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00237}00237\ \ \ \ \ \ \ \ \ \ \ \ \ pin-\/>show();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00238}00238\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.append(pin);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00239}00239\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00240}00240\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00241}00241\ \ \ \ \ \ \ \ \ \ \ \ \ pin\ =\ \doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{addInput}}(\{x,\ 0\});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00242}00242\ \ \ \ \ \ \ \ \ Q\_ASSERT(pin-\/>\doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}}()\ ==\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size()\ -\/\ 1);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00243}00243\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.push\_back(\doxymbox{\hyperlink{class_qt_component_ae6c4d1a7032a04ee3e838d8d78a58f77}{floating\_}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00244}00244\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00245}00245\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00246}00246\ \ \ \ \ \textcolor{comment}{//\ Spread\ the\ pins\ 20\ apart,\ centred\ on\ the\ middle\ of\ the\ body\ (y\ =\ 20),}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00247}00247\ \ \ \ \ \textcolor{comment}{//\ so\ every\ pin\ stays\ on\ the\ grid\ and\ the\ layout\ stays\ symmetric.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00248}00248\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ n;\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00249}00249\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[i]-\/>setPos(x,\ 20.0\ +\ 20.0\ *\ (i\ -\/\ (n\ -\/\ 1)\ /\ 2.0));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00250}00250\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00251}00251\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{updateWires}}();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00252}00252\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00253}00253\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00254}00254\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00255}\doxymbox{\hyperlink{class_qt_component_a86d341a0a36a134fb8972081102ee2a1}{00255}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a86d341a0a36a134fb8972081102ee2a1}{QtComponent::setFacing}}(\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ f)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00256}00256\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00257}00257\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_afe5f5fc184fd1c92fa180d399175f37c}{facing\_}}\ =\ f;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00258}00258\ \ \ \ \ \textcolor{comment}{//\ Turn\ about\ the\ snapped\ centre:\ every\ pin\ offset\ from\ it\ is\ a}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00259}00259\ \ \ \ \ \textcolor{comment}{//\ multiple\ of\ the\ grid,\ so\ pins\ stay\ on\ grid\ points\ after\ the\ turn.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00260}00260\ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ c\ =\ boundingRect().center();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00261}00261\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ g\ =\ \doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{Theme::GRID\_SIZE}};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00262}00262\ \ \ \ \ setTransformOriginPoint(std::round(c.x()\ /\ g)\ *\ g,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00263}00263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::round(c.y()\ /\ g)\ *\ g);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00264}00264\ \ \ \ \ setRotation(\doxymbox{\hyperlink{facing_8h_a575ff2afb253adecf27de1fe65b870d7}{rotationDegrees}}(f));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00265}00265\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{updateWires}}();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00266}00266\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00267}00267\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00268}00268\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00269}\doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{00269}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{QtComponent::updateWires}}()}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00270}00270\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00271}00271\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin\ :\ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}}())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00272}00272\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_qt_wire}{QtWire}}*\ w\ :\ pin-\/>wires())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00273}00273\ \ \ \ \ \ \ \ \ \ \ \ \ w-\/>updatePath();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00274}00274\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00275}00275\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00276}\doxymbox{\hyperlink{class_qt_component_abdaa1e169adbc92cec39b88053c5127f}{00276}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_abdaa1e169adbc92cec39b88053c5127f}{QtComponent::queueAll}}(\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ s)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00277}00277\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00278}00278\ \ \ \ \ s-\/>\doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\_eval}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00279}00279\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ n\ :\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00280}00280\ \ \ \ \ \ \ \ \ s-\/>\doxymbox{\hyperlink{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}{mark\_dirty}}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(n));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00281}00281\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00282}00282\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00283}00283\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00284}\doxymbox{\hyperlink{class_qt_component_a7bb309ed622674f5c1cb0b93504bee5c}{00284}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a7bb309ed622674f5c1cb0b93504bee5c}{QtComponent::set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00285}00285\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00286}00286\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00287}00287\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a3113a83a1a346b5b9e7a5a7d5c874862}{BasicComponent::set}}(s);\ \textcolor{comment}{//\ drives\ +\ commits\ the\ output\ nets}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00288}00288\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00289}00289\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ s;\ \textcolor{comment}{//\ not\ in\ a\ scene\ yet}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00290}00290\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00291}00291\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00292}00292\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00293}00293\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00294}\doxymbox{\hyperlink{class_qt_component_ac58a3f936beb3c59a4f1d567a6fea651}{00294}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ac58a3f936beb3c59a4f1d567a6fea651}{QtComponent::evaluate}}()}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00295}00295\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00296}00296\ \ \ \ \ \textcolor{comment}{//\ May\ run\ on\ a\ simulation\ worker\ thread\ (Scheduler::step()),\ so\ it\ must}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00297}00297\ \ \ \ \ \textcolor{comment}{//\ not\ touch\ the\ scene.\ CircuitScene::refreshPins()\ repaints\ afterwards.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00298}00298\ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ac6a19dc27aef38bc193b03e21448b989}{BasicComponent::evaluate}}();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00299}00299\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00300}00300\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00301}00301\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00302}\doxymbox{\hyperlink{class_qt_component_a11bfda0de04742394f48c532b574aea5}{00302}}\ \doxymbox{\hyperlink{class_net}{Net}}*\ \doxymbox{\hyperlink{class_qt_component_a11bfda0de04742394f48c532b574aea5}{QtComponent::netOf}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00303}00303\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00304}00304\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ i\ =\ \textcolor{keyword}{static\_cast<}std::size\_t\textcolor{keyword}{>}(pin-\/>\doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}}());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00305}00305\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00306}00306\ \ \ \ \ \textcolor{keywordflow}{if}\ (pin-\/>\doxymbox{\hyperlink{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}{direction}}()\ ==\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{QtPin::OUTPUT}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00307}00307\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_af0cd32a0af54e0bf9dee0b8d67e8d709}{out\_nets\_}}[i].get();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00308}00308\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00309}00309\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[i]));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00310}00310\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00311}00311\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00312}00312\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00313}\doxymbox{\hyperlink{class_qt_component_af59665315273109e1c40e0ed59cbe8fe}{00313}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_af59665315273109e1c40e0ed59cbe8fe}{QtComponent::inputWiresChanged}}(\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00314}00314\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00315}00315\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ i\ =\ \textcolor{keyword}{static\_cast<}std::size\_t\textcolor{keyword}{>}(pin-\/>\doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}}());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00316}00316\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00317}00317\ \ \ \ \ \textcolor{comment}{//\ An\ input\ has\ one\ source:\ the\ first\ wire,\ otherwise\ the\ component's}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00318}00318\ \ \ \ \ \textcolor{comment}{//\ shared\ floating\ net.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00319}00319\ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ want\ =\ pin-\/>\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}().isEmpty()\ ?\ \doxymbox{\hyperlink{class_qt_component_ae6c4d1a7032a04ee3e838d8d78a58f77}{floating\_}}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00320}00320\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ pin-\/>\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}().first()-\/>from()-\/>net();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00321}00321\ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ have\ =\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[i]));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00322}00322\ \ \ \ \ \textcolor{keywordflow}{if}\ (want\ ==\ have)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00323}00323\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00324}00324\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00325}00325\ \ \ \ \ have-\/>\doxymbox{\hyperlink{class_net_a8529cf6c22572ed2b007a6cc2d950aee}{remove\_load}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00326}00326\ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[i]\ =\ want;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00327}00327\ \ \ \ \ want-\/>\doxymbox{\hyperlink{class_net_a8ba975669584912af627bbadaef74ec6}{add\_load}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00328}00328\ \ \ \ \ \textcolor{comment}{//\ No\ scheduling\ here:\ this\ also\ runs\ from\ destructors.\ The\ scene\ queues}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00329}00329\ \ \ \ \ \textcolor{comment}{//\ the\ affected\ component\ after\ it\ edits\ wires.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00330}00330\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00331}00331\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00332}00332\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00333}\doxymbox{\hyperlink{class_qt_component_a8cca473aab35bb38ccb4a3ee5b149e6a}{00333}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a8cca473aab35bb38ccb4a3ee5b149e6a}{QtComponent::syncPins}}()}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00334}00334\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00335}00335\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00336}00336\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}[i]-\/>setValue(\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[std::size\_t(i)]-\/>\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00337}00337\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00338}00338\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}[i]-\/>setValue(\doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}[std::size\_t(i)]-\/>\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00339}00339\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00340}00340\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00341}00341\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00342}\doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{00342}}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{QtComponent::addInput}}(\textcolor{keyword}{const}\ QPointF\&\ pos)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00343}00343\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00344}00344\ \ \ \ \ \textcolor{keyword}{auto}*\ p\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}{QtPin}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{QtPin::INPUT}},\ \textcolor{keyword}{this},\ pos,\ \textcolor{keywordtype}{int}(\doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.size()));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00345}00345\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.append(p);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00346}00346\ \ \ \ \ \textcolor{keywordflow}{return}\ p;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00347}00347\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00348}00348\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00349}\doxymbox{\hyperlink{class_qt_component_aadb8297f5ac00d132559b0fba278fed4}{00349}}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_aadb8297f5ac00d132559b0fba278fed4}{QtComponent::addOutput}}(\textcolor{keyword}{const}\ QPointF\&\ pos)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00350}00350\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00351}00351\ \ \ \ \ \textcolor{keyword}{auto}*\ p\ =\ \textcolor{keyword}{new}\ \doxymbox{\hyperlink{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}{QtPin}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{QtPin::OUTPUT}},\ \textcolor{keyword}{this},\ pos,\ \textcolor{keywordtype}{int}(\doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.size()));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00352}00352\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.append(p);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00353}00353\ \ \ \ \ \textcolor{keywordflow}{return}\ p;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00354}00354\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00355}00355\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00356}\doxymbox{\hyperlink{class_qt_component_add7e80e7da4aeb5407562a57608da05e}{00356}}\ QVariant\ \doxymbox{\hyperlink{class_qt_component_add7e80e7da4aeb5407562a57608da05e}{QtComponent::itemChange}}(GraphicsItemChange\ change,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00357}00357\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QVariant\&\ value)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00358}00358\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00359}00359\ \ \ \ \ \textcolor{keywordflow}{if}\ (change\ ==\ ItemPositionChange\ \&\&\ scene())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00360}00360\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00361}00361\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Snap\ to\ grid\ so\ pins\ always\ land\ on\ grid\ points.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00362}00362\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\ p\ =\ value.toPointF();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00363}00363\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{double}\ g\ =\ \doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{Theme::GRID\_SIZE}};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00364}00364\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QPointF(std::round(p.x()\ /\ g)\ *\ g,\ std::round(p.y()\ /\ g)\ *\ g);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00365}00365\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00366}00366\ \ \ \ \ \textcolor{keywordflow}{if}\ (change\ ==\ ItemPositionHasChanged\ ||\ change\ ==\ ItemRotationHasChanged\ ||}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00367}00367\ \ \ \ \ \ \ \ \ change\ ==\ ItemTransformOriginPointHasChanged)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00368}00368\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{updateWires}}();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00369}00369\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00370}00370\ \ \ \ \ \textcolor{keywordflow}{return}\ QGraphicsItem::itemChange(change,\ value);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00371}00371\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00372}00372\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00373}00373\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00374}\doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{00374}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{QtComponent::drawLead}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QPointF\&\ a,\ \textcolor{keyword}{const}\ QPointF\&\ b,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00375}00375\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ v)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00376}00376\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00377}00377\ \ \ \ \ p-\/>setPen(QPen(\doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{Theme::stateColor}}(v),\ \doxymbox{\hyperlink{namespace_theme_aefe031c958c1a99625871fb6c4ab1eab}{Theme::WIRE\_WIDTH}},\ Qt::SolidLine,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00378}00378\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Qt::RoundCap));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00379}00379\ \ \ \ \ p-\/>drawLine(a,\ b);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00380}00380\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00381}00381\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00382}\doxymbox{\hyperlink{class_qt_component_a031f0e4b59c4dbb487da568fc18a0180}{00382}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a031f0e4b59c4dbb487da568fc18a0180}{QtComponent::setRemoteLock}}(\textcolor{keyword}{const}\ QColor\&\ color)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00383}00383\ \{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00384}00384\ \ \ \ \ \textcolor{keywordflow}{if}\ (color\ ==\ \doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00385}00385\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00386}00386\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}}\ =\ color;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00387}00387\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ locked\ =\ color.isValid();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00388}00388\ \ \ \ \ \textcolor{keywordflow}{if}\ (locked)}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00389}00389\ \ \ \ \ \ \ \ \ setSelected(\textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00390}00390\ \ \ \ \ \textcolor{comment}{//\ Movable\ too:\ an\ unselected\ item\ can\ still\ be\ dragged\ by\ clicking\ it}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00391}00391\ \ \ \ \ setFlag(ItemIsSelectable,\ !locked);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00392}00392\ \ \ \ \ setFlag(ItemIsMovable,\ !locked);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00393}00393\ \ \ \ \ update();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00394}00394\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00395}00395\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00396}\doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{00396}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{QtComponent::drawSelection}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00397}00397\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00398}00398\ \ \ \ \ \textcolor{keywordflow}{if}\ (!isSelected()\ \&\&\ !\doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}}.isValid())}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00399}00399\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00400}00400\ \ \ \ \ \textcolor{keyword}{const}\ QColor\ color\ =\ isSelected()\ ?\ QColor(\doxymbox{\hyperlink{namespace_theme_a330aee173a69920f32b6695313289fe8}{Theme::ACCENT}})\ :\ \doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00401}00401\ \ \ \ \ QPen\ pen(color,\ isSelected()\ ?\ 1.2\ :\ 1.6,\ Qt::DashLine);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00402}00402\ \ \ \ \ p-\/>setPen(pen);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00403}00403\ \ \ \ \ QColor\ fill\ =\ color;}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00404}00404\ \ \ \ \ fill.setAlpha(28);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00405}00405\ \ \ \ \ p-\/>setBrush(fill);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00406}00406\ \ \ \ \ p-\/>drawRoundedRect(r,\ 4,\ 4);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00407}00407\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00408}00408\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00409}\doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{00409}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{QtComponent::drawLabel}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00410}00410\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00411}00411\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}\ ==\ \textcolor{stringliteral}{"{}"{}})}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00412}00412\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00413}00413\ \ \ \ \ QFont\ f\ =\ p-\/>font();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00414}00414\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00415}00415\ \ \ \ \ f.setPointSizeF(9);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00416}00416\ \ \ \ \ f.setBold(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00417}00417\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00418}00418\ \ \ \ \ p-\/>setFont(f);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00419}00419\ \ \ \ \ p-\/>setPen(\doxymbox{\hyperlink{namespace_theme_a26720c650c46f705bd4278c0aaed68db}{Theme::TEXT}});}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00420}00420\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{drawUprightText}}(p,\ r,\ Qt::AlignCenter,\ QString::fromStdString(\doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00421}00421\ \}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00422}00422\ }
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00423}\doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{00423}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{QtComponent::drawUprightText}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r,\ \textcolor{keywordtype}{int}\ flags,}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00424}00424\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ text)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00425}00425\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00426}00426\ \ \ \ \ \textcolor{comment}{//\ Undo\ the\ item's\ rotation\ around\ the\ box\ centre\ so\ text\ reads}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00427}00427\ \ \ \ \ \textcolor{comment}{//\ left-\/to-\/right\ whichever\ way\ the\ component\ faces.}}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00428}00428\ \ \ \ \ p-\/>save();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00429}00429\ \ \ \ \ p-\/>translate(r.center());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00430}00430\ \ \ \ \ p-\/>rotate(-\/rotation());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00431}00431\ \ \ \ \ QRectF\ box(QPointF(0,\ 0),\ r.size());}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00432}00432\ \ \ \ \ box.moveCenter(QPointF(0,\ 0));}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00433}00433\ \ \ \ \ p-\/>drawText(box,\ flags,\ text);}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00434}00434\ \ \ \ \ p-\/>restore();}
+\DoxyCodeLine{\Hypertarget{qtcomponent_8cpp_source_l00435}00435\ \}}
+
+\end{DoxyCode}

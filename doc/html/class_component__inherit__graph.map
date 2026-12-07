@@ -1,0 +1,21 @@
+<map id="Component" name="Component">
+<area shape="rect" id="Node000001" title=" " alt="" coords="252,5,341,31"/>
+<area shape="rect" id="Node000002" href="$class_basic_component.html" title=" " alt="" coords="119,79,240,105"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="262,41,201,81,198,76,266,38"/>
+<area shape="rect" id="Node000008" href="$class_circuit.html" title=" " alt="" coords="267,79,326,105"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="298,44,299,80,294,77,295,49"/>
+<area shape="rect" id="Node000010" href="$class_net.html" title=" " alt="" coords="350,79,392,105"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="321,39,362,79,356,79,320,44"/>
+<area shape="rect" id="Node000003" href="$class_qt_component.html" title=" " alt="" coords="124,153,226,178"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="179,118,178,153,174,151,176,122"/>
+<area shape="rect" id="Node000004" href="$class_qt_circuit.html" title=" " alt="" coords="5,226,79,252"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="141,188,66,228,63,223,138,184"/>
+<area shape="rect" id="Node000005" href="$class_qt_gate.html" title=" " alt="" coords="102,226,166,252"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="163,190,143,228,139,224,159,193"/>
+<area shape="rect" id="Node000006" href="$class_qt_led.html" title=" " alt="" coords="190,226,246,252"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="192,189,213,227,208,225,189,194"/>
+<area shape="rect" id="Node000007" href="$class_qt_switch.html" title=" " alt="" coords="270,226,345,252"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="211,183,287,225,282,226,210,188"/>
+<area shape="rect" id="Node000009" href="$class_circuit_scene.html" title=" " alt="" coords="251,153,348,178"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="299,118,301,153,297,151,296,122"/>
+</map>

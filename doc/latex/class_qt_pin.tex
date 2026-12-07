@@ -1,0 +1,428 @@
+\doxysection{Qt\+Pin Class Reference}
+\hypertarget{class_qt_pin}{}\label{class_qt_pin}\index{QtPin@{QtPin}}
+
+
+{\ttfamily \+\#include $<$qtpin.\+h$>$}
+
+
+
+Inheritance diagram for Qt\+Pin:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=162pt]{class_qt_pin__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Qt\+Pin:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_qt_pin__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+enum \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} \{ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{INPUT}}
+, \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{OUTPUT}}
+ \}
+\item 
+\doxymbox{\hyperlink{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1}{enum }}\{ \doxymbox{\hyperlink{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5}{Type}} = User\+Type + 1
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}{Qt\+Pin}} (\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} dir, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}owner, const QPointF \&pos, int index)
+\item 
+int \doxymbox{\hyperlink{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c}{type}} () const override
+\item 
+QRectF \doxymbox{\hyperlink{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a}{bounding\+Rect}} () const override
+\item 
+QPainter\+Path \doxymbox{\hyperlink{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c}{shape}} () const override
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60}{paint}} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} \doxymbox{\hyperlink{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}{direction}} () const
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_pin_a706e4454c8ecae19feb4451069d39661}{owner}} () const
+\item 
+int \doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}} () const
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_pin_ab11cd6a63ee33a4a5faa77588ade6fcb}{net}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{state}} () const
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d}{set\+Value}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} v)
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}{add\+Wire}} (\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}{remove\+Wire}} (\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}w)
+\item 
+const QList$<$ \doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}} () const
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_a4a80212fb4735b540ea4914dc1f23bd7}{refresh\+Wires}} ()
+\item 
+bool \doxymbox{\hyperlink{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16}{can\+Connect\+To}} (const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}other) const
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_aecea77a6f2c9a50776c318def64fc963}{set\+Highlighted}} (bool on)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_af3890e0111a414c5a697425b305a5e81}{hover\+Enter\+Event}} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\item 
+void \doxymbox{\hyperlink{class_qt_pin_ab75549226acf6236395e3a593db9ca7f}{hover\+Leave\+Event}} (QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}) override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} \doxymbox{\hyperlink{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812}{dir\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634}{owner\_}}
+\item 
+int \doxymbox{\hyperlink{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7}{index\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc}{wires\_}}
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe}{state\_}} = \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::\+\+OFF}}
+\item 
+bool \doxymbox{\hyperlink{class_qt_pin_aa3f69510e4ab27cc0c68703b7e161fe2}{hover\_}} = false
+\item 
+bool \doxymbox{\hyperlink{class_qt_pin_a094a0f07c895394dcddbdb5be2ed35d9}{highlight\_}} = false
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00027}{27}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+
+
+\label{class_qt_pin_doc-enum-members}
+\Hypertarget{class_qt_pin_doc-enum-members}
+\doxysubsection{Member Enumeration Documentation}
+\Hypertarget{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1}\doxysubsubsection{\texorpdfstring{anonymous enum}{anonymous enum}}
+{\footnotesize\ttfamily \label{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1} 
+anonymous enum}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Type@{Type}!QtPin@{QtPin}}
+\index{QtPin@{QtPin}!Type@{Type}}
+}\Hypertarget{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5}\label{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5} 
+Type&\\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00032}{32}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}\index{QtPin@{QtPin}!Direction@{Direction}}
+\index{Direction@{Direction}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{Direction}{Direction}}
+{\footnotesize\ttfamily \label{class_qt_pin_a156a278196f65fbb285de81d2577e3e6} 
+enum \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Qt\+Pin::\+\+Direction}}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{INPUT@{INPUT}!QtPin@{QtPin}}
+\index{QtPin@{QtPin}!INPUT@{INPUT}}
+}\Hypertarget{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}\label{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8} 
+INPUT&\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{OUTPUT@{OUTPUT}!QtPin@{QtPin}}
+\index{QtPin@{QtPin}!OUTPUT@{OUTPUT}}
+}\Hypertarget{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}\label{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b} 
+OUTPUT&\\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00030}{30}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+
+
+\label{class_qt_pin_doc-constructors}
+\Hypertarget{class_qt_pin_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}\index{QtPin@{QtPin}!QtPin@{QtPin}}
+\index{QtPin@{QtPin}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{QtPin()}{QtPin()}}
+{\footnotesize\ttfamily \label{class_qt_pin_ac6d5281dcf510ba84b926f944659b953} 
+Qt\+Pin::\+\+Qt\+Pin (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}}}]{dir}{, }\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{owner}{, }\item[{const QPointF \&}]{pos}{, }\item[{int}]{index}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00026}{26}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+
+
+\label{class_qt_pin_doc-func-members}
+\Hypertarget{class_qt_pin_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}\index{QtPin@{QtPin}!addWire@{addWire}}
+\index{addWire@{addWire}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{addWire()}{addWire()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b} 
+void Qt\+Pin::\+add\+Wire (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}}]{w}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00114}{114}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a}\index{QtPin@{QtPin}!boundingRect@{boundingRect}}
+\index{boundingRect@{boundingRect}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{boundingRect()}{boundingRect()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a} 
+QRectF Qt\+Pin::\+bounding\+Rect (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}, {\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00047}{47}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16}\index{QtPin@{QtPin}!canConnectTo@{canConnectTo}}
+\index{canConnectTo@{canConnectTo}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{canConnectTo()}{canConnectTo()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16} 
+bool Qt\+Pin::\+can\+Connect\+To (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{other}{}\end{DoxyParamCaption}) const}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00155}{155}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}\index{QtPin@{QtPin}!direction@{direction}}
+\index{direction@{direction}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{direction()}{direction()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62} 
+\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} Qt\+Pin::\+direction (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00055}{55}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_af3890e0111a414c5a697425b305a5e81}\index{QtPin@{QtPin}!hoverEnterEvent@{hoverEnterEvent}}
+\index{hoverEnterEvent@{hoverEnterEvent}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{hoverEnterEvent()}{hoverEnterEvent()}}
+{\footnotesize\ttfamily \label{class_qt_pin_af3890e0111a414c5a697425b305a5e81} 
+void Qt\+Pin::\+hover\+Enter\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00176}{176}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_ab75549226acf6236395e3a593db9ca7f}\index{QtPin@{QtPin}!hoverLeaveEvent@{hoverLeaveEvent}}
+\index{hoverLeaveEvent@{hoverLeaveEvent}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{hoverLeaveEvent()}{hoverLeaveEvent()}}
+{\footnotesize\ttfamily \label{class_qt_pin_ab75549226acf6236395e3a593db9ca7f} 
+void Qt\+Pin::\+hover\+Leave\+Event (\begin{DoxyParamCaption}\item[{QGraphics\+Scene\+Hover\+Event \texorpdfstring{$\ast$}{*}}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00184}{184}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}\index{QtPin@{QtPin}!index@{index}}
+\index{index@{index}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{index()}{index()}}
+{\footnotesize\ttfamily \label{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86} 
+int Qt\+Pin::\+index (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00057}{57}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_ab11cd6a63ee33a4a5faa77588ade6fcb}\index{QtPin@{QtPin}!net@{net}}
+\index{net@{net}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{net()}{net()}}
+{\footnotesize\ttfamily \label{class_qt_pin_ab11cd6a63ee33a4a5faa77588ade6fcb} 
+\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} Qt\+Pin::\+net (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00085}{85}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a706e4454c8ecae19feb4451069d39661}\index{QtPin@{QtPin}!owner@{owner}}
+\index{owner@{owner}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{owner()}{owner()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a706e4454c8ecae19feb4451069d39661} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} Qt\+Pin::\+owner (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00056}{56}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60}\index{QtPin@{QtPin}!paint@{paint}}
+\index{paint@{paint}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{paint()}{paint()}}
+{\footnotesize\ttfamily \label{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60} 
+void Qt\+Pin::\+paint (\begin{DoxyParamCaption}\item[{QPainter \texorpdfstring{$\ast$}{*}}]{p}{, }\item[{const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}}]{}{, }\item[{QWidget \texorpdfstring{$\ast$}{*}}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00060}{60}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a4a80212fb4735b540ea4914dc1f23bd7}\index{QtPin@{QtPin}!refreshWires@{refreshWires}}
+\index{refreshWires@{refreshWires}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{refreshWires()}{refreshWires()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a4a80212fb4735b540ea4914dc1f23bd7} 
+void Qt\+Pin::\+refresh\+Wires (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00141}{141}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}\index{QtPin@{QtPin}!removeWire@{removeWire}}
+\index{removeWire@{removeWire}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{removeWire()}{removeWire()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0} 
+void Qt\+Pin::\+remove\+Wire (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*}}]{w}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00130}{130}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_aecea77a6f2c9a50776c318def64fc963}\index{QtPin@{QtPin}!setHighlighted@{setHighlighted}}
+\index{setHighlighted@{setHighlighted}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{setHighlighted()}{setHighlighted()}}
+{\footnotesize\ttfamily \label{class_qt_pin_aecea77a6f2c9a50776c318def64fc963} 
+void Qt\+Pin::\+set\+Highlighted (\begin{DoxyParamCaption}\item[{bool}]{on}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00165}{165}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d}\index{QtPin@{QtPin}!setValue@{setValue}}
+\index{setValue@{setValue}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{setValue()}{setValue()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d} 
+void Qt\+Pin::\+set\+Value (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{v}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00097}{97}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c}\index{QtPin@{QtPin}!shape@{shape}}
+\index{shape@{shape}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{shape()}{shape()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c} 
+QPainter\+Path Qt\+Pin::\+shape (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8cpp_source_l00044}{44}} of file \doxymbox{\hyperlink{qtpin_8cpp_source}{qtpin.\+cpp}}.
+
+\Hypertarget{class_qt_pin_a8d0d43a6466171999603e14403a55355}\index{QtPin@{QtPin}!state@{state}}
+\index{state@{state}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{state()}{state()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a8d0d43a6466171999603e14403a55355} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Qt\+Pin::\+state (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00071}{71}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c}\index{QtPin@{QtPin}!type@{type}}
+\index{type@{type}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{type()}{type()}}
+{\footnotesize\ttfamily \label{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c} 
+int Qt\+Pin::\+type (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}, {\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00046}{46}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}\index{QtPin@{QtPin}!wires@{wires}}
+\index{wires@{wires}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{wires()}{wires()}}
+{\footnotesize\ttfamily \label{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a} 
+const QList$<$ \doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} $>$ \& Qt\+Pin::\+wires (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00101}{101}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+
+
+\label{class_qt_pin_doc-variable-members}
+\Hypertarget{class_qt_pin_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812}\index{QtPin@{QtPin}!dir\_@{dir\_}}
+\index{dir\_@{dir\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{dir\_}{dir\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812} 
+\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}} Qt\+Pin::\+dir\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00129}{129}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a094a0f07c895394dcddbdb5be2ed35d9}\index{QtPin@{QtPin}!highlight\_@{highlight\_}}
+\index{highlight\_@{highlight\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{highlight\_}{highlight\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_a094a0f07c895394dcddbdb5be2ed35d9} 
+bool Qt\+Pin::\+highlight\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00135}{135}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_aa3f69510e4ab27cc0c68703b7e161fe2}\index{QtPin@{QtPin}!hover\_@{hover\_}}
+\index{hover\_@{hover\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{hover\_}{hover\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_aa3f69510e4ab27cc0c68703b7e161fe2} 
+bool Qt\+Pin::\+hover\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00134}{134}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7}\index{QtPin@{QtPin}!index\_@{index\_}}
+\index{index\_@{index\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{index\_}{index\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7} 
+int Qt\+Pin::\+index\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00131}{131}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634}\index{QtPin@{QtPin}!owner\_@{owner\_}}
+\index{owner\_@{owner\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{owner\_}{owner\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Qt\+Pin::\+owner\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00130}{130}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe}\index{QtPin@{QtPin}!state\_@{state\_}}
+\index{state\_@{state\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{state\_}{state\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Qt\+Pin::\+state\_ = \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::\+\+OFF}}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00133}{133}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+\Hypertarget{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc}\index{QtPin@{QtPin}!wires\_@{wires\_}}
+\index{wires\_@{wires\_}!QtPin@{QtPin}}
+\doxysubsubsection{\texorpdfstring{wires\_}{wires\_}}
+{\footnotesize\ttfamily \label{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc} 
+QList$<$\doxymbox{\hyperlink{class_qt_wire}{Qt\+Wire}}\texorpdfstring{$\ast$}{*}$>$ Qt\+Pin::\+wires\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{qtpin_8h_source_l00132}{132}} of file \doxymbox{\hyperlink{qtpin_8h_source}{qtpin.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+qtwrappers/\+qtpin/\doxymbox{\hyperlink{qtpin_8h}{qtpin.\+h}}\item 
+src/\+ui/\+qtwrappers/\+qtpin/\doxymbox{\hyperlink{qtpin_8cpp}{qtpin.\+cpp}}\end{DoxyCompactItemize}

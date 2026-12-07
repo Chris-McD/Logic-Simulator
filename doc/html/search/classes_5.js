@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['mainwindow_0',['MainWindow',['../classMainWindow.html',1,'']]]
+  ['invalidargumenterror_0',['InvalidArgumentError',['../class_invalid_argument_error.html',1,'']]]
 ];

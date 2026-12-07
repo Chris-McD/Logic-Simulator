@@ -1,0 +1,27 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$class_component.html" title=" " alt="" coords="5,55,94,80"/>
+<area shape="rect" id="Node000001" href="$class_basic_component.html" title=" " alt="" coords="142,153,263,179"/>
+<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="75,88,107,115,143,140,166,152,161,153,140,144,104,119,75,93"/>
+<area shape="rect" id="Node000009" href="$class_circuit.html" title=" " alt="" coords="173,5,232,31"/>
+<area shape="poly" id="edge7_Node000000_Node000009" title=" " alt="" coords="105,47,174,26,171,30,108,52"/>
+<area shape="rect" id="Node000012" href="$class_net.html" title=" " alt="" coords="181,55,224,80"/>
+<area shape="poly" id="edge9_Node000000_Node000012" title=" " alt="" coords="109,65,183,66,179,69,110,70"/>
+<area shape="rect" id="Node000002" href="$class_qt_component.html" title=" " alt="" coords="311,153,413,179"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="278,164,313,166,308,167,279,169"/>
+<area shape="rect" id="Node000003" href="$class_qt_circuit.html" title=" " alt="" coords="462,79,536,104"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="399,143,471,106,476,104,401,148"/>
+<area shape="rect" id="Node000004" href="$class_qt_gate.html" title=" " alt="" coords="467,128,531,154"/>
+<area shape="poly" id="edge4_Node000002_Node000004" title=" " alt="" coords="428,151,470,146,464,147,429,156"/>
+<area shape="rect" id="Node000005" href="$class_qt_led.html" title=" " alt="" coords="471,177,527,203"/>
+<area shape="poly" id="edge5_Node000002_Node000005" title=" " alt="" coords="429,175,473,185,468,185,429,181"/>
+<area shape="rect" id="Node000006" href="$class_qt_switch.html" title=" " alt="" coords="461,227,537,252"/>
+<area shape="poly" id="edge6_Node000002_Node000006" title=" " alt="" coords="406,183,415,188,478,226,473,226,412,193,405,189"/>
+<area shape="rect" id="Node000010" href="$class_circuit_scene.html" title=" " alt="" coords="314,55,410,80"/>
+<area shape="poly" id="edge8_Node000009_Node000010" title=" " alt="" coords="247,29,320,53,315,55,247,34"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="148,203,257,228"/>
+<area shape="poly" id="edge10_Node000007_Node000002" title=" " alt="" coords="260,195,315,180,321,179,262,200"/>
+<area shape="rect" id="Node000008" href="$class_qt_pin.html" title=" " alt="" coords="335,203,389,228"/>
+<area shape="poly" id="edge11_Node000007_Node000008" title=" " alt="" coords="272,213,337,215,332,216,272,218"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="142,104,262,130"/>
+<area shape="poly" id="edge12_Node000011_Node000010" title=" " alt="" coords="260,96,320,80,316,82,262,101"/>
+</map>

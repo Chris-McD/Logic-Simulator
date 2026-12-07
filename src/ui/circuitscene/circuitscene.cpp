@@ -163,7 +163,7 @@ void CircuitScene::deleteSelectedAs(const QString& undo_text)
     {
         if (auto* w = qgraphicsitem_cast<QtWire*>(it))
             wires << WireEnds {w->from(), w->to()};
-        else if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+        else if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     }
 
@@ -199,7 +199,7 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     {
         if (auto* w = qgraphicsitem_cast<QtWire*>(it))
             selected_wires << WireEnds {w->from(), w->to()};
-        else if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+        else if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     }
     if (comps.isEmpty())
@@ -301,7 +301,7 @@ bool CircuitScene::copySelection()
 {
     QList<QtComponent*> comps;
     for (QGraphicsItem* it : selectedItems())
-        if (auto* c = qgraphicsitem_cast<QtComponent*>(it))
+        if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     if (comps.isEmpty())
         return false;
@@ -736,6 +736,18 @@ void CircuitScene::doSetLabel(QtComponent* c, const QString& text)
     c->setLabel(text);
     emit labelChanged(c);
     emit componentChanged(c);
+}
+
+bool CircuitScene::doSetDefinition(QtCircuit* c, const SubcircuitDef& def)
+{
+    if (!c || !c->rebuild(def))
+        return false;
+    // rebuild() only queues the new inner gates; run them so pin states and
+    // wire colours follow
+    simulate();
+    emit definitionChanged(c);
+    emit componentChanged(c);
+    return true;
 }
 
 void CircuitScene::doDragComponent(QtComponent* c, const QPointF& point)

@@ -1,0 +1,142 @@
+\doxysection{qtpin.\+h}
+\hypertarget{qtpin_8h_source}{}\label{qtpin_8h_source}\index{src/ui/qtwrappers/qtpin/qtpin.h@{src/ui/qtwrappers/qtpin/qtpin.h}}
+\doxymbox{\hyperlink{qtpin_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtpin.h}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtPin\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00009}00009\ \textcolor{comment}{\ *\ A\ Qt\ graphics\ item\ for\ a\ pin\ of\ a\ component:\ input\ pins\ read\ a\ net\ and}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00010}00010\ \textcolor{comment}{\ *\ output\ pins\ drive\ a\ net,\ and\ the\ pin\ is\ wired\ by\ dragging\ from\ it.\ The}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00011}00011\ \textcolor{comment}{\ *\ pin\ owns\ the\ list\ of\ wires\ attached\ and\ reports\ its\ direction,\ owner,}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00012}00012\ \textcolor{comment}{\ *\ index,\ and\ the\ simulator\ net\ it\ reads\ or\ drives.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00013}00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00014}00014\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00015}00015\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcomponent_8h}{ui/qtwrappers/qtcomponent.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00017}00017\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00018}00018\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00019}00019\ \textcolor{comment}{\ *\ @brief\ QtPin\ Class.\ A\ Qt\ graphics\ item\ for\ a\ pin\ of\ a\ component.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00020}00020\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00021}00021\ \textcolor{comment}{\ *\ A\ pin\ is\ a\ child\ of\ its\ owning\ component,\ so\ it\ moves\ with\ it\ and\ is}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00022}00022\ \textcolor{comment}{\ *\ hit-\/tested\ in\ the\ component's\ coordinates.\ It\ knows\ its\ direction\ (input}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00023}00023\ \textcolor{comment}{\ *\ or\ output),\ owning\ component,\ index\ in\ the\ owner's\ pin\ list,\ and\ the}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00024}00024\ \textcolor{comment}{\ *\ simulator\ net\ it\ reads\ or\ drives.\ Wires\ attach/detach\ through\ addWire/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00025}00025\ \textcolor{comment}{\ *\ removeWire.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00026}00026\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00027}\doxymbox{\hyperlink{class_qt_pin}{00027}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}{QtPin}}\ :\ \textcolor{keyword}{public}\ QGraphicsItem}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00028}00028\ \{}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00029}00029\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00030}\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{00030}}\ \ \ \ \ \textcolor{keyword}{enum}\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}}\ \{\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6a4498c6fe3df9e1ab46c5bb7a23b9fcc8}{INPUT}},\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6afc057827b82810669b9f1ca1ac5bd12b}{OUTPUT}}\ \};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00031}00031\ \ \ \ \ \textcolor{comment}{//\ Must\ be\ spelled\ "{}Type"{}:\ qgraphicsitem\_cast\ reads\ T::Type.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00032}\doxymbox{\hyperlink{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5}{00032}}\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ \doxymbox{\hyperlink{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5}{Type}}\ =\ UserType\ +\ 1\ \};\ \textcolor{comment}{//\ NOLINT(readability-\/identifier-\/naming)}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00033}00033\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00034}00034\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00035}00035\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtPin\ constructor,\ creates\ the\ pin\ as\ a\ child\ of\ the\ owner}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00036}00036\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ dir\ Direction\ (input\ or\ output)\ of\ the\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ owner\ Owning\ component}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pos\ Position\ of\ the\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ index\ Position\ in\ the\ owner's\ in/out\ pin\ list}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ *\ Sets\ the\ pin\ as\ a\ child\ of\ the\ owning\ component\ so\ it\ moves\ with\ it}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00042}00042\ \textcolor{comment}{\ \ \ \ \ *\ and\ is\ deleted\ along\ with\ it,\ then\ positions\ it.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00044}00044\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin_ac6d5281dcf510ba84b926f944659b953}{QtPin}}(\doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}}\ dir,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_qt_pin_a706e4454c8ecae19feb4451069d39661}{owner}},\ \textcolor{keyword}{const}\ QPointF\&\ pos,\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}});}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00045}00045\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00046}\doxymbox{\hyperlink{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c}{00046}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_pin_a2ed66e7198f6e5ca623a1d4c09601e0c}{type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_af78ed9b0229bd2e1e6723dc94a5d8fd1a7cfc1e5fde5b584735a5f055449e61d5}{Type}};\ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00047}\doxymbox{\hyperlink{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a}{00047}}\ \ \ \ \ [[nodiscard]]\ QRectF\ \doxymbox{\hyperlink{class_qt_pin_a0c7742a9e42b30d9c11d5ad833894c7a}{boundingRect}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00048}00048\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00049}00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{-\/8,\ -\/8,\ 16,\ 16\};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00050}00050\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00051}00051\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00052}00052\ \ \ \ \ [[nodiscard]]\ QPainterPath\ \doxymbox{\hyperlink{class_qt_pin_a5f7b9a500f4a8c79caca4e80378c4e4c}{shape}}()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00053}00053\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_aea9665c432fa4d9d9e59d22c6d13ca60}{paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00054}00054\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00055}\doxymbox{\hyperlink{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}{00055}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}}\ \doxymbox{\hyperlink{class_qt_pin_a17dcc0a134229be8293f6c05a638ed62}{direction}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812}{dir\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00056}\doxymbox{\hyperlink{class_qt_pin_a706e4454c8ecae19feb4451069d39661}{00056}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_qt_pin_a706e4454c8ecae19feb4451069d39661}{owner}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634}{owner\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00057}\doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{00057}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_pin_aaa854d847814c9f3556d16303b9a4a86}{index}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00058}00058\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7}{index\_}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00060}00060\ \ \ \ \ \}\ \textcolor{comment}{//\ position\ in\ owner's\ in/out\ pin\ list}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00061}00061\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00062}00062\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ simulator\ net\ on\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ net\ this\ pin\ reads\ or\ drives}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ Output\ pins\ return\ the\ net\ they\ drive;\ input\ pins\ return\ the\ net\ they}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *\ read\ (or\ the\ component's\ floating\ net\ while\ unwired).}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00069}00069\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_net}{Net}}*\ \doxymbox{\hyperlink{class_qt_pin_ab11cd6a63ee33a4a5faa77588ade6fcb}{net}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00070}00070\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00071}\doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{00071}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_qt_pin_a8d0d43a6466171999603e14403a55355}{state}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe}{state\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sets\ the\ pin's\ displayed\ value}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ v\ The\ new\ value\ to\ set}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *\ Updates\ the\ pin's\ displayed\ state\ and\ repaints\ the\ owner\ so\ the\ pin's}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ *\ colour\ updates.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00078}00078\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00079}00079\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_a178a5c639e4b9fc76c5d48a8b3bf0b3d}{setValue}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ v);}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00080}00080\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ wire\ to\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ w\ The\ wire\ to\ add}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ \ *\ Appends\ the\ wire\ if\ not\ already\ present,\ updates\ the\ pin,\ and\ for\ an}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ input\ pin\ re-\/points\ the\ component\ to\ the\ wire's\ net.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00088}00088\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_a01a61ee13d1f11f72464aaeaa0af8b4b}{addWire}}(\doxymbox{\hyperlink{class_qt_wire}{QtWire}}*\ w);}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Removes\ a\ wire\ from\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ w\ The\ wire\ to\ remove}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ Removes\ the\ wire\ and,\ for\ an\ input\ pin,\ re-\/points\ the\ component\ back}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *\ to\ the\ floating\ net.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00096}00096\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_a6c494e4c30a636f997b7485f4c3f53a0}{removeWire}}(\doxymbox{\hyperlink{class_qt_wire}{QtWire}}*\ w);}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00097}00097\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ wires\ attached\ to\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00099}00099\ \textcolor{comment}{\ \ \ \ \ *\ @return\ List\ of\ wires\ attached\ to\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00100}00100\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00101}\doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{00101}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ QList<QtWire*>\&\ \doxymbox{\hyperlink{class_qt_pin_aecb654782eb45973b3f7bb8a7747b50a}{wires}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc}{wires\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00102}00102\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00103}00103\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Refreshes\ every\ wire\ attached\ to\ this\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00105}00105\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Calls\ the\ wires'\ path-\/update\ routine\ so\ their\ routes\ follow\ this}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00106}00106\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ pin\ after\ it\ moves.\ Wires\ read\ scenePos();\ in-\/item\ leads\ still}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00107}00107\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ use\ the\ pin's\ local\ pos().}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00109}00109\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_a4a80212fb4735b540ea4914dc1f23bd7}{refreshWires}}();}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00110}00110\ }
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Checks\ whether\ this\ pin\ can\ connect\ to\ another\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ other\ The\ other\ pin}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ the\ two\ pins\ can\ be\ wired\ together}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ *\ Two\ pins\ can\ be\ wired\ only\ if\ they\ are\ different,\ have\ opposite}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ \ *\ directions,\ and\ belong\ to\ different\ components.}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00119}00119\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_pin_a46d47c6ea71a9263e5297d4b0bbfcd16}{canConnectTo}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ other)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00120}00120\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00121}00121\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sets\ the\ pin\ as\ highlighted}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00122}00122\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ on\ True\ to\ highlight,\ false\ to\ clear}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00123}00123\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00124}00124\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_aecea77a6f2c9a50776c318def64fc963}{setHighlighted}}(\textcolor{keywordtype}{bool}\ on);}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00125}00125\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00126}00126\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_af3890e0111a414c5a697425b305a5e81}{hoverEnterEvent}}(QGraphicsSceneHoverEvent*)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00127}00127\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_pin_ab75549226acf6236395e3a593db9ca7f}{hoverLeaveEvent}}(QGraphicsSceneHoverEvent*)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00128}00128\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00129}\doxymbox{\hyperlink{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812}{00129}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin_a156a278196f65fbb285de81d2577e3e6}{Direction}}\ \doxymbox{\hyperlink{class_qt_pin_a04f8b176ae2b103be3bfc48d9ba06812}{dir\_}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00130}\doxymbox{\hyperlink{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634}{00130}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_qt_pin_a83a1b0dfb45164fe949aaf8dd3ca9634}{owner\_}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00131}\doxymbox{\hyperlink{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7}{00131}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_pin_aed573a6eccbbf34c45e15b4b1fc41ac7}{index\_}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00132}\doxymbox{\hyperlink{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc}{00132}}\ \ \ \ \ QList<QtWire*>\ \doxymbox{\hyperlink{class_qt_pin_a2513762d24366eeb9935351bfb9dc1dc}{wires\_}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00133}\doxymbox{\hyperlink{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe}{00133}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_qt_pin_a59f49c738d07719fcc6c1bc15c5ebdbe}{state\_}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00134}\doxymbox{\hyperlink{class_qt_pin_aa3f69510e4ab27cc0c68703b7e161fe2}{00134}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_pin_aa3f69510e4ab27cc0c68703b7e161fe2}{hover\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00135}\doxymbox{\hyperlink{class_qt_pin_a094a0f07c895394dcddbdb5be2ed35d9}{00135}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_pin_a094a0f07c895394dcddbdb5be2ed35d9}{highlight\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{qtpin_8h_source_l00136}00136\ \};}
+
+\end{DoxyCode}

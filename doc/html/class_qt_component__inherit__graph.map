@@ -1,0 +1,17 @@
+<map id="QtComponent" name="QtComponent">
+<area shape="rect" id="Node000001" title=" " alt="" coords="124,153,226,178"/>
+<area shape="rect" id="Node000005" href="$class_qt_circuit.html" title=" " alt="" coords="5,226,79,252"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="141,188,66,228,63,223,138,184"/>
+<area shape="rect" id="Node000006" href="$class_qt_gate.html" title=" " alt="" coords="102,226,166,252"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="163,190,143,228,139,224,159,193"/>
+<area shape="rect" id="Node000007" href="$class_qt_led.html" title=" " alt="" coords="190,226,246,252"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="192,189,213,227,208,225,189,194"/>
+<area shape="rect" id="Node000008" href="$class_qt_switch.html" title=" " alt="" coords="270,226,345,252"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="211,183,287,225,282,226,210,188"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="51,79,161,105"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,113,166,152,161,153,127,118"/>
+<area shape="rect" id="Node000003" href="$class_basic_component.html" title=" " alt="" coords="185,79,307,105"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="226,114,189,154,186,150,222,117"/>
+<area shape="rect" id="Node000004" href="$class_component.html" title=" " alt="" coords="202,5,290,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="247,44,248,80,244,77,245,49"/>
+</map>

@@ -1,265 +1,302 @@
 \doxysection{basic-\/component.h}
-\hypertarget{basic-component_8h_source}{}\label{basic-component_8h_source}\index{src/basic-\/component.h@{src/basic-\/component.h}}
-
+\hypertarget{basic-component_8h_source}{}\label{basic-component_8h_source}\index{src/core/basic-\/component.h@{src/core/basic-\/component.h}}
+\doxymbox{\hyperlink{basic-component_8h}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
-\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ basic-\/component.h}}
-\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
-\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
-\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ BasicComponent\ class\ of\ the\ simulator}}
-\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Basic\ components\ include\ all\ of\ the\ basic\ gates\ (not,\ and,\ or,\ etc)}}
-\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ as\ well\ as\ buffers,\ parities\ and\ switches.\ The\ BasicComponent\ class\ has}}
-\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ an\ id\ member\ of\ the\ BasicComponents\ type.}}
-\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ Delay:}}
-\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ Every\ gate\ has\ a\ delay\ in\ passes,\ 1\ by\ default.\ A\ gate\ evaluated\ in}}
-\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ pass\ t\ puts\ its\ new\ value\ on\ its\ output\ net\ at\ the\ end\ of\ pass}}
-\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ t\ +\ delay\ -\/\ 1,\ so\ a\ delay\ of\ 1\ is\ the\ plain\ unit\ delay.\ With}}
-\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ DelayModel::INERTIAL\ (the\ default)\ a\ change\ that\ is\ undone\ before\ it}}
-\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ comes\ due\ is\ dropped,\ so\ pulses\ shorter\ than\ the\ delay\ never\ get}}
-\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ through.\ With\ DelayModel::TRANSPORT\ every\ change\ gets\ through,\ later.}}
-\DoxyCodeLine{00020\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ Switches\ ignore\ delay.\ Setting\ an\ input\ switch\ changes\ its\ net\ at}}
-\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ once;\ it\ is\ stimulus,\ not\ a\ gate.}}
-\DoxyCodeLine{00023\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{00024\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{00026\ }
-\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <cstdint>}}
-\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ <string>}}
-\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{00031\ }
-\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}component.h"{}}}
-\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}net.h"{}}}
-\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ "{}scheduler.h"{}}}
-\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ "{}utils.h"{}}\ \ \ }
-\DoxyCodeLine{00036\ }
-\DoxyCodeLine{00037\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ @brief\ BasicComponent\ Class.\ Inherits\ from\ Component\ class.}}
-\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ Models\ every\ individual\ component\ by\ utilizing\ a\ switch-\/case}}
-\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ on\ BasicComponents\ type\ to\ provide\ correct\ behavior\ to\ a\ component}}
-\DoxyCodeLine{00042\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{00043\ \textcolor{keyword}{class\ }BasicComponent\ :\ \textcolor{keyword}{public}\ Component}
-\DoxyCodeLine{00044\ \{}
-\DoxyCodeLine{00045\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ constructor,\ initialized\ with...}}
-\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Inputs\ which\ this\ component\ has}}
-\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ @param[out]\ Outputs\ which\ this\ component\ has}}
-\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[label]\ Name\ of\ this\ component}}
-\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ *\ @param[state]\ State\ of\ this\ component}}
-\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ \ *\ @param[id]\ Component\ id}}
-\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ Registers\ as\ a\ load\ on\ every\ input\ net\ and\ as\ a\ driver\ on\ every}}
-\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ *\ output\ net,\ keeping\ the\ slot\ each\ output\ net\ hands\ back.}}
-\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00058\ \ \ \ \ BasicComponent(BasicComponents\ kind,}
-\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ in\ =\ \{\},}
-\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component\ *>\ out\ =\ \{\},}
-\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ label\ =\ \textcolor{stringliteral}{"{}"{}},}
-\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::OFF}
-\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ )}
-\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ :\ Component(std::move(in),\ std::move(out),}
-\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::move(label),\ state),\ kind\_(kind)}
-\DoxyCodeLine{00066\ \ \ \ \ \{}
-\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}})\ as\_net(c)-\/>add\_load(\textcolor{keyword}{this});}
-\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}})}
-\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ out\_slots\_.push\_back(as\_net(c)-\/>add\_driver(\textcolor{keyword}{this}));}
-\DoxyCodeLine{00070\ \ \ \ \ \}}
-\DoxyCodeLine{00071\ }
-\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sets\ delay\ for\ this\ component}}
-\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ delay\ Delay\ in\ in\ passes\ 0\ ==\ 1}}
-\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ model\ DelayModel\ type}}
-\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ *\ @return\ this,\ so\ it\ can\ be\ chained\ into\ Circuit::add()}}
-\DoxyCodeLine{00077\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00078\ \ \ \ \ BasicComponent\ *set\_delay(std::uint64\_t\ delay,}
-\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ DelayModel\ model\ =\ DelayModel::INERTIAL)}
-\DoxyCodeLine{00080\ \ \ \ \ \{}
-\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ delay\_\ =\ delay\ ?\ delay\ :\ 1;}
-\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ model\_\ =\ model;}
-\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{this};}
-\DoxyCodeLine{00084\ \ \ \ \ \}}
-\DoxyCodeLine{00085\ \ \ \ \ }
-\DoxyCodeLine{00086\ \ \ \ \ std::uint64\_t\ delay()\textcolor{keyword}{\ const\ \ \ \ }\{\ \textcolor{keywordflow}{return}\ delay\_;\ \}}
-\DoxyCodeLine{00087\ \ \ \ \ DelayModel\ delay\_model()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ model\_;\ \}}
-\DoxyCodeLine{00088\ \ \ \ \ BasicComponents\ kind()\textcolor{keyword}{\ const\ \ \ }\{\ \textcolor{keywordflow}{return}\ kind\_;\ \}}
-\DoxyCodeLine{00089\ \ \ \ \ }
-\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ component\ to\ this\ state}}
-\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ to\ be\ forced\ in}}
-\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ Cancels\ any\ delayed\ output\ and\ puts\ state\ on\ every\ output\ net.}}
-\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ An\ input\ switch\ commits\ its\ nets\ right\ away\ so\ the\ new\ value\ is}}
-\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *\ seen\ in\ the\ next\ pass;\ anything\ else\ is\ queued\ to\ re-\/evaluate.}}
-\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ set(State\ state)}
-\DoxyCodeLine{00099\ \ \ \ \ \{}
-\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ state;}
-\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ ++curr\_generation\_;}
-\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}.size();\ ++i)}
-\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>drive(as\_net(\doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}[i]),\ out\_slots\_[i],\ state);}
-\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ driven\_\ =\ projected\_\ =\ state;}
-\DoxyCodeLine{00105\ }
-\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (is\_input\_switch())}
-\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component\ *c\ :\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}})}
-\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>commit\_now(as\_net(c));}
-\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_eval(\textcolor{keyword}{this});}
-\DoxyCodeLine{00111\ \ \ \ \ \}\ }
-\DoxyCodeLine{00112\ \ \ \ \ }
-\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{void}\ reset()\textcolor{keyword}{\ override\ }\{\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ State::U;\ \}}
-\DoxyCodeLine{00114\ }
-\DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Recomputes\ output\ from\ committed\ input\ values}}
-\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00118\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\textcolor{keyword}{\ override}}
-\DoxyCodeLine{00119\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\_\ ==\ BasicComponents::SWITCH)}
-\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty())\ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}[0]-\/>get\_state();}
-\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ drive\_all(\doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
-\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ compute();}
-\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ output(\doxymbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
-\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00130\ \ \ \ \ \}}
-\DoxyCodeLine{00131\ \ \ \ \ }
-\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ delayed\ output\ is\ due}}
-\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tag\ of\ component,\ carries\ state\ +\ generation}}
-\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ \ *\ If\ gate\ was\ reset\ or\ rescheduled\ it\ is\ ignored\ because\ it\ was}}
-\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ \ *\ requeued\ }}
-\DoxyCodeLine{00138\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate\_delay(std::uint64\_t\ tag)\textcolor{keyword}{\ override}}
-\DoxyCodeLine{00140\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((tag\ >>\ 2)\ !=\ curr\_generation\_)\ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ tag\ \&\ 3u\ resets\ generation\ to\ 1,\ sets\ state\ of\ generation}}
-\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ to\ off}}
-\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ State\ s\ =\ \textcolor{keyword}{static\_cast<}State\textcolor{keyword}{>}(tag\ \&\ 3u);}
-\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ drive\_all(s);}
-\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ driven\_\ =\ s;}
-\DoxyCodeLine{00147\ \ \ \ \ \}}
-\DoxyCodeLine{00148\ \ \ \ \ }
-\DoxyCodeLine{00149\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{bool}\ is\_input\_switch()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00151\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::SWITCH\ \&\&\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty());}
-\DoxyCodeLine{00153\ \ \ \ \ \}}
-\DoxyCodeLine{00154\ \ \ \ \ }
-\DoxyCodeLine{00155\ \ \ \ \ State\ in(std::size\_t\ i)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}[i]-\/>get\_state();\ \}}
-\DoxyCodeLine{00156\ \ \ \ \ }
-\DoxyCodeLine{00157\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00158\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ logic\ table}}
-\DoxyCodeLine{00159\ \textcolor{comment}{\ \ \ \ \ *\ @return\ computed\ State\ of\ logic\ component}}
-\DoxyCodeLine{00160\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ \ *\ Switch-\/case\ for\ different\ kind\ of\ gate,\ allowing\ logic\ to\ be}}
-\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ encapsulated\ into\ one\ base\ class}}
-\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00164\ \ \ \ \ State\ compute()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00165\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.empty())\ \textcolor{keywordflow}{return}\ State::U;}
-\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ State\ r\ =\ in(0);}
-\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ std::size\_t\ n\ =\ \doxymbox{\hyperlink{classComponent_adfb9d9066180714c7bf7e40bff8617b9}{p\_inputs\_}}.size();}
-\DoxyCodeLine{00169\ }
-\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}(kind\_)}
-\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NOT:}
-\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ logical\_not(r);}
-\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::AND:}
-\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NAND:}
-\DoxyCodeLine{00177\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_and(r,\ in(i));}
-\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::AND\ ?\ r\ :\ logical\_not(r));}
-\DoxyCodeLine{00179\ }
-\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::OR:}
-\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NOR:}
-\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_or(r,\ in(i));}
-\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::OR\ ?\ r\ :\ logical\_not(r));}
-\DoxyCodeLine{00184\ }
-\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::XOR:}
-\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::XNOR:}
-\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::ODD\_PARITY:}
-\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::EVEN\_PARITY:}
-\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)\ r\ =\ logical\_xor(r,\ in(i));}
-\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((kind\_\ ==\ BasicComponents::XOR\ ||}
-\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ kind\_\ ==\ BasicComponents::ODD\_PARITY)}
-\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ r\ :\ logical\_not(r));}
-\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::BUFFER:}
-\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ r;}
-\DoxyCodeLine{00196\ }
-\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_BUFFER:}
-\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_INVERTER:}
-\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ enable\ =\ (n\ >\ 1\ ?\ in(1)\ :\ State::U);}
-\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ ==\ State::OFF)\ \textcolor{keywordflow}{return}\ State::Z;}
-\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ !=\ State::ON)\ \textcolor{keywordflow}{return}\ State::U;}
-\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (kind\_\ ==\ BasicComponents::CONTROLLED\_BUFFER\ ?}
-\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ r\ :\ logical\_not(r));}
-\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00206\ }
-\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:}
-\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
-\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00210\ \ \ \ \ \}}
-\DoxyCodeLine{00211\ \ \ \ \ }
-\DoxyCodeLine{00212\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{00213\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ out\ newly\ computed\ values,\ either\ now\ or\ after\ delay}}
-\DoxyCodeLine{00214\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ incoming\ state\ of\ net}}
-\DoxyCodeLine{00215\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{void}\ output(State\ s)}
-\DoxyCodeLine{00217\ \ \ \ \ \{}
-\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (delay\_\ <=\ 1)}
-\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ drive\_all(s);}
-\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ driven\_\ =\ projected\_\ =\ s;}
-\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ projected\_)\ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ time\_t\ due\ =\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>now()\ +\ \textcolor{keyword}{static\_cast<}time\_t\textcolor{keyword}{>}(delay\_)\ -\/\ 1;}
-\DoxyCodeLine{00226\ }
-\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (model\_\ ==\ DelayModel::TRANSPORT)}
-\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ projected\_\ =\ s;}
-\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_delay(\textcolor{keyword}{this},\ due,\ tag(s));}
-\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00233\ }
-\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ ++curr\_generation\_;}
-\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ projected\_\ =\ s;}
-\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ !=\ driven\_)\ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>schedule\_delay(\textcolor{keyword}{this},\ due,\ tag(s));}
-\DoxyCodeLine{00237\ \ \ \ \ \}}
-\DoxyCodeLine{00238\ }
-\DoxyCodeLine{00239\ \ \ \ \ }
-\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordtype}{void}\ drive\_all(State\ s)}
-\DoxyCodeLine{00241\ \ \ \ \ \{}
-\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}.size();\ ++i)}
-\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>drive(as\_net(\doxymbox{\hyperlink{classComponent_afe24d7a681986afb260ef55fffb63b00}{p\_outputs\_}}[i]),\ out\_slots\_[i],\ s);}
-\DoxyCodeLine{00244\ \ \ \ \ \}}
-\DoxyCodeLine{00245\ \ \ \ \ }
-\DoxyCodeLine{00246\ \ \ \ \ }
-\DoxyCodeLine{00247\ \ \ \ \ std::uint64\_t\ tag(State\ s)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00248\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((curr\_generation\_\ <<\ 2)\ |\ \textcolor{keyword}{static\_cast<}std::uint64\_t\textcolor{keyword}{>}(s));}
-\DoxyCodeLine{00250\ \ \ \ \ \}}
-\DoxyCodeLine{00251\ \ \ \ \ }
-\DoxyCodeLine{00252\ \ \ \ \ BasicComponents\ kind\_;}
-\DoxyCodeLine{00253\ \ \ \ \ std::vector<std::size\_t>\ out\_slots\_;}
-\DoxyCodeLine{00254\ \ \ \ \ std::uint64\_t\ delay\_\ =\ 1;}
-\DoxyCodeLine{00255\ \ \ \ \ DelayModel\ model\_\ =\ DelayModel::INERTIAL;}
-\DoxyCodeLine{00256\ \ \ \ \ State\ driven\_\ =\ State::U;}
-\DoxyCodeLine{00257\ \ \ \ \ State\ projected\_\ =\ State::U;}
-\DoxyCodeLine{00258\ \ \ \ \ std::uint64\_t\ curr\_generation\_\ =\ 0;\ }
-\DoxyCodeLine{00259\ \};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00001}00001\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ basic-\/component.h}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ BasicComponent\ class\ of\ the\ simulator}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Basic\ components\ include\ all\ of\ the\ basic\ gates\ (not,\ and,\ or,\ etc)}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00010}00010\ \textcolor{comment}{\ *\ as\ well\ as\ buffers,\ parities\ and\ switches.\ The\ BasicComponent\ class\ has}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00011}00011\ \textcolor{comment}{\ *\ an\ id\ member\ of\ the\ BasicComponents\ type.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00013}00013\ \textcolor{comment}{\ *\ Delay:}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00014}00014\ \textcolor{comment}{\ *\ Every\ gate\ has\ a\ delay\ in\ passes,\ 1\ by\ default.\ A\ gate\ evaluated\ in}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00015}00015\ \textcolor{comment}{\ *\ pass\ t\ puts\ its\ new\ value\ on\ its\ output\ net\ at\ the\ end\ of\ pass}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00016}00016\ \textcolor{comment}{\ *\ t\ +\ delay\ -\/\ 1,\ so\ a\ delay\ of\ 1\ is\ the\ plain\ unit\ delay.\ With}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00017}00017\ \textcolor{comment}{\ *\ DelayModel::INERTIAL\ (the\ default)\ a\ change\ that\ is\ undone\ before\ it}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00018}00018\ \textcolor{comment}{\ *\ comes\ due\ is\ dropped,\ so\ pulses\ shorter\ than\ the\ delay\ never\ get}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00019}00019\ \textcolor{comment}{\ *\ through.\ With\ DelayModel::TRANSPORT\ every\ change\ gets\ through,\ later.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00020}00020\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00021}00021\ \textcolor{comment}{\ *\ Switches\ ignore\ delay.\ Setting\ an\ input\ switch\ changes\ its\ net\ at}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00022}00022\ \textcolor{comment}{\ *\ once;\ it\ is\ stimulus,\ not\ a\ gate.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00023}00023\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00024}00024\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00025}00025\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00026}00026\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00027}00027\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00028}00028\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00029}00029\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00030}00030\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00031}00031\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{component_8h}{core/component.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00032}00032\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{net_8h}{core/net.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00033}00033\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{scheduler_8h}{core/scheduler.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00034}00034\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00035}00035\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00036}00036\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00037}00037\ \textcolor{comment}{\ *\ @brief\ BasicComponent\ Class.\ Inherits\ from\ Component\ class.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00038}00038\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00039}00039\ \textcolor{comment}{\ *\ Models\ every\ individual\ component\ by\ utilizing\ a\ switch-\/case}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00040}00040\ \textcolor{comment}{\ *\ on\ BasicComponents\ type\ to\ provide\ correct\ behavior\ to\ a\ component}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00041}00041\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00042}\doxymbox{\hyperlink{class_basic_component}{00042}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00043}00043\ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00044}00044\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ constructor,\ initialized\ with...}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00047}00047\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Inputs\ which\ this\ component\ has}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00048}00048\ \textcolor{comment}{\ \ \ \ \ *\ @param[out]\ Outputs\ which\ this\ component\ has}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ \ *\ @param[label]\ Name\ of\ this\ component}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[state]\ State\ of\ this\ component}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ \ *\ @param[id]\ Component\ id}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *\ Registers\ as\ a\ load\ on\ every\ input\ net\ and\ as\ a\ driver\ on\ every}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ output\ net,\ keeping\ the\ slot\ each\ output\ net\ hands\ back.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00057}\doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{00057}}\ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ std::vector<Component*>\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}\ =\ \{\},}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00058}00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\ =\ \{\},\ std::string\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ =\ \textcolor{stringliteral}{"{}"{}},}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00060}00060\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}(std::move(\doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}),\ std::move(out),\ std::move(\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}),\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}),}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00061}00061\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}(\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00062}00062\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00063}00063\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c\ :\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00064}00064\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(c)-\/>add\_load(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00065}00065\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c\ :\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00066}00066\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a7258f10dbad96f1177463104c397e8b5}{out\_slots\_}}.push\_back(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(c)-\/>add\_driver(\textcolor{keyword}{this}));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00067}00067\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00068}00068\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00069}00069\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sets\ delay\ for\ this\ component}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ delay\ Delay\ in\ in\ passes\ 0\ ==\ 1}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ model\ DelayModel\ type}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *\ @return\ this,\ so\ it\ can\ be\ chained\ into\ Circuit::add()}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00075}\doxymbox{\hyperlink{class_basic_component_a8445029871073e5af0241a2562be337f}{00075}}\ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}*\ \doxymbox{\hyperlink{class_basic_component_a8445029871073e5af0241a2562be337f}{set\_delay}}(std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{delay}},}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00076}00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{DelayModel}}\ model\ =\ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235}{DelayModel::INERTIAL}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00077}00077\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00078}00078\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{delay\_}}\ =\ \doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{delay}}\ ?\ \doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{delay}}\ :\ 1;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00079}00079\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a1bd40b5bf17314b397f76b2cc82b9aa2}{model\_}}\ =\ model;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00080}00080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{this};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00081}00081\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00082}00082\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00083}\doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{00083}}\ \ \ \ \ [[nodiscard]]\ std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_a3b7c0c97294e0529bee92cdb204b5748}{delay}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{delay\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00084}\doxymbox{\hyperlink{class_basic_component_a253afd499e24520edc64f8fb04b20753}{00084}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{DelayModel}}\ \doxymbox{\hyperlink{class_basic_component_a253afd499e24520edc64f8fb04b20753}{delay\_model}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_a1bd40b5bf17314b397f76b2cc82b9aa2}{model\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00085}\doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{00085}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00086}00086\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Inverts\ (or\ stops\ inverting)\ one\ input\ before\ the\ gate\ sees\ it}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ i\ Input\ index.\ Indexes\ past\ the\ current\ input\ count\ are}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ \ \ \ allowed,\ so\ the\ flag\ survives\ an\ input\ being\ removed}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ \ \ \ and\ added\ back.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ negated\ true\ to\ invert\ the\ input}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *\ Takes\ effect\ on\ the\ next\ evaluate();\ the\ caller\ queues\ the}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *\ component.\ A\ negated\ Z\ or\ U\ input\ reads\ as\ U.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00096}00096\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00097}\doxymbox{\hyperlink{class_basic_component_af1e00d9abb78a6edf48c02f153f2a7e5}{00097}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_af1e00d9abb78a6edf48c02f153f2a7e5}{set\_input\_negated}}(std::size\_t\ i,\ \textcolor{keywordtype}{bool}\ negated)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00098}00098\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00099}00099\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ >=\ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}}.size())}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00100}00100\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}}.resize(i\ +\ 1,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00101}00101\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}}[i]\ =\ negated;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00102}00102\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00103}00103\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00105}00105\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ input\ i\ is\ inverted\ before\ gate\ sees\ it}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00106}00106\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00107}\doxymbox{\hyperlink{class_basic_component_a509b7b71a2f59882869247550b82bea6}{00107}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_basic_component_a509b7b71a2f59882869247550b82bea6}{input\_negated}}(std::size\_t\ i)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00108}00108\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00109}00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i\ <\ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}}.size()\ \&\&\ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}}[i];}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00110}00110\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00111}00111\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ component\ to\ this\ state}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ to\ be\ forced\ in}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ *\ Cancels\ any\ delayed\ output\ and\ puts\ state\ on\ every\ output\ net.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ \ *\ An\ input\ switch\ commits\ its\ nets\ right\ away\ so\ the\ new\ value\ is}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ \ *\ seen\ in\ the\ next\ pass;\ anything\ else\ is\ queued\ to\ re-\/evaluate.}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00120}\doxymbox{\hyperlink{class_basic_component_a3113a83a1a346b5b9e7a5a7d5c874862}{00120}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_a3113a83a1a346b5b9e7a5a7d5c874862}{set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})\textcolor{keyword}{\ override}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00121}00121\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00122}00122\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00123}00123\ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{curr\_generation\_}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00124}00124\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00125}00125\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{drive}}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}[i]),\ \doxymbox{\hyperlink{class_basic_component_a7258f10dbad96f1177463104c397e8b5}{out\_slots\_}}[i],\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00126}00126\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{driven\_}}\ =\ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}}\ =\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00127}00127\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00128}00128\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_ade7db9a55f776c5f373e448dd369df5e}{is\_input\_switch}}())}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00129}00129\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c\ :\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00130}00130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a852f721656e0d77981a2c2e67a00a16f}{commit\_now}}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(c));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00131}00131\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00132}00132\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\_eval}}(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00133}00133\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00134}00134\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00135}\doxymbox{\hyperlink{class_basic_component_acef58325c6f22e724401673b94c67a55}{00135}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_acef58325c6f22e724401673b94c67a55}{reset}}()\textcolor{keyword}{\ override\ }\{\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};\ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00136}00136\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00138}00138\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Recomputes\ output\ from\ committed\ input\ values}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00139}00139\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00140}\doxymbox{\hyperlink{class_basic_component_ac6a19dc27aef38bc193b03e21448b989}{00140}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_ac6a19dc27aef38bc193b03e21448b989}{evaluate}}()\textcolor{keyword}{\ override}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00141}00141\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00142}00142\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00143}00143\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00144}00144\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.empty())}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00145}00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[0]-\/>get\_state();}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00146}00146\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aff746c20ca1246e4a195f047517244c6}{drive\_all}}(\doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00147}00147\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00148}00148\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00149}00149\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.empty()\ ?\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}}\ :\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(0);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00150}00150\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00151}00151\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00152}00152\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{class_basic_component_a4cfdd7cf05c48f44bc7e978ea02ae09d}{compute}}();}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00153}00153\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ad25c933e9521edf9692d4141c50f2437}{output}}(\doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00154}00154\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00155}00155\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00156}00156\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00157}00157\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00158}00158\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ delayed\ output\ is\ due}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00159}00159\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tag\ of\ component,\ carries\ state\ +\ generation}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ *\ If\ gate\ was\ reset\ or\ rescheduled\ it\ is\ ignored\ because\ it\ was}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *\ requeued}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00164}\doxymbox{\hyperlink{class_basic_component_a2d9b9eb399674c4a2c8f2c150e648b4b}{00164}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\_delay}}(std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}})\textcolor{keyword}{\ override}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00165}00165\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00166}00166\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((\doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}}\ >>\ 2)\ !=\ \doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{curr\_generation\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00167}00167\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00168}00168\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ tag\ \&\ 3u\ resets\ generation\ to\ 1,\ sets\ state\ of\ generation}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00169}00169\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ to\ off}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00170}00170\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ s\ =\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\textcolor{keyword}{>}(\doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}}\ \&\ 3u);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00171}00171\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aff746c20ca1246e4a195f047517244c6}{drive\_all}}(s);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00172}00172\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{driven\_}}\ =\ s;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00173}00173\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00174}00174\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00175}\doxymbox{\hyperlink{class_basic_component_ade7db9a55f776c5f373e448dd369df5e}{00175}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_basic_component_ade7db9a55f776c5f373e448dd369df5e}{is\_input\_switch}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00176}00176\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00177}00177\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}\ \&\&\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.empty());}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00178}00178\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00179}00179\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00180}\doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{00180}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(std::size\_t\ i)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00181}00181\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00182}00182\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s\ =\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}[i]-\/>get\_state();}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00183}00183\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_a509b7b71a2f59882869247550b82bea6}{input\_negated}}(i)\ ?\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(s)\ :\ s;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00184}00184\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00185}00185\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00186}00186\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00187}00187\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent\ logic\ table}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00188}00188\ \textcolor{comment}{\ \ \ \ \ *\ @return\ computed\ State\ of\ logic\ component}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00189}00189\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00190}00190\ \textcolor{comment}{\ \ \ \ \ *\ Switch-\/case\ for\ different\ kind\ of\ gate,\ allowing\ logic\ to\ be}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00191}00191\ \textcolor{comment}{\ \ \ \ \ *\ encapsulated\ into\ one\ base\ class}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00192}00192\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00193}\doxymbox{\hyperlink{class_basic_component_a4cfdd7cf05c48f44bc7e978ea02ae09d}{00193}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_basic_component_a4cfdd7cf05c48f44bc7e978ea02ae09d}{compute}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00194}00194\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00195}00195\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.empty())}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00196}00196\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00197}00197\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ r\ =\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(0);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00198}00198\ \ \ \ \ \ \ \ \ std::size\_t\ n\ =\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.size();}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00199}00199\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00200}00200\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00201}00201\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00202}00202\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(r);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00203}00203\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00204}00204\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00205}00205\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00206}00206\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ r\ =\ \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\_and}}(r,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(i));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00208}00208\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}\ ?\ r\ :\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(r));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00209}00209\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00210}00210\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00211}00211\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00212}00212\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00213}00213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ r\ =\ \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\_or}}(r,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(i));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00214}00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}\ ?\ r\ :\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(r));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00215}00215\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00216}00216\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00217}00217\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00218}00218\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00219}00219\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00220}00220\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 1;\ i\ <\ n;\ ++i)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00221}00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ r\ =\ \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\_xor}}(r,\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(i));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00222}00222\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}\ ||}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00223}00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00224}00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ r}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00225}00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(r));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00226}00226\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00227}00227\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \textcolor{keywordflow}{return}\ r;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00228}00228\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00229}00229\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}}:}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00230}00230\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00231}00231\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ enable\ =\ (n\ >\ 1\ ?\ \doxymbox{\hyperlink{class_basic_component_aa4e661f1af9c80e832129640491094a7}{in}}(1)\ :\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}});}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00232}00232\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00233}00233\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00234}00234\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (enable\ !=\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00235}00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00236}00236\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ (\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00237}00237\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ r}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00238}00238\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(r));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00239}00239\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00240}00240\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00241}00241\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00242}00242\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00243}00243\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00244}00244\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00245}00245\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00246}00246\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ out\ newly\ computed\ values,\ either\ now\ or\ after\ delay}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00247}00247\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ incoming\ state\ of\ net}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00248}00248\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00249}\doxymbox{\hyperlink{class_basic_component_ad25c933e9521edf9692d4141c50f2437}{00249}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_ad25c933e9521edf9692d4141c50f2437}{output}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00250}00250\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00251}00251\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{delay\_}}\ <=\ 1)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00252}00252\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00253}00253\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_aff746c20ca1246e4a195f047517244c6}{drive\_all}}(s);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00254}00254\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{driven\_}}\ =\ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}}\ =\ s;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00255}00255\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00256}00256\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00257}00257\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00258}00258\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00259}00259\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\ due\ =}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00260}00260\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2}{now}}()\ +\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\textcolor{keyword}{>}(\doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{delay\_}})\ -\/\ 1;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00261}00261\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00262}00262\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_basic_component_a1bd40b5bf17314b397f76b2cc82b9aa2}{model\_}}\ ==\ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aad0225a30587585d811a81f04d503e637}{DelayModel::TRANSPORT}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00263}00263\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00264}00264\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}}\ =\ s;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00265}00265\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}{schedule\_delay}}(\textcolor{keyword}{this},\ due,\ \doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}}(s));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00266}00266\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00267}00267\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00268}00268\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00269}00269\ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{curr\_generation\_}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00270}00270\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}}\ =\ s;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00271}00271\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ !=\ \doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{driven\_}})}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00272}00272\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}{schedule\_delay}}(\textcolor{keyword}{this},\ due,\ \doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}}(s));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00273}00273\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00274}00274\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00275}00275\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00276}\doxymbox{\hyperlink{class_basic_component_aff746c20ca1246e4a195f047517244c6}{00276}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_basic_component_aff746c20ca1246e4a195f047517244c6}{drive\_all}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00277}00277\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00278}00278\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;\ i\ <\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00279}00279\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}-\/>\doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{drive}}(\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}[i]),\ \doxymbox{\hyperlink{class_basic_component_a7258f10dbad96f1177463104c397e8b5}{out\_slots\_}}[i],\ s);}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00280}00280\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00281}00281\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00282}00282\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00283}\doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{00283}}\ \ \ \ \ [[nodiscard]]\ std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_a871deefcc9aca3540c0b551fe8af7844}{tag}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00284}00284\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00285}00285\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ ((\doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{curr\_generation\_}}\ <<\ 2)\ |\ \textcolor{keyword}{static\_cast<}std::uint64\_t\textcolor{keyword}{>}(s));}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00286}00286\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00287}00287\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00288}\doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{00288}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_aef01f7ccd413ce0f9d3289e4383a76fc}{kind\_}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00289}\doxymbox{\hyperlink{class_basic_component_a7258f10dbad96f1177463104c397e8b5}{00289}}\ \ \ \ \ std::vector<std::size\_t>\ \doxymbox{\hyperlink{class_basic_component_a7258f10dbad96f1177463104c397e8b5}{out\_slots\_}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00290}\doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{00290}}\ \ \ \ \ std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_aff3d50dbaf369cf5449604aeceba90c0}{delay\_}}\ =\ 1;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00291}\doxymbox{\hyperlink{class_basic_component_a1bd40b5bf17314b397f76b2cc82b9aa2}{00291}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{DelayModel}}\ \doxymbox{\hyperlink{class_basic_component_a1bd40b5bf17314b397f76b2cc82b9aa2}{model\_}}\ =\ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235}{DelayModel::INERTIAL}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00292}\doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{00292}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_basic_component_a88a67b09101f69a8eb66863fb71e441e}{driven\_}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00293}\doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{00293}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_basic_component_ad92013976f850dbf3ebd0858da230743}{projected\_}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00294}\doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{00294}}\ \ \ \ \ std::uint64\_t\ \doxymbox{\hyperlink{class_basic_component_a1c03ef8c8b83228fe89ca09c89757d9b}{curr\_generation\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00295}\doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{00295}}\ \ \ \ \ std::vector<bool>\ \doxymbox{\hyperlink{class_basic_component_ac5b6a2b0e93cf96d4b134f13fe5e293e}{negated\_}};\ }
+\DoxyCodeLine{\Hypertarget{basic-component_8h_source_l00296}00296\ \};}
 
 \end{DoxyCode}

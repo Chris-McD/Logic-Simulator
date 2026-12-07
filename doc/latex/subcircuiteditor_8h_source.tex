@@ -1,0 +1,144 @@
+\doxysection{subcircuiteditor.\+h}
+\hypertarget{subcircuiteditor_8h_source}{}\label{subcircuiteditor_8h_source}\index{src/ui/subcircuit/subcircuiteditor.h@{src/ui/subcircuit/subcircuiteditor.h}}
+\doxymbox{\hyperlink{subcircuiteditor_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ subcircuiteditor.h}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/25}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00005}00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00007}00007\ \textcolor{comment}{\ *\ Defines\ a\ compact\ modal\ editor\ for\ one\ subcircuit\ instance.\ The\ dialog\ owns}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00008}00008\ \textcolor{comment}{\ *\ a\ private\ copy\ of\ the\ definition:\ changing\ a\ gate\ kind\ never\ reaches\ the}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00009}00009\ \textcolor{comment}{\ *\ library\ entry\ or\ any\ other\ instance\ until\ the\ caller\ accepts\ the\ result.}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00010}00010\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00011}00011\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00012}00012\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00014}00014\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QComboBox>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QDialog>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QDialogButtonBox>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QHBoxLayout>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <QLabel>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ <QVBoxLayout>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{subcircuit_8h}{core/subcircuit.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00025}00025\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00026}00026\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00027}00027\ \textcolor{comment}{\ *\ @brief\ SubcircuitEditor\ Class.\ Modal\ editor\ for\ one\ instance's\ gates.}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00028}00028\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00029}00029\ \textcolor{comment}{\ *\ Built\ from\ plain\ widgets\ (no\ nested\ QGraphicsScene).\ Each\ internal}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00030}00030\ \textcolor{comment}{\ *\ SubComponent\ gets\ a\ combo\ box\ listing\ the\ gate\ kinds\ it\ can\ be\ changed\ to.}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00031}00031\ \textcolor{comment}{\ *\ definition()\ reports\ the\ edited\ copy;\ the\ original\ definition\ is\ untouched.}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00032}00032\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00033}\doxymbox{\hyperlink{class_subcircuit_editor}{00033}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d}{SubcircuitEditor}}\ :\ \textcolor{keyword}{public}\ QDialog}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00034}00034\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00035}00035\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00036}00036\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ dialog\ from\ a\ copy\ of\ an\ instance's\ definition}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ def\ Definition\ to\ edit\ (copied,\ never\ shared)}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Optional\ parent\ widget}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00041}\doxymbox{\hyperlink{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d}{00041}}\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_subcircuit_editor_aa192db8a913561e11fba699778d0e79d}{SubcircuitEditor}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ def,}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00042}00042\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ QWidget*\ parent\ =\ \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00043}00043\ \ \ \ \ \ \ \ \ :\ QDialog(parent),\ \doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{p\_def\_}}(def)}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00044}00044\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00045}00045\ \ \ \ \ \ \ \ \ setWindowTitle(QStringLiteral(\textcolor{stringliteral}{"{}Edit\ Subcircuit"{}}));}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00046}00046\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ layout\ =\ \textcolor{keyword}{new}\ QVBoxLayout(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00047}00047\ \ \ \ \ \ \ \ \ layout-\/>addWidget(\textcolor{keyword}{new}\ QLabel(QString::fromStdString(def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}),\ \textcolor{keyword}{this}));}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00048}00048\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00049}00049\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ comp\ :\ \doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{p\_def\_}}.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}})}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00050}00050\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00051}00051\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ row\ =\ \textcolor{keyword}{new}\ QHBoxLayout();}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00052}00052\ \ \ \ \ \ \ \ \ \ \ \ \ row-\/>addWidget(}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00053}00053\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{new}\ QLabel(QString::fromStdString(comp.label),\ \textcolor{keyword}{this}));}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00054}00054\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ box\ =\ \textcolor{keyword}{new}\ QComboBox(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00055}00055\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind\ :\ \doxymbox{\hyperlink{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}{gateKinds}}())}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00056}00056\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00057}00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box-\/>addItem(\doxymbox{\hyperlink{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580}{gateKindName}}(kind));}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00058}00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\ ==\ comp.kind)}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box-\/>setCurrentIndex(box-\/>count()\ -\/\ 1);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00060}00060\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00061}00061\ \ \ \ \ \ \ \ \ \ \ \ \ row-\/>addWidget(box);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00062}00062\ \ \ \ \ \ \ \ \ \ \ \ \ layout-\/>addLayout(row);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00063}00063\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{p\_kind\_boxes\_}}.push\_back(box);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00064}00064\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00065}00065\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00066}00066\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ buttons\ =\ \textcolor{keyword}{new}\ QDialogButtonBox(}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00067}00067\ \ \ \ \ \ \ \ \ \ \ \ \ QDialogButtonBox::Ok\ |\ QDialogButtonBox::Cancel,\ \textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00068}00068\ \ \ \ \ \ \ \ \ connect(buttons,\ \&QDialogButtonBox::accepted,\ \textcolor{keyword}{this},\ \&QDialog::accept);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00069}00069\ \ \ \ \ \ \ \ \ connect(buttons,\ \&QDialogButtonBox::rejected,\ \textcolor{keyword}{this},\ \&QDialog::reject);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00070}00070\ \ \ \ \ \ \ \ \ layout-\/>addWidget(buttons);}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00071}00071\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00072}00072\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00073}\doxymbox{\hyperlink{class_subcircuit_editor_a5e992256cbcfb10b0908562d8417c57f}{00073}}\ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_editor_a5e992256cbcfb10b0908562d8417c57f}{\string~SubcircuitEditor}}()\ \textcolor{keyword}{override}\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00074}00074\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ the\ definition\ with\ every\ selected\ gate\ kind\ applied}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ *\ @return\ An\ independent\ copy\ of\ the\ edited\ definition}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00078}00078\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00079}\doxymbox{\hyperlink{class_subcircuit_editor_aa73d1fb8dfda8f71265da47099860fd0}{00079}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ \doxymbox{\hyperlink{class_subcircuit_editor_aa73d1fb8dfda8f71265da47099860fd0}{definition}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00080}00080\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00081}00081\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ edited\ =\ \doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{p\_def\_}};}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00082}00082\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ i\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00083}00083\ \ \ \ \ \ \ \ \ \ \ \ \ \ i\ <\ \doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{p\_kind\_boxes\_}}.size()\ \&\&\ i\ <\ edited.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size();\ ++i)}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00084}00084\ \ \ \ \ \ \ \ \ \ \ \ \ edited.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[i].kind\ =\ \doxymbox{\hyperlink{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}{gateKinds}}().at(}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00085}00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{static\_cast<}std::size\_t\textcolor{keyword}{>}(\doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{p\_kind\_boxes\_}}[i]-\/>currentIndex()));}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00086}00086\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ edited;}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00087}00087\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00088}00088\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gate\ kinds\ offered\ by\ every\ combo\ box,\ in\ display\ order}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00092}\doxymbox{\hyperlink{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}{00092}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ std::vector<BasicComponents>\&\ \doxymbox{\hyperlink{class_subcircuit_editor_a1676658ad2e08539d71c75118826c150}{gateKinds}}()}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00093}00093\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00094}00094\ \ \ \ \ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{const}\ std::vector<BasicComponents>\ KINDS\ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00095}00095\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00096}00096\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00097}00097\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00098}00098\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00099}00099\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00100}00100\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00101}00101\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00102}00102\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00103}00103\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00104}00104\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00105}00105\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}},}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00106}00106\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}\};}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00107}00107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ KINDS;}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00108}00108\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00109}00109\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Human\ readable\ label\ for\ a\ gate\ kind}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00113}\doxymbox{\hyperlink{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580}{00113}}\ \ \ \ \ \textcolor{keyword}{static}\ QString\ \doxymbox{\hyperlink{class_subcircuit_editor_a68a7ee4a69065c4d20e39673dfb78580}{gateKindName}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00114}00114\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00115}00115\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{switch}\ (kind)}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00116}00116\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00117}00117\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NOT"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00118}00118\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}BUFFER"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00119}00119\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{BasicComponents::AND}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}AND"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00120}00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{BasicComponents::NAND}}:\ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NAND"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00121}00121\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{BasicComponents::OR}}:\ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}OR"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00122}00122\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{BasicComponents::NOR}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}NOR"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00123}00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{BasicComponents::XOR}}:\ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}XOR"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00124}00124\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{BasicComponents::XNOR}}:\ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}XNOR"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00125}00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}:}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00126}00126\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}CONTROLLED\ BUFFER"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00127}00127\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}}:}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00128}00128\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}CONTROLLED\ INVERTER"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00129}00129\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{BasicComponents::EVEN\_PARITY}}:\ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}EVEN\ PARITY"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00130}00130\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{BasicComponents::ODD\_PARITY}}:\ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}ODD\ PARITY"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00131}00131\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00132}00132\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00133}00133\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}BUFFER"{}});}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00134}00134\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00135}00135\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00136}\doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{00136}}\ \ \ \ \ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ \doxymbox{\hyperlink{class_subcircuit_editor_abc7498d83db8823339ae551f52b7f97a}{p\_def\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00137}\doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{00137}}\ \ \ \ \ std::vector<QComboBox*>\ \doxymbox{\hyperlink{class_subcircuit_editor_adbb5e2ad5a17a44ab001bf3864ec7c98}{p\_kind\_boxes\_}};\ }
+\DoxyCodeLine{\Hypertarget{subcircuiteditor_8h_source_l00138}00138\ \};}
+
+\end{DoxyCode}

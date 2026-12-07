@@ -1,0 +1,232 @@
+\doxysection{Collab\+Dialog Class Reference}
+\hypertarget{class_collab_dialog}{}\label{class_collab_dialog}\index{CollabDialog@{CollabDialog}}
+
+
+{\ttfamily \+\#include $<$collabdialog.\+h$>$}
+
+
+
+Inheritance diagram for Collab\+Dialog:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=152pt]{class_collab_dialog__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Collab\+Dialog:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=152pt]{class_collab_dialog__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+enum class \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Session\+Role}} \{ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5}{HOST}}
+, \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f}{JOIN}}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_collab_dialog_a502a78dfcff790125d81e98775a90c21}{Collab\+Dialog}} (QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Session\+Role}} \doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{session\+Role}} () const
+\item 
+QString \doxymbox{\hyperlink{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}{host\+Address}} () const
+\item 
+quint16 \doxymbox{\hyperlink{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7}{port}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static constexpr quint16 \doxymbox{\hyperlink{class_collab_dialog_a5fa549be119ad5452dc03672a7576c83}{K\+\_\+\+DEFAULT\+\_\+\+PORT}} = 12345
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{update\+For\+Role}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+QRadio\+Button \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\+\_\+radio\_}}
+\item 
+QRadio\+Button \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_collab_dialog_a807c6d53267070fa11e02f7e46021623}{join\+\_\+radio\_}}
+\item 
+QLine\+Edit \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\+\_\+edit\_}}
+\item 
+QSpin\+Box \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\+\_\+spin\_}}
+\item 
+QPush\+Button \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d}{start\+\_\+button\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00030}{30}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+
+
+\label{class_collab_dialog_doc-enum-members}
+\Hypertarget{class_collab_dialog_doc-enum-members}
+\doxysubsection{Member Enumeration Documentation}
+\Hypertarget{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}\index{CollabDialog@{CollabDialog}!SessionRole@{SessionRole}}
+\index{SessionRole@{SessionRole}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{SessionRole}{SessionRole}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d} 
+enum class \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Collab\+Dialog::\+\+Session\+Role}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{HOST@{HOST}!CollabDialog@{CollabDialog}}
+\index{CollabDialog@{CollabDialog}!HOST@{HOST}}
+}\Hypertarget{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5}\label{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5} 
+HOST&\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{JOIN@{JOIN}!CollabDialog@{CollabDialog}}
+\index{CollabDialog@{CollabDialog}!JOIN@{JOIN}}
+}\Hypertarget{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f}\label{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f} 
+JOIN&\\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00034}{34}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+
+
+\label{class_collab_dialog_doc-constructors}
+\Hypertarget{class_collab_dialog_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_collab_dialog_a502a78dfcff790125d81e98775a90c21}\index{CollabDialog@{CollabDialog}!CollabDialog@{CollabDialog}}
+\index{CollabDialog@{CollabDialog}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{CollabDialog()}{CollabDialog()}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a502a78dfcff790125d81e98775a90c21} 
+Collab\+Dialog::\+\+Collab\+Dialog (\begin{DoxyParamCaption}\item[{QWidget \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8cpp_source_l00021}{21}} of file \doxymbox{\hyperlink{collabdialog_8cpp_source}{collabdialog.\+cpp}}.
+
+
+
+\label{class_collab_dialog_doc-func-members}
+\Hypertarget{class_collab_dialog_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}\index{CollabDialog@{CollabDialog}!hostAddress@{hostAddress}}
+\index{hostAddress@{hostAddress}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{hostAddress()}{hostAddress()}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8} 
+QString Collab\+Dialog::\+host\+Address (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8cpp_source_l00083}{83}} of file \doxymbox{\hyperlink{collabdialog_8cpp_source}{collabdialog.\+cpp}}.
+
+\Hypertarget{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7}\index{CollabDialog@{CollabDialog}!port@{port}}
+\index{port@{port}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{port()}{port()}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7} 
+quint16 Collab\+Dialog::\+port (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8cpp_source_l00090}{90}} of file \doxymbox{\hyperlink{collabdialog_8cpp_source}{collabdialog.\+cpp}}.
+
+\Hypertarget{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}\index{CollabDialog@{CollabDialog}!sessionRole@{sessionRole}}
+\index{sessionRole@{sessionRole}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{sessionRole()}{sessionRole()}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d} 
+\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Collab\+Dialog::\+\+Session\+Role}} Collab\+Dialog::\+session\+Role (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8cpp_source_l00060}{60}} of file \doxymbox{\hyperlink{collabdialog_8cpp_source}{collabdialog.\+cpp}}.
+
+\Hypertarget{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}\index{CollabDialog@{CollabDialog}!updateForRole@{updateForRole}}
+\index{updateForRole@{updateForRole}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{updateForRole()}{updateForRole()}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f} 
+void Collab\+Dialog::\+update\+For\+Role (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8cpp_source_l00102}{102}} of file \doxymbox{\hyperlink{collabdialog_8cpp_source}{collabdialog.\+cpp}}.
+
+
+
+\label{class_collab_dialog_doc-variable-members}
+\Hypertarget{class_collab_dialog_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}\index{CollabDialog@{CollabDialog}!address\_edit\_@{address\_edit\_}}
+\index{address\_edit\_@{address\_edit\_}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{address\_edit\_}{address\_edit\_}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21} 
+QLine\+Edit\texorpdfstring{$\ast$}{*} Collab\+Dialog::\+address\+\_\+edit\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00066}{66}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+\Hypertarget{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}\index{CollabDialog@{CollabDialog}!host\_radio\_@{host\_radio\_}}
+\index{host\_radio\_@{host\_radio\_}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{host\_radio\_}{host\_radio\_}}
+{\footnotesize\ttfamily \label{class_collab_dialog_af38e6662dae5f825719d5d452e888e44} 
+QRadio\+Button\texorpdfstring{$\ast$}{*} Collab\+Dialog::\+host\+\_\+radio\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00064}{64}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+\Hypertarget{class_collab_dialog_a807c6d53267070fa11e02f7e46021623}\index{CollabDialog@{CollabDialog}!join\_radio\_@{join\_radio\_}}
+\index{join\_radio\_@{join\_radio\_}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{join\_radio\_}{join\_radio\_}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a807c6d53267070fa11e02f7e46021623} 
+QRadio\+Button\texorpdfstring{$\ast$}{*} Collab\+Dialog::\+join\+\_\+radio\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00065}{65}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+\Hypertarget{class_collab_dialog_a5fa549be119ad5452dc03672a7576c83}\index{CollabDialog@{CollabDialog}!K\_DEFAULT\_PORT@{K\_DEFAULT\_PORT}}
+\index{K\_DEFAULT\_PORT@{K\_DEFAULT\_PORT}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{K\_DEFAULT\_PORT}{K\_DEFAULT\_PORT}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a5fa549be119ad5452dc03672a7576c83} 
+quint16 Collab\+Dialog::\+\+K\+\_\+\+DEFAULT\+\_\+\+PORT = 12345\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00039}{39}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+\Hypertarget{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}\index{CollabDialog@{CollabDialog}!port\_spin\_@{port\_spin\_}}
+\index{port\_spin\_@{port\_spin\_}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{port\_spin\_}{port\_spin\_}}
+{\footnotesize\ttfamily \label{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517} 
+QSpin\+Box\texorpdfstring{$\ast$}{*} Collab\+Dialog::\+port\+\_\+spin\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00067}{67}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+\Hypertarget{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d}\index{CollabDialog@{CollabDialog}!start\_button\_@{start\_button\_}}
+\index{start\_button\_@{start\_button\_}!CollabDialog@{CollabDialog}}
+\doxysubsubsection{\texorpdfstring{start\_button\_}{start\_button\_}}
+{\footnotesize\ttfamily \label{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d} 
+QPush\+Button\texorpdfstring{$\ast$}{*} Collab\+Dialog::\+start\+\_\+button\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{collabdialog_8h_source_l00068}{68}} of file \doxymbox{\hyperlink{collabdialog_8h_source}{collabdialog.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+launchwindow/\+collabdialog/\doxymbox{\hyperlink{collabdialog_8h}{collabdialog.\+h}}\item 
+src/\+ui/\+launchwindow/\+collabdialog/\doxymbox{\hyperlink{collabdialog_8cpp}{collabdialog.\+cpp}}\end{DoxyCompactItemize}

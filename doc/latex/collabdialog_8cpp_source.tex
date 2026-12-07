@@ -1,0 +1,116 @@
+\doxysection{collabdialog.\+cpp}
+\hypertarget{collabdialog_8cpp_source}{}\label{collabdialog_8cpp_source}\index{src/ui/launchwindow/collabdialog/collabdialog.cpp@{src/ui/launchwindow/collabdialog/collabdialog.cpp}}
+\doxymbox{\hyperlink{collabdialog_8cpp}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ collabdialog.cpp}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/09}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00008}00008\ \textcolor{comment}{\ *\ Implements\ the\ CollabDialog\ class.\ See\ collabdialog.h.}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00009}00009\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00010}00010\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00011}00011\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{collabdialog_8h}{collabdialog.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00012}00012\ \textcolor{preprocessor}{\#include\ <QDialogButtonBox>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00013}00013\ \textcolor{preprocessor}{\#include\ <QFormLayout>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <QLineEdit>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QPushButton>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QRadioButton>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QSpinBox>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QUrl>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <QVBoxLayout>}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00020}00020\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00021}\doxymbox{\hyperlink{class_collab_dialog_a502a78dfcff790125d81e98775a90c21}{00021}}\ \doxymbox{\hyperlink{class_collab_dialog_a502a78dfcff790125d81e98775a90c21}{CollabDialog::CollabDialog}}(QWidget*\ parent)}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00022}00022\ \ \ \ \ :\ QDialog(parent)}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00023}00023\ \{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00024}00024\ \ \ \ \ setWindowTitle(tr(\textcolor{stringliteral}{"{}Collaborate"{}}));}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00025}00025\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00026}00026\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\_radio\_}}\ =\ \textcolor{keyword}{new}\ QRadioButton(tr(\textcolor{stringliteral}{"{}Host\ a\ session\ on\ this\ computer"{}}));}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00027}00027\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a807c6d53267070fa11e02f7e46021623}{join\_radio\_}}\ =\ \textcolor{keyword}{new}\ QRadioButton(tr(\textcolor{stringliteral}{"{}Join\ a\ session"{}}));}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00028}00028\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\_radio\_}}-\/>setChecked(\textcolor{keyword}{true});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00029}00029\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00030}00030\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}}\ =\ \textcolor{keyword}{new}\ QLineEdit;}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00031}00031\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}}-\/>setPlaceholderText(tr(\textcolor{stringliteral}{"{}e.g.\ 192.168.1.20\ or\ localhost"{}}));}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00033}00033\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\_spin\_}}\ =\ \textcolor{keyword}{new}\ QSpinBox;}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00034}00034\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\_spin\_}}-\/>setRange(1024,\ 65535);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00035}00035\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\_spin\_}}-\/>setValue(\doxymbox{\hyperlink{class_collab_dialog_a5fa549be119ad5452dc03672a7576c83}{K\_DEFAULT\_PORT}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00036}00036\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00037}00037\ \ \ \ \ \textcolor{keyword}{auto}*\ form\ =\ \textcolor{keyword}{new}\ QFormLayout;}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00038}00038\ \ \ \ \ form-\/>addRow(tr(\textcolor{stringliteral}{"{}Host\ address:"{}}),\ \doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00039}00039\ \ \ \ \ form-\/>addRow(tr(\textcolor{stringliteral}{"{}Port:"{}}),\ \doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\_spin\_}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00040}00040\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00041}00041\ \ \ \ \ \textcolor{keyword}{auto}*\ buttons\ =\ \textcolor{keyword}{new}\ QDialogButtonBox(QDialogButtonBox::Cancel);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00042}00042\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d}{start\_button\_}}\ =}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00043}00043\ \ \ \ \ \ \ \ \ buttons-\/>addButton(tr(\textcolor{stringliteral}{"{}Host"{}}),\ QDialogButtonBox::AcceptRole);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00044}00044\ \ \ \ \ connect(buttons,\ \&QDialogButtonBox::accepted,\ \textcolor{keyword}{this},\ \&QDialog::accept);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00045}00045\ \ \ \ \ connect(buttons,\ \&QDialogButtonBox::rejected,\ \textcolor{keyword}{this},\ \&QDialog::reject);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00046}00046\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00047}00047\ \ \ \ \ \textcolor{keyword}{auto}*\ layout\ =\ \textcolor{keyword}{new}\ QVBoxLayout(\textcolor{keyword}{this});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00048}00048\ \ \ \ \ layout-\/>addWidget(\doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\_radio\_}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00049}00049\ \ \ \ \ layout-\/>addWidget(\doxymbox{\hyperlink{class_collab_dialog_a807c6d53267070fa11e02f7e46021623}{join\_radio\_}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00050}00050\ \ \ \ \ layout-\/>addLayout(form);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00051}00051\ \ \ \ \ layout-\/>addWidget(buttons);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00052}00052\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00053}00053\ \ \ \ \ connect(\doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\_radio\_}},\ \&QRadioButton::toggled,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00054}00054\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{CollabDialog::updateForRole}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00055}00055\ \ \ \ \ connect(\doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}},\ \&QLineEdit::textChanged,\ \textcolor{keyword}{this},}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00056}00056\ \ \ \ \ \ \ \ \ \ \ \ \ \&\doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{CollabDialog::updateForRole}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00057}00057\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{updateForRole}}();}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00058}00058\ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00059}00059\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00060}\doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{00060}}\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{CollabDialog::SessionRole}}\ \doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{CollabDialog::sessionRole}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00061}00061\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00062}00062\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_collab_dialog_af38e6662dae5f825719d5d452e888e44}{host\_radio\_}}-\/>isChecked()\ ?\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5}{SessionRole::HOST}}\ :\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f}{SessionRole::JOIN}};}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00063}00063\ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00064}00064\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00065}\doxymbox{\hyperlink{namespaceanonymous__namespace_02collabdialog_8cpp_03}{00065}}\ \textcolor{keyword}{namespace}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00066}00066\ \{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00067}00067\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00068}00068\ \textcolor{comment}{\ *\ Reads\ what\ the\ user\ typed\ as\ a\ URL,\ so\ "{}localhost"{},\ "{}192.168.1.20"{},}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00069}00069\ \textcolor{comment}{\ *\ "{}ws://localhost"{}\ and\ "{}ws://localhost:12345"{}\ all\ work.\ A\ bare\ address}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00070}00070\ \textcolor{comment}{\ *\ gets\ "{}ws://"{}\ put\ in\ front\ so\ it\ isn't\ mistaken\ for\ a\ path.}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00071}00071\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00072}\doxymbox{\hyperlink{namespaceanonymous__namespace_02collabdialog_8cpp_03_a4a48f51521770f195994680b5e3bc87e}{00072}}\ QUrl\ \doxymbox{\hyperlink{namespaceanonymous__namespace_02collabdialog_8cpp_03_a4a48f51521770f195994680b5e3bc87e}{parseAddress}}(\textcolor{keyword}{const}\ QString\&\ typed)}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00073}00073\ \{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00074}00074\ \ \ \ \ \textcolor{keyword}{const}\ QString\ text\ =\ typed.trimmed();}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00075}00075\ \ \ \ \ \textcolor{keywordflow}{if}\ (text.isEmpty())}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00076}00076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{\};}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00077}00077\ \ \ \ \ \textcolor{keywordflow}{return}\ QUrl(text.contains(QStringLiteral(\textcolor{stringliteral}{"{}://"{}}))}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00078}00078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ text}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00079}00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ QStringLiteral(\textcolor{stringliteral}{"{}ws://"{}})\ +\ text);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00080}00080\ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00081}00081\ \}\ \textcolor{comment}{//\ namespace}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00082}00082\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00083}\doxymbox{\hyperlink{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}{00083}}\ QString\ \doxymbox{\hyperlink{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}{CollabDialog::hostAddress}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00084}00084\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00085}00085\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{sessionRole}}()\ ==\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9dab9361011891280a44d85b967739cc6a5}{SessionRole::HOST}})}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00086}00086\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ QStringLiteral(\textcolor{stringliteral}{"{}localhost"{}});}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00087}00087\ \ \ \ \ \textcolor{keywordflow}{return}\ parseAddress(\doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}}-\/>text()).host();}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00088}00088\ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00089}00089\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00090}\doxymbox{\hyperlink{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7}{00090}}\ quint16\ \doxymbox{\hyperlink{class_collab_dialog_a713624f8f7ae57ff77589b28d944aff7}{CollabDialog::port}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00091}00091\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00092}00092\ \ \ \ \ \textcolor{comment}{//\ a\ port\ typed\ in\ the\ address\ ("{}host:4000"{})\ wins\ over\ the\ spin\ box}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00093}00093\ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{sessionRole}}()\ ==\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f}{SessionRole::JOIN}})}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00094}00094\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00095}00095\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ typed\_port\ =\ parseAddress(\doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}}-\/>text()).port();}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00096}00096\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (typed\_port\ >\ 0)}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00097}00097\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}quint16\textcolor{keyword}{>}(typed\_port);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00098}00098\ \ \ \ \ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00099}00099\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}quint16\textcolor{keyword}{>}(\doxymbox{\hyperlink{class_collab_dialog_ab62fa0a1d62456eaae281494e8bc4517}{port\_spin\_}}-\/>value());}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00100}00100\ \}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00101}00101\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00102}\doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{00102}}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_collab_dialog_a37fcbf89e11f3af6c10afd3a8c7b370f}{CollabDialog::updateForRole}}()}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00103}00103\ \{}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00104}00104\ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{bool}\ joining\ =\ \doxymbox{\hyperlink{class_collab_dialog_a98725f2792fbae80c7bb1698fe3df67d}{sessionRole}}()\ ==\ \doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9daa6fa1cdf9c1a71978751b35b88763f8f}{SessionRole::JOIN}};}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00105}00105\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a70ac52fa95d7f0ab7964f3088d8ecc21}{address\_edit\_}}-\/>setEnabled(joining);}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00106}00106\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d}{start\_button\_}}-\/>setText(joining\ ?\ tr(\textcolor{stringliteral}{"{}Join"{}})\ :\ tr(\textcolor{stringliteral}{"{}Host"{}}));}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00107}00107\ }
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00108}00108\ \ \ \ \ \textcolor{comment}{//\ can't\ join\ without\ an\ address\ that\ has\ a\ host\ in\ it}}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00109}00109\ \ \ \ \ \doxymbox{\hyperlink{class_collab_dialog_a0c735cd82cddc752e4d41c0599e44f7d}{start\_button\_}}-\/>setEnabled(!joining\ ||\ !\doxymbox{\hyperlink{class_collab_dialog_a6e34aebb0f66ce14b45a205130c3fdb8}{hostAddress}}().isEmpty());}
+\DoxyCodeLine{\Hypertarget{collabdialog_8cpp_source_l00110}00110\ \}}
+
+\end{DoxyCode}

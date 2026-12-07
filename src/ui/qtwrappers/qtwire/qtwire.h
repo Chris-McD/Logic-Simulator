@@ -25,7 +25,8 @@
 class QtWire : public QGraphicsPathItem
 {
 public:
-    enum { TYPE = UserType + 3 };
+    // Must be spelled "Type": qgraphicsitem_cast reads T::Type.
+    enum { Type = UserType + 3 }; // NOLINT(readability-identifier-naming)
 
     /*************************************************************************
      * @brief QtWire constructor, wires the wire to both pins
@@ -42,7 +43,7 @@ public:
      *************************************************************************/
     ~QtWire() override;
 
-    [[nodiscard]] int type() const override { return TYPE; }
+    [[nodiscard]] int type() const override { return Type; }
 
     /*************************************************************************
      * @brief The pin the wire starts from

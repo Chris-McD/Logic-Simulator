@@ -1,0 +1,196 @@
+\doxysection{Launch\+Window Class Reference}
+\hypertarget{class_launch_window}{}\label{class_launch_window}\index{LaunchWindow@{LaunchWindow}}
+
+
+{\ttfamily \+\#include $<$launchwindow.\+h$>$}
+
+
+
+Inheritance diagram for Launch\+Window:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=163pt]{class_launch_window__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Launch\+Window:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=163pt]{class_launch_window__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_launch_window_a5c75604c71a5b4b27314dad4957a0c82}{Launch\+Window}} (QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Slots}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_launch_window_a8de5fcb809df8f448eba8cf2863cda5f}{new\+Project}} ()
+\item 
+void \doxymbox{\hyperlink{class_launch_window_a73164a0f6dc868767206fc29241967d7}{open\+Project}} ()
+\item 
+void \doxymbox{\hyperlink{class_launch_window_ad7e88949af5350dffdc861e5237104d3}{open\+Recent}} (QList\+Widget\+Item \texorpdfstring{$\ast$}{*}item)
+\item 
+void \doxymbox{\hyperlink{class_launch_window_a86662b2a7a40520d0d1ec16026ff3643}{collaborate}} ()
+\item 
+void \doxymbox{\hyperlink{class_launch_window_a66b85797e2411fcb9b544377a00d6f44}{open\+Demo}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \doxymbox{\hyperlink{class_launch_window_a13ef82a72bb42fb3f2abef34c40c234b}{open\+Path}} (const QString \&path)
+\item 
+\doxymbox{\hyperlink{class_main_window}{Main\+Window}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_launch_window_addb096bd63876b702c2e4ebea2553523}{create\+Main\+Window}} ()
+\item 
+void \doxymbox{\hyperlink{class_launch_window_a45698d4fd1dcbefe5d8e4f254ad990d1}{finish}} (\doxymbox{\hyperlink{class_main_window}{Main\+Window}} \texorpdfstring{$\ast$}{*}w)
+\item 
+void \doxymbox{\hyperlink{class_launch_window_ad0f29db68d2dff5e38fd4ea56e572449}{refresh\+Recent}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+QList\+Widget \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_launch_window_a85e91226e4d0e53e586ccb678adc5a08}{recent\+\_\+list\_}} = nullptr
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8h_source_l00028}{28}} of file \doxymbox{\hyperlink{launchwindow_8h_source}{launchwindow.\+h}}.
+
+
+
+\label{class_launch_window_doc-constructors}
+\Hypertarget{class_launch_window_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_launch_window_a5c75604c71a5b4b27314dad4957a0c82}\index{LaunchWindow@{LaunchWindow}!LaunchWindow@{LaunchWindow}}
+\index{LaunchWindow@{LaunchWindow}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{LaunchWindow()}{LaunchWindow()}}
+{\footnotesize\ttfamily \label{class_launch_window_a5c75604c71a5b4b27314dad4957a0c82} 
+Launch\+Window::\+\+Launch\+Window (\begin{DoxyParamCaption}\item[{QWidget \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00038}{38}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+
+
+\label{class_launch_window_doc-func-members}
+\Hypertarget{class_launch_window_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_launch_window_a86662b2a7a40520d0d1ec16026ff3643}\index{LaunchWindow@{LaunchWindow}!collaborate@{collaborate}}
+\index{collaborate@{collaborate}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{collaborate}{collaborate}}
+{\footnotesize\ttfamily \label{class_launch_window_a86662b2a7a40520d0d1ec16026ff3643} 
+void Launch\+Window::\+collaborate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00191}{191}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_addb096bd63876b702c2e4ebea2553523}\index{LaunchWindow@{LaunchWindow}!createMainWindow@{createMainWindow}}
+\index{createMainWindow@{createMainWindow}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{createMainWindow()}{createMainWindow()}}
+{\footnotesize\ttfamily \label{class_launch_window_addb096bd63876b702c2e4ebea2553523} 
+\doxymbox{\hyperlink{class_main_window}{Main\+Window}} \texorpdfstring{$\ast$}{*} Launch\+Window::\+create\+Main\+Window (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00131}{131}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_a45698d4fd1dcbefe5d8e4f254ad990d1}\index{LaunchWindow@{LaunchWindow}!finish@{finish}}
+\index{finish@{finish}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{finish()}{finish()}}
+{\footnotesize\ttfamily \label{class_launch_window_a45698d4fd1dcbefe5d8e4f254ad990d1} 
+void Launch\+Window::\+finish (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_main_window}{Main\+Window}} \texorpdfstring{$\ast$}{*}}]{w}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00138}{138}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_a8de5fcb809df8f448eba8cf2863cda5f}\index{LaunchWindow@{LaunchWindow}!newProject@{newProject}}
+\index{newProject@{newProject}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{newProject}{newProject}}
+{\footnotesize\ttfamily \label{class_launch_window_a8de5fcb809df8f448eba8cf2863cda5f} 
+void Launch\+Window::\+new\+Project (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00144}{144}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_a66b85797e2411fcb9b544377a00d6f44}\index{LaunchWindow@{LaunchWindow}!openDemo@{openDemo}}
+\index{openDemo@{openDemo}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{openDemo}{openDemo}}
+{\footnotesize\ttfamily \label{class_launch_window_a66b85797e2411fcb9b544377a00d6f44} 
+void Launch\+Window::\+open\+Demo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00207}{207}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_a13ef82a72bb42fb3f2abef34c40c234b}\index{LaunchWindow@{LaunchWindow}!openPath@{openPath}}
+\index{openPath@{openPath}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{openPath()}{openPath()}}
+{\footnotesize\ttfamily \label{class_launch_window_a13ef82a72bb42fb3f2abef34c40c234b} 
+bool Launch\+Window::\+open\+Path (\begin{DoxyParamCaption}\item[{const QString \&}]{path}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00176}{176}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_a73164a0f6dc868767206fc29241967d7}\index{LaunchWindow@{LaunchWindow}!openProject@{openProject}}
+\index{openProject@{openProject}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{openProject}{openProject}}
+{\footnotesize\ttfamily \label{class_launch_window_a73164a0f6dc868767206fc29241967d7} 
+void Launch\+Window::\+open\+Project (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00149}{149}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_ad7e88949af5350dffdc861e5237104d3}\index{LaunchWindow@{LaunchWindow}!openRecent@{openRecent}}
+\index{openRecent@{openRecent}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{openRecent}{openRecent}}
+{\footnotesize\ttfamily \label{class_launch_window_ad7e88949af5350dffdc861e5237104d3} 
+void Launch\+Window::\+open\+Recent (\begin{DoxyParamCaption}\item[{QList\+Widget\+Item \texorpdfstring{$\ast$}{*}}]{item}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00157}{157}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+\Hypertarget{class_launch_window_ad0f29db68d2dff5e38fd4ea56e572449}\index{LaunchWindow@{LaunchWindow}!refreshRecent@{refreshRecent}}
+\index{refreshRecent@{refreshRecent}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{refreshRecent()}{refreshRecent()}}
+{\footnotesize\ttfamily \label{class_launch_window_ad0f29db68d2dff5e38fd4ea56e572449} 
+void Launch\+Window::\+refresh\+Recent (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8cpp_source_l00108}{108}} of file \doxymbox{\hyperlink{launchwindow_8cpp_source}{launchwindow.\+cpp}}.
+
+
+
+\label{class_launch_window_doc-variable-members}
+\Hypertarget{class_launch_window_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_launch_window_a85e91226e4d0e53e586ccb678adc5a08}\index{LaunchWindow@{LaunchWindow}!recent\_list\_@{recent\_list\_}}
+\index{recent\_list\_@{recent\_list\_}!LaunchWindow@{LaunchWindow}}
+\doxysubsubsection{\texorpdfstring{recent\_list\_}{recent\_list\_}}
+{\footnotesize\ttfamily \label{class_launch_window_a85e91226e4d0e53e586ccb678adc5a08} 
+QList\+Widget\texorpdfstring{$\ast$}{*} Launch\+Window::\+recent\+\_\+list\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{launchwindow_8h_source_l00077}{77}} of file \doxymbox{\hyperlink{launchwindow_8h_source}{launchwindow.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+launchwindow/\doxymbox{\hyperlink{launchwindow_8h}{launchwindow.\+h}}\item 
+src/\+ui/\+launchwindow/\doxymbox{\hyperlink{launchwindow_8cpp}{launchwindow.\+cpp}}\end{DoxyCompactItemize}

@@ -26,6 +26,8 @@
 #include "ui/qtwrappers/facing.h"
 #include "ui/qtwrappers/qtwrappers.h"
 
+class QtCircuit;
+
 class QGraphicsPathItem;
 
 /*****************************************************************************
@@ -345,6 +347,14 @@ public:
      *************************************************************************/
     void doSetInputNegated(QtComponent* c, int index, bool negated);
 
+    /*************************************************************************
+     * @brief Replaces a subcircuit instance's internal gates and re-runs the
+     *        simulation. Not undoable.
+     * @return false if the definition's port counts differ from the
+     *         instance's (nothing changes then)
+     *************************************************************************/
+    bool doSetDefinition(QtCircuit* c, const SubcircuitDef& def);
+
 signals:
     // Emitted by the raw operations above, so they fire for edits, undo,
     // redo, file loads and remote edits alike. Collaboration (circuitsync.h)
@@ -357,6 +367,7 @@ signals:
     void labelChanged(QtComponent* c);
     void facingChanged(QtComponent* c);
     void inputsChanged(QtComponent* c); // input count or negation
+    void definitionChanged(QtCircuit* c); // subcircuit instance edited
     void switchChanged(QtSwitch* sw);
     void circuitReset();
 

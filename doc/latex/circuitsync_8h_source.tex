@@ -1,0 +1,185 @@
+\doxysection{circuitsync.\+h}
+\hypertarget{circuitsync_8h_source}{}\label{circuitsync_8h_source}\index{src/ui/circuitsync/circuitsync.h@{src/ui/circuitsync/circuitsync.h}}
+\doxymbox{\hyperlink{circuitsync_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ circuitsync.h}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/16}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Keeps\ a\ CircuitScene\ in\ step\ with\ a\ collaboration\ session\ by\ exchanging}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00009}00009\ \textcolor{comment}{\ *\ individual\ edits\ (protocol.h\ ops)\ instead\ of\ whole\ circuits.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00010}00010\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00011}00011\ \textcolor{comment}{\ *\ Outgoing:\ the\ scene's\ raw\ operations\ emit\ a\ signal\ for\ every\ change}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00012}00012\ \textcolor{comment}{\ *\ (including\ undo/redo\ and\ file\ loads).\ Each\ becomes\ an\ op;\ ops\ made\ in\ the}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00013}00013\ \textcolor{comment}{\ *\ same\ event\ loop\ pass\ are\ sent\ together\ as\ one\ numbered\ batch.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00014}00014\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00015}00015\ \textcolor{comment}{\ *\ Incoming:\ ops\ from\ others\ are\ applied\ with\ the\ same\ raw\ operations,\ with}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00016}00016\ \textcolor{comment}{\ *\ the\ outgoing\ side\ muted\ so\ they\ are\ not\ echoed\ back.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00017}00017\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00018}00018\ \textcolor{comment}{\ *\ Conflicts:\ the\ server\ orders\ all\ batches\ and\ acks\ each\ one\ to\ its\ author.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00019}00019\ \textcolor{comment}{\ *\ Our\ own\ edits\ are\ applied\ immediately,\ before\ the\ server\ has\ ordered\ them,}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00020}00020\ \textcolor{comment}{\ *\ so\ until\ a\ batch\ is\ acked\ its\ ops\ are\ "{}pending"{}.\ An\ op\ from\ someone\ else}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00021}00021\ \textcolor{comment}{\ *\ that\ touches\ the\ same\ thing\ as\ a\ pending\ op\ of\ ours\ (same\ position,\ same}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00022}00022\ \textcolor{comment}{\ *\ input\ pin,\ same\ component\ deleted...)\ was\ ordered\ BEFORE\ ours,\ so\ on\ every}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00023}00023\ \textcolor{comment}{\ *\ other\ machine\ ours\ overwrites\ it;\ skipping\ it\ here\ gives\ the\ same\ result.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00024}00024\ \textcolor{comment}{\ *\ Everyone\ ends\ up\ with\ the\ same\ circuit\ without\ ever\ resending\ it\ whole.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00025}00025\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00026}00026\ \textcolor{comment}{\ *\ Presence:\ where\ everyone's\ mouse\ is\ and\ what\ they\ have\ selected}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00027}00027\ \textcolor{comment}{\ *\ (protocol.h\ presence\ messages).\ It\ skips\ the\ queue\ above\ and\ is\ applied}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00028}00028\ \textcolor{comment}{\ *\ as\ soon\ as\ it\ arrives,\ even\ mid-\/drag.\ Cursor\ positions\ are\ sent\ at\ most}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00029}00029\ \textcolor{comment}{\ *\ every\ kCursorIntervalMs.\ What\ another\ collaborator\ has\ selected\ is}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00030}00030\ \textcolor{comment}{\ *\ locked\ here\ (CircuitScene::setRemoteSelection).}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00031}00031\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00032}00032\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00033}00033\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00034}00034\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00035}00035\ \textcolor{preprocessor}{\#include\ <QByteArray>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00036}00036\ \textcolor{preprocessor}{\#include\ <QColor>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00037}00037\ \textcolor{preprocessor}{\#include\ <QHash>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00038}00038\ \textcolor{preprocessor}{\#include\ <QList>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00039}00039\ \textcolor{preprocessor}{\#include\ <QObject>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00040}00040\ \textcolor{preprocessor}{\#include\ <QPointF>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00041}00041\ \textcolor{preprocessor}{\#include\ <QTimer>}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00042}00042\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{protocol_8h}{network/protocol.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00043}00043\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00044}00044\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00045}00045\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_client}{CircuitSyncClient}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00046}00046\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_circuit}{QtCircuit}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00047}00047\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_component}{QtComponent}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00048}00048\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_pin}{QtPin}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00049}00049\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_switch}{QtSwitch}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00050}00050\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00051}\doxymbox{\hyperlink{class_circuit_sync}{00051}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_aa30e9891ddc9376107e33750320c683c}{CircuitSync}}\ :\ \textcolor{keyword}{public}\ QObject}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00052}00052\ \{}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00053}00053\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00054}00054\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Watches\ @p\ scene\ and\ talks\ to\ the\ session\ through\ @p\ client}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00058}00058\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_aa30e9891ddc9376107e33750320c683c}{CircuitSync}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_circuit_sync_client}{CircuitSyncClient}}*\ client,}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00060}00060\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00062}00062\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ the\ whole\ local\ circuit\ (Reset\ +\ Add/Connect\ ops),\ so\ the}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ session\ adopts\ it.\ The\ host\ calls\ this\ after\ joining\ its\ own}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ server.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00066}00066\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a9fac1a79f0a46c6f5f09107b800605cf}{shareCircuit}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00067}00067\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00069}00069\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forgets\ everything\ about\ the\ session\ (call\ when\ it\ ends)}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00071}00071\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a79b4d41678b8c2e67762f1474c223cfd}{reset}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00072}00072\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Our\ mouse\ is\ at\ @p\ scenePos\ (sent\ at\ most\ every}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ kCursorIntervalMs)}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00077}00077\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_aa26082b96435b70d4705899a4c1f1118}{sendCursor}}(\textcolor{keyword}{const}\ QPointF\&\ scene\_pos);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00078}00078\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Our\ mouse\ left\ the\ canvas}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00082}00082\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a698e9be660feb3edbacff8fc0716f19a}{hideCursor}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00083}00083\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ color\ that\ stands\ for\ a\ collaborator:\ their\ cursor\ and\ the}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ outline\ of\ what\ they\ have\ selected.\ The\ same\ on\ every\ machine.}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00088}00088\ \ \ \ \ \textcolor{keyword}{static}\ QColor\ \doxymbox{\hyperlink{class_circuit_sync_ac6ae49dd838d5f438b0fb7fc677767e9}{userColor}}(quint16\ user);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00089}00089\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Our\ id\ in\ the\ session,\ 0\ until\ the\ server\ has\ sent\ it}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00093}\doxymbox{\hyperlink{class_circuit_sync_aa3f6c901bf0dabbdd6d7fc60ce479edc}{00093}}\ \ \ \ \ [[nodiscard]]\ quint16\ \doxymbox{\hyperlink{class_circuit_sync_aa3f6c901bf0dabbdd6d7fc60ce479edc}{userId}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba}{my\_id\_}};\ \}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00094}00094\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00095}00095\ signals:}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00096}00096\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00097}00097\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Edits\ from\ other\ collaborators\ were\ applied\ to\ the\ scene}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00099}\doxymbox{\hyperlink{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}{00099}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a7d3bab47269945918ffc2771656cbbd9}{remoteEditsApplied}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00100}00100\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Another\ collaborator's\ mouse\ moved,\ in\ scene\ coordinates}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00103}00103\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00104}\doxymbox{\hyperlink{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23}{00104}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_aa91a6b4ed6a180dadd272f514757fe23}{remoteCursorMoved}}(quint16\ user,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos,}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00105}00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QColor\&\ color);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00106}00106\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00107}00107\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Another\ collaborator's\ mouse\ left\ the\ canvas,\ or\ they\ left}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00110}\doxymbox{\hyperlink{class_circuit_sync_a40966a2a96fd230773085f1771123505}{00110}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a40966a2a96fd230773085f1771123505}{remoteCursorHidden}}(quint16\ user);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00111}00111\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ session\ ended:\ remove\ every\ remote\ cursor}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00115}\doxymbox{\hyperlink{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5}{00115}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_afaa3f22187d6005e9829e08e0b1061d5}{presenceCleared}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00116}00116\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ server\ told\ us\ our\ id\ (and\ so\ our\ color)}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00120}\doxymbox{\hyperlink{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2}{00120}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a29e2cfdc9b1eb7a483e98352184b15d2}{userIdAssigned}}(quint16\ user);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00121}00121\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00122}00122\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ outgoing\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00123}00123\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_aa09287270f62814e11b4686408e2c497}{queueOp}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{proto::Op}}\&\ op);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00124}00124\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_acbd950c8a6f7a547f35524dc1b457cdf}{flush}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00125}00125\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_af67f52c690e3dd0a422c05592bc4e114}{onComponentAdded}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00126}00126\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a5f3bfabbefef93ee5b47aa7c1b41ca6f}{onComponentRemoved}}(quint64\ \textcolor{keywordtype}{id});}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00127}00127\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a92cff6e9fa45eeeaab81fee07c1b5649}{onWire}}(\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{proto::OpType}}\ type,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ out,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ in);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00128}00128\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a9ea5c9da38437d22f53b82caef00299b}{onComponentMoved}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00129}00129\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a767c1dc0e24ded4efc55e862f95f6151}{onLabelChanged}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00130}00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_af4dccd12639ef0228ac0468cd2cccf16}{onFacingChanged}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00131}00131\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a4be5d8189abc6180b99360a0ea8bbdbf}{onInputsChanged}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00132}00132\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a597b2dad6fb06b065d4fe6eb08f53215}{onDefinitionChanged}}(\doxymbox{\hyperlink{class_qt_circuit}{QtCircuit}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00133}00133\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a2be64fd06ccb4ffbdcd4a42fb3664d7c}{onSwitchChanged}}(\doxymbox{\hyperlink{class_qt_switch}{QtSwitch}}*\ sw);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00134}00134\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_aa7e9494675954621fa8c52d858392b7a}{onCircuitReset}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00135}00135\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structproto_1_1_op}{proto::Op}}\ \doxymbox{\hyperlink{class_circuit_sync_aabe76902feab86dc7dd56fb52c73b0b3}{addOp}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00136}00136\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{proto::PinRef}}\ \doxymbox{\hyperlink{class_circuit_sync_a8a5976780d8a55d549977824424b9015}{pinRef}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ p);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00137}00137\ \ \ \ \ \textcolor{keyword}{static}\ quint64\ \doxymbox{\hyperlink{class_circuit_sync_ad7bf0a4cdd45d37e51c421af079c2e85}{negatedMask}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00138}00138\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00139}00139\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ incoming\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00140}00140\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_ace5d2a1ff9c2fb7c1205eb9a279bbc52}{onMessageReceived}}(\textcolor{keyword}{const}\ QByteArray\&\ bytes);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00141}00141\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a33d63e3b3e56592627bff5efb923a9f7}{processIncoming}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00142}00142\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_ab624a70478dc971901b038cd43f4b142}{handle}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_message}{proto::Message}}\&\ msg);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00143}00143\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_a8a589e25f51656af95ddc37899a24d63}{isPending}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{proto::Op}}\&\ op)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00144}00144\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a9a3b733bce9c34279d5fee3d227c9f1b}{applyRemote}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{proto::Op}}\&\ op);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00145}00145\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a4403a1ce36bb9f17450201ea200ab7c1}{applyRemoteReset}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00146}00146\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_ab6bbb517db14bfc8db97355f28eab4a7}{applyRemoteInputs}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c,\ \textcolor{keywordtype}{int}\ n\_in,\ quint64\ negated);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00147}00147\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_ab8a9ca6398175bbfbd3462d2a76ddb15}{removeRemote}}(\textcolor{keyword}{const}\ QList<QtComponent*>\&\ comps);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00148}00148\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00149}00149\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ presence\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00150}00150\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a6f6b2789285ae434fe5834797efccaec}{handlePresence}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_message}{proto::Message}}\&\ msg);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00151}00151\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a01fc5242187c67f360ce9cc2c369a13e}{setCursor}}(\textcolor{keywordtype}{bool}\ visible,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos);}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00152}00152\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a7cb7757dc9a407576ea1337142f54eb6}{flushCursor}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00153}00153\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_a54f840b44b4d0ef0404ac136250db519}{sendSelection}}();}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00154}00154\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00155}\doxymbox{\hyperlink{class_circuit_sync_ac24b47357566d45adf42bf4923a4274a}{00155}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_circuit_sync_ac24b47357566d45adf42bf4923a4274a}{K\_CURSOR\_INTERVAL\_MS}}\ =\ 33;\ \textcolor{comment}{//\ \string~30\ updates\ a\ second}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00156}00156\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00157}00157\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_af3eadfa15b4ec03147ab20d852417f3b}{sending}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00158}00158\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00159}\doxymbox{\hyperlink{class_circuit_sync_ab013651e91e993bbf7a319392dad5424}{00159}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_circuit_sync_ab013651e91e993bbf7a319392dad5424}{scene\_}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00160}\doxymbox{\hyperlink{class_circuit_sync_a0a139403e70d31c256d1fe4d5b65e118}{00160}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client}{CircuitSyncClient}}*\ \doxymbox{\hyperlink{class_circuit_sync_a0a139403e70d31c256d1fe4d5b65e118}{client\_}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00161}00161\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00162}\doxymbox{\hyperlink{class_circuit_sync_a92c3a2cb004bca98413df2ab4017d1a4}{00162}}\ \ \ \ \ QList<proto::Op>\ \doxymbox{\hyperlink{class_circuit_sync_a92c3a2cb004bca98413df2ab4017d1a4}{outgoing\_}};\ \ \ \ \ \ \ \textcolor{comment}{//\ ops\ for\ the\ next\ batch}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00163}\doxymbox{\hyperlink{class_circuit_sync_af9c3f95b048a60451bf3a6674c02ae37}{00163}}\ \ \ \ \ QList<proto::Key>\ \doxymbox{\hyperlink{class_circuit_sync_af9c3f95b048a60451bf3a6674c02ae37}{outgoing\_keys\_}};\ \textcolor{comment}{//\ what\ they\ overwrite}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00164}\doxymbox{\hyperlink{class_circuit_sync_aa3507f23df2d3195318fcc23a9f777cb}{00164}}\ \ \ \ \ QTimer\ \doxymbox{\hyperlink{class_circuit_sync_aa3507f23df2d3195318fcc23a9f777cb}{flush\_timer\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ 0\ ms:\ end\ of\ this\ event\ pass}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00165}\doxymbox{\hyperlink{class_circuit_sync_aa0d4695d3826061293063d8a79c70ebb}{00165}}\ \ \ \ \ quint32\ \doxymbox{\hyperlink{class_circuit_sync_aa0d4695d3826061293063d8a79c70ebb}{last\_seq\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00166}\doxymbox{\hyperlink{class_circuit_sync_a492b15c18fb502b60286b62684d09bb2}{00166}}\ \ \ \ \ QHash<quint32,\ QList<proto::Key>>\ \doxymbox{\hyperlink{class_circuit_sync_a492b15c18fb502b60286b62684d09bb2}{in\_flight\_}};\ \textcolor{comment}{//\ sent,\ not\ yet\ acked}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00167}\doxymbox{\hyperlink{class_circuit_sync_a9b1f05bc6f10e57c3758b0a413889890}{00167}}\ \ \ \ \ QHash<proto::Key,\ int>\ \doxymbox{\hyperlink{class_circuit_sync_a9b1f05bc6f10e57c3758b0a413889890}{pending\_}};\ \textcolor{comment}{//\ key\ -\/>\ number\ of\ pending\ ops}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00168}00168\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00169}\doxymbox{\hyperlink{class_circuit_sync_a10ce3a26dc6cde5e1fd51e7ea1210e66}{00169}}\ \ \ \ \ QList<proto::Message>\ \doxymbox{\hyperlink{class_circuit_sync_a10ce3a26dc6cde5e1fd51e7ea1210e66}{incoming\_}};\ \textcolor{comment}{//\ received,\ not\ yet\ applied}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00170}\doxymbox{\hyperlink{class_circuit_sync_af903bf663eed5113c320091b7c4de3df}{00170}}\ \ \ \ \ QTimer\ \doxymbox{\hyperlink{class_circuit_sync_af903bf663eed5113c320091b7c4de3df}{retry\_timer\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ waits\ out\ a\ held\ mouse\ button}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00171}\doxymbox{\hyperlink{class_circuit_sync_a08522a61ce40e3c07f5cc3a9090e03f3}{00171}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_a08522a61ce40e3c07f5cc3a9090e03f3}{applying\_remote\_}}\ =\ \textcolor{keyword}{false};\ \ \ \textcolor{comment}{//\ mutes\ the\ outgoing\ side}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00172}00172\ }
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00173}\doxymbox{\hyperlink{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba}{00173}}\ \ \ \ \ quint16\ \doxymbox{\hyperlink{class_circuit_sync_a07d4482346a6795e42e8520b2acc1fba}{my\_id\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00174}\doxymbox{\hyperlink{class_circuit_sync_a472df97d3c5501ec09d577e6f30bce8c}{00174}}\ \ \ \ \ QTimer\ \doxymbox{\hyperlink{class_circuit_sync_a472df97d3c5501ec09d577e6f30bce8c}{cursor\_timer\_}};\ \textcolor{comment}{//\ limits\ how\ often\ we\ send\ it}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00175}\doxymbox{\hyperlink{class_circuit_sync_aeb9565bd5788b29344402440c68a61a7}{00175}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{class_circuit_sync_aeb9565bd5788b29344402440c68a61a7}{cursor\_pos\_}};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00176}\doxymbox{\hyperlink{class_circuit_sync_af5b4c65645174c32dd54e6002ec8262d}{00176}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_af5b4c65645174c32dd54e6002ec8262d}{cursor\_visible\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00177}\doxymbox{\hyperlink{class_circuit_sync_a23ccdf0b6d09278da7e71e6c7ec124c8}{00177}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_a23ccdf0b6d09278da7e71e6c7ec124c8}{cursor\_dirty\_}}\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ changed\ since\ last\ sent}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00178}\doxymbox{\hyperlink{class_circuit_sync_a3096ac28cdae11c57adb47566ac2ff02}{00178}}\ \ \ \ \ QTimer\ \doxymbox{\hyperlink{class_circuit_sync_a3096ac28cdae11c57adb47566ac2ff02}{select\_timer\_}};\ \ \ \ \ \ \ \textcolor{comment}{//\ 0\ ms:\ one\ Select\ per\ change}}
+\DoxyCodeLine{\Hypertarget{circuitsync_8h_source_l00179}00179\ \};}
+
+\end{DoxyCode}

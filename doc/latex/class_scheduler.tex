@@ -1,0 +1,462 @@
+\doxysection{Scheduler Class Reference}
+\hypertarget{class_scheduler}{}\label{class_scheduler}\index{Scheduler@{Scheduler}}
+
+
+{\ttfamily \+\#include $<$scheduler.\+h$>$}
+
+
+
+Collaboration diagram for Scheduler:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=264pt]{class_scheduler__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{struct_scheduler_1_1_event}{Event}}
+\item 
+struct \doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}
+\item 
+struct \doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a7da1fdfb3e6196441021e77b420819be}{set\+\_\+parallel}} (bool enabled, std::\+size\+\_\+t min\+\_\+batch=\doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}})
+\item 
+bool \doxymbox{\hyperlink{class_scheduler_afe5f2ac598e4558f11c94937f794777a}{parallel}} () const
+\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_scheduler_a6bcfcfd012062bc7c8aae6bafd677982}{parallel\+\_\+min\+\_\+batch}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} \doxymbox{\hyperlink{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2}{now}} () const
+\item 
+std::\+uint64\+\_\+t \doxymbox{\hyperlink{class_scheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853}{evaluations}} () const
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\+\_\+eval}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}{schedule\+\_\+delay}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c, \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} delay, std::\+uint64\+\_\+t tag)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{drive}} (\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}n, std::\+size\+\_\+t i, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}{mark\+\_\+dirty}} (\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}n)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a852f721656e0d77981a2c2e67a00a16f}{commit\+\_\+now}} (\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}n)
+\item 
+bool \doxymbox{\hyperlink{class_scheduler_ab23dec35680f6332686d537920e27367}{busy}} () const
+\item 
+bool \doxymbox{\hyperlink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step}} ()
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}{clear}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static constexpr std::\+size\+\_\+t \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}} = 2048
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{local}} () const
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a8111dd43df78200212530b6abcf6fe57}{push\+\_\+dirty}} (\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}n)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_a7e174b12045a86592b0751bc8565dc31}{queue\+\_\+loads}} (\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}n)
+\item 
+{\footnotesize template$<$typename Body$>$ }\\void \doxymbox{\hyperlink{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}{for\+\_\+each\+\_\+chunk}} (std::\+size\+\_\+t n, Body \&\&body)
+\item 
+void \doxymbox{\hyperlink{class_scheduler_ab392819a966717ce48b231e381f9fa9c}{merge\+\_\+locals}} (std::\+size\+\_\+t chunks)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} \doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}} = 0
+\begin{DoxyCompactList}\small\item\em passes run so far \end{DoxyCompactList}\item 
+std::\+uint64\+\_\+t \doxymbox{\hyperlink{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}{evaluations\_}} = 0
+\begin{DoxyCompactList}\small\item\em work counter \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\+\_\+eval\_}}
+\begin{DoxyCompactList}\small\item\em next evaluation pass \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\+\_\+eval\_}}
+\begin{DoxyCompactList}\small\item\em work for \doxylink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step()} \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}
+\begin{DoxyCompactList}\small\item\em nets to commit \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{committing\_}}
+\begin{DoxyCompactList}\small\item\em work for \doxylink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step()} \end{DoxyCompactList}\item 
+std::\+map$<$ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}}, std::\+vector$<$ \doxymbox{\hyperlink{struct_scheduler_1_1_event}{Event}} $>$ $>$ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}
+\begin{DoxyCompactList}\small\item\em delayed outputs \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}} $>$ \doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}}
+\begin{DoxyCompactList}\small\item\em one per chunk \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{parallel\_}} = true
+\begin{DoxyCompactList}\small\item\em use the pool \end{DoxyCompactList}\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{min\+\_\+batch\_}} = \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}}
+\begin{DoxyCompactList}\small\item\em smallest split pass \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}} \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\+\_\+binding\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00053}{53}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+
+
+\label{class_scheduler_doc-func-members}
+\Hypertarget{class_scheduler_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_scheduler_ab23dec35680f6332686d537920e27367}\index{Scheduler@{Scheduler}!busy@{busy}}
+\index{busy@{busy}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{busy()}{busy()}}
+{\footnotesize\ttfamily \label{class_scheduler_ab23dec35680f6332686d537920e27367} 
+bool Scheduler::\+busy (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00168}{168}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}\index{Scheduler@{Scheduler}!clear@{clear}}
+\index{clear@{clear}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{clear()}{clear()}}
+{\footnotesize\ttfamily \label{class_scheduler_a53a061075e64681ba5b6b4f9e540898b} 
+void Scheduler::\+clear (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00240}{240}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a852f721656e0d77981a2c2e67a00a16f}\index{Scheduler@{Scheduler}!commit\_now@{commit\_now}}
+\index{commit\_now@{commit\_now}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{commit\_now()}{commit\_now()}}
+{\footnotesize\ttfamily \label{class_scheduler_a852f721656e0d77981a2c2e67a00a16f} 
+void Scheduler::\+commit\+\_\+now (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00159}{159}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}\index{Scheduler@{Scheduler}!drive@{drive}}
+\index{drive@{drive}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{drive()}{drive()}}
+{\footnotesize\ttfamily \label{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec} 
+void Scheduler::\+drive (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{n}{, }\item[{std::\+size\+\_\+t}]{i}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{s}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00135}{135}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853}\index{Scheduler@{Scheduler}!evaluations@{evaluations}}
+\index{evaluations@{evaluations}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{evaluations()}{evaluations()}}
+{\footnotesize\ttfamily \label{class_scheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853} 
+std::\+uint64\+\_\+t Scheduler::\+evaluations (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00087}{87}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}\index{Scheduler@{Scheduler}!for\_each\_chunk@{for\_each\_chunk}}
+\index{for\_each\_chunk@{for\_each\_chunk}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{for\_each\_chunk()}{for\_each\_chunk()}}
+{\footnotesize\ttfamily \label{class_scheduler_ab37943119ee30ec7c23a335c00461bb0} 
+template$<$typename Body$>$ \\
+void Scheduler::\+for\+\_\+each\+\_\+chunk (\begin{DoxyParamCaption}\item[{std::\+size\+\_\+t}]{n}{, }\item[{Body \&\&}]{body}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00312}{312}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}\index{Scheduler@{Scheduler}!local@{local}}
+\index{local@{local}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{local()}{local()}}
+{\footnotesize\ttfamily \label{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f} 
+\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}} \texorpdfstring{$\ast$}{*} Scheduler::\+local (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00284}{284}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}\index{Scheduler@{Scheduler}!mark\_dirty@{mark\_dirty}}
+\index{mark\_dirty@{mark\_dirty}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{mark\_dirty()}{mark\_dirty()}}
+{\footnotesize\ttfamily \label{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1} 
+void Scheduler::\+mark\+\_\+dirty (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00145}{145}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_ab392819a966717ce48b231e381f9fa9c}\index{Scheduler@{Scheduler}!merge\_locals@{merge\_locals}}
+\index{merge\_locals@{merge\_locals}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{merge\_locals()}{merge\_locals()}}
+{\footnotesize\ttfamily \label{class_scheduler_ab392819a966717ce48b231e381f9fa9c} 
+void Scheduler::\+merge\+\_\+locals (\begin{DoxyParamCaption}\item[{std::\+size\+\_\+t}]{chunks}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00351}{351}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2}\index{Scheduler@{Scheduler}!now@{now}}
+\index{now@{now}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{now()}{now()}}
+{\footnotesize\ttfamily \label{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2} 
+\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} Scheduler::\+now (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00082}{82}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_afe5f2ac598e4558f11c94937f794777a}\index{Scheduler@{Scheduler}!parallel@{parallel}}
+\index{parallel@{parallel}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{parallel()}{parallel()}}
+{\footnotesize\ttfamily \label{class_scheduler_afe5f2ac598e4558f11c94937f794777a} 
+bool Scheduler::\+parallel (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00076}{76}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a6bcfcfd012062bc7c8aae6bafd677982}\index{Scheduler@{Scheduler}!parallel\_min\_batch@{parallel\_min\_batch}}
+\index{parallel\_min\_batch@{parallel\_min\_batch}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{parallel\_min\_batch()}{parallel\_min\_batch()}}
+{\footnotesize\ttfamily \label{class_scheduler_a6bcfcfd012062bc7c8aae6bafd677982} 
+std::\+size\+\_\+t Scheduler::\+parallel\+\_\+min\+\_\+batch (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00077}{77}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a8111dd43df78200212530b6abcf6fe57}\index{Scheduler@{Scheduler}!push\_dirty@{push\_dirty}}
+\index{push\_dirty@{push\_dirty}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{push\_dirty()}{push\_dirty()}}
+{\footnotesize\ttfamily \label{class_scheduler_a8111dd43df78200212530b6abcf6fe57} 
+void Scheduler::\+push\+\_\+dirty (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00289}{289}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a7e174b12045a86592b0751bc8565dc31}\index{Scheduler@{Scheduler}!queue\_loads@{queue\_loads}}
+\index{queue\_loads@{queue\_loads}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{queue\_loads()}{queue\_loads()}}
+{\footnotesize\ttfamily \label{class_scheduler_a7e174b12045a86592b0751bc8565dc31} 
+void Scheduler::\+queue\+\_\+loads (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_net}{Net}} \texorpdfstring{$\ast$}{*}}]{n}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00297}{297}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}\index{Scheduler@{Scheduler}!schedule\_delay@{schedule\_delay}}
+\index{schedule\_delay@{schedule\_delay}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{schedule\_delay()}{schedule\_delay()}}
+{\footnotesize\ttfamily \label{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1} 
+void Scheduler::\+schedule\+\_\+delay (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}}}]{delay}{, }\item[{std::\+uint64\+\_\+t}]{tag}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00121}{121}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a42522cea32e3d36bd22e0049569187fa}\index{Scheduler@{Scheduler}!schedule\_eval@{schedule\_eval}}
+\index{schedule\_eval@{schedule\_eval}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{schedule\_eval()}{schedule\_eval()}}
+{\footnotesize\ttfamily \label{class_scheduler_a42522cea32e3d36bd22e0049569187fa} 
+void Scheduler::\+schedule\+\_\+eval (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00095}{95}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a7da1fdfb3e6196441021e77b420819be}\index{Scheduler@{Scheduler}!set\_parallel@{set\_parallel}}
+\index{set\_parallel@{set\_parallel}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{set\_parallel()}{set\_parallel()}}
+{\footnotesize\ttfamily \label{class_scheduler_a7da1fdfb3e6196441021e77b420819be} 
+void Scheduler::\+set\+\_\+parallel (\begin{DoxyParamCaption}\item[{bool}]{enabled}{, }\item[{std::\+size\+\_\+t}]{min\+\_\+batch}{ = {\ttfamily \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00069}{69}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}\index{Scheduler@{Scheduler}!step@{step}}
+\index{step@{step}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{step()}{step()}}
+{\footnotesize\ttfamily \label{class_scheduler_a33c7f1551725c33eb44f739de3dd166e} 
+bool Scheduler::\+step (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00178}{178}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+
+
+\label{class_scheduler_doc-variable-members}
+\Hypertarget{class_scheduler_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}\index{Scheduler@{Scheduler}!committing\_@{committing\_}}
+\index{committing\_@{committing\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{committing\_}{committing\_}}
+{\footnotesize\ttfamily \label{class_scheduler_ab1354db6bd807d5f9a70970672e87e57} 
+std::\+vector$<$\doxymbox{\hyperlink{class_net}{Net}}\texorpdfstring{$\ast$}{*}$>$ Scheduler::\+committing\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+work for \doxylink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step()} 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00371}{371}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}\index{Scheduler@{Scheduler}!current\_eval\_@{current\_eval\_}}
+\index{current\_eval\_@{current\_eval\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{current\_eval\_}{current\_eval\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934} 
+std::\+vector$<$\doxymbox{\hyperlink{class_component}{Component}}\texorpdfstring{$\ast$}{*}$>$ Scheduler::\+current\+\_\+eval\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+work for \doxylink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step()} 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00369}{369}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}\index{Scheduler@{Scheduler}!dirty\_@{dirty\_}}
+\index{dirty\_@{dirty\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{dirty\_}{dirty\_}}
+{\footnotesize\ttfamily \label{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0} 
+std::\+vector$<$\doxymbox{\hyperlink{class_net}{Net}}\texorpdfstring{$\ast$}{*}$>$ Scheduler::\+dirty\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+nets to commit 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00370}{370}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}\index{Scheduler@{Scheduler}!evaluations\_@{evaluations\_}}
+\index{evaluations\_@{evaluations\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{evaluations\_}{evaluations\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a67672799a7fc51b84474846d6c0f8afc} 
+std::\+uint64\+\_\+t Scheduler::\+evaluations\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+work counter 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00367}{367}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}\index{Scheduler@{Scheduler}!K\_PARALLEL\_MIN\_BATCH@{K\_PARALLEL\_MIN\_BATCH}}
+\index{K\_PARALLEL\_MIN\_BATCH@{K\_PARALLEL\_MIN\_BATCH}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{K\_PARALLEL\_MIN\_BATCH}{K\_PARALLEL\_MIN\_BATCH}}
+{\footnotesize\ttfamily \label{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846} 
+std::\+size\+\_\+t Scheduler::\+\+K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH = 2048\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00062}{62}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a9ba72a22cc5010e334bb755449996966}\index{Scheduler@{Scheduler}!locals\_@{locals\_}}
+\index{locals\_@{locals\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{locals\_}{locals\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a9ba72a22cc5010e334bb755449996966} 
+std::\+vector$<$\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}$>$ Scheduler::\+locals\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+one per chunk 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00373}{373}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}\index{Scheduler@{Scheduler}!min\_batch\_@{min\_batch\_}}
+\index{min\_batch\_@{min\_batch\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{min\_batch\_}{min\_batch\_}}
+{\footnotesize\ttfamily \label{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f} 
+std::\+size\+\_\+t Scheduler::\+min\+\_\+batch\_ = \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH}}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+smallest split pass 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00375}{375}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}\index{Scheduler@{Scheduler}!next\_eval\_@{next\_eval\_}}
+\index{next\_eval\_@{next\_eval\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{next\_eval\_}{next\_eval\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a174ed290164d0ee6b179b1407b2d4107} 
+std::\+vector$<$\doxymbox{\hyperlink{class_component}{Component}}\texorpdfstring{$\ast$}{*}$>$ Scheduler::\+next\+\_\+eval\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+next evaluation pass 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00368}{368}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}\index{Scheduler@{Scheduler}!now\_@{now\_}}
+\index{now\_@{now\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{now\_}{now\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61} 
+\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} Scheduler::\+now\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+passes run so far 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00366}{366}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}\index{Scheduler@{Scheduler}!parallel\_@{parallel\_}}
+\index{parallel\_@{parallel\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{parallel\_}{parallel\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5} 
+bool Scheduler::\+parallel\_ = true\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+use the pool 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00374}{374}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_abd85c4f35ee84d4056c913365e98f926}\index{Scheduler@{Scheduler}!t\_binding\_@{t\_binding\_}}
+\index{t\_binding\_@{t\_binding\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{t\_binding\_}{t\_binding\_}}
+{\footnotesize\ttfamily \label{class_scheduler_abd85c4f35ee84d4056c913365e98f926} 
+\doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}} Scheduler::\+t\+\_\+binding\_\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [thread_local]}, {\ttfamily [static]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00279}{279}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+\Hypertarget{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}\index{Scheduler@{Scheduler}!wheel\_@{wheel\_}}
+\index{wheel\_@{wheel\_}!Scheduler@{Scheduler}}
+\doxysubsubsection{\texorpdfstring{wheel\_}{wheel\_}}
+{\footnotesize\ttfamily \label{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1} 
+std::\+map$<$\doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}}, std::\+vector$<$\doxymbox{\hyperlink{struct_scheduler_1_1_event}{Event}}$>$ $>$ Scheduler::\+wheel\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+delayed outputs 
+
+
+
+Definition at line \doxymbox{\hyperlink{scheduler_8h_source_l00372}{372}} of file \doxymbox{\hyperlink{scheduler_8h_source}{scheduler.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{scheduler_8h}{scheduler.\+h}}\end{DoxyCompactItemize}

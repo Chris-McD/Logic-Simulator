@@ -16,6 +16,7 @@
 #include <QtWidgets>
 #include <utility>
 #include "network/client.h"
+#include "network/protocol.h"
 #include "network/serverthread.h"
 #include "save/save.h"
 #include "ui/circuitsync/circuitsync.h"
@@ -72,6 +73,8 @@ MainWindow::MainWindow()
     circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this);
     connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
             &MainWindow::recountLabels);
+    connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
+            &MainWindow::adoptSceneSubcircuits);
 
     // Presence: our cursor goes out, everyone else's is drawn on the canvas
     connect(circuitview_, &CircuitView::cursorMoved, circuit_sync_,
@@ -171,9 +174,11 @@ void MainWindow::open()
  *****************************************************************************/
 bool MainWindow::openProject(const QString& path)
 {
-    if (!loadCircuit(*circuitscene_, path.toStdString()))
+    if (!loadCircuit(*circuitscene_, path.toStdString(),
+                     &circuitview_->library()))
         return false;
 
+    refreshSubcircuits();
     recountLabels();
     circuitview_->fitCircuit();
     setProjectPath(path);
@@ -235,7 +240,8 @@ void MainWindow::save()
     if (path.isEmpty())
         return; // cancelled
 
-    if (!saveCircuit(*circuitscene_, path.toStdString()))
+    if (!saveCircuit(*circuitscene_, path.toStdString(),
+                     &circuitview_->library()))
     {
         QMessageBox::warning(this, tr("Save"),
                              tr("Could not write %1").arg(path));
@@ -331,7 +337,7 @@ void MainWindow::createActions()
     auto update_clipboard_actions = [this] {
         bool any_comp = false;
         for (QGraphicsItem* it : circuitscene_->selectedItems())
-            if (qgraphicsitem_cast<QtComponent*>(it))
+            if (dynamic_cast<QtComponent*>(it))
             {
                 any_comp = true;
                 break;
@@ -401,6 +407,31 @@ void MainWindow::createActions()
     connect(leave_session_act_, &QAction::triggered, this,
             &MainWindow::confirmLeaveSession);
 
+    // Logs every message sent or received (cursor moves excepted) through the
+    // logicsim.proto category. The choice is remembered between runs.
+    net_debug_act_ = new QAction(tr("Network &Debug Log"), this);
+    net_debug_act_->setCheckable(true);
+    net_debug_act_->setStatusTip(
+        tr("Print every collaboration message sent or received to the "
+           "debug output"));
+    const bool net_debug_on =
+        QSettings()
+            .value(QStringLiteral("debug/network"),
+                   lcProto().isDebugEnabled())
+            .toBool();
+    const auto apply_net_debug = [](bool on) {
+        QLoggingCategory::setFilterRules(
+            on ? QStringLiteral("logicsim.proto.debug=true")
+               : QStringLiteral("logicsim.proto.debug=false"));
+    };
+    apply_net_debug(net_debug_on);
+    net_debug_act_->setChecked(net_debug_on);
+    connect(net_debug_act_, &QAction::toggled, this,
+            [apply_net_debug](bool on) {
+                apply_net_debug(on);
+                QSettings().setValue(QStringLiteral("debug/network"), on);
+            });
+
     about_qt_act_ = new QAction(tr("About &Qt"), this);
     about_qt_act_->setStatusTip(tr("Show the Qt library's About box"));
     connect(about_qt_act_, &QAction::triggered, qApp, &QApplication::aboutQt);
@@ -429,6 +460,8 @@ void MainWindow::createMenus()
     collab_menu_ = menuBar()->addMenu(tr("&Collaborate"));
     collab_menu_->addAction(start_session_act_);
     collab_menu_->addAction(leave_session_act_);
+    collab_menu_->addSeparator();
+    collab_menu_->addAction(net_debug_act_);
 
     view_menu_ = menuBar()->addMenu(tr("&View"));
     view_menu_->addAction(library_dock_->toggleViewAction());
@@ -696,6 +729,17 @@ void MainWindow::refreshSubcircuits(const QString& preferred)
         if (index >= 0)
             subcircuit_combo_->setCurrentIndex(index);
     }
+}
+
+void MainWindow::adoptSceneSubcircuits()
+{
+    bool added = false;
+    for (QtComponent* c : circuitscene_->components())
+        if (const auto* circuit = dynamic_cast<const QtCircuit*>(c))
+            added |= circuitview_->library().add(circuit->definition());
+    if (added)
+        refreshSubcircuits(subcircuit_combo_ ? subcircuit_combo_->currentText()
+                                             : QString());
 }
 
 /*****************************************************************************

@@ -1,0 +1,1027 @@
+\doxysection{Main\+Window Class Reference}
+\hypertarget{class_main_window}{}\label{class_main_window}\index{MainWindow@{MainWindow}}
+
+
+{\ttfamily \+\#include $<$mainwindow.\+h$>$}
+
+
+
+Inheritance diagram for Main\+Window:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=160pt]{class_main_window__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Main\+Window:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_main_window__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}{Main\+Window}} ()
+\item 
+bool \doxymbox{\hyperlink{class_main_window_afc1b4be5673ee9818616f42f749396bb}{open\+Project}} (const QString \&path)
+\item 
+void \doxymbox{\hyperlink{class_main_window_af582b464471cade9b41d2bebc97a6833}{load\+Demo}} ()
+\item 
+bool \doxymbox{\hyperlink{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}{begin\+Session}} (\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Collab\+Dialog::\+\+Session\+Role}} role, const QString \&host, quint16 port)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_main_window_a9fdfec5708365ddc98b17e431398841f}{context\+Menu\+Event}} (QContext\+Menu\+Event \texorpdfstring{$\ast$}{*}event) override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Slots}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_main_window_a69f73b93cc05c89a9ae1be0161105982}{new\+File}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}{open}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}{save}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}{about}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}{about\+Qt}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{place\+Subcircuit}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_af46f68723c9d7c89f859782101f839b8}{on\+Component\+Tool\+Triggered}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}{start\+Session}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{leave\+Session}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}{confirm\+Leave\+Session}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}{on\+Session\+Joined}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{on\+Session\+Left}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}{on\+Session\+Error}} (const QString \&message)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{update\+Session\+Ui}} (const QString \&status)
+\item 
+void \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{set\+Project\+Path}} (const QString \&path)
+\item 
+void \doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{recount\+Labels}} ()
+\item 
+QIcon \doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{icon\+For}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind) const
+\item 
+void \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{place}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{add\+Tool}} (QTool\+Bar \texorpdfstring{$\ast$}{*}tb, const QString \&text, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind)
+\item 
+void \doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{place\+At}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&scene\+\_\+pos)
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{make\+New}} (\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} kind) const
+\item 
+void \doxymbox{\hyperlink{class_main_window_a35bdf7a380ae3168fda261cf4e089799}{create\+Library\+Dock}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}{build\+Demo}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}{build\+Toolbar}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{refresh\+Subcircuits}} (const QString \&preferred=QString())
+\item 
+void \doxymbox{\hyperlink{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}{adopt\+Scene\+Subcircuits}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}{create\+Actions}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aa4907b0251d305659e403c62921ef331}{create\+Menus}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_ad38b103a56708a69c54befe073cc7863}{create\+Properties\+Dock}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}{create\+Status\+Bar}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{update\+Sim\+Status}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{update\+Actions}} ()
+\item 
+void \doxymbox{\hyperlink{class_main_window_ad9e25ad81c78482a98e342e898af7157}{show\+Properties}} (\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_view}{Circuit\+View}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}} = nullptr
+\item 
+QDock\+Widget \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\+\_\+dock\_}} = nullptr
+\item 
+QDock\+Widget \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\+\_\+dock\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_component_library}{Component\+Library}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{component\+\_\+library\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_properties_panel}{Properties\+Panel}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{properties\+\_\+panel\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\+\_\+menu\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\+\_\+menu\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{view\+\_\+menu\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\+\_\+menu\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\+\_\+menu\_}} = nullptr
+\item 
+QMenu \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{help\+\_\+menu\_}} = nullptr
+\item 
+QAction\+Group \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_ace6ea0d67655212079a407c4cc6ac213}{alignment\+\_\+group\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\+\_\+all\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\+\_\+run\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\+\_\+sim\+\_\+act\_}} = nullptr
+\item 
+QLabel \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{sim\+\_\+status\+\_\+label\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\+\_\+qt\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\+\_\+session\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\+\_\+session\+\_\+act\_}} = nullptr
+\item 
+QAction \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\+\_\+debug\+\_\+act\_}} = nullptr
+\item 
+QCombo\+Box \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\+\_\+combo\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\+\_\+client\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\+\_\+server\_}} = nullptr
+\item 
+\doxymbox{\hyperlink{class_circuit_sync}{Circuit\+Sync}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\+\_\+sync\_}} = nullptr
+\item 
+QString \doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\+\_\+address\_}}
+\item 
+QString \doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{project\+\_\+path\_}}
+\item 
+int \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\+\_\+count\_}} = 0
+\item 
+int \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\+\_\+count\_}} = 0
+\item 
+int \doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\+\_\+count\_}} = 0
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00043}{43}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+
+
+\label{class_main_window_doc-constructors}
+\Hypertarget{class_main_window_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}\index{MainWindow@{MainWindow}!MainWindow@{MainWindow}}
+\index{MainWindow@{MainWindow}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{MainWindow()}{MainWindow()}}
+{\footnotesize\ttfamily \label{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb} 
+Main\+Window::\+\+Main\+Window (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00035}{35}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+
+
+\label{class_main_window_doc-func-members}
+\Hypertarget{class_main_window_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}\index{MainWindow@{MainWindow}!about@{about}}
+\index{about@{about}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{about}{about}}
+{\footnotesize\ttfamily \label{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb} 
+void Main\+Window::\+about (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00258}{258}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}\index{MainWindow@{MainWindow}!aboutQt@{aboutQt}}
+\index{aboutQt@{aboutQt}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{aboutQt}{aboutQt}}
+{\footnotesize\ttfamily \label{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef} 
+void Main\+Window::\+about\+Qt (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00268}{268}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a404f96817105107755709896e8b1b239}\index{MainWindow@{MainWindow}!addTool@{addTool}}
+\index{addTool@{addTool}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{addTool()}{addTool()}}
+{\footnotesize\ttfamily \label{class_main_window_a404f96817105107755709896e8b1b239} 
+void Main\+Window::\+add\+Tool (\begin{DoxyParamCaption}\item[{QTool\+Bar \texorpdfstring{$\ast$}{*}}]{tb}{, }\item[{const QString \&}]{text}{, }\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00632}{632}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}\index{MainWindow@{MainWindow}!adoptSceneSubcircuits@{adoptSceneSubcircuits}}
+\index{adoptSceneSubcircuits@{adoptSceneSubcircuits}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{adoptSceneSubcircuits()}{adoptSceneSubcircuits()}}
+{\footnotesize\ttfamily \label{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23} 
+void Main\+Window::\+adopt\+Scene\+Subcircuits (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00734}{734}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}\index{MainWindow@{MainWindow}!beginSession@{beginSession}}
+\index{beginSession@{beginSession}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{beginSession()}{beginSession()}}
+{\footnotesize\ttfamily \label{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4} 
+bool Main\+Window::\+begin\+Session (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{Collab\+Dialog::\+\+Session\+Role}}}]{role}{, }\item[{const QString \&}]{host}{, }\item[{quint16}]{port}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00868}{868}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}\index{MainWindow@{MainWindow}!buildDemo@{buildDemo}}
+\index{buildDemo@{buildDemo}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{buildDemo()}{buildDemo()}}
+{\footnotesize\ttfamily \label{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0} 
+void Main\+Window::\+build\+Demo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00799}{799}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}\index{MainWindow@{MainWindow}!buildToolbar@{buildToolbar}}
+\index{buildToolbar@{buildToolbar}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{buildToolbar()}{buildToolbar()}}
+{\footnotesize\ttfamily \label{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22} 
+void Main\+Window::\+build\+Toolbar (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00648}{648}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}\index{MainWindow@{MainWindow}!confirmLeaveSession@{confirmLeaveSession}}
+\index{confirmLeaveSession@{confirmLeaveSession}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{confirmLeaveSession}{confirmLeaveSession}}
+{\footnotesize\ttfamily \label{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4} 
+void Main\+Window::\+confirm\+Leave\+Session (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00923}{923}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a9fdfec5708365ddc98b17e431398841f}\index{MainWindow@{MainWindow}!contextMenuEvent@{contextMenuEvent}}
+\index{contextMenuEvent@{contextMenuEvent}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{contextMenuEvent()}{contextMenuEvent()}}
+{\footnotesize\ttfamily \label{class_main_window_a9fdfec5708365ddc98b17e431398841f} 
+void Main\+Window::\+context\+Menu\+Event (\begin{DoxyParamCaption}\item[{QContext\+Menu\+Event \texorpdfstring{$\ast$}{*}}]{event}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00111}{111}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}\index{MainWindow@{MainWindow}!createActions@{createActions}}
+\index{createActions@{createActions}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{createActions()}{createActions()}}
+{\footnotesize\ttfamily \label{class_main_window_a62cd8712fb41a754298f6f60eead2cb0} 
+void Main\+Window::\+create\+Actions (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00273}{273}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a35bdf7a380ae3168fda261cf4e089799}\index{MainWindow@{MainWindow}!createLibraryDock@{createLibraryDock}}
+\index{createLibraryDock@{createLibraryDock}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{createLibraryDock()}{createLibraryDock()}}
+{\footnotesize\ttfamily \label{class_main_window_a35bdf7a380ae3168fda261cf4e089799} 
+void Main\+Window::\+create\+Library\+Dock (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00490}{490}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aa4907b0251d305659e403c62921ef331}\index{MainWindow@{MainWindow}!createMenus@{createMenus}}
+\index{createMenus@{createMenus}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{createMenus()}{createMenus()}}
+{\footnotesize\ttfamily \label{class_main_window_aa4907b0251d305659e403c62921ef331} 
+void Main\+Window::\+create\+Menus (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00441}{441}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ad38b103a56708a69c54befe073cc7863}\index{MainWindow@{MainWindow}!createPropertiesDock@{createPropertiesDock}}
+\index{createPropertiesDock@{createPropertiesDock}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{createPropertiesDock()}{createPropertiesDock()}}
+{\footnotesize\ttfamily \label{class_main_window_ad38b103a56708a69c54befe073cc7863} 
+void Main\+Window::\+create\+Properties\+Dock (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00523}{523}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}\index{MainWindow@{MainWindow}!createStatusBar@{createStatusBar}}
+\index{createStatusBar@{createStatusBar}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{createStatusBar()}{createStatusBar()}}
+{\footnotesize\ttfamily \label{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09} 
+void Main\+Window::\+create\+Status\+Bar (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00567}{567}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a24502d40ecb044e333e7b36000f2be36}\index{MainWindow@{MainWindow}!iconFor@{iconFor}}
+\index{iconFor@{iconFor}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{iconFor()}{iconFor()}}
+{\footnotesize\ttfamily \label{class_main_window_a24502d40ecb044e333e7b36000f2be36} 
+QIcon Main\+Window::\+icon\+For (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00611}{611}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}\index{MainWindow@{MainWindow}!leaveSession@{leaveSession}}
+\index{leaveSession@{leaveSession}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{leaveSession}{leaveSession}}
+{\footnotesize\ttfamily \label{class_main_window_ae185eaa02b4c67e3ff68044646eaf449} 
+void Main\+Window::\+leave\+Session (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00913}{913}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_af582b464471cade9b41d2bebc97a6833}\index{MainWindow@{MainWindow}!loadDemo@{loadDemo}}
+\index{loadDemo@{loadDemo}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{loadDemo()}{loadDemo()}}
+{\footnotesize\ttfamily \label{class_main_window_af582b464471cade9b41d2bebc97a6833} 
+void Main\+Window::\+load\+Demo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00191}{191}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a8b76282232a787c256077c665652e46e}\index{MainWindow@{MainWindow}!makeNew@{makeNew}}
+\index{makeNew@{makeNew}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{makeNew()}{makeNew()}}
+{\footnotesize\ttfamily \label{class_main_window_a8b76282232a787c256077c665652e46e} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} Main\+Window::\+make\+New (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}}]{kind}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00761}{761}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a69f73b93cc05c89a9ae1be0161105982}\index{MainWindow@{MainWindow}!newFile@{newFile}}
+\index{newFile@{newFile}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{newFile}{newFile}}
+{\footnotesize\ttfamily \label{class_main_window_a69f73b93cc05c89a9ae1be0161105982} 
+void Main\+Window::\+new\+File (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00129}{129}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_af46f68723c9d7c89f859782101f839b8}\index{MainWindow@{MainWindow}!onComponentToolTriggered@{onComponentToolTriggered}}
+\index{onComponentToolTriggered@{onComponentToolTriggered}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{onComponentToolTriggered}{onComponentToolTriggered}}
+{\footnotesize\ttfamily \label{class_main_window_af46f68723c9d7c89f859782101f839b8} 
+void Main\+Window::\+on\+Component\+Tool\+Triggered (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00642}{642}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}\index{MainWindow@{MainWindow}!onSessionError@{onSessionError}}
+\index{onSessionError@{onSessionError}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{onSessionError}{onSessionError}}
+{\footnotesize\ttfamily \label{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca} 
+void Main\+Window::\+on\+Session\+Error (\begin{DoxyParamCaption}\item[{const QString \&}]{message}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00983}{983}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}\index{MainWindow@{MainWindow}!onSessionJoined@{onSessionJoined}}
+\index{onSessionJoined@{onSessionJoined}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{onSessionJoined}{onSessionJoined}}
+{\footnotesize\ttfamily \label{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09} 
+void Main\+Window::\+on\+Session\+Joined (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00949}{949}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a9cb759a6323167c3b3f488781b568e82}\index{MainWindow@{MainWindow}!onSessionLeft@{onSessionLeft}}
+\index{onSessionLeft@{onSessionLeft}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{onSessionLeft}{onSessionLeft}}
+{\footnotesize\ttfamily \label{class_main_window_a9cb759a6323167c3b3f488781b568e82} 
+void Main\+Window::\+on\+Session\+Left (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00966}{966}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}\index{MainWindow@{MainWindow}!open@{open}}
+\index{open@{open}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{open}{open}}
+{\footnotesize\ttfamily \label{class_main_window_aa7473e4bbbcc281706ac2edef864fb45} 
+void Main\+Window::\+open (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00156}{156}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_afc1b4be5673ee9818616f42f749396bb}\index{MainWindow@{MainWindow}!openProject@{openProject}}
+\index{openProject@{openProject}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{openProject()}{openProject()}}
+{\footnotesize\ttfamily \label{class_main_window_afc1b4be5673ee9818616f42f749396bb} 
+bool Main\+Window::\+open\+Project (\begin{DoxyParamCaption}\item[{const QString \&}]{path}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00175}{175}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}\index{MainWindow@{MainWindow}!place@{place}}
+\index{place@{place}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{place()}{place()}}
+{\footnotesize\ttfamily \label{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd} 
+void Main\+Window::\+place (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00775}{775}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}\index{MainWindow@{MainWindow}!placeAt@{placeAt}}
+\index{placeAt@{placeAt}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{placeAt()}{placeAt()}}
+{\footnotesize\ttfamily \label{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9} 
+void Main\+Window::\+place\+At (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{, }\item[{const QPointF \&}]{scene\+\_\+pos}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00786}{786}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aca73806c68b548cd1124d95174e0b81a}\index{MainWindow@{MainWindow}!placeSubcircuit@{placeSubcircuit}}
+\index{placeSubcircuit@{placeSubcircuit}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{placeSubcircuit}{placeSubcircuit}}
+{\footnotesize\ttfamily \label{class_main_window_aca73806c68b548cd1124d95174e0b81a} 
+void Main\+Window::\+place\+Subcircuit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00749}{749}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}\index{MainWindow@{MainWindow}!recountLabels@{recountLabels}}
+\index{recountLabels@{recountLabels}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{recountLabels()}{recountLabels()}}
+{\footnotesize\ttfamily \label{class_main_window_a41a7d192e718b5f06c87c24691e71bf8} 
+void Main\+Window::\+recount\+Labels (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00221}{221}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}\index{MainWindow@{MainWindow}!refreshSubcircuits@{refreshSubcircuits}}
+\index{refreshSubcircuits@{refreshSubcircuits}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{refreshSubcircuits()}{refreshSubcircuits()}}
+{\footnotesize\ttfamily \label{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a} 
+void Main\+Window::\+refresh\+Subcircuits (\begin{DoxyParamCaption}\item[{const QString \&}]{preferred}{ = {\ttfamily QString()}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00719}{719}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}\index{MainWindow@{MainWindow}!save@{save}}
+\index{save@{save}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{save}{save}}
+{\footnotesize\ttfamily \label{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f} 
+void Main\+Window::\+save (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00236}{236}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a1fc7e665058c0756f82b80cb046861c2}\index{MainWindow@{MainWindow}!setProjectPath@{setProjectPath}}
+\index{setProjectPath@{setProjectPath}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{setProjectPath()}{setProjectPath()}}
+{\footnotesize\ttfamily \label{class_main_window_a1fc7e665058c0756f82b80cb046861c2} 
+void Main\+Window::\+set\+Project\+Path (\begin{DoxyParamCaption}\item[{const QString \&}]{path}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00203}{203}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ad9e25ad81c78482a98e342e898af7157}\index{MainWindow@{MainWindow}!showProperties@{showProperties}}
+\index{showProperties@{showProperties}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{showProperties()}{showProperties()}}
+{\footnotesize\ttfamily \label{class_main_window_ad9e25ad81c78482a98e342e898af7157} 
+void Main\+Window::\+show\+Properties (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00551}{551}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}\index{MainWindow@{MainWindow}!startSession@{startSession}}
+\index{startSession@{startSession}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{startSession}{startSession}}
+{\footnotesize\ttfamily \label{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60} 
+void Main\+Window::\+start\+Session (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}, {\ttfamily [slot]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00856}{856}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}\index{MainWindow@{MainWindow}!updateActions@{updateActions}}
+\index{updateActions@{updateActions}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{updateActions()}{updateActions()}}
+{\footnotesize\ttfamily \label{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad} 
+void Main\+Window::\+update\+Actions (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00605}{605}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}\index{MainWindow@{MainWindow}!updateSessionUi@{updateSessionUi}}
+\index{updateSessionUi@{updateSessionUi}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{updateSessionUi()}{updateSessionUi()}}
+{\footnotesize\ttfamily \label{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37} 
+void Main\+Window::\+update\+Session\+Ui (\begin{DoxyParamCaption}\item[{const QString \&}]{status}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00995}{995}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+\Hypertarget{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}\index{MainWindow@{MainWindow}!updateSimStatus@{updateSimStatus}}
+\index{updateSimStatus@{updateSimStatus}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{updateSimStatus()}{updateSimStatus()}}
+{\footnotesize\ttfamily \label{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6} 
+void Main\+Window::\+update\+Sim\+Status (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8cpp_source_l00579}{579}} of file \doxymbox{\hyperlink{mainwindow_8cpp_source}{mainwindow.\+cpp}}.
+
+
+
+\label{class_main_window_doc-variable-members}
+\Hypertarget{class_main_window_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}\index{MainWindow@{MainWindow}!about\_act\_@{about\_act\_}}
+\index{about\_act\_@{about\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{about\_act\_}{about\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+about\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00276}{276}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}\index{MainWindow@{MainWindow}!about\_qt\_act\_@{about\_qt\_act\_}}
+\index{about\_qt\_act\_@{about\_qt\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{about\_qt\_act\_}{about\_qt\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a077dd4690091e9a382ae2509ea9d4f10} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+about\+\_\+qt\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00277}{277}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ace6ea0d67655212079a407c4cc6ac213}\index{MainWindow@{MainWindow}!alignment\_group\_@{alignment\_group\_}}
+\index{alignment\_group\_@{alignment\_group\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{alignment\_group\_}{alignment\_group\_}}
+{\footnotesize\ttfamily \label{class_main_window_ace6ea0d67655212079a407c4cc6ac213} 
+QAction\+Group\texorpdfstring{$\ast$}{*} Main\+Window::\+alignment\+\_\+group\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00260}{260}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a05fcd36128e75897b4163b0e17a10db8}\index{MainWindow@{MainWindow}!auto\_run\_act\_@{auto\_run\_act\_}}
+\index{auto\_run\_act\_@{auto\_run\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{auto\_run\_act\_}{auto\_run\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a05fcd36128e75897b4163b0e17a10db8} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+auto\+\_\+run\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00271}{271}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}\index{MainWindow@{MainWindow}!circuit\_sync\_@{circuit\_sync\_}}
+\index{circuit\_sync\_@{circuit\_sync\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{circuit\_sync\_}{circuit\_sync\_}}
+{\footnotesize\ttfamily \label{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66} 
+\doxymbox{\hyperlink{class_circuit_sync}{Circuit\+Sync}}\texorpdfstring{$\ast$}{*} Main\+Window::\+circuit\+\_\+sync\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00286}{286}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}\index{MainWindow@{MainWindow}!circuitscene\_@{circuitscene\_}}
+\index{circuitscene\_@{circuitscene\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{circuitscene\_}{circuitscene\_}}
+{\footnotesize\ttfamily \label{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Main\+Window::\+circuitscene\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00248}{248}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}\index{MainWindow@{MainWindow}!circuitview\_@{circuitview\_}}
+\index{circuitview\_@{circuitview\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{circuitview\_}{circuitview\_}}
+{\footnotesize\ttfamily \label{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c} 
+\doxymbox{\hyperlink{class_circuit_view}{Circuit\+View}}\texorpdfstring{$\ast$}{*} Main\+Window::\+circuitview\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00247}{247}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}\index{MainWindow@{MainWindow}!collab\_menu\_@{collab\_menu\_}}
+\index{collab\_menu\_@{collab\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{collab\_menu\_}{collab\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+collab\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00258}{258}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}\index{MainWindow@{MainWindow}!component\_library\_@{component\_library\_}}
+\index{component\_library\_@{component\_library\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{component\_library\_}{component\_library\_}}
+{\footnotesize\ttfamily \label{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9} 
+\doxymbox{\hyperlink{class_component_library}{Component\+Library}}\texorpdfstring{$\ast$}{*} Main\+Window::\+component\+\_\+library\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00251}{251}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a60002f45f4972162780f0aef54440b83}\index{MainWindow@{MainWindow}!copy\_act\_@{copy\_act\_}}
+\index{copy\_act\_@{copy\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{copy\_act\_}{copy\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a60002f45f4972162780f0aef54440b83} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+copy\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00269}{269}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a986292986f251d5be9cedd48ba3b62fd}\index{MainWindow@{MainWindow}!cut\_act\_@{cut\_act\_}}
+\index{cut\_act\_@{cut\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{cut\_act\_}{cut\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a986292986f251d5be9cedd48ba3b62fd} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+cut\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00268}{268}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}\index{MainWindow@{MainWindow}!edit\_menu\_@{edit\_menu\_}}
+\index{edit\_menu\_@{edit\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{edit\_menu\_}{edit\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+edit\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00255}{255}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_add552b4ac5351def03933132c6d4b7b6}\index{MainWindow@{MainWindow}!exit\_act\_@{exit\_act\_}}
+\index{exit\_act\_@{exit\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{exit\_act\_}{exit\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_add552b4ac5351def03933132c6d4b7b6} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+exit\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00264}{264}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a12f9bddd4c60c24590211b797bba7f06}\index{MainWindow@{MainWindow}!file\_menu\_@{file\_menu\_}}
+\index{file\_menu\_@{file\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{file\_menu\_}{file\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_a12f9bddd4c60c24590211b797bba7f06} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+file\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00254}{254}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ab2db79230499540b8bcb71a09be6ab72}\index{MainWindow@{MainWindow}!help\_menu\_@{help\_menu\_}}
+\index{help\_menu\_@{help\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{help\_menu\_}{help\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_ab2db79230499540b8bcb71a09be6ab72} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+help\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00259}{259}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}\index{MainWindow@{MainWindow}!input\_count\_@{input\_count\_}}
+\index{input\_count\_@{input\_count\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{input\_count\_}{input\_count\_}}
+{\footnotesize\ttfamily \label{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda} 
+int Main\+Window::\+input\+\_\+count\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00290}{290}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a89b54cce4206f73d295588d36b8e323d}\index{MainWindow@{MainWindow}!leave\_session\_act\_@{leave\_session\_act\_}}
+\index{leave\_session\_act\_@{leave\_session\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{leave\_session\_act\_}{leave\_session\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a89b54cce4206f73d295588d36b8e323d} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+leave\+\_\+session\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00279}{279}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a7ea3548b3f94458ee4772702446c6883}\index{MainWindow@{MainWindow}!library\_dock\_@{library\_dock\_}}
+\index{library\_dock\_@{library\_dock\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{library\_dock\_}{library\_dock\_}}
+{\footnotesize\ttfamily \label{class_main_window_a7ea3548b3f94458ee4772702446c6883} 
+QDock\+Widget\texorpdfstring{$\ast$}{*} Main\+Window::\+library\+\_\+dock\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00250}{250}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}\index{MainWindow@{MainWindow}!net\_debug\_act\_@{net\_debug\_act\_}}
+\index{net\_debug\_act\_@{net\_debug\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{net\_debug\_act\_}{net\_debug\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+net\+\_\+debug\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00280}{280}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a1c933f2f69bf577b9584b286b81a3907}\index{MainWindow@{MainWindow}!new\_act\_@{new\_act\_}}
+\index{new\_act\_@{new\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{new\_act\_}{new\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a1c933f2f69bf577b9584b286b81a3907} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+new\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00261}{261}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}\index{MainWindow@{MainWindow}!open\_act\_@{open\_act\_}}
+\index{open\_act\_@{open\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{open\_act\_}{open\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a619c6840576144b1fa92bc8ec6d5430c} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+open\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00262}{262}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a768c82947c9fde4cc084d90b5d928cca}\index{MainWindow@{MainWindow}!output\_count\_@{output\_count\_}}
+\index{output\_count\_@{output\_count\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{output\_count\_}{output\_count\_}}
+{\footnotesize\ttfamily \label{class_main_window_a768c82947c9fde4cc084d90b5d928cca} 
+int Main\+Window::\+output\+\_\+count\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00291}{291}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a0051da7970e90de7d5af113ce16395ea}\index{MainWindow@{MainWindow}!paste\_act\_@{paste\_act\_}}
+\index{paste\_act\_@{paste\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{paste\_act\_}{paste\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a0051da7970e90de7d5af113ce16395ea} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+paste\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00270}{270}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}\index{MainWindow@{MainWindow}!place\_count\_@{place\_count\_}}
+\index{place\_count\_@{place\_count\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{place\_count\_}{place\_count\_}}
+{\footnotesize\ttfamily \label{class_main_window_aa245c6460106c8fdd505d45dd2fe9599} 
+int Main\+Window::\+place\+\_\+count\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00292}{292}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a232f59d7e26da107b491db36db792c42}\index{MainWindow@{MainWindow}!project\_path\_@{project\_path\_}}
+\index{project\_path\_@{project\_path\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{project\_path\_}{project\_path\_}}
+{\footnotesize\ttfamily \label{class_main_window_a232f59d7e26da107b491db36db792c42} 
+QString Main\+Window::\+project\+\_\+path\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00288}{288}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a5dc3a19003718a05f0acd125711f1d62}\index{MainWindow@{MainWindow}!properties\_dock\_@{properties\_dock\_}}
+\index{properties\_dock\_@{properties\_dock\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{properties\_dock\_}{properties\_dock\_}}
+{\footnotesize\ttfamily \label{class_main_window_a5dc3a19003718a05f0acd125711f1d62} 
+QDock\+Widget\texorpdfstring{$\ast$}{*} Main\+Window::\+properties\+\_\+dock\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00249}{249}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a6f710652c226fb8391badc535fe07748}\index{MainWindow@{MainWindow}!properties\_panel\_@{properties\_panel\_}}
+\index{properties\_panel\_@{properties\_panel\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{properties\_panel\_}{properties\_panel\_}}
+{\footnotesize\ttfamily \label{class_main_window_a6f710652c226fb8391badc535fe07748} 
+\doxymbox{\hyperlink{class_properties_panel}{Properties\+Panel}}\texorpdfstring{$\ast$}{*} Main\+Window::\+properties\+\_\+panel\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00252}{252}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a98525906bd7f24d64e1bcf3529a10895}\index{MainWindow@{MainWindow}!redo\_act\_@{redo\_act\_}}
+\index{redo\_act\_@{redo\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{redo\_act\_}{redo\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a98525906bd7f24d64e1bcf3529a10895} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+redo\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00266}{266}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}\index{MainWindow@{MainWindow}!reset\_sim\_act\_@{reset\_sim\_act\_}}
+\index{reset\_sim\_act\_@{reset\_sim\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{reset\_sim\_act\_}{reset\_sim\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+reset\+\_\+sim\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00274}{274}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}\index{MainWindow@{MainWindow}!run\_act\_@{run\_act\_}}
+\index{run\_act\_@{run\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{run\_act\_}{run\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+run\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00272}{272}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a8e401a5d59ff689e5779d42f0e937611}\index{MainWindow@{MainWindow}!save\_act\_@{save\_act\_}}
+\index{save\_act\_@{save\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{save\_act\_}{save\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a8e401a5d59ff689e5779d42f0e937611} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+save\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00263}{263}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}\index{MainWindow@{MainWindow}!select\_all\_act\_@{select\_all\_act\_}}
+\index{select\_all\_act\_@{select\_all\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{select\_all\_act\_}{select\_all\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_af77597e0ab8e1f4ccfc190d122515f26} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+select\+\_\+all\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00267}{267}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}\index{MainWindow@{MainWindow}!session\_address\_@{session\_address\_}}
+\index{session\_address\_@{session\_address\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{session\_address\_}{session\_address\_}}
+{\footnotesize\ttfamily \label{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1} 
+QString Main\+Window::\+session\+\_\+address\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00287}{287}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_aa4919b232f29c3b19c7f73485752fa68}\index{MainWindow@{MainWindow}!sim\_menu\_@{sim\_menu\_}}
+\index{sim\_menu\_@{sim\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{sim\_menu\_}{sim\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_aa4919b232f29c3b19c7f73485752fa68} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+sim\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00257}{257}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}\index{MainWindow@{MainWindow}!sim\_status\_label\_@{sim\_status\_label\_}}
+\index{sim\_status\_label\_@{sim\_status\_label\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{sim\_status\_label\_}{sim\_status\_label\_}}
+{\footnotesize\ttfamily \label{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d} 
+QLabel\texorpdfstring{$\ast$}{*} Main\+Window::\+sim\+\_\+status\+\_\+label\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00275}{275}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a12b9213a045171396e26b793da964bcd}\index{MainWindow@{MainWindow}!start\_session\_act\_@{start\_session\_act\_}}
+\index{start\_session\_act\_@{start\_session\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{start\_session\_act\_}{start\_session\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a12b9213a045171396e26b793da964bcd} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+start\+\_\+session\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00278}{278}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}\index{MainWindow@{MainWindow}!step\_act\_@{step\_act\_}}
+\index{step\_act\_@{step\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{step\_act\_}{step\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+step\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00273}{273}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_ad06373b0c985337ee4b8529d0a57d810}\index{MainWindow@{MainWindow}!subcircuit\_combo\_@{subcircuit\_combo\_}}
+\index{subcircuit\_combo\_@{subcircuit\_combo\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{subcircuit\_combo\_}{subcircuit\_combo\_}}
+{\footnotesize\ttfamily \label{class_main_window_ad06373b0c985337ee4b8529d0a57d810} 
+QCombo\+Box\texorpdfstring{$\ast$}{*} Main\+Window::\+subcircuit\+\_\+combo\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00282}{282}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}\index{MainWindow@{MainWindow}!sync\_client\_@{sync\_client\_}}
+\index{sync\_client\_@{sync\_client\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{sync\_client\_}{sync\_client\_}}
+{\footnotesize\ttfamily \label{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89} 
+\doxymbox{\hyperlink{class_circuit_sync_client}{Circuit\+Sync\+Client}}\texorpdfstring{$\ast$}{*} Main\+Window::\+sync\+\_\+client\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00284}{284}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}\index{MainWindow@{MainWindow}!sync\_server\_@{sync\_server\_}}
+\index{sync\_server\_@{sync\_server\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{sync\_server\_}{sync\_server\_}}
+{\footnotesize\ttfamily \label{class_main_window_aee0f5f08493a4df80d9fa652d49edd57} 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}}\texorpdfstring{$\ast$}{*} Main\+Window::\+sync\+\_\+server\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00285}{285}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}\index{MainWindow@{MainWindow}!undo\_act\_@{undo\_act\_}}
+\index{undo\_act\_@{undo\_act\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{undo\_act\_}{undo\_act\_}}
+{\footnotesize\ttfamily \label{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535} 
+QAction\texorpdfstring{$\ast$}{*} Main\+Window::\+undo\+\_\+act\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00265}{265}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+\Hypertarget{class_main_window_a546d23acdbac6c9c6528c90105cddc40}\index{MainWindow@{MainWindow}!view\_menu\_@{view\_menu\_}}
+\index{view\_menu\_@{view\_menu\_}!MainWindow@{MainWindow}}
+\doxysubsubsection{\texorpdfstring{view\_menu\_}{view\_menu\_}}
+{\footnotesize\ttfamily \label{class_main_window_a546d23acdbac6c9c6528c90105cddc40} 
+QMenu\texorpdfstring{$\ast$}{*} Main\+Window::\+view\+\_\+menu\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{mainwindow_8h_source_l00256}{256}} of file \doxymbox{\hyperlink{mainwindow_8h_source}{mainwindow.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+mainwindow/\doxymbox{\hyperlink{mainwindow_8h}{mainwindow.\+h}}\item 
+src/\+ui/\+mainwindow/\doxymbox{\hyperlink{mainwindow_8cpp}{mainwindow.\+cpp}}\end{DoxyCompactItemize}

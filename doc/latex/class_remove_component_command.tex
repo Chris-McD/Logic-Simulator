@@ -1,0 +1,166 @@
+\doxysection{Remove\+Component\+Command Class Reference}
+\hypertarget{class_remove_component_command}{}\label{class_remove_component_command}\index{RemoveComponentCommand@{RemoveComponentCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Remove\+Component\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=228pt]{class_remove_component_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Remove\+Component\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_remove_component_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154}{Remove\+Component\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}comp)
+\item 
+\doxymbox{\hyperlink{class_remove_component_command_a7d32ab8df85c8a517935b0ba85a23f30}{\texorpdfstring{$\sim$}{\string~}\+Remove\+Component\+Command}} () override
+\item 
+void \doxymbox{\hyperlink{class_remove_component_command_a6a9f977f714a0e815d9595324b8f7906}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_remove_component_command_a5d4867a3715f3612479063be12dbc804}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_remove_component_command_a3079ded883d2afc623c8e3f4281b2749}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_remove_component_command_aef7f42cc5588512fa0a6d7fdab9306d0}{comp\_}}
+\item 
+QPointF \doxymbox{\hyperlink{class_remove_component_command_a13d2f978e700eb7102c438015ee0a4c6}{pos\_}}
+\item 
+QList$<$ \doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}} $>$ \doxymbox{\hyperlink{class_remove_component_command_a362afa984c5a7a7403ef19a93bb79139}{wires\_}}
+\item 
+bool \doxymbox{\hyperlink{class_remove_component_command_a849ea4f3a8f88ec357896bd84b46fb40}{owned\_}} \{false\}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00052}{52}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_remove_component_command_doc-constructors}
+\Hypertarget{class_remove_component_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154}\index{RemoveComponentCommand@{RemoveComponentCommand}!RemoveComponentCommand@{RemoveComponentCommand}}
+\index{RemoveComponentCommand@{RemoveComponentCommand}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{RemoveComponentCommand()}{RemoveComponentCommand()}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154} 
+Remove\+Component\+Command::\+\+Remove\+Component\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}} \texorpdfstring{$\ast$}{*}}]{comp}{}\end{DoxyParamCaption})}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00044}{44}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_remove_component_command_a7d32ab8df85c8a517935b0ba85a23f30}\index{RemoveComponentCommand@{RemoveComponentCommand}!````~RemoveComponentCommand@{\texorpdfstring{$\sim$}{\string~}RemoveComponentCommand}}
+\index{````~RemoveComponentCommand@{\texorpdfstring{$\sim$}{\string~}RemoveComponentCommand}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}RemoveComponentCommand()}{\string~RemoveComponentCommand()}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a7d32ab8df85c8a517935b0ba85a23f30} 
+Remove\+Component\+Command::\+\texorpdfstring{$\sim$}{\string~}\+Remove\+Component\+Command (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00051}{51}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_remove_component_command_doc-func-members}
+\Hypertarget{class_remove_component_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_remove_component_command_a5d4867a3715f3612479063be12dbc804}\index{RemoveComponentCommand@{RemoveComponentCommand}!redo@{redo}}
+\index{redo@{redo}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a5d4867a3715f3612479063be12dbc804} 
+void Remove\+Component\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00057}{57}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_remove_component_command_a6a9f977f714a0e815d9595324b8f7906}\index{RemoveComponentCommand@{RemoveComponentCommand}!undo@{undo}}
+\index{undo@{undo}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a6a9f977f714a0e815d9595324b8f7906} 
+void Remove\+Component\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00064}{64}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_remove_component_command_doc-variable-members}
+\Hypertarget{class_remove_component_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_remove_component_command_aef7f42cc5588512fa0a6d7fdab9306d0}\index{RemoveComponentCommand@{RemoveComponentCommand}!comp\_@{comp\_}}
+\index{comp\_@{comp\_}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{comp\_}{comp\_}}
+{\footnotesize\ttfamily \label{class_remove_component_command_aef7f42cc5588512fa0a6d7fdab9306d0} 
+\doxymbox{\hyperlink{class_qt_component}{Qt\+Component}}\texorpdfstring{$\ast$}{*} Remove\+Component\+Command::\+comp\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00062}{62}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_remove_component_command_a849ea4f3a8f88ec357896bd84b46fb40}\index{RemoveComponentCommand@{RemoveComponentCommand}!owned\_@{owned\_}}
+\index{owned\_@{owned\_}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{owned\_}{owned\_}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a849ea4f3a8f88ec357896bd84b46fb40} 
+bool Remove\+Component\+Command::\+owned\_ \{false\}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00065}{65}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_remove_component_command_a13d2f978e700eb7102c438015ee0a4c6}\index{RemoveComponentCommand@{RemoveComponentCommand}!pos\_@{pos\_}}
+\index{pos\_@{pos\_}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{pos\_}{pos\_}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a13d2f978e700eb7102c438015ee0a4c6} 
+QPointF Remove\+Component\+Command::\+pos\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00063}{63}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_remove_component_command_a3079ded883d2afc623c8e3f4281b2749}\index{RemoveComponentCommand@{RemoveComponentCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a3079ded883d2afc623c8e3f4281b2749} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Remove\+Component\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00061}{61}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_remove_component_command_a362afa984c5a7a7403ef19a93bb79139}\index{RemoveComponentCommand@{RemoveComponentCommand}!wires\_@{wires\_}}
+\index{wires\_@{wires\_}!RemoveComponentCommand@{RemoveComponentCommand}}
+\doxysubsubsection{\texorpdfstring{wires\_}{wires\_}}
+{\footnotesize\ttfamily \label{class_remove_component_command_a362afa984c5a7a7403ef19a93bb79139} 
+QList$<$\doxymbox{\hyperlink{struct_wire_ends}{Wire\+Ends}}$>$ Remove\+Component\+Command::\+wires\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00064}{64}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

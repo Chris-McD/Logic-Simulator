@@ -38,7 +38,8 @@ void writeOp(QDataStream& s, const Op& op)
     case OpType::RESET: break;
     case OpType::ADD:
         s << op.id << op.kind << op.nIn << op.nOut << op.pos.x() << op.pos.y()
-          << op.label.toUtf8() << op.on << op.facing << op.negated;
+          << op.label.toUtf8() << op.on << op.facing << op.negated
+          << op.def;
         break;
     case OpType::REMOVE: s << op.id; break;
     case OpType::CONNECT:
@@ -51,6 +52,7 @@ void writeOp(QDataStream& s, const Op& op)
     case OpType::SET_SWITCH: s << op.id << op.on; break;
     case OpType::SET_FACING: s << op.id << op.facing; break;
     case OpType::SET_INPUTS: s << op.id << op.nIn << op.negated; break;
+    case OpType::SET_DEFINITION: s << op.id << op.def; break;
     }
 }
 
@@ -59,7 +61,7 @@ bool readOp(QDataStream& s, Op& op)
 {
     quint8 type = 0;
     s >> type;
-    if (type > quint8(OpType::SET_INPUTS))
+    if (type > quint8(OpType::SET_DEFINITION))
         return false;
     op.type = OpType(type);
 
@@ -70,7 +72,7 @@ bool readOp(QDataStream& s, Op& op)
     case OpType::RESET: break;
     case OpType::ADD:
         s >> op.id >> op.kind >> op.nIn >> op.nOut >> x >> y >> label >>
-            op.on >> op.facing >> op.negated;
+            op.on >> op.facing >> op.negated >> op.def;
         break;
     case OpType::REMOVE: s >> op.id; break;
     case OpType::CONNECT:
@@ -83,6 +85,7 @@ bool readOp(QDataStream& s, Op& op)
     case OpType::SET_SWITCH: s >> op.id >> op.on; break;
     case OpType::SET_FACING: s >> op.id >> op.facing; break;
     case OpType::SET_INPUTS: s >> op.id >> op.nIn >> op.negated; break;
+    case OpType::SET_DEFINITION: s >> op.id >> op.def; break;
     }
     op.pos = QPointF(x, y);
     op.label = QString::fromUtf8(label);
@@ -200,7 +203,8 @@ QList<Key> writes(const Op& op)
     case OpType::ADD:
         return {key(op.id, Field::EXISTS), key(op.id, Field::POS),
                 key(op.id, Field::LABEL),  key(op.id, Field::SWITCH),
-                key(op.id, Field::FACING), key(op.id, Field::INPUTS)};
+                key(op.id, Field::FACING), key(op.id, Field::INPUTS),
+                key(op.id, Field::DEFINITION)};
     case OpType::REMOVE:     return {key(op.id, Field::EXISTS)};
     case OpType::CONNECT:
     case OpType::DISCONNECT: return {key(op.in.comp, Field::DRIVER, op.in.pin)};
@@ -209,6 +213,7 @@ QList<Key> writes(const Op& op)
     case OpType::SET_SWITCH:  return {key(op.id, Field::SWITCH)};
     case OpType::SET_FACING:  return {key(op.id, Field::FACING)};
     case OpType::SET_INPUTS:  return {key(op.id, Field::INPUTS)};
+    case OpType::SET_DEFINITION: return {key(op.id, Field::DEFINITION)};
     }
     return {};
 }
@@ -227,7 +232,8 @@ QList<Key> touches(const Op& op)
     case OpType::SET_LABEL:
     case OpType::SET_SWITCH:
     case OpType::SET_FACING:
-    case OpType::SET_INPUTS: keys << key(op.id, Field::EXISTS); break;
+    case OpType::SET_INPUTS:
+    case OpType::SET_DEFINITION: keys << key(op.id, Field::EXISTS); break;
     default:                break;
     }
     keys << key(0, Field::EVERYTHING); // our own pending Reset beats anything
@@ -251,6 +257,8 @@ QDebug operator<<(QDebug d, const Op& op)
           << " pos=" << op.pos << " label=" << op.label << " on=" << op.on
           << " facing=" << int(op.facing) << " negated=0x"
           << QByteArray::number(op.negated, 16).constData();
+        if (!op.def.isEmpty())
+            d << " def=" << op.def.size() << "B";
         break;
     case OpType::REMOVE: d << "Remove id=" << op.id; break;
     case OpType::CONNECT:
@@ -274,6 +282,9 @@ QDebug operator<<(QDebug d, const Op& op)
     case OpType::SET_INPUTS:
         d << "SetInputs id=" << op.id << " in=" << int(op.nIn) << " negated=0x"
           << QByteArray::number(op.negated, 16).constData();
+        break;
+    case OpType::SET_DEFINITION:
+        d << "SetDefinition id=" << op.id << " def=" << op.def.size() << "B";
         break;
     }
 

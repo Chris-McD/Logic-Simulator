@@ -33,16 +33,18 @@
  * @param[in] circuit Instance to rebuild
  * @param[in] def Definition accepted by the editor
  * @return true when the definition was accepted and rebuilt
- * @details rebuild() only queues the new inner gates; refresh through the
- *          scene like every other edit so pin states and wire colours follow.
+ * @details Goes through CircuitScene::doSetDefinition(), which re-runs the
+ *          simulation so pin states and wire colours follow, and tells
+ *          collaborators about the edit.
  *****************************************************************************/
 bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def)
 {
-    if (!circuit || !circuit->rebuild(def))
+    if (!circuit)
         return false;
+    // Through the scene, so collaborators get the edit too
     if (auto* scene = qobject_cast<CircuitScene*>(circuit->scene()))
-        scene->simulate();
-    return true;
+        return scene->doSetDefinition(circuit, def);
+    return circuit->rebuild(def);
 }
 
 /*****************************************************************************
@@ -335,10 +337,8 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
 {
     auto menu = std::make_unique<QMenu>(this);
 
-    // qgraphicsitem_cast only matches the exact Type, so it misses QtCircuit.
-    auto* comp = qgraphicsitem_cast<QtComponent*>(item);
-    if (!comp)
-        comp = dynamic_cast<QtComponent*>(item);
+    // dynamic_cast, not qgraphicsitem_cast: the latter misses QtCircuit.
+    auto* comp = dynamic_cast<QtComponent*>(item);
 
     bool has_component_selection = false;
     for (QGraphicsItem* selected : circuitscene_->selectedItems())

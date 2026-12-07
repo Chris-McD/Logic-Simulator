@@ -1,0 +1,194 @@
+\doxysection{Circuit\+Sync\+Server\+Thread Class Reference}
+\hypertarget{class_circuit_sync_server_thread}{}\label{class_circuit_sync_server_thread}\index{CircuitSyncServerThread@{CircuitSyncServerThread}}
+
+
+{\ttfamily \+\#include $<$serverthread.\+h$>$}
+
+
+
+Inheritance diagram for Circuit\+Sync\+Server\+Thread:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=206pt]{class_circuit_sync_server_thread__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Circuit\+Sync\+Server\+Thread:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=251pt]{class_circuit_sync_server_thread__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{Circuit\+Sync\+Server\+Thread}} (quint16 port, QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread_a8b5043edf2708b5712ff6a3682fce554}{\texorpdfstring{$\sim$}{\string~}\+Circuit\+Sync\+Server\+Thread}} () override
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread_a1a6ab18e0ab5be123ba8f40b29d43c9f}{Circuit\+Sync\+Server\+Thread}} (const \doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \& \doxymbox{\hyperlink{class_circuit_sync_server_thread_af9fa6831aa85fc6f46fb632dfa235bf7}{operator=}} (const \doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \&)=delete
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73}{is\+Listening}} () const
+\item 
+QString \doxymbox{\hyperlink{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d}{error\+String}} () const
+\item 
+int \doxymbox{\hyperlink{class_circuit_sync_server_thread_a1e9e103007c772f09138473c3229fea9}{connection\+Count}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+QThread \doxymbox{\hyperlink{class_circuit_sync_server_thread_a915ac1331f44a20198c3fe759bec6624}{thread\_}}
+\item 
+QObject \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_sync_server_thread_ad82ee22454b6c661f7b3218f9a57303b}{anchor\_}}
+\item 
+\doxymbox{\hyperlink{class_circuit_sync_server}{Circuit\+Sync\+Server}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_circuit_sync_server_thread_ab12bc24750ea3d62735f5ada05b8264e}{server\_}} = nullptr
+\item 
+bool \doxymbox{\hyperlink{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148}{listening\_}} = false
+\item 
+QString \doxymbox{\hyperlink{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026}{error\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00028}{28}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+
+
+\label{class_circuit_sync_server_thread_doc-constructors}
+\Hypertarget{class_circuit_sync_server_thread_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\index{CircuitSyncServerThread@{CircuitSyncServerThread}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{CircuitSyncServerThread()}{CircuitSyncServerThread()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1} 
+Circuit\+Sync\+Server\+Thread::\+\+Circuit\+Sync\+Server\+Thread (\begin{DoxyParamCaption}\item[{quint16}]{port}{, }\item[{QObject \texorpdfstring{$\ast$}{*}}]{parent}{ = {\ttfamily nullptr}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8cpp_source_l00016}{16}} of file \doxymbox{\hyperlink{serverthread_8cpp_source}{serverthread.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_server_thread_a8b5043edf2708b5712ff6a3682fce554}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!````~CircuitSyncServerThread@{\texorpdfstring{$\sim$}{\string~}CircuitSyncServerThread}}
+\index{````~CircuitSyncServerThread@{\texorpdfstring{$\sim$}{\string~}CircuitSyncServerThread}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}CircuitSyncServerThread()}{\string~CircuitSyncServerThread()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a8b5043edf2708b5712ff6a3682fce554} 
+Circuit\+Sync\+Server\+Thread::\+\texorpdfstring{$\sim$}{\string~}\+Circuit\+Sync\+Server\+Thread (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8cpp_source_l00037}{37}} of file \doxymbox{\hyperlink{serverthread_8cpp_source}{serverthread.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_server_thread_a1a6ab18e0ab5be123ba8f40b29d43c9f}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\index{CircuitSyncServerThread@{CircuitSyncServerThread}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{CircuitSyncServerThread()}{CircuitSyncServerThread()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a1a6ab18e0ab5be123ba8f40b29d43c9f} 
+Circuit\+Sync\+Server\+Thread::\+\+Circuit\+Sync\+Server\+Thread (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+\label{class_circuit_sync_server_thread_doc-func-members}
+\Hypertarget{class_circuit_sync_server_thread_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_circuit_sync_server_thread_a1e9e103007c772f09138473c3229fea9}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!connectionCount@{connectionCount}}
+\index{connectionCount@{connectionCount}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{connectionCount()}{connectionCount()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a1e9e103007c772f09138473c3229fea9} 
+int Circuit\+Sync\+Server\+Thread::\+connection\+Count (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8cpp_source_l00052}{52}} of file \doxymbox{\hyperlink{serverthread_8cpp_source}{serverthread.\+cpp}}.
+
+\Hypertarget{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!errorString@{errorString}}
+\index{errorString@{errorString}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{errorString()}{errorString()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d} 
+QString Circuit\+Sync\+Server\+Thread::\+error\+String (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00057}{57}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!isListening@{isListening}}
+\index{isListening@{isListening}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{isListening()}{isListening()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73} 
+bool Circuit\+Sync\+Server\+Thread::\+is\+Listening (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00052}{52}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_af9fa6831aa85fc6f46fb632dfa235bf7}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!operator=@{operator=}}
+\index{operator=@{operator=}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_af9fa6831aa85fc6f46fb632dfa235bf7} 
+\doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \& Circuit\+Sync\+Server\+Thread::\+operator= (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_circuit_sync_server_thread}{Circuit\+Sync\+Server\+Thread}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+\label{class_circuit_sync_server_thread_doc-variable-members}
+\Hypertarget{class_circuit_sync_server_thread_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_circuit_sync_server_thread_ad82ee22454b6c661f7b3218f9a57303b}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!anchor\_@{anchor\_}}
+\index{anchor\_@{anchor\_}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{anchor\_}{anchor\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_ad82ee22454b6c661f7b3218f9a57303b} 
+QObject\texorpdfstring{$\ast$}{*} Circuit\+Sync\+Server\+Thread::\+anchor\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00065}{65}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!error\_@{error\_}}
+\index{error\_@{error\_}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{error\_}{error\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026} 
+QString Circuit\+Sync\+Server\+Thread::\+error\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00068}{68}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!listening\_@{listening\_}}
+\index{listening\_@{listening\_}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{listening\_}{listening\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148} 
+bool Circuit\+Sync\+Server\+Thread::\+listening\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00067}{67}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_ab12bc24750ea3d62735f5ada05b8264e}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!server\_@{server\_}}
+\index{server\_@{server\_}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{server\_}{server\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_ab12bc24750ea3d62735f5ada05b8264e} 
+\doxymbox{\hyperlink{class_circuit_sync_server}{Circuit\+Sync\+Server}}\texorpdfstring{$\ast$}{*} Circuit\+Sync\+Server\+Thread::\+server\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00066}{66}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+\Hypertarget{class_circuit_sync_server_thread_a915ac1331f44a20198c3fe759bec6624}\index{CircuitSyncServerThread@{CircuitSyncServerThread}!thread\_@{thread\_}}
+\index{thread\_@{thread\_}!CircuitSyncServerThread@{CircuitSyncServerThread}}
+\doxysubsubsection{\texorpdfstring{thread\_}{thread\_}}
+{\footnotesize\ttfamily \label{class_circuit_sync_server_thread_a915ac1331f44a20198c3fe759bec6624} 
+QThread Circuit\+Sync\+Server\+Thread::\+thread\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{serverthread_8h_source_l00064}{64}} of file \doxymbox{\hyperlink{serverthread_8h_source}{serverthread.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+network/\doxymbox{\hyperlink{serverthread_8h}{serverthread.\+h}}\item 
+src/\+network/\doxymbox{\hyperlink{serverthread_8cpp}{serverthread.\+cpp}}\end{DoxyCompactItemize}

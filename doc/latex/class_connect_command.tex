@@ -1,0 +1,153 @@
+\doxysection{Connect\+Command Class Reference}
+\hypertarget{class_connect_command}{}\label{class_connect_command}\index{ConnectCommand@{ConnectCommand}}
+
+
+{\ttfamily \+\#include $<$undocommands.\+h$>$}
+
+
+
+Inheritance diagram for Connect\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=178pt]{class_connect_command__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Connect\+Command:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_connect_command__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_connect_command_a41f4dd03306864a8f7aa74bfb391bf11}{Connect\+Command}} (\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in, \doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}replaced\+\_\+out)
+\item 
+void \doxymbox{\hyperlink{class_connect_command_a4c487a7070f3c687acab00d57241ffff}{undo}} () override
+\item 
+void \doxymbox{\hyperlink{class_connect_command_a2634123a92f01dbc2083b5031ddb3d20}{redo}} () override
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_connect_command_a43817710221f139082b6f0ab860e7c31}{scene\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_connect_command_a8328ad609ea6a8b9c1244a9fc3be48df}{out\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_connect_command_a4c0ff0ce83284dfcb586f12d21b8da04}{in\_}}
+\item 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_connect_command_acc085152d902329a31e5fd9dc119d094}{replaced\+\_\+out\_}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00072}{72}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+\label{class_connect_command_doc-constructors}
+\Hypertarget{class_connect_command_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_connect_command_a41f4dd03306864a8f7aa74bfb391bf11}\index{ConnectCommand@{ConnectCommand}!ConnectCommand@{ConnectCommand}}
+\index{ConnectCommand@{ConnectCommand}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{ConnectCommand()}{ConnectCommand()}}
+{\footnotesize\ttfamily \label{class_connect_command_a41f4dd03306864a8f7aa74bfb391bf11} 
+Connect\+Command::\+\+Connect\+Command (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{, }\item[{\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{replaced\+\_\+out}{}\end{DoxyParamCaption})}
+
+
+\begin{DoxyParams}{Parameters}
+{\em scene} & Scene the wire is made in \\
+\hline
+{\em out} & Output pin the wire starts at \\
+\hline
+{\em in} & Input pin the wire drives \\
+\hline
+{\em replaced\+\_\+out} & Output pin that used to drive {\ttfamily in}, or nullptr \\
+\hline
+\end{DoxyParams}
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00078}{78}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_connect_command_doc-func-members}
+\Hypertarget{class_connect_command_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_connect_command_a2634123a92f01dbc2083b5031ddb3d20}\index{ConnectCommand@{ConnectCommand}!redo@{redo}}
+\index{redo@{redo}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{redo()}{redo()}}
+{\footnotesize\ttfamily \label{class_connect_command_a2634123a92f01dbc2083b5031ddb3d20} 
+void Connect\+Command::\+redo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00085}{85}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+\Hypertarget{class_connect_command_a4c487a7070f3c687acab00d57241ffff}\index{ConnectCommand@{ConnectCommand}!undo@{undo}}
+\index{undo@{undo}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{undo()}{undo()}}
+{\footnotesize\ttfamily \label{class_connect_command_a4c487a7070f3c687acab00d57241ffff} 
+void Connect\+Command::\+undo (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8cpp_source_l00090}{90}} of file \doxymbox{\hyperlink{undocommands_8cpp_source}{undocommands.\+cpp}}.
+
+
+
+\label{class_connect_command_doc-variable-members}
+\Hypertarget{class_connect_command_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_connect_command_a4c0ff0ce83284dfcb586f12d21b8da04}\index{ConnectCommand@{ConnectCommand}!in\_@{in\_}}
+\index{in\_@{in\_}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{in\_}{in\_}}
+{\footnotesize\ttfamily \label{class_connect_command_a4c0ff0ce83284dfcb586f12d21b8da04} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Connect\+Command::\+in\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00087}{87}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_connect_command_a8328ad609ea6a8b9c1244a9fc3be48df}\index{ConnectCommand@{ConnectCommand}!out\_@{out\_}}
+\index{out\_@{out\_}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{out\_}{out\_}}
+{\footnotesize\ttfamily \label{class_connect_command_a8328ad609ea6a8b9c1244a9fc3be48df} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Connect\+Command::\+out\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00086}{86}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_connect_command_acc085152d902329a31e5fd9dc119d094}\index{ConnectCommand@{ConnectCommand}!replaced\_out\_@{replaced\_out\_}}
+\index{replaced\_out\_@{replaced\_out\_}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{replaced\_out\_}{replaced\_out\_}}
+{\footnotesize\ttfamily \label{class_connect_command_acc085152d902329a31e5fd9dc119d094} 
+\doxymbox{\hyperlink{class_qt_pin}{Qt\+Pin}}\texorpdfstring{$\ast$}{*} Connect\+Command::\+replaced\+\_\+out\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00088}{88}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+\Hypertarget{class_connect_command_a43817710221f139082b6f0ab860e7c31}\index{ConnectCommand@{ConnectCommand}!scene\_@{scene\_}}
+\index{scene\_@{scene\_}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{scene\_}{scene\_}}
+{\footnotesize\ttfamily \label{class_connect_command_a43817710221f139082b6f0ab860e7c31} 
+\doxymbox{\hyperlink{class_circuit_scene}{Circuit\+Scene}}\texorpdfstring{$\ast$}{*} Connect\+Command::\+scene\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{undocommands_8h_source_l00085}{85}} of file \doxymbox{\hyperlink{undocommands_8h_source}{undocommands.\+h}}.
+
+
+
+The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8h}{undocommands.\+h}}\item 
+src/\+ui/\+circuitscene/\doxymbox{\hyperlink{undocommands_8cpp}{undocommands.\+cpp}}\end{DoxyCompactItemize}

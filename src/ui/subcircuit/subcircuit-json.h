@@ -10,6 +10,7 @@
  ****************************************************************************/
 #pragma once
 
+#include <QByteArray>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QPointF>
@@ -35,6 +36,17 @@ QJsonObject subcircuitToJson(const SubcircuitDef& def);
  *         an invalid/missing pin or endpoint schema
  ****************************************************************************/
 std::optional<SubcircuitDef> subcircuitFromJson(const QJsonObject& json);
+
+/****************************************************************************
+ * @brief Serializes a definition as compact UTF-8 JSON, for the network
+ ****************************************************************************/
+QByteArray subcircuitToBytes(const SubcircuitDef& def);
+
+/****************************************************************************
+ * @brief Rebuilds a definition from subcircuitToBytes() output
+ * @return The definition, or nullopt when the bytes are not a valid one
+ ****************************************************************************/
+std::optional<SubcircuitDef> subcircuitFromBytes(const QByteArray& bytes);
 
 /****************************************************************************
  * @brief Serializes placed subcircuit instances

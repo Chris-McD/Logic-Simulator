@@ -1,70 +1,299 @@
 \doxysection{mainwindow.\+h}
-\hypertarget{mainwindow_8h_source}{}\label{mainwindow_8h_source}\index{src/app/mainwindow/mainwindow.h@{src/app/mainwindow/mainwindow.h}}
-
+\hypertarget{mainwindow_8h_source}{}\label{mainwindow_8h_source}\index{src/ui/mainwindow/mainwindow.h@{src/ui/mainwindow/mainwindow.h}}
+\doxymbox{\hyperlink{mainwindow_8h}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
-\DoxyCodeLine{00001\ \textcolor{comment}{//\ File:\ mainwindow.h}}
-\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{00003\ }
-\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}../circuitview/circuitview.h"{}}}
-\DoxyCodeLine{00005\ \textcolor{preprocessor}{\#include\ "{}../circuitscene/circuitscene.h"{}}}
-\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <QMainWindow>}}
-\DoxyCodeLine{00007\ }
-\DoxyCodeLine{00008\ QT\_BEGIN\_NAMESPACE}
-\DoxyCodeLine{00009\ \textcolor{keyword}{class\ }QAction;}
-\DoxyCodeLine{00010\ \textcolor{keyword}{class\ }QActionGroup;}
-\DoxyCodeLine{00011\ \textcolor{keyword}{class\ }QLabel;}
-\DoxyCodeLine{00012\ \textcolor{keyword}{class\ }QMenu;}
-\DoxyCodeLine{00013\ QT\_END\_NAMESPACE}
-\DoxyCodeLine{00014\ }
-\DoxyCodeLine{00015\ \textcolor{keyword}{class\ }MainWindow\ :\ \textcolor{keyword}{public}\ QMainWindow}
-\DoxyCodeLine{00016\ \{}
-\DoxyCodeLine{00017\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{00018\ }
-\DoxyCodeLine{00019\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00020\ \ \ \ \ MainWindow();}
-\DoxyCodeLine{00021\ }
-\DoxyCodeLine{00022\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#ifndef\ QT\_NO\_CONTEXTMENU}}
-\DoxyCodeLine{00024\ \ \ \ \ \textcolor{keywordtype}{void}\ contextMenuEvent(QContextMenuEvent\ *event)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#endif}}
-\DoxyCodeLine{00026\ }
-\DoxyCodeLine{00027\ \textcolor{keyword}{private}\ slots:}
-\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ newFile();}
-\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keywordtype}{void}\ open();}
-\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keywordtype}{void}\ save();}
-\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keywordtype}{void}\ print();}
-\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keywordtype}{void}\ undo();}
-\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keywordtype}{void}\ redo();}
-\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keywordtype}{void}\ about();}
-\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keywordtype}{void}\ aboutQt();}
-\DoxyCodeLine{00036\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00037\ \ \ \ \ QIcon\ iconFor(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *c)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ place(\doxymbox{\hyperlink{classQtComponent}{QtComponent}}\ *c);}
-\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{void}\ buildDemo();}
-\DoxyCodeLine{00040\ \ \ \ \ \textcolor{keywordtype}{void}\ buildToolbar();}
-\DoxyCodeLine{00041\ \ \ \ \ \textcolor{keywordtype}{void}\ createActions();}
-\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{void}\ createMenus();}
-\DoxyCodeLine{00043\ }
-\DoxyCodeLine{00044\ \ \ \ \ \doxymbox{\hyperlink{classCircuitView}{CircuitView}}\ *circuitview;}
-\DoxyCodeLine{00045\ \ \ \ \ \doxymbox{\hyperlink{classCircuitScene}{CircuitScene}}\ *circuitscene;}
-\DoxyCodeLine{00046\ }
-\DoxyCodeLine{00047\ \ \ \ \ QMenu\ *fileMenu;}
-\DoxyCodeLine{00048\ \ \ \ \ QMenu\ *editMenu;}
-\DoxyCodeLine{00049\ \ \ \ \ QMenu\ *helpMenu;}
-\DoxyCodeLine{00050\ \ \ \ \ QActionGroup\ *alignmentGroup;}
-\DoxyCodeLine{00051\ \ \ \ \ QAction\ *newAct;}
-\DoxyCodeLine{00052\ \ \ \ \ QAction\ *openAct;}
-\DoxyCodeLine{00053\ \ \ \ \ QAction\ *saveAct;}
-\DoxyCodeLine{00054\ \ \ \ \ QAction\ *printAct;}
-\DoxyCodeLine{00055\ \ \ \ \ QAction\ *exitAct;}
-\DoxyCodeLine{00056\ \ \ \ \ QAction\ *undoAct;}
-\DoxyCodeLine{00057\ \ \ \ \ QAction\ *redoAct;}
-\DoxyCodeLine{00058\ \ \ \ \ QAction\ *aboutAct;}
-\DoxyCodeLine{00059\ \ \ \ \ QAction\ *aboutQtAct;}
-\DoxyCodeLine{00060\ }
-\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordtype}{int}\ inputCount\ =\ 0;}
-\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{int}\ outputCount\ =\ 0;}
-\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{int}\ placeCount\ =\ 0;}
-\DoxyCodeLine{00064\ \};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ mainwindow.h}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ MainWindow\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Owns\ the\ CircuitView\ and\ CircuitScene,\ builds\ the\ toolbar,\ menus,\ and}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00010}00010\ \textcolor{comment}{\ *\ actions,\ and\ shows\ a\ small\ starter\ demo\ circuit\ on\ startup.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00013}00013\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00014}00014\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00015}00015\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QMainWindow>}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitscene_8h}{ui/circuitscene/circuitscene.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitview_8h}{ui/circuitview/circuitview.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{collabdialog_8h}{ui/launchwindow/collabdialog/collabdialog.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{componentlibrary_8h}{ui/mainwindow/componentlibrary/componentlibrary.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{propertiespanel_8h}{ui/mainwindow/propertiespanel/propertiespanel.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00022}00022\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00023}00023\ QT\_BEGIN\_NAMESPACE}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00024}00024\ \textcolor{keyword}{class\ }QAction;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00025}00025\ \textcolor{keyword}{class\ }QActionGroup;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00026}00026\ \textcolor{keyword}{class\ }QComboBox;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00027}00027\ \textcolor{keyword}{class\ }QDockWidget;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00028}00028\ \textcolor{keyword}{class\ }QLabel;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00029}00029\ \textcolor{keyword}{class\ }QMenu;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00030}00030\ \textcolor{keyword}{class\ }QTimer;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00031}00031\ QT\_END\_NAMESPACE}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00032}00032\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00033}00033\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync}{CircuitSync}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00034}00034\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_client}{CircuitSyncClient}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00035}00035\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_server_thread}{CircuitSyncServerThread}};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00036}00036\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00037}00037\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00038}00038\ \textcolor{comment}{\ *\ @brief\ MainWindow\ Class.\ Top-\/level\ window\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00039}00039\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00040}00040\ \textcolor{comment}{\ *\ Shows\ the\ circuit\ view\ inside\ a\ central\ widget,\ adds\ toolbar/menu\ actions,}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00041}00041\ \textcolor{comment}{\ *\ and\ starts\ a\ demo\ circuit\ so\ the\ viewer\ has\ something\ to\ look\ at.}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00042}00042\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00043}\doxymbox{\hyperlink{class_main_window}{00043}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}{MainWindow}}\ :\ \textcolor{keyword}{public}\ QMainWindow}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00044}00044\ \{}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00045}00045\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00046}00046\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00047}00047\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00048}00048\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ window\ with\ an\ empty,\ untitled\ circuit}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00050}00050\ \ \ \ \ \doxymbox{\hyperlink{class_main_window_a34c4b4207b46d11a4100c9b19f0e81bb}{MainWindow}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00051}00051\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Replaces\ the\ circuit\ with\ a\ project\ file}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ path\ Project\ file\ to\ load}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ the\ file\ could\ not\ be\ read}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00057}00057\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_main_window_afc1b4be5673ee9818616f42f749396bb}{openProject}}(\textcolor{keyword}{const}\ QString\&\ path);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Replaces\ the\ circuit\ with\ the\ starter\ demo}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00061}00061\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af582b464471cade9b41d2bebc97a6833}{loadDemo}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00062}00062\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Hosts\ or\ joins\ a\ collaboration\ session\ without\ asking}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ role\ Host\ on\ this\ computer,\ or\ join\ someone\ else's}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ host\ Address\ to\ join\ ("{}localhost"{}\ when\ hosting)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ to\ host\ on\ or\ join}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ hosting\ failed\ to\ start\ (a\ warning\ was\ shown)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00069}00069\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_main_window_a8b10c2ac6ed74a6ee86f4e9eb1834aa4}{beginSession}}(\doxymbox{\hyperlink{class_collab_dialog_a4069415a4dc100a5efced2b7356c1c9d}{CollabDialog::SessionRole}}\ role,\ \textcolor{keyword}{const}\ QString\&\ host,}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00070}00070\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ quint16\ port);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00071}00071\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00072}00072\ \textcolor{preprocessor}{\#ifndef\ QT\_NO\_CONTEXTMENU}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Context\ menu\ handler,\ shows\ an\ empty\ menu}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ event\ The\ context\ menu\ event}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00077}00077\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a9fdfec5708365ddc98b17e431398841f}{contextMenuEvent}}(QContextMenuEvent*\ event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00078}00078\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00079}00079\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00080}00080\ \textcolor{keyword}{private}\ slots:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ New\ file\ action\ handler,\ returns\ to\ the\ launch\ window}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00084}00084\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a69f73b93cc05c89a9ae1be0161105982}{newFile}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Open\ file\ action\ handler,\ currently\ a\ no-\/op}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00088}00088\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa7473e4bbbcc281706ac2edef864fb45}{open}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Save\ file\ action\ handler,\ currently\ a\ no-\/op}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00092}00092\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a3ba1a371fb10e731ae0926ae85efeb4f}{save}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ About\ action\ handler,\ shows\ the\ application\ About\ box}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00096}00096\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a7be6a5d98970ac1a6296c6f9aee1e9bb}{about}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00097}00097\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ About\ Qt\ action\ handler,\ currently\ a\ no-\/op}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00099}00099\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00100}00100\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a4710d90108bd39f7b80bdc6c3a1b1aef}{aboutQt}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00101}00101\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00103}00103\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Places\ a\ fresh\ instance\ of\ the\ selected\ library\ definition}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00105}00105\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aca73806c68b548cd1124d95174e0b81a}{placeSubcircuit}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00106}00106\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00107}00107\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Places\ a\ fresh\ component\ of\ the\ kind\ stored\ on\ the\ clicked\ tool}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00110}00110\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af46f68723c9d7c89f859782101f839b8}{onComponentToolTriggered}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00111}00111\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00112}00112\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Collaboration\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00113}00113\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ the\ collaboration\ window,\ then\ hosts\ or\ joins\ a\ session}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00117}00117\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae4b78713e2b3d9b1fe8544029cc32e60}{startSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Leaves\ the\ session;\ also\ stops\ the\ server\ if\ hosting}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00120}00120\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00121}00121\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae185eaa02b4c67e3ff68044646eaf449}{leaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00122}00122\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00123}00123\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Leave\ Session\ menu\ action:\ if\ hosting\ with\ others\ connected,}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00124}00124\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ asks\ for\ confirmation\ before\ ending\ the\ session\ for\ everyone}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00125}00125\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00126}00126\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ae34cca467bd4625a24c8837b09ecc1b4}{confirmLeaveSession}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00127}00127\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00128}00128\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Connected:\ the\ host\ shares\ its\ circuit\ so\ joiners\ start\ from\ it}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00129}00129\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00130}00130\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a6982358e91a9c025e5a1c1dcc14aaa09}{onSessionJoined}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00131}00131\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disconnected:\ tidies\ up\ and\ resets\ the\ UI}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00134}00134\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a9cb759a6323167c3b3f488781b568e82}{onSessionLeft}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00135}00135\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00136}00136\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ a\ connection\ error\ and\ ends\ the\ session}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ message\ Error\ text\ from\ the\ socket}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00138}00138\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00139}00139\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aaf5cd553a6dbc3e6bdf6200c5706ceca}{onSessionError}}(\textcolor{keyword}{const}\ QString\&\ message);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00140}00140\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00141}00141\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00142}00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ session\ state\ in\ the\ status\ bar\ and\ enables\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00143}00143\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ matching\ Collaborate\ menu\ actions}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00144}00144\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00145}00145\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a136edd1185f9fc1a6a5392dc53c85f37}{updateSessionUi}}(\textcolor{keyword}{const}\ QString\&\ status);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00146}00146\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00147}00147\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Remembers\ the\ project's\ file,\ updates\ the\ title,\ and\ adds\ it\ to}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00148}00148\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ the\ recent\ projects\ list}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00149}00149\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ path\ Project\ file,\ or\ empty\ for\ an\ untitled\ project}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00150}00150\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00151}00151\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a1fc7e665058c0756f82b80cb046861c2}{setProjectPath}}(\textcolor{keyword}{const}\ QString\&\ path);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00152}00152\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00153}00153\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ the\ switch/LED\ counters\ from\ the\ components\ in\ the\ scene}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00154}00154\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ so\ new\ names\ don't\ collide\ with\ loaded\ or\ received\ ones}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00155}00155\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00156}00156\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a41a7d192e718b5f06c87c24691e71bf8}{recountLabels}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00157}00157\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00158}00158\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00159}00159\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Renders\ a\ component's\ own\ paint()\ into\ a\ pixmap\ for\ the\ toolbar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ icon}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ The\ kind\ of\ component\ to\ render}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00163}00163\ \ \ \ \ [[nodiscard]]\ QIcon\ \doxymbox{\hyperlink{class_main_window_a24502d40ecb044e333e7b36000f2be36}{iconFor}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00164}00164\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00165}00165\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00166}00166\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Places\ a\ new\ component\ near\ the\ centre\ of\ the\ view}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00167}00167\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ The\ component\ to\ place}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00168}00168\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00169}00169\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aee6d3ee2606ba8fdddaf26f50017b7bd}{place}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00170}00170\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00171}00171\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00172}00172\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ adds\ a\ tool\ to\ the\ toolbar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00173}00173\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tb\ toolbar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00174}00174\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ text\ The\ text\ on\ the\ tool}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00175}00175\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ The\ kind\ of\ component\ the\ tool\ places}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00176}00176\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00177}00177\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a404f96817105107755709896e8b1b239}{addTool}}(QToolBar*\ tb,\ \textcolor{keyword}{const}\ QString\&\ text,\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00178}00178\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00179}00179\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00180}00180\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Places\ a\ new\ component\ centred\ on\ a\ scene\ position}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00181}00181\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ The\ component\ to\ place}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00182}00182\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scenePos\ Where\ its\ centre\ goes}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00183}00183\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00184}00184\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ab02857fbbaea31e31e179d7d542ef2a9}{placeAt}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00185}00185\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00186}00186\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Makes\ a\ new,\ unplaced\ component\ of\ a\ kind,\ named\ like\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00187}00187\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ toolbar\ does\ (switches\ A,\ B,\ ...;\ LEDs\ Q0,\ Q1,\ ...)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00188}00188\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ component}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00189}00189\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00190}00190\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_main_window_a8b76282232a787c256077c665652e46e}{makeNew}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00191}00191\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00192}00192\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ dockable\ component\ library\ on\ the\ left}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00193}00193\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00194}00194\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a35bdf7a380ae3168fda261cf4e089799}{createLibraryDock}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00195}00195\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00196}00196\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ a\ small\ starter\ circuit\ using\ every\ gate\ type}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00197}00197\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00198}00198\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a2e190dcfb2cc44595cb7aec9fcd541e0}{buildDemo}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00199}00199\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00200}00200\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00201}00201\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ toolbar\ with\ component\ and\ view\ actions}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00202}00202\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00203}00203\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aaa74fb1075aadb2ab29cf19effc02b22}{buildToolbar}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00204}00204\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00205}00205\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Refills\ the\ subcircuit\ combo\ from\ the\ library}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00206}00206\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ preferred\ Name\ to\ select\ after\ refilling,\ if\ present}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00207}00207\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00208}00208\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a6b5ecd3f03b5c421b2df35682aa3678a}{refreshSubcircuits}}(\textcolor{keyword}{const}\ QString\&\ preferred\ =\ QString());}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00209}00209\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00210}00210\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00211}00211\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ the\ definition\ of\ every\ subcircuit\ in\ the\ scene\ that\ the}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00212}00212\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ library\ doesn't\ know\ yet\ (e.g.\ one\ a\ collaborator\ placed),\ so}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00213}00213\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ it\ can\ be\ placed\ here\ too}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00214}00214\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00215}00215\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a7d0775a2a30fb5bb0ef40cded5068f23}{adoptSceneSubcircuits}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00216}00216\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00217}00217\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ actions\ (menu\ actions\ and\ view\ actions)}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00218}00218\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00219}00219\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a62cd8712fb41a754298f6f60eead2cb0}{createActions}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00220}00220\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00221}00221\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ file/edit/help\ menus}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00222}00222\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00223}00223\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa4907b0251d305659e403c62921ef331}{createMenus}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00224}00224\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00225}00225\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ dockable\ properties\ panel\ on\ the\ right}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00226}00226\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00227}00227\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ad38b103a56708a69c54befe073cc7863}{createPropertiesDock}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00228}00228\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00229}00229\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Creates\ the\ status\ bar\ with\ the\ simulation\ time\ and\ state}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00230}00230\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00231}00231\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_af0a8a3f54a87bd7ad6f23248dd0e9c09}{createStatusBar}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00232}00232\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00233}00233\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ scene's\ simulation\ time\ and\ state\ in\ the\ status\ bar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00234}00234\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00235}00235\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_a4b3d859f37f9afe3e6a14c015e7beaf6}{updateSimStatus}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00236}00236\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00237}00237\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Enables\ Cut/Copy/Paste/Run\ to\ match\ the\ selection,\ clipboard}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00238}00238\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ and\ AutoRun}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00239}00239\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00240}00240\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_aa2ffe303230bdcd17f4ddeafd222ccad}{updateActions}}();}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00241}00241\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00242}00242\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ and\ raises\ the\ properties\ panel\ for\ a\ component}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00243}00243\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Component\ to\ select\ and\ show}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00244}00244\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00245}00245\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_main_window_ad9e25ad81c78482a98e342e898af7157}{showProperties}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00246}00246\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00247}\doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{00247}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_view}{CircuitView}}*\ \doxymbox{\hyperlink{class_main_window_a85e85ebec655de6a2f88c7e2e3ee5b6c}{circuitview\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00248}\doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{00248}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_main_window_aa480f36112e1fc8bf6e2d6a0d81252fc}{circuitscene\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00249}\doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{00249}}\ \ \ \ \ QDockWidget*\ \doxymbox{\hyperlink{class_main_window_a5dc3a19003718a05f0acd125711f1d62}{properties\_dock\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00250}\doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{00250}}\ \ \ \ \ QDockWidget*\ \doxymbox{\hyperlink{class_main_window_a7ea3548b3f94458ee4772702446c6883}{library\_dock\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00251}\doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{00251}}\ \ \ \ \ \doxymbox{\hyperlink{class_component_library}{ComponentLibrary}}*\ \doxymbox{\hyperlink{class_main_window_a441464ce8756c83ea0fcbb20e083dcd9}{component\_library\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00252}\doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{00252}}\ \ \ \ \ \doxymbox{\hyperlink{class_properties_panel}{PropertiesPanel}}*\ \doxymbox{\hyperlink{class_main_window_a6f710652c226fb8391badc535fe07748}{properties\_panel\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00253}00253\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00254}\doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{00254}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_a12f9bddd4c60c24590211b797bba7f06}{file\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00255}\doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{00255}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_a0992ed9de3218dcc8eb3e7564a9aa8aa}{edit\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00256}\doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{00256}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_a546d23acdbac6c9c6528c90105cddc40}{view\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00257}\doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{00257}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_aa4919b232f29c3b19c7f73485752fa68}{sim\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00258}\doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{00258}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_ad68d37bfaf1a001278abcc0aa91aed5b}{collab\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00259}\doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{00259}}\ \ \ \ \ QMenu*\ \doxymbox{\hyperlink{class_main_window_ab2db79230499540b8bcb71a09be6ab72}{help\_menu\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00260}\doxymbox{\hyperlink{class_main_window_ace6ea0d67655212079a407c4cc6ac213}{00260}}\ \ \ \ \ QActionGroup*\ \doxymbox{\hyperlink{class_main_window_ace6ea0d67655212079a407c4cc6ac213}{alignment\_group\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00261}\doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{00261}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a1c933f2f69bf577b9584b286b81a3907}{new\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00262}\doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{00262}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a619c6840576144b1fa92bc8ec6d5430c}{open\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00263}\doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{00263}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a8e401a5d59ff689e5779d42f0e937611}{save\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00264}\doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{00264}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_add552b4ac5351def03933132c6d4b7b6}{exit\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00265}\doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{00265}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a1b53bfa16b7d804bf30906b5da3cb535}{undo\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00266}\doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{00266}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a98525906bd7f24d64e1bcf3529a10895}{redo\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00267}\doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{00267}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_af77597e0ab8e1f4ccfc190d122515f26}{select\_all\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00268}\doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{00268}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a986292986f251d5be9cedd48ba3b62fd}{cut\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00269}\doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{00269}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a60002f45f4972162780f0aef54440b83}{copy\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00270}\doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{00270}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a0051da7970e90de7d5af113ce16395ea}{paste\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00271}\doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{00271}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a05fcd36128e75897b4163b0e17a10db8}{auto\_run\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00272}\doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{00272}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a03ca26e33543c7e3dfea8f6b730a7e63}{run\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00273}\doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{00273}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a3ac8a5c8f3d89fcd537a4240c1b8a0c0}{step\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00274}\doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{00274}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a1ae5d56cc5dbd7332388f474e92837cf}{reset\_sim\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00275}\doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{00275}}\ \ \ \ \ QLabel*\ \doxymbox{\hyperlink{class_main_window_a474ed7e23fa6cf0525dc868dd639f73d}{sim\_status\_label\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00276}\doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{00276}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_ac0e2b7627c5a5e9017b17d547f341a0f}{about\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00277}\doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{00277}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a077dd4690091e9a382ae2509ea9d4f10}{about\_qt\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00278}\doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{00278}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a12b9213a045171396e26b793da964bcd}{start\_session\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00279}\doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{00279}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a89b54cce4206f73d295588d36b8e323d}{leave\_session\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00280}\doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{00280}}\ \ \ \ \ QAction*\ \doxymbox{\hyperlink{class_main_window_a42f8ea540ecedc4e90fb92c11ef8b9e9}{net\_debug\_act\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00281}00281\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00282}\doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{00282}}\ \ \ \ \ QComboBox*\ \doxymbox{\hyperlink{class_main_window_ad06373b0c985337ee4b8529d0a57d810}{subcircuit\_combo\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00283}00283\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00284}\doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{00284}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_client}{CircuitSyncClient}}*\ \doxymbox{\hyperlink{class_main_window_aa00538873fe9e2a10d9581ccf05b5f89}{sync\_client\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00285}\doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{00285}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server_thread}{CircuitSyncServerThread}}*\ \doxymbox{\hyperlink{class_main_window_aee0f5f08493a4df80d9fa652d49edd57}{sync\_server\_}}\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ only\ while\ hosting}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00286}\doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{00286}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync}{CircuitSync}}*\ \doxymbox{\hyperlink{class_main_window_a3d898a015e26d06fc8f0219b2d2f0b66}{circuit\_sync\_}}\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \textcolor{comment}{//\ sends/applies\ individual\ edits}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00287}\doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{00287}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{class_main_window_ac8ce5ba0c174d257d5a232f09db5cdf1}{session\_address\_}};\ \textcolor{comment}{//\ "{}host:port"{},\ for\ the\ status\ bar}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00288}\doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{00288}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{class_main_window_a232f59d7e26da107b491db36db792c42}{project\_path\_}};\ \ \ \ \textcolor{comment}{//\ empty\ while\ untitled}}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00289}00289\ }
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00290}\doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{00290}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_main_window_ad842f969a7996ebc7bf1b88d7f581bda}{input\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00291}\doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{00291}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_main_window_a768c82947c9fde4cc084d90b5d928cca}{output\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00292}\doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{00292}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_main_window_aa245c6460106c8fdd505d45dd2fe9599}{place\_count\_}}\ =\ 0;}
+\DoxyCodeLine{\Hypertarget{mainwindow_8h_source_l00293}00293\ \};}
 
 \end{DoxyCode}

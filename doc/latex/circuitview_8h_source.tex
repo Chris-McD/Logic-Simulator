@@ -1,36 +1,207 @@
 \doxysection{circuitview.\+h}
-\hypertarget{circuitview_8h_source}{}\label{circuitview_8h_source}\index{src/app/circuitview/circuitview.h@{src/app/circuitview/circuitview.h}}
-
+\hypertarget{circuitview_8h_source}{}\label{circuitview_8h_source}\index{src/ui/circuitview/circuitview.h@{src/ui/circuitview/circuitview.h}}
+\doxymbox{\hyperlink{circuitview_8h}{Go to the documentation of this file.}}
 \begin{DoxyCode}{0}
-\DoxyCodeLine{00001\ \textcolor{comment}{//\ File:\ circuitvew.h}}
-\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{00003\ \textcolor{preprocessor}{\#include\ <QGraphicsView>}}
-\DoxyCodeLine{00004\ }
-\DoxyCodeLine{00005\ \textcolor{comment}{//\ Canvas\ view:\ wheel\ to\ zoom\ (around\ the\ cursor),\ middle-\/drag\ to\ pan,}}
-\DoxyCodeLine{00006\ \textcolor{comment}{//\ left-\/drag\ on\ empty\ space\ for\ rubber-\/band\ selection.}}
-\DoxyCodeLine{00007\ \textcolor{keyword}{class\ }CircuitView\ :\ \textcolor{keyword}{public}\ QGraphicsView}
-\DoxyCodeLine{00008\ \{}
-\DoxyCodeLine{00009\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{00010\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00011\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitView(QGraphicsScene\ *scene,\ QWidget\ *parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{00012\ }
-\DoxyCodeLine{00013\ \textcolor{keyword}{public}\ slots:}
-\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{void}\ zoomIn();}
-\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{void}\ zoomOut();}
-\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{void}\ resetZoom();}
-\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{void}\ fitCircuit();}
-\DoxyCodeLine{00018\ }
-\DoxyCodeLine{00019\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{void}\ wheelEvent(QWheelEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00021\ \ \ \ \ \textcolor{keywordtype}{void}\ mousePressEvent(QMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseMoveEvent(QMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{void}\ mouseReleaseEvent(QMouseEvent\ *e)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{00024\ }
-\DoxyCodeLine{00025\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{void}\ zoomBy(\textcolor{keywordtype}{double}\ factor);}
-\DoxyCodeLine{00027\ \ \ \ \ \textcolor{keywordtype}{bool}\ m\_panning\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00028\ \ \ \ \ QPoint\ m\_lastPan;}
-\DoxyCodeLine{00029\ \};}
-\DoxyCodeLine{00030\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ circuitview.h}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ CircuitView\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00009}00009\ \textcolor{comment}{\ *\ A\ Canvas\ view\ that\ hosts\ the\ CircuitScene's\ items:\ wheel\ to\ zoom\ (around}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00010}00010\ \textcolor{comment}{\ *\ the\ cursor),\ middle-\/drag\ to\ pan,\ and\ left-\/drag\ on\ empty\ space\ for}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00011}00011\ \textcolor{comment}{\ *\ rubber-\/band\ selection.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00013}00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00014}00014\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00015}00015\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QContextMenuEvent>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QGraphicsItem>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QGraphicsView>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <QHash>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ <QTimer>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitscene_8h}{ui/circuitscene/circuitscene.h}}"{}}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00023}00023\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00024}00024\ \textcolor{keyword}{class\ }QMenu;}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00025}00025\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00026}00026\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00027}00027\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00028}00028\ \textcolor{comment}{\ *\ @brief\ CircuitView\ Class.\ Canvas\ view\ that\ renders\ the\ circuit\ scene.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00029}00029\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00030}00030\ \textcolor{comment}{\ *\ Subclasses\ QGraphicsView\ and\ adds\ zoom,\ pan,\ rubber-\/band\ selection,\ and}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00031}00031\ \textcolor{comment}{\ *\ context-\/menu\ handling\ on\ top\ of\ the\ scene's\ items.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00032}00032\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00033}\doxymbox{\hyperlink{class_circuit_view}{00033}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_view_af3c9cb83e3081f5a094a1ecbe92320ff}{CircuitView}}\ :\ \textcolor{keyword}{public}\ QGraphicsView}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00034}00034\ \{}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00035}00035\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00036}00036\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00037}00037\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_circuit_view_af3c9cb83e3081f5a094a1ecbe92320ff}{CircuitView}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Destroys\ the\ view\ after\ the\ owned\ library}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00041}\doxymbox{\hyperlink{class_circuit_view_a2ccf2f7086be65a0dc594b65fa8c9605}{00041}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_view_a2ccf2f7086be65a0dc594b65fa8c9605}{\string~CircuitView}}()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00042}00042\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Registry\ of\ definitions\ created\ from\ this\ view's\ selections}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00046}00046\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_subcircuit_library}{SubcircuitLibrary}}\&\ \doxymbox{\hyperlink{class_circuit_view_ae6416e09101030f576170a4d22330deb}{library}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00047}00047\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00048}00048\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Collapses\ the\ current\ selection\ into\ a\ named\ subcircuit}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ Name\ of\ the\ definition\ to\ register}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Registers\ the\ extracted\ definition\ in\ the\ library\ and\ notifies}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ listeners.\ Does\ nothing\ when\ nothing\ is\ selected.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00054}00054\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a08dec7c1d65571cc76d7d669a949633d}{createSubcircuitFromSelection}}(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00055}00055\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Renames\ a\ component\ through\ the\ scene's\ undoable\ edit}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ comp\ Component\ to\ rename}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ text\ New\ label}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00061}00061\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a7ac3c4fd6cd8368f655057ad16e11d7b}{renameComponent}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,\ \textcolor{keyword}{const}\ QString\&\ text);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00062}00062\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00063}00063\ Q\_SIGNALS:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ new\ definition\ was\ registered\ and\ can\ now\ be\ placed}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ Name\ of\ the\ registered\ definition}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00068}\doxymbox{\hyperlink{class_circuit_view_ad5d5c750cf8f5976eb195f6d222a2bfb}{00068}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_ad5d5c750cf8f5976eb195f6d222a2bfb}{subcircuitAdded}}(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00069}00069\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00070}00070\ \textcolor{keyword}{public}\ slots:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Zooms\ the\ view\ in\ about\ the\ cursor\ by\ a\ fixed\ factor}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00074}00074\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a8610d17ae82c97ac866e5a7918c5089c}{zoomIn}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Zooms\ the\ view\ out\ about\ the\ cursor\ by\ a\ fixed\ factor}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00078}00078\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a32735f6ff6e59e05ee8f908c26c812a3}{zoomOut}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Restores\ the\ view\ to\ its\ previous\ zoom/transform\ state}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00082}00082\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_af5e360fe1a487d6c409752747c659546}{resetZoom}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Fits\ the\ whole\ scene\ into\ the\ view,\ keeping\ aspect\ ratio}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00086}00086\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a294760e40666bde40fead06d5ae20486}{fitCircuit}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00087}00087\ \textcolor{keyword}{private}\ slots:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Prompts\ for\ a\ name,\ then\ creates\ the\ selected\ subcircuit}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00091}00091\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a0b3bbc5197311ae0a7fd51ff9ba4bb15}{createFromContext}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Prompts\ for\ a\ label,\ then\ renames\ the\ context\ component}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00095}00095\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a35cb27b269f63e52742dc50bbf3a6bc2}{renameFromContext}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00096}00096\ \textcolor{keyword}{public}\ slots:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00097}00097\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00099}00099\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ another\ collaborator's\ cursor\ at\ @p\ scenePos.\ It\ glides}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00100}00100\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ there\ rather\ than\ jumping,\ since\ updates\ arrive\ \string~30\ times\ a}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ second.}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00103}00103\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_af2cc12fa75f6e34e2627a7d5f50d38ff}{setRemoteCursor}}(quint16\ user,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos,}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00104}00104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QColor\&\ color);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00105}00105\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a15abe191c472823bbe553f055cf82e36}{removeRemoteCursor}}(quint16\ user);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00106}00106\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a7d1032f0f0195baf5ef2d1250800c815}{clearRemoteCursors}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00107}00107\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00108}00108\ signals:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Our\ mouse\ moved\ over\ the\ canvas\ (scene\ coordinates)}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00112}\doxymbox{\hyperlink{class_circuit_view_a7ba50b480fdf15b361857b913366cc8b}{00112}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a7ba50b480fdf15b361857b913366cc8b}{cursorMoved}}(\textcolor{keyword}{const}\ QPointF\&\ scene\_pos);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00113}00113\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Our\ mouse\ left\ the\ canvas}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00117}\doxymbox{\hyperlink{class_circuit_view_a7c3d9f675f82366c3319603ee46def8d}{00117}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a7c3d9f675f82366c3319603ee46def8d}{cursorLeft}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00118}00118\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00120}00120\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ chose\ Properties\ from\ a\ component's\ context\ menu}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00121}00121\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ The\ component\ under\ the\ cursor}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00122}00122\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00123}\doxymbox{\hyperlink{class_circuit_view_ac70828416bf7b9b36933f4365d5c0874}{00123}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_ac70828416bf7b9b36933f4365d5c0874}{propertiesRequested}}(\doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ c);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00124}00124\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00125}00125\ \textcolor{comment}{\ \ \ \ /***********************************************************************p**}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00126}00126\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ component\ was\ dragged\ from\ the\ library\ and\ dropped}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00127}00127\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ component}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00128}00128\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scenePos\ Where\ it\ was\ dropped,\ in\ scene\ coordinates}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00129}00129\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00130}\doxymbox{\hyperlink{class_circuit_view_accf2828062974f9c5c14f755e5c7f6eb}{00130}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_accf2828062974f9c5c14f755e5c7f6eb}{componentDropped}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind,\ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00131}00131\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ menu\ for\ an\ item\ under\ the\ cursor}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00134}00134\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ item\ Item\ found\ at\ the\ cursor\ position}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00135}00135\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Menu\ with\ Rename\ for\ a\ component\ and\ Create\ Subcircuit\ for\ a}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00136}00136\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ component\ selection}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00138}00138\ \ \ \ \ std::unique\_ptr<QMenu>\ \doxymbox{\hyperlink{class_circuit_view_a5dd9e3318ea5a017a54fbaf50180973a}{buildContextMenu}}(QGraphicsItem*\ item);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00139}00139\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00140}00140\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Wheel\ event:\ zoom\ the\ view\ by\ a\ factor\ of\ angleDelta}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00141}00141\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00142}00142\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a0ff9d59d61ee9d5fae1e59749a448556}{wheelEvent}}(QWheelEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00143}00143\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00144}00144\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Context\ menu:\ rename\ the\ component\ under\ the\ cursor,\ or\ open}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00145}00145\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ its\ properties}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00146}00146\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00147}00147\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_af86929a7e4d4d5b8416fc02c0b8649ce}{contextMenuEvent}}(QContextMenuEvent*\ event)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00148}00148\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00149}00149\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Mouse\ press\ event:\ start\ panning\ with\ the\ middle\ button,\ or}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00150}00150\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ fall\ back\ to\ the\ view's\ own\ press\ handling}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00151}00151\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00152}00152\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_ad2649ec65a744496b3767c2ed23fa6ae}{mousePressEvent}}(QMouseEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00153}00153\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00154}00154\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Mouse\ move\ event:\ pan\ with\ the\ middle\ button\ held,\ otherwise}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00155}00155\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ fall\ back\ to\ the\ view's\ own\ move\ handling}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00156}00156\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00157}00157\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a399d8afd8d0b9d4c30bba4205f27138c}{mouseMoveEvent}}(QMouseEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00158}00158\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00159}00159\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Mouse\ release\ event:\ stop\ panning\ if\ the\ middle\ button\ was}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ pressed,\ otherwise\ fall\ back\ to\ the\ view's\ own\ release}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00162}00162\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_aec28c70997f2db1799e6a3aab0a66448}{mouseReleaseEvent}}(QMouseEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00164}00164\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Drag\ handlers:\ accept\ components\ dragged\ from\ the\ library}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00165}00165\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00166}00166\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_afeaf3222604e92821c78162b99842a0d}{dragEnterEvent}}(QDragEnterEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00167}00167\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_add5692e4aa0acdbcd36fa65f83e42b38}{dragMoveEvent}}(QDragMoveEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00168}00168\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a7b1097dcbc5be122505afd6512004042}{dropEvent}}(QDropEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00169}00169\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00170}00170\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ the\ other\ collaborators'\ cursors\ over\ the\ circuit}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00171}00171\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00172}00172\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a6be90cc3a79b2927cd6ecb8240b63033}{drawForeground}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ rect)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00173}00173\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00174}00174\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Reports\ the\ mouse\ leaving\ the\ canvas}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00175}00175\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00176}00176\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_view_ab13b80b6729f560df745ebacade7d4be}{viewportEvent}}(QEvent*\ e)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00177}00177\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00178}00178\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00179}00179\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Scales\ the\ view\ transform\ by\ a\ fixed\ factor,\ clamped\ to\ a\ range}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00180}00180\ \textcolor{comment}{\ \ \ \ \ ***********************************************************************/}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00181}00181\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a5204cb135ba781197473e27f37f87c65}{zoomBy}}(\textcolor{keywordtype}{double}\ factor);}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00182}\doxymbox{\hyperlink{class_circuit_view_acf3f79edcbaabebfcbf268bd0a80046e}{00182}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_circuit_view_acf3f79edcbaabebfcbf268bd0a80046e}{circuitscene\_}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00183}\doxymbox{\hyperlink{class_circuit_view_a816e3cf4238f734588f25f052aed4c61}{00183}}\ \ \ \ \ std::unique\_ptr<SubcircuitLibrary>\ \doxymbox{\hyperlink{class_circuit_view_a816e3cf4238f734588f25f052aed4c61}{p\_library\_}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00184}\doxymbox{\hyperlink{class_circuit_view_a2d03c6d28e6ef9a3a00ab53f37642a2c}{00184}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_circuit_view_a2d03c6d28e6ef9a3a00ab53f37642a2c}{p\_context\_component\_}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00185}\doxymbox{\hyperlink{class_circuit_view_aeb5f7966932b10c20d05a2e83e263272}{00185}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_view_aeb5f7966932b10c20d05a2e83e263272}{panning\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00186}\doxymbox{\hyperlink{class_circuit_view_a4c103e1582f484af803f141f5f8979b6}{00186}}\ \ \ \ \ QPoint\ \doxymbox{\hyperlink{class_circuit_view_a4c103e1582f484af803f141f5f8979b6}{last\_pan\_}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00187}00187\ }
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00188}00188\ \ \ \ \ \textcolor{comment}{//\ Remote\ cursors\ are\ painted\ over\ the\ scene\ rather\ than\ being\ scene}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00189}00189\ \ \ \ \ \textcolor{comment}{//\ items,\ so\ they\ never\ get\ selected,\ saved,\ or\ counted\ by\ Fit}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00190}\doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor}{00190}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor}{RemoteCursor}}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00191}00191\ \ \ \ \ \{}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00192}\doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_acbb5a805a933adb910e02f887c9bfcfa}{00192}}\ \ \ \ \ \ \ \ \ QPointF\ \doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_acbb5a805a933adb910e02f887c9bfcfa}{shown}};\ \ \textcolor{comment}{//\ where\ it\ is\ drawn\ now\ (scene\ coordinates)}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00193}\doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_a7ef53d4557356913c7d2f816d290ba6e}{00193}}\ \ \ \ \ \ \ \ \ QPointF\ \doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_a7ef53d4557356913c7d2f816d290ba6e}{target}};\ \textcolor{comment}{//\ where\ the\ last\ update\ put\ it}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00194}\doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_a75e59bccf4b5bb3ea699a725623dd33a}{00194}}\ \ \ \ \ \ \ \ \ QColor\ \doxymbox{\hyperlink{struct_circuit_view_1_1_remote_cursor_a75e59bccf4b5bb3ea699a725623dd33a}{color}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00195}00195\ \ \ \ \ \};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00196}\doxymbox{\hyperlink{class_circuit_view_a1c180bd3c4d212b32669529b1c7429ae}{00196}}\ \ \ \ \ QHash<quint16,\ RemoteCursor>\ \doxymbox{\hyperlink{class_circuit_view_a1c180bd3c4d212b32669529b1c7429ae}{cursors\_}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00197}\doxymbox{\hyperlink{class_circuit_view_a847045ea650d0005503b502ddf31e565}{00197}}\ \ \ \ \ QTimer\ \doxymbox{\hyperlink{class_circuit_view_a847045ea650d0005503b502ddf31e565}{cursor\_anim\_}};}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00198}00198\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_view_a9844329366f72ea6923c8b4539161b91}{animateCursors}}();}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00199}00199\ \ \ \ \ [[nodiscard]]\ QRect\ \doxymbox{\hyperlink{class_circuit_view_a054539d66284a30b9d636f451a8f232b}{cursorRect}}(}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00200}00200\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\&\ scene\_pos)\ \textcolor{keyword}{const};\ \textcolor{comment}{//\ viewport\ area\ it\ covers}}
+\DoxyCodeLine{\Hypertarget{circuitview_8h_source_l00201}00201\ \};}
 
 \end{DoxyCode}

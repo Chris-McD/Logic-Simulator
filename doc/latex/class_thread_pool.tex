@@ -1,0 +1,353 @@
+\doxysection{Thread\+Pool Class Reference}
+\hypertarget{class_thread_pool}{}\label{class_thread_pool}\index{ThreadPool@{ThreadPool}}
+
+
+{\ttfamily \+\#include $<$thread-\/pool.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+using \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} = std::\+function$<$void(std::\+size\+\_\+t)$>$
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_thread_pool_a8599e0297c56093243704b00640cab85}{Thread\+Pool}} (unsigned threads)
+\item 
+\doxymbox{\hyperlink{class_thread_pool_a44d3d2ab618970605e684efc216655eb}{\texorpdfstring{$\sim$}{\string~}\+Thread\+Pool}} ()
+\item 
+\doxymbox{\hyperlink{class_thread_pool_a8af7ebd9779dcab6e0a48f80e8962d08}{Thread\+Pool}} (const \doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \& \doxymbox{\hyperlink{class_thread_pool_afec5f97d2b512da75aa10897ef12a2a8}{operator=}} (const \doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \&)=delete
+\item 
+unsigned \doxymbox{\hyperlink{class_thread_pool_a44faa700206e13771cd0138df6feafdd}{size}} () const
+\item 
+bool \doxymbox{\hyperlink{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}{run}} (std::\+size\+\_\+t chunks, const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} \&job)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \& \doxymbox{\hyperlink{class_thread_pool_aa57cce2d3040bba84318b00da37453e6}{shared}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_thread_pool_aec8a9d7be0e7c204b7a041c36f9426be}{drain}} (const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} \&job, std::\+size\+\_\+t chunks)
+\item 
+void \doxymbox{\hyperlink{class_thread_pool_af16863e56e3df5e49bc00cebb08ae5a4}{worker\+Loop}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Private Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ std::\+thread $>$ \doxymbox{\hyperlink{class_thread_pool_abaca4d80d846a7b21e45f9f81b73ad28}{workers\_}}
+\item 
+std::\+atomic$<$ bool $>$ \doxymbox{\hyperlink{class_thread_pool_ae0eb579c8ca2a195852f4d1ce2ac494f}{busy\_}} \{false\}
+\begin{DoxyCompactList}\small\item\em a \doxylink{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}{run()} is in progress \end{DoxyCompactList}\item 
+std::\+atomic$<$ std::\+size\+\_\+t $>$ \doxymbox{\hyperlink{class_thread_pool_aa23ff1dedf66f93145af629a908449e5}{next\_}} \{0\}
+\begin{DoxyCompactList}\small\item\em next chunk to hand out \end{DoxyCompactList}\item 
+std::\+mutex \doxymbox{\hyperlink{class_thread_pool_a22998f8df2ed94ce61e8f5a64a6051c4}{m\_}}
+\begin{DoxyCompactList}\small\item\em guards everything below \end{DoxyCompactList}\item 
+std::\+condition\+\_\+variable \doxymbox{\hyperlink{class_thread_pool_a08672c5a57a3ef4c074d384ae98ad4f5}{wake\_}}
+\begin{DoxyCompactList}\small\item\em a job was posted, or stop \end{DoxyCompactList}\item 
+std::\+condition\+\_\+variable \doxymbox{\hyperlink{class_thread_pool_a462a15c46ec85189f064ce3e8031d0ce}{done\_}}
+\begin{DoxyCompactList}\small\item\em the last worker finished \end{DoxyCompactList}\item 
+const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_thread_pool_ad3120c8fde5af418a27d9d491946e355}{job\_}} = nullptr
+\begin{DoxyCompactList}\small\item\em job being run \end{DoxyCompactList}\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_thread_pool_acfcecf1c66fed456a88a02261ea008b8}{chunks\_}} = 0
+\begin{DoxyCompactList}\small\item\em its chunk count \end{DoxyCompactList}\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_thread_pool_ac235345bdaee66fede5af0da06e7ffa1}{active\_}} = 0
+\begin{DoxyCompactList}\small\item\em workers still on this job \end{DoxyCompactList}\item 
+std::\+uint64\+\_\+t \doxymbox{\hyperlink{class_thread_pool_a63c292aed7648b4eab304897ed0f42c4}{generation\_}} = 0
+\begin{DoxyCompactList}\small\item\em bumped for every job \end{DoxyCompactList}\item 
+std::\+exception\+\_\+ptr \doxymbox{\hyperlink{class_thread_pool_a327974e2eb6a8ee375b8be62a892258e}{error\_}}
+\begin{DoxyCompactList}\small\item\em first exception from a chunk \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{class_thread_pool_aa60a9a2885674e94d785a9bde7f0d6ad}{stop\_}} = false
+\begin{DoxyCompactList}\small\item\em destructor is running \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00035}{35}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+
+
+\label{class_thread_pool_doc-typedef-members}
+\Hypertarget{class_thread_pool_doc-typedef-members}
+\doxysubsection{Member Typedef Documentation}
+\Hypertarget{class_thread_pool_aec5909f07028fa094d681f7f207909ba}\index{ThreadPool@{ThreadPool}!Job@{Job}}
+\index{Job@{Job}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{Job}{Job}}
+{\footnotesize\ttfamily \label{class_thread_pool_aec5909f07028fa094d681f7f207909ba} 
+using \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Thread\+Pool::\+\+Job}} = std::\+function$<$void(std::\+size\+\_\+t)$>$}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00038}{38}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+
+
+\label{class_thread_pool_doc-constructors}
+\Hypertarget{class_thread_pool_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_thread_pool_a8599e0297c56093243704b00640cab85}\index{ThreadPool@{ThreadPool}!ThreadPool@{ThreadPool}}
+\index{ThreadPool@{ThreadPool}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{ThreadPool()}{ThreadPool()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily \label{class_thread_pool_a8599e0297c56093243704b00640cab85} 
+Thread\+Pool::\+\+Thread\+Pool (\begin{DoxyParamCaption}\item[{unsigned}]{threads}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00045}{45}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a44d3d2ab618970605e684efc216655eb}\index{ThreadPool@{ThreadPool}!````~ThreadPool@{\texorpdfstring{$\sim$}{\string~}ThreadPool}}
+\index{````~ThreadPool@{\texorpdfstring{$\sim$}{\string~}ThreadPool}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}ThreadPool()}{\string~ThreadPool()}}
+{\footnotesize\ttfamily \label{class_thread_pool_a44d3d2ab618970605e684efc216655eb} 
+Thread\+Pool::\+\texorpdfstring{$\sim$}{\string~}\+Thread\+Pool (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00053}{53}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a8af7ebd9779dcab6e0a48f80e8962d08}\index{ThreadPool@{ThreadPool}!ThreadPool@{ThreadPool}}
+\index{ThreadPool@{ThreadPool}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{ThreadPool()}{ThreadPool()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily \label{class_thread_pool_a8af7ebd9779dcab6e0a48f80e8962d08} 
+Thread\+Pool::\+\+Thread\+Pool (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+\label{class_thread_pool_doc-func-members}
+\Hypertarget{class_thread_pool_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_thread_pool_aec8a9d7be0e7c204b7a041c36f9426be}\index{ThreadPool@{ThreadPool}!drain@{drain}}
+\index{drain@{drain}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{drain()}{drain()}}
+{\footnotesize\ttfamily \label{class_thread_pool_aec8a9d7be0e7c204b7a041c36f9426be} 
+void Thread\+Pool::\+drain (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} \&}]{job}{, }\item[{std::\+size\+\_\+t}]{chunks}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00143}{143}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_afec5f97d2b512da75aa10897ef12a2a8}\index{ThreadPool@{ThreadPool}!operator=@{operator=}}
+\index{operator=@{operator=}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
+{\footnotesize\ttfamily \label{class_thread_pool_afec5f97d2b512da75aa10897ef12a2a8} 
+\doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \& Thread\+Pool::\+operator= (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+\Hypertarget{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}\index{ThreadPool@{ThreadPool}!run@{run}}
+\index{run@{run}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{run()}{run()}}
+{\footnotesize\ttfamily \label{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c} 
+bool Thread\+Pool::\+run (\begin{DoxyParamCaption}\item[{std::\+size\+\_\+t}]{chunks}{, }\item[{const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}} \&}]{job}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00097}{97}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_aa57cce2d3040bba84318b00da37453e6}\index{ThreadPool@{ThreadPool}!shared@{shared}}
+\index{shared@{shared}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{shared()}{shared()}}
+{\footnotesize\ttfamily \label{class_thread_pool_aa57cce2d3040bba84318b00da37453e6} 
+\doxymbox{\hyperlink{class_thread_pool}{Thread\+Pool}} \& Thread\+Pool::\+shared (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00073}{73}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a44faa700206e13771cd0138df6feafdd}\index{ThreadPool@{ThreadPool}!size@{size}}
+\index{size@{size}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{size()}{size()}}
+{\footnotesize\ttfamily \label{class_thread_pool_a44faa700206e13771cd0138df6feafdd} 
+unsigned Thread\+Pool::\+size (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00082}{82}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_af16863e56e3df5e49bc00cebb08ae5a4}\index{ThreadPool@{ThreadPool}!workerLoop@{workerLoop}}
+\index{workerLoop@{workerLoop}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{workerLoop()}{workerLoop()}}
+{\footnotesize\ttfamily \label{class_thread_pool_af16863e56e3df5e49bc00cebb08ae5a4} 
+void Thread\+Pool::\+worker\+Loop (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00164}{164}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+
+
+\label{class_thread_pool_doc-variable-members}
+\Hypertarget{class_thread_pool_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_thread_pool_ac235345bdaee66fede5af0da06e7ffa1}\index{ThreadPool@{ThreadPool}!active\_@{active\_}}
+\index{active\_@{active\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{active\_}{active\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_ac235345bdaee66fede5af0da06e7ffa1} 
+std::\+size\+\_\+t Thread\+Pool::\+active\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+workers still on this job 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00199}{199}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_ae0eb579c8ca2a195852f4d1ce2ac494f}\index{ThreadPool@{ThreadPool}!busy\_@{busy\_}}
+\index{busy\_@{busy\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{busy\_}{busy\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_ae0eb579c8ca2a195852f4d1ce2ac494f} 
+std::\+atomic$<$bool$>$ Thread\+Pool::\+busy\_ \{false\}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+a \doxylink{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}{run()} is in progress 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00191}{191}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_acfcecf1c66fed456a88a02261ea008b8}\index{ThreadPool@{ThreadPool}!chunks\_@{chunks\_}}
+\index{chunks\_@{chunks\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{chunks\_}{chunks\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_acfcecf1c66fed456a88a02261ea008b8} 
+std::\+size\+\_\+t Thread\+Pool::\+chunks\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+its chunk count 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00198}{198}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a462a15c46ec85189f064ce3e8031d0ce}\index{ThreadPool@{ThreadPool}!done\_@{done\_}}
+\index{done\_@{done\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{done\_}{done\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_a462a15c46ec85189f064ce3e8031d0ce} 
+std::\+condition\+\_\+variable Thread\+Pool::\+done\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+the last worker finished 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00196}{196}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a327974e2eb6a8ee375b8be62a892258e}\index{ThreadPool@{ThreadPool}!error\_@{error\_}}
+\index{error\_@{error\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{error\_}{error\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_a327974e2eb6a8ee375b8be62a892258e} 
+std::\+exception\+\_\+ptr Thread\+Pool::\+error\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+first exception from a chunk 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00201}{201}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a63c292aed7648b4eab304897ed0f42c4}\index{ThreadPool@{ThreadPool}!generation\_@{generation\_}}
+\index{generation\_@{generation\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{generation\_}{generation\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_a63c292aed7648b4eab304897ed0f42c4} 
+std::\+uint64\+\_\+t Thread\+Pool::\+generation\_ = 0\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+bumped for every job 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00200}{200}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_ad3120c8fde5af418a27d9d491946e355}\index{ThreadPool@{ThreadPool}!job\_@{job\_}}
+\index{job\_@{job\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{job\_}{job\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_ad3120c8fde5af418a27d9d491946e355} 
+const \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{Job}}\texorpdfstring{$\ast$}{*} Thread\+Pool::\+job\_ = nullptr\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+job being run 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00197}{197}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a22998f8df2ed94ce61e8f5a64a6051c4}\index{ThreadPool@{ThreadPool}!m\_@{m\_}}
+\index{m\_@{m\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{m\_}{m\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_a22998f8df2ed94ce61e8f5a64a6051c4} 
+std::\+mutex Thread\+Pool::\+m\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+guards everything below 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00194}{194}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_aa23ff1dedf66f93145af629a908449e5}\index{ThreadPool@{ThreadPool}!next\_@{next\_}}
+\index{next\_@{next\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{next\_}{next\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_aa23ff1dedf66f93145af629a908449e5} 
+std::\+atomic$<$std::\+size\+\_\+t$>$ Thread\+Pool::\+next\_ \{0\}\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+next chunk to hand out 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00192}{192}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_aa60a9a2885674e94d785a9bde7f0d6ad}\index{ThreadPool@{ThreadPool}!stop\_@{stop\_}}
+\index{stop\_@{stop\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{stop\_}{stop\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_aa60a9a2885674e94d785a9bde7f0d6ad} 
+bool Thread\+Pool::\+stop\_ = false\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+destructor is running 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00202}{202}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_a08672c5a57a3ef4c074d384ae98ad4f5}\index{ThreadPool@{ThreadPool}!wake\_@{wake\_}}
+\index{wake\_@{wake\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{wake\_}{wake\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_a08672c5a57a3ef4c074d384ae98ad4f5} 
+std::\+condition\+\_\+variable Thread\+Pool::\+wake\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+a job was posted, or stop 
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00195}{195}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+\Hypertarget{class_thread_pool_abaca4d80d846a7b21e45f9f81b73ad28}\index{ThreadPool@{ThreadPool}!workers\_@{workers\_}}
+\index{workers\_@{workers\_}!ThreadPool@{ThreadPool}}
+\doxysubsubsection{\texorpdfstring{workers\_}{workers\_}}
+{\footnotesize\ttfamily \label{class_thread_pool_abaca4d80d846a7b21e45f9f81b73ad28} 
+std::\+vector$<$std::\+thread$>$ Thread\+Pool::\+workers\_\hspace{0.3cm}{\ttfamily [private]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{thread-pool_8h_source_l00190}{190}} of file \doxymbox{\hyperlink{thread-pool_8h_source}{thread-\/pool.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{thread-pool_8h}{thread-\/pool.\+h}}\end{DoxyCompactItemize}

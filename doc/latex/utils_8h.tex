@@ -1,0 +1,270 @@
+\doxysection{src/\+core/\+utils.h File Reference}
+\hypertarget{utils_8h}{}\label{utils_8h}\index{src/core/utils.h@{src/core/utils.h}}
+{\ttfamily \+\#include $<$cstdint$>$}\newline
+Include dependency graph for utils.\+h:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=161pt]{utils_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{utils_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \doxymbox{\hyperlink{class_invalid_argument_error}{Invalid\+Argument\+Error}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+using \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} = std::\+int64\+\_\+t
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum class \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \{ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{ON}}
+, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{OFF}}
+, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{Z}}
+, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{U}}
+ \}
+\item 
+enum class \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}} \{ \newline
+\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{QTCIRCUIT}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{LED}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{SWITCH}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{NOT}}
+, \newline
+\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BUFFER}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{CONTROLLED\+\_\+\+BUFFER}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}{AND}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}{NAND}}
+, \newline
+\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}{OR}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}{XOR}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}{NOR}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}{XNOR}}
+, \newline
+\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{CONTROLLED\+\_\+\+INVERTER}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}{EVEN\+\_\+\+PARITY}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}{ODD\+\_\+\+PARITY}}
+, \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaccc0377a8afbf50e7094f5c23a8af223}{INVALID}}
+ \}
+\item 
+enum class \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{Delay\+Model}} \{ \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235}{INERTIAL}}
+, \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aad0225a30587585d811a81f04d503e637}{TRANSPORT}}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+char \doxymbox{\hyperlink{utils_8h_aa0988a97baebf9b9cc42394b7c8f78aa}{to\+\_\+char}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\end{DoxyCompactItemize}
+
+
+\label{utils_8h_doc-typedef-members}
+\Hypertarget{utils_8h_doc-typedef-members}
+\doxysubsection{Typedef Documentation}
+\Hypertarget{utils_8h_a35c2204d985a62e3548c93d0910cb76d}\index{utils.h@{utils.h}!sim\_time\_t@{sim\_time\_t}}
+\index{sim\_time\_t@{sim\_time\_t}!utils.h@{utils.h}}
+\doxysubsubsection{\texorpdfstring{sim\_time\_t}{sim\_time\_t}}
+{\footnotesize\ttfamily \label{utils_8h_a35c2204d985a62e3548c93d0910cb76d} 
+using \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} = std::\+int64\+\_\+t}
+
+
+
+Definition at line \doxymbox{\hyperlink{utils_8h_source_l00104}{104}} of file \doxymbox{\hyperlink{utils_8h_source}{utils.\+h}}.
+
+
+
+\label{utils_8h_doc-enum-members}
+\Hypertarget{utils_8h_doc-enum-members}
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}\index{utils.h@{utils.h}!BasicComponents@{BasicComponents}}
+\index{BasicComponents@{BasicComponents}!utils.h@{utils.h}}
+\doxysubsubsection{\texorpdfstring{BasicComponents}{BasicComponents}}
+{\footnotesize\ttfamily \label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd} 
+enum class \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{Basic\+Components}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{QTCIRCUIT@{QTCIRCUIT}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!QTCIRCUIT@{QTCIRCUIT}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91} 
+QTCIRCUIT&\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{LED@{LED}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!LED@{LED}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df} 
+LED&\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SWITCH@{SWITCH}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!SWITCH@{SWITCH}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76} 
+SWITCH&\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NOT@{NOT}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!NOT@{NOT}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d} 
+NOT&inverter \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{BUFFER@{BUFFER}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!BUFFER@{BUFFER}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d} 
+BUFFER&passes its input through \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{CONTROLLED\_BUFFER@{CONTROLLED\_BUFFER}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!CONTROLLED\_BUFFER@{CONTROLLED\_BUFFER}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0} 
+CONTROLLED\+\_\+\+BUFFER&buffer with a control input \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{AND@{AND}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!AND@{AND}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda558ffc8f5770d8e4f95f51d822685532} 
+AND&logical AND \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NAND@{NAND}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!NAND@{NAND}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda3be5b8730412d64c809e4d73ce34649f} 
+NAND&inverted AND \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{OR@{OR}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!OR@{OR}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda1d00e7dce692e8dc3f6877f035e3a616} 
+OR&logical OR \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{XOR@{XOR}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!XOR@{XOR}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda97675eb3f268048604dc5155511a2a4d} 
+XOR&logical XOR \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NOR@{NOR}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!NOR@{NOR}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda11d451c440c4cc34a0238a0482f1c6da} 
+NOR&inverted OR \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{XNOR@{XNOR}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!XNOR@{XNOR}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdae0bc92b7348630a0aaeb871c22a5a584} 
+XNOR&inverted XOR \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{CONTROLLED\_INVERTER@{CONTROLLED\_INVERTER}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!CONTROLLED\_INVERTER@{CONTROLLED\_INVERTER}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50} 
+CONTROLLED\+\_\+\+INVERTER&inverter with a control input \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{EVEN\_PARITY@{EVEN\_PARITY}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!EVEN\_PARITY@{EVEN\_PARITY}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17b4edda40aca8bea7f9cd2f33a93ba0} 
+EVEN\+\_\+\+PARITY&even parity of its inputs \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{ODD\_PARITY@{ODD\_PARITY}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!ODD\_PARITY@{ODD\_PARITY}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaa5867ef0351e92e6dbf1f210a6d0d86f} 
+ODD\+\_\+\+PARITY&odd parity of its inputs \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{INVALID@{INVALID}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!INVALID@{INVALID}}
+}\Hypertarget{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaccc0377a8afbf50e7094f5c23a8af223}\label{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bdaccc0377a8afbf50e7094f5c23a8af223} 
+INVALID&used for bad data in JSON \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{utils_8h_source_l00036}{36}} of file \doxymbox{\hyperlink{utils_8h_source}{utils.\+h}}.
+
+\Hypertarget{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}\index{utils.h@{utils.h}!DelayModel@{DelayModel}}
+\index{DelayModel@{DelayModel}!utils.h@{utils.h}}
+\doxysubsubsection{\texorpdfstring{DelayModel}{DelayModel}}
+{\footnotesize\ttfamily \label{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a} 
+enum class \doxymbox{\hyperlink{utils_8h_aa3f0068af155c3cbf704ecf5fe67953a}{Delay\+Model}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{INERTIAL@{INERTIAL}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!INERTIAL@{INERTIAL}}
+}\Hypertarget{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235}\label{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aa4c24e46896ba4f825c1d2924d532a235} 
+INERTIAL&pulses shorter than the delay are left alone \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{TRANSPORT@{TRANSPORT}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!TRANSPORT@{TRANSPORT}}
+}\Hypertarget{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aad0225a30587585d811a81f04d503e637}\label{utils_8h_aa3f0068af155c3cbf704ecf5fe67953aad0225a30587585d811a81f04d503e637} 
+TRANSPORT&every change is passed on with a delay \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{utils_8h_source_l00069}{69}} of file \doxymbox{\hyperlink{utils_8h_source}{utils.\+h}}.
+
+\Hypertarget{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}\index{utils.h@{utils.h}!State@{State}}
+\index{State@{State}!utils.h@{utils.h}}
+\doxysubsubsection{\texorpdfstring{State}{State}}
+{\footnotesize\ttfamily \label{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8} 
+enum class \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{ON@{ON}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!ON@{ON}}
+}\Hypertarget{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}\label{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c} 
+ON&logic 1 \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{OFF@{OFF}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!OFF@{OFF}}
+}\Hypertarget{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}\label{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4} 
+OFF&logic 0 \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{Z@{Z}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!Z@{Z}}
+}\Hypertarget{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}\label{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5} 
+Z&high impedance, nothing driving \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{U@{U}!utils.h@{utils.h}}
+\index{utils.h@{utils.h}!U@{U}}
+}\Hypertarget{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}\label{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb} 
+U&unknown, initialize everything to this \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+Definition at line \doxymbox{\hyperlink{utils_8h_source_l00023}{23}} of file \doxymbox{\hyperlink{utils_8h_source}{utils.\+h}}.
+
+
+
+\label{utils_8h_doc-func-members}
+\Hypertarget{utils_8h_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{utils_8h_aa0988a97baebf9b9cc42394b7c8f78aa}\index{utils.h@{utils.h}!to\_char@{to\_char}}
+\index{to\_char@{to\_char}!utils.h@{utils.h}}
+\doxysubsubsection{\texorpdfstring{to\_char()}{to\_char()}}
+{\footnotesize\ttfamily \label{utils_8h_aa0988a97baebf9b9cc42394b7c8f78aa} 
+char to\+\_\+char (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{s}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{utils_8h_source_l00092}{92}} of file \doxymbox{\hyperlink{utils_8h_source}{utils.\+h}}.
+

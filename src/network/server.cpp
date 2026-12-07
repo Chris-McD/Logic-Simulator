@@ -12,6 +12,7 @@
 #include "network/server.h"
 #include <QDebug>
 #include "core/utils.h"
+#include "ui/subcircuit/subcircuit-json.h"
 
 using proto::Op;
 using proto::OpType;
@@ -265,6 +266,14 @@ bool CircuitSyncServer::apply(const Op& op)
         return it == components_.end() ? nullptr : &*it;
     };
 
+    // A subcircuit's definition must parse, and declare the pins its op says
+    // it has, or Connect ops could not be checked against it
+    auto valid_def = [](const QByteArray& bytes, int n_in, int n_out) {
+        const std::optional<SubcircuitDef> def = subcircuitFromBytes(bytes);
+        return def && int(def->inputs.size()) == n_in &&
+               int(def->outputs.size()) == n_out;
+    };
+
     switch (op.type)
     {
     case OpType::RESET:
@@ -277,6 +286,11 @@ bool CircuitSyncServer::apply(const Op& op)
     case OpType::ADD:
         if (find(op.id) || op.kind > quint8(BasicComponents::ODD_PARITY) ||
             op.facing > proto::K_MAX_FACING || op.nIn > proto::K_MAX_INPUTS)
+        {
+            return false;
+        }
+        if (op.kind == quint8(BasicComponents::QTCIRCUIT) &&
+            !valid_def(op.def, op.nIn, op.nOut))
         {
             return false;
         }
@@ -366,6 +380,11 @@ bool CircuitSyncServer::apply(const Op& op)
         {
             return false;
         }
+        // A subcircuit's pins come from its definition and can't change
+        if (c->kind == quint8(BasicComponents::QTCIRCUIT) && op.nIn != c->nIn)
+        {
+            return false;
+        }
         c->nIn = op.nIn;
         c->negated = op.negated;
         // Collaborators delete the wires on removed inputs without a
@@ -376,6 +395,18 @@ bool CircuitSyncServer::apply(const Op& op)
                 it.key().first == op.id && it.key().second >= op.nIn;
             it = gone ? wires_.erase(it) : std::next(it);
         }
+        return true;
+    }
+
+    case OpType::SET_DEFINITION:
+    {
+        Op* c = find(op.id);
+        if (!c || c->kind != quint8(BasicComponents::QTCIRCUIT) ||
+            !valid_def(op.def, c->nIn, c->nOut))
+        {
+            return false;
+        }
+        c->def = op.def;
         return true;
     }
     }

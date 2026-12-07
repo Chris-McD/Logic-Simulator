@@ -9,6 +9,7 @@
  *
  ****************************************************************************/
 #include "subcircuit-json.h"
+#include <QJsonDocument>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -321,6 +322,20 @@ std::optional<SubcircuitDef> subcircuitFromJson(const QJsonObject& json)
         !wiresFromJson(json, def, def.wires))
         return std::nullopt;
     return def;
+}
+
+QByteArray subcircuitToBytes(const SubcircuitDef& def)
+{
+    return QJsonDocument(subcircuitToJson(def)).toJson(QJsonDocument::Compact);
+}
+
+std::optional<SubcircuitDef> subcircuitFromBytes(const QByteArray& bytes)
+{
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(bytes, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return std::nullopt;
+    return subcircuitFromJson(doc.object());
 }
 
 QJsonArray subcircuitInstancesToJson(

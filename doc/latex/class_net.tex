@@ -1,0 +1,359 @@
+\doxysection{Net Class Reference}
+\hypertarget{class_net}{}\label{class_net}\index{Net@{Net}}
+
+
+{\ttfamily \+\#include $<$net.\+h$>$}
+
+
+
+Inheritance diagram for Net:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=146pt]{class_net__inherit__graph}
+\end{center}
+\end{figure}
+
+
+Collaboration diagram for Net:\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{class_net__coll__graph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state)
+\item 
+\doxymbox{\hyperlink{class_net_a3eeb0e5ce0ced214dc6de9587f61fb2d}{Net}} (std::\+string label, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+\doxymbox{\hyperlink{class_net_adc0479e09a077c7af7e6c230439c3cab}{Net}} (const \doxymbox{\hyperlink{class_net}{Net}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_net}{Net}} \& \doxymbox{\hyperlink{class_net_a47dc0eed38ea299c3249915a6ebc6939}{operator=}} (const \doxymbox{\hyperlink{class_net}{Net}} \&)=delete
+\item 
+void \doxymbox{\hyperlink{class_net_ad301354aea38fcd669501bd2a81c6972}{evaluate}} () override
+\item 
+void \doxymbox{\hyperlink{class_net_a71fdd230a671c85f5adc68a88d998522}{set}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state) override
+\item 
+void \doxymbox{\hyperlink{class_net_acf9953de33c788c12b21691010b96a01}{reset}} () override
+\item 
+bool \doxymbox{\hyperlink{class_net_a05a07c55a38872ffc55ab73f6deb943a}{drive}} (std::\+size\+\_\+t i, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\item 
+bool \doxymbox{\hyperlink{class_net_a63419c24c8bac32646c8bf76593ed4d8}{mark\+\_\+dirty}} ()
+\item 
+void \doxymbox{\hyperlink{class_net_ad7836a8e2600c00889f2b66d70cd7fb3}{clean}} ()
+\item 
+bool \doxymbox{\hyperlink{class_net_ade045df1588af73fee248a74dad9d720}{commit}} ()
+\item 
+bool \doxymbox{\hyperlink{class_net_a71d8a548f7438e17b05a315e2aefdd23}{conflict}} () const
+\item 
+std::\+size\+\_\+t \doxymbox{\hyperlink{class_net_adb04a2923de9845b4e5d8d7aa783e779}{add\+\_\+driver}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_net_a8ba975669584912af627bbadaef74ec6}{add\+\_\+load}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+void \doxymbox{\hyperlink{class_net_a8529cf6c22572ed2b007a6cc2d950aee}{remove\+\_\+load}} (\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}c)
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}} (std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} state=\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}})
+\item 
+virtual \doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{\texorpdfstring{$\sim$}{\string~}\+Component}} ()=default
+\item 
+\doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{Component}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+\doxymbox{\hyperlink{class_component}{Component}} \& \doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{operator=}} (const \doxymbox{\hyperlink{class_component}{Component}} \&)=delete
+\item 
+virtual void \doxymbox{\hyperlink{class_component_a6cc500dfed291d979d1219f52f55e4cb}{evaluate\+\_\+delay}} (std::\+uint64\+\_\+t tag)
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}} () const
+\item 
+const std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}} () const
+\item 
+const std::\+string \& \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}} () const
+\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\+\_\+state}} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_net_a9039820338306c77307bd64ffb494f41}{merge}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\+\_\+not}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\+\_\+and}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\+\_\+or}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\item 
+static \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\+\_\+xor}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} a, \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} b)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} $>$ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}
+\begin{DoxyCompactList}\small\item\em last value from every driver \end{DoxyCompactList}\item 
+std::\+atomic$<$ bool $>$ \doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}} \{false\}
+\begin{DoxyCompactList}\small\item\em slot changed from last commit \end{DoxyCompactList}\item 
+bool \doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}} = false
+\begin{DoxyCompactList}\small\item\em true if drivers disagreed this pass \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\+\_\+inputs\_}}
+\begin{DoxyCompactList}\small\item\em input components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\+\_\+outputs\_}}
+\begin{DoxyCompactList}\small\item\em output components/\+nets of this component \end{DoxyCompactList}\item 
+std::\+string \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\doxymbox{\hyperlink{class_scheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\+\_\+scheduler\_}} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+std::\+atomic$<$ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\+\_\+time\+\_\+t}} $>$ \doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\_}} \{-\/1\}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Protected Member Functions inherited from \doxymbox{\hyperlink{class_component}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+void \doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{set\+\_\+state}} (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} s)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00037}{37}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+
+
+\label{class_net_doc-constructors}
+\Hypertarget{class_net_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}\index{Net@{Net}!Net@{Net}}
+\index{Net@{Net}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{Net()}{Net()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily \label{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c} 
+Net::\+\+Net (\begin{DoxyParamCaption}\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{in}{, }\item[{std::\+vector$<$ \doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*} $>$}]{out}{, }\item[{std::\+string}]{label}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00047}{47}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a3eeb0e5ce0ced214dc6de9587f61fb2d}\index{Net@{Net}!Net@{Net}}
+\index{Net@{Net}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{Net()}{Net()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily \label{class_net_a3eeb0e5ce0ced214dc6de9587f61fb2d} 
+Net::\+\+Net (\begin{DoxyParamCaption}\item[{std::\+string}]{label}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{ = {\ttfamily \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::\+U}}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00058}{58}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_adc0479e09a077c7af7e6c230439c3cab}\index{Net@{Net}!Net@{Net}}
+\index{Net@{Net}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{Net()}{Net()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily \label{class_net_adc0479e09a077c7af7e6c230439c3cab} 
+Net::\+\+Net (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_net}{Net}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+
+
+\label{class_net_doc-func-members}
+\Hypertarget{class_net_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_net_adb04a2923de9845b4e5d8d7aa783e779}\index{Net@{Net}!add\_driver@{add\_driver}}
+\index{add\_driver@{add\_driver}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{add\_driver()}{add\_driver()}}
+{\footnotesize\ttfamily \label{class_net_adb04a2923de9845b4e5d8d7aa783e779} 
+std::\+size\+\_\+t Net::\+add\+\_\+driver (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00171}{171}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a8ba975669584912af627bbadaef74ec6}\index{Net@{Net}!add\_load@{add\_load}}
+\index{add\_load@{add\_load}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{add\_load()}{add\_load()}}
+{\footnotesize\ttfamily \label{class_net_a8ba975669584912af627bbadaef74ec6} 
+void Net::\+add\+\_\+load (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00185}{185}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_ad7836a8e2600c00889f2b66d70cd7fb3}\index{Net@{Net}!clean@{clean}}
+\index{clean@{clean}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{clean()}{clean()}}
+{\footnotesize\ttfamily \label{class_net_ad7836a8e2600c00889f2b66d70cd7fb3} 
+void Net::\+clean (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00126}{126}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_ade045df1588af73fee248a74dad9d720}\index{Net@{Net}!commit@{commit}}
+\index{commit@{commit}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{commit()}{commit()}}
+{\footnotesize\ttfamily \label{class_net_ade045df1588af73fee248a74dad9d720} 
+bool Net::\+commit (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00136}{136}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a71d8a548f7438e17b05a315e2aefdd23}\index{Net@{Net}!conflict@{conflict}}
+\index{conflict@{conflict}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{conflict()}{conflict()}}
+{\footnotesize\ttfamily \label{class_net_a71d8a548f7438e17b05a315e2aefdd23} 
+bool Net::\+conflict (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [nodiscard]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00164}{164}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a05a07c55a38872ffc55ab73f6deb943a}\index{Net@{Net}!drive@{drive}}
+\index{drive@{drive}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{drive()}{drive()}}
+{\footnotesize\ttfamily \label{class_net_a05a07c55a38872ffc55ab73f6deb943a} 
+bool Net::\+drive (\begin{DoxyParamCaption}\item[{std::\+size\+\_\+t}]{i}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{s}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00100}{100}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_ad301354aea38fcd669501bd2a81c6972}\index{Net@{Net}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{class_net_ad301354aea38fcd669501bd2a81c6972} 
+void Net::\+evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component_a7241d3897bb16a27da9c0b6ac1474518}{Component}}.
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00068}{68}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a63419c24c8bac32646c8bf76593ed4d8}\index{Net@{Net}!mark\_dirty@{mark\_dirty}}
+\index{mark\_dirty@{mark\_dirty}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{mark\_dirty()}{mark\_dirty()}}
+{\footnotesize\ttfamily \label{class_net_a63419c24c8bac32646c8bf76593ed4d8} 
+bool Net::\+mark\+\_\+dirty (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00115}{115}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a9039820338306c77307bd64ffb494f41}\index{Net@{Net}!merge@{merge}}
+\index{merge@{merge}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{merge()}{merge()}}
+{\footnotesize\ttfamily \label{class_net_a9039820338306c77307bd64ffb494f41} 
+\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}} Net::\+merge (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{a}{, }\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{b}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00207}{207}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a47dc0eed38ea299c3249915a6ebc6939}\index{Net@{Net}!operator=@{operator=}}
+\index{operator=@{operator=}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
+{\footnotesize\ttfamily \label{class_net_a47dc0eed38ea299c3249915a6ebc6939} 
+\doxymbox{\hyperlink{class_net}{Net}} \& Net::\+operator= (\begin{DoxyParamCaption}\item[{const \doxymbox{\hyperlink{class_net}{Net}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+
+\Hypertarget{class_net_a8529cf6c22572ed2b007a6cc2d950aee}\index{Net@{Net}!remove\_load@{remove\_load}}
+\index{remove\_load@{remove\_load}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{remove\_load()}{remove\_load()}}
+{\footnotesize\ttfamily \label{class_net_a8529cf6c22572ed2b007a6cc2d950aee} 
+void Net::\+remove\+\_\+load (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{class_component}{Component}} \texorpdfstring{$\ast$}{*}}]{c}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00187}{187}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_acf9953de33c788c12b21691010b96a01}\index{Net@{Net}!reset@{reset}}
+\index{reset@{reset}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily \label{class_net_acf9953de33c788c12b21691010b96a01} 
+void Net::\+reset (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component_ae63cdde20388b13928828c6219842920}{Component}}.
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00088}{88}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a71fdd230a671c85f5adc68a88d998522}\index{Net@{Net}!set@{set}}
+\index{set@{set}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{set()}{set()}}
+{\footnotesize\ttfamily \label{class_net_a71fdd230a671c85f5adc68a88d998522} 
+void Net::\+set (\begin{DoxyParamCaption}\item[{\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}}]{state}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Implements \doxymbox{\hyperlink{class_component_a15cbde6bef8c5387080553818c41ba18}{Component}}.
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00076}{76}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+
+
+\label{class_net_doc-variable-members}
+\Hypertarget{class_net_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{class_net_a8add6544a83ad979da7e9f876f318aa1}\index{Net@{Net}!conflict\_@{conflict\_}}
+\index{conflict\_@{conflict\_}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{conflict\_}{conflict\_}}
+{\footnotesize\ttfamily \label{class_net_a8add6544a83ad979da7e9f876f318aa1} 
+bool Net::\+conflict\_ = false\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+true if drivers disagreed this pass 
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00222}{222}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_a17e75bf3597439202bb49c76b889907b}\index{Net@{Net}!dirty\_@{dirty\_}}
+\index{dirty\_@{dirty\_}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{dirty\_}{dirty\_}}
+{\footnotesize\ttfamily \label{class_net_a17e75bf3597439202bb49c76b889907b} 
+std::\+atomic$<$bool$>$ Net::\+dirty\_ \{false\}\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+slot changed from last commit 
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00221}{221}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+\Hypertarget{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}\index{Net@{Net}!slots\_@{slots\_}}
+\index{slots\_@{slots\_}!Net@{Net}}
+\doxysubsubsection{\texorpdfstring{slots\_}{slots\_}}
+{\footnotesize\ttfamily \label{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7} 
+std::\+vector$<$\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}$>$ Net::\+slots\_\hspace{0.3cm}{\ttfamily [protected]}}
+
+
+
+last value from every driver 
+
+
+
+Definition at line \doxymbox{\hyperlink{net_8h_source_l00220}{220}} of file \doxymbox{\hyperlink{net_8h_source}{net.\+h}}.
+
+
+
+The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+\item 
+src/\+core/\doxymbox{\hyperlink{net_8h}{net.\+h}}\end{DoxyCompactItemize}
