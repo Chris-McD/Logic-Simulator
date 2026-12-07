@@ -48,16 +48,32 @@ else()
 endif()
 
 # tests_gfx
+file(GLOB_RECURSE UI_SRCS CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/ui/*.cpp"
+)
+
+file(GLOB_RECURSE NTWRK_SRCS CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/network/*.cpp"
+)
+
+file(GLOB_RECURSE SAVE_SRCS CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/src/save/*.cpp"
+)
+
 add_executable(tests_gfx
-    ${SOURCES}
     src/ui/mainwindow/componentlibrary/componentlibrary.cpp
     src/ui/subcircuit/subcircuit-json.cpp
+    src/network/
     tests/tests_gfx_geometry.cpp
     tests/tests_gfx_interaction.cpp
     tests/tests_gfx_render.cpp
     tests/tests_gfx_serialization.cpp
+    ${NTWRK_SRCS}
+    ${UI_SRCS}
+    ${SAVE_SRCS}
 )
 
+target_include_directories(tests_gfx PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(tests_gfx PRIVATE
     Catch2::Catch2WithMain
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Qt6::WebSockets
