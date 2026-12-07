@@ -19,6 +19,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <string>
 #include <utility>
@@ -78,7 +79,7 @@ public:
         for (State& s : slots_)
             s = State::Z;
         conflict_ = false;
-        dirty_ = false;
+        dirty_.store(false, std::memory_order_relaxed);
     }
 
     /************************************************************************
@@ -89,6 +90,9 @@ public:
     /************************************************************************
      * @brief Drive the value through the net into the component
      * @param[in] Slot index returned by add_driver()
+     * @details
+     * Safe to call from several threads at once as long as each uses its
+     * own slot, which is how the Scheduler evaluates a pass in parallel.
      * @param[in] State driver is putting on net
      * @return true if net was made dirty after call, lets caller
      *         know to add this to event queue for commit
@@ -104,19 +108,22 @@ public:
     /*************************************************************************
      * @brief Flags net to be resolved at next commit
      * @return True if net was already clean
+     * @details
+     * Thread safe: when several drivers dirty the net at once, exactly one
+     * of them is told it was clean, so the net is queued only once.
      *************************************************************************/
     bool mark_dirty()
     {
-        if (dirty_)
+        // cheap read first: most calls find the net already dirty
+        if (dirty_.load(std::memory_order_relaxed))
             return false;
-        dirty_ = true;
-        return true;
+        return !dirty_.exchange(true, std::memory_order_relaxed);
     }
 
     /*************************************************************************
      * @brief Cleans dirty status without resolving
      *************************************************************************/
-    void clean() { dirty_ = false; }
+    void clean() { dirty_.store(false, std::memory_order_relaxed); }
 
     /************************************************************************
      * @brief Resolves all drivers in slot into one value
@@ -128,9 +135,9 @@ public:
      ************************************************************************/
     bool commit()
     {
-        if (!dirty_)
+        if (!dirty_.load(std::memory_order_relaxed))
             return false;
-        dirty_ = false;
+        dirty_.store(false, std::memory_order_relaxed);
 
         State r = State::Z;
         bool on = false, off = false;
@@ -211,7 +218,7 @@ protected:
     }
 
     std::vector<State> slots_; ///< last value from every driver
-    bool dirty_ = false;       ///< slot changed from last commit
+    std::atomic<bool> dirty_ {false}; ///< slot changed from last commit
     bool conflict_ = false;    ///< true if drivers disagreed this pass
 };
 

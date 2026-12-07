@@ -19,6 +19,11 @@
  *    selections). It decides who gets a component or wire two people try to
  *    select at once: whoever's Select arrives first.
  *
+ * Threading: the app runs the server on its own thread (see
+ * CircuitSyncServerThread in serverthread.h) so relaying never waits on the
+ * host's GUI. All of its state is touched only from that thread; the one
+ * exception is connectionCount(), which is safe to read from any thread.
+ *
  * *****************************/
 
 #pragma once
@@ -28,6 +33,7 @@
 #include <QObject>
 #include <QWebSocket>
 #include <QWebSocketServer>
+#include <atomic>
 #include "network/protocol.h"
 
 class CircuitSyncServer : public QObject
@@ -54,8 +60,12 @@ public:
 
     /****************************************************************************
      * @brief Number of connected sockets, including the host's own connection
+     * @details Safe to call from any thread.
      ****************************************************************************/
-    [[nodiscard]] int connectionCount() const { return collaborators_.size(); }
+    [[nodiscard]] int connectionCount() const
+    {
+        return connection_count_.load(std::memory_order_relaxed);
+    }
 
 private slots:
     /****************************************************************************
@@ -109,6 +119,8 @@ private:
 
     QWebSocketServer* server_;
     QList<QWebSocket*> collaborators_;
+    std::atomic<int> connection_count_ {0}; // collaborators_.size(), for
+                                            // readers on other threads
 
     // The shared circuit. Each component is stored as the Add op that would
     // recreate it, kept up to date by

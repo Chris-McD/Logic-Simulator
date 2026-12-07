@@ -16,7 +16,7 @@
 #include <QtWidgets>
 #include <utility>
 #include "network/client.h"
-#include "network/server.h"
+#include "network/serverthread.h"
 #include "save/save.h"
 #include "ui/circuitsync/circuitsync.h"
 #include "ui/launchwindow/launchwindow.h"
@@ -805,7 +805,8 @@ void MainWindow::buildDemo()
  * @brief MainWindow startSession shows the collaboration window and hosts or
  *        joins
  * @details
- * The host runs a CircuitSyncServer and joins it like everyone else, so
+ * The host runs a CircuitSyncServer (on its own thread, see
+ * serverthread.h) and joins it like everyone else, so
  * there is only one code path for sending and receiving circuits.
  *****************************************************************************/
 void MainWindow::startSession()
@@ -825,7 +826,8 @@ bool MainWindow::beginSession(CollabDialog::SessionRole role,
 {
     if (role == CollabDialog::SessionRole::HOST)
     {
-        sync_server_ = new CircuitSyncServer(port, this);
+        // on its own thread, so relaying never waits for this window
+        sync_server_ = new CircuitSyncServerThread(port, this);
         if (!sync_server_->isListening())
         {
             QMessageBox::warning(this, tr("Host Session"),

@@ -13,6 +13,7 @@
  ****************************************************************************/
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -224,8 +225,11 @@ protected:
     std::string label_; ///< name of this component
     State state_;       ///< current state of this component
 
-    Scheduler* p_scheduler_ = nullptr;  ///< circuits scheduler
-    sim_time_t evaluation_marker_ = -1; ///< position in queue
+    Scheduler* p_scheduler_ = nullptr; ///< circuits scheduler
+
+    /// Pass this component is queued for. Atomic because nets that share a
+    /// load may be committed on different threads (see Scheduler::step()).
+    std::atomic<sim_time_t> evaluation_marker_ {-1};
 
     friend class Scheduler;
     friend class Circuit;

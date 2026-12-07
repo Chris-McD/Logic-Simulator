@@ -167,7 +167,8 @@ public:
     void set(State s) override;
 
     /*************************************************************************
-     * @brief BasicComponent::evaluate() plus LED handling and a repaint
+     * @brief BasicComponent::evaluate(). May run on a simulation worker
+     *        thread, so it never touches the scene (see refreshPins())
      *************************************************************************/
     void evaluate() override;
 
