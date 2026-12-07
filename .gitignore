@@ -41,3 +41,5 @@ main_autogen/
 # builds in case they make it to root folder
 main
 tests
+
+build-leaks/
