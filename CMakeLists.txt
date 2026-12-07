@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Catch2 3 REQUIRED)
+find_package(Threads REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test WebSockets)
 
 qt_standard_project_setup()
@@ -20,7 +21,8 @@ qt_add_executable(main ${SOURCES})
 
 target_include_directories(main PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
-target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets)
+target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSockets
+    Threads::Threads)
 
 # google ASAN
 if(MSVC)
@@ -38,7 +40,7 @@ endif()
 add_executable(tests tests/tests.cpp)
 
 target_include_directories(tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
-target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
+target_link_libraries(tests PRIVATE Catch2::Catch2WithMain Threads::Threads)
 
 if(MSVC)
     target_compile_options(tests PRIVATE /W4 /utf-8)
@@ -68,6 +70,7 @@ add_executable(tests_gfx
     tests/tests_gfx_interaction.cpp
     tests/tests_gfx_render.cpp
     tests/tests_gfx_serialization.cpp
+    tests/tests_gfx_network.cpp
     ${NTWRK_SRCS}
     ${UI_SRCS}
     ${SAVE_SRCS}
@@ -77,6 +80,7 @@ target_include_directories(tests_gfx PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(tests_gfx PRIVATE
     Catch2::Catch2WithMain
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Qt6::WebSockets
+    Threads::Threads
 )
 
 # google ASAN

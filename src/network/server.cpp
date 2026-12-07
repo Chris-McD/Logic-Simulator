@@ -65,6 +65,7 @@ void CircuitSyncServer::onCollaboratorJoined()
             &CircuitSyncServer::onCollaboratorLeft);
 
     collaborators_.append(collaborator);
+    connection_count_.store(collaborators_.size(), std::memory_order_relaxed);
 
     // Ids are never reused within a session, so a late message about a user
     // who left can't be mistaken for someone new. 0 means "not set".
@@ -238,6 +239,7 @@ void CircuitSyncServer::onCollaboratorLeft()
 
     qDebug() << "Collaborator left:" << collaborator->peerAddress().toString();
     collaborators_.removeAll(collaborator);
+    connection_count_.store(collaborators_.size(), std::memory_order_relaxed);
     collaborator->deleteLater();
 
     // Everyone else drops their cursor and unlocks what they had selected

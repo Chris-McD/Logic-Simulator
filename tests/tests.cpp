@@ -1,13 +1,17 @@
 // File: tests.cpp
 #include <algorithm>
+#include <atomic>
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
+#include <memory>
 #include <random>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 #include "core/circuit.h"
 #include "core/subcircuit.h"
+#include "core/thread-pool.h"
 #include "core/utils.h"
 
 /****************************************************************************
@@ -1899,4 +1903,295 @@ TEST_CASE("test_subcircuit_class_api")
         independent = independent && lb[0]->get_state() == on;
     }
     check_api("cloned instances simulate independently", independent);
+}
+
+// ===========================================================================
+// Multithreading
+// ===========================================================================
+
+TEST_CASE("test_thread_pool")
+{
+    ThreadPool pool(4);
+    REQUIRE(pool.size() == 4);
+
+    SECTION("every chunk runs exactly once")
+    {
+        for (std::size_t chunks : {0u, 1u, 2u, 7u, 1000u})
+        {
+            std::vector<std::atomic<int>> hits(chunks);
+            REQUIRE(pool.run(chunks, [&](std::size_t i) { ++hits[i]; }));
+            for (std::size_t i = 0; i < chunks; ++i)
+                CHECK(hits[i].load() == 1);
+        }
+    }
+
+    SECTION("a job that asks the pool for help is told it is busy")
+    {
+        std::atomic<int> refused {0};
+        REQUIRE(pool.run(16, [&](std::size_t) {
+            if (!pool.run(4, [](std::size_t) {}))
+                ++refused;
+        }));
+        CHECK(refused.load() == 16);
+    }
+
+    SECTION("an exception reaches the caller and the pool still works")
+    {
+        CHECK_THROWS_AS(pool.run(64,
+                                 [](std::size_t i) {
+                                     if (i == 10)
+                                         throw InvalidArgumentError();
+                                 }),
+                        InvalidArgumentError);
+        std::atomic<int> n {0};
+        REQUIRE(pool.run(64, [&](std::size_t) { ++n; }));
+        CHECK(n.load() == 64);
+    }
+
+    SECTION("a pool of one runs everything on the caller")
+    {
+        ThreadPool solo(1);
+        const auto me = std::this_thread::get_id();
+        bool same = true;
+        REQUIRE(solo.run(8, [&](std::size_t) {
+            same = same && std::this_thread::get_id() == me;
+        }));
+        CHECK(same);
+    }
+}
+
+namespace
+{
+/****************************************************************************
+ * @brief A random gate: kind, delay, and which nets it reads and drives
+ ****************************************************************************/
+struct RandomGate
+{
+    BasicComponents kind;
+    std::vector<std::size_t> in;
+    std::size_t out;
+    std::uint64_t delay;
+    DelayModel model;
+};
+
+/****************************************************************************
+ * @brief A random circuit with feedback loops, shared nets (conflicts),
+ *        tri-state drivers and mixed delays, built the same way twice
+ ****************************************************************************/
+struct RandomDesign
+{
+    std::size_t nets = 0;
+    std::size_t switches = 0;
+    std::vector<RandomGate> gates;
+
+    RandomDesign(std::uint32_t seed, std::size_t n_switches,
+                 std::size_t n_gates)
+        : nets(n_switches + n_gates * 9 / 10), switches(n_switches)
+    {
+        std::mt19937 rng(seed);
+        auto pick = [&](std::size_t n) {
+            return std::uniform_int_distribution<std::size_t>(0, n - 1)(rng);
+        };
+        const int first = static_cast<int>(BasicComponents::NOT);
+        const int last = static_cast<int>(BasicComponents::ODD_PARITY);
+        for (std::size_t g = 0; g < n_gates; ++g)
+        {
+            RandomGate gate;
+            gate.kind = static_cast<BasicComponents>(
+                first + static_cast<int>(pick(last - first + 1)));
+            const std::size_t n_in =
+                (gate.kind == BasicComponents::NOT ||
+                 gate.kind == BasicComponents::BUFFER)
+                    ? 1
+                    : 2 + pick(3);
+            for (std::size_t i = 0; i < n_in; ++i)
+                gate.in.push_back(pick(nets));
+            // switch nets have one driver; the rest are fair game, and with
+            // fewer nets than gates some get several drivers
+            gate.out = switches + pick(nets - switches);
+            gate.delay = 1 + pick(4);
+            gate.model =
+                pick(2) ? DelayModel::INERTIAL : DelayModel::TRANSPORT;
+            gates.push_back(gate);
+        }
+    }
+
+    std::vector<Net*> build(Circuit& c) const
+    {
+        std::vector<Net*> n(nets);
+        for (std::size_t i = 0; i < switches; ++i)
+        {
+            c.add_input("s" + std::to_string(i), State::OFF);
+            n[i] = c.net("s" + std::to_string(i));
+        }
+        for (std::size_t i = switches; i < nets; ++i)
+            n[i] = c.add_net("n" + std::to_string(i));
+        for (std::size_t g = 0; g < gates.size(); ++g)
+        {
+            const RandomGate& gate = gates[g];
+            std::vector<Component*> in;
+            for (std::size_t i : gate.in)
+                in.push_back(n[i]);
+            c.add(in, {n[gate.out]}, "g" + std::to_string(g), gate.kind)
+                ->set_delay(gate.delay, gate.model);
+        }
+        return n;
+    }
+};
+
+/****************************************************************************
+ * @brief Checks two circuits built from one design hold the same values
+ ****************************************************************************/
+void check_same(const std::vector<Net*>& a, const std::vector<Net*>& b)
+{
+    for (std::size_t i = 0; i < a.size(); ++i)
+    {
+        INFO("net " << i);
+        REQUIRE(a[i]->state() == b[i]->state());
+        REQUIRE(a[i]->conflict() == b[i]->conflict());
+    }
+}
+} // namespace
+
+TEST_CASE("test_parallel_matches_serial")
+{
+    // min_batch 1 splits every pass, however small, so the parallel path is
+    // exercised on every pass, including passes with one or two items
+    for (std::uint32_t seed : {1u, 2u, 3u, 42u})
+    {
+        INFO("seed " << seed);
+        const RandomDesign design(seed, 64, 3000);
+
+        Circuit serial("serial");
+        Circuit parallel("parallel");
+        serial.set_parallel(false);
+        parallel.set_parallel(true, 1);
+        const std::vector<Net*> sn = design.build(serial);
+        const std::vector<Net*> pn = design.build(parallel);
+
+        std::mt19937 rng(seed * 7919u);
+        for (int round = 0; round < 12; ++round)
+        {
+            for (int pass = 0; pass < 25; ++pass)
+            {
+                const bool s_more = serial.step();
+                const bool p_more = parallel.step();
+                REQUIRE(s_more == p_more);
+                REQUIRE(serial.time() == parallel.time());
+                REQUIRE(serial.evaluations() == parallel.evaluations());
+                check_same(sn, pn);
+            }
+
+            // flip a few switches on both, the same way
+            for (int k = 0; k < 4; ++k)
+            {
+                const std::string label =
+                    "s" + std::to_string(rng() % design.switches);
+                const State s = (rng() & 1u) ? State::ON : State::OFF;
+                serial.input(label)->set(s);
+                parallel.input(label)->set(s);
+            }
+
+            if (round == 6)
+            {
+                serial.reset();
+                parallel.reset();
+            }
+        }
+    }
+}
+
+TEST_CASE("test_parallel_large_adder")
+{
+    // A long ripple of full adders built from XOR/AND/OR settles to the
+    // same sum with or without threads, and big passes really do split
+    constexpr int BITS = 1024;
+    auto build = [](Circuit& c) {
+        c.add_input("cin", State::OFF);
+        Net* carry = c.net("cin");
+        for (int i = 0; i < BITS; ++i)
+        {
+            const std::string b = std::to_string(i);
+            c.add_input("a" + b, State::OFF);
+            c.add_input("b" + b, State::OFF);
+            Net* a = c.net("a" + b);
+            Net* bb = c.net("b" + b);
+            Net* x = c.add_net("x" + b);
+            Net* s = c.add_net("s" + b);
+            Net* t1 = c.add_net("t1_" + b);
+            Net* t2 = c.add_net("t2_" + b);
+            Net* co = c.add_net("c" + b);
+            c.add({a, bb}, {x}, "xa" + b, BasicComponents::XOR);
+            c.add({x, carry}, {s}, "xs" + b, BasicComponents::XOR);
+            c.add({a, bb}, {t1}, "an" + b, BasicComponents::AND);
+            c.add({x, carry}, {t2}, "ac" + b, BasicComponents::AND);
+            c.add({t1, t2}, {co}, "or" + b, BasicComponents::OR);
+            carry = co;
+        }
+    };
+
+    Circuit serial("serial");
+    Circuit parallel("parallel");
+    serial.set_parallel(false);
+    parallel.set_parallel(true, 64);
+    build(serial);
+    build(parallel);
+
+    // a = all ones, b = 1: the carry ripples through every bit
+    for (Circuit* c : {&serial, &parallel})
+    {
+        for (int i = 0; i < BITS; ++i)
+            c->input("a" + std::to_string(i))->set(State::ON);
+        c->input("b0")->set(State::ON);
+        REQUIRE(c->settle(4 * BITS));
+    }
+
+    for (int i = 0; i < BITS; ++i)
+    {
+        const std::string b = std::to_string(i);
+        INFO("bit " << i);
+        REQUIRE(serial.net("s" + b)->state() == State::OFF);
+        REQUIRE(parallel.net("s" + b)->state() == State::OFF);
+    }
+    CHECK(serial.net("c" + std::to_string(BITS - 1))->state() == State::ON);
+    CHECK(parallel.net("c" + std::to_string(BITS - 1))->state() == State::ON);
+    CHECK(serial.evaluations() == parallel.evaluations());
+}
+
+TEST_CASE("test_parallel_circuits_on_many_threads")
+{
+    // Several circuits simulated at once from different threads share the
+    // pool; whoever finds it busy runs serially, and all must agree
+    const RandomDesign design(7, 32, 2500);
+
+    Circuit reference("reference");
+    reference.set_parallel(false);
+    const std::vector<Net*> rn = design.build(reference);
+    reference.input("s0")->set(State::ON);
+    reference.settle(200);
+
+    std::vector<std::unique_ptr<Circuit>> circuits;
+    std::vector<std::vector<Net*>> nets;
+    for (int i = 0; i < 4; ++i)
+    {
+        circuits.push_back(std::make_unique<Circuit>("c" + std::to_string(i)));
+        circuits.back()->set_parallel(true, 1);
+        nets.push_back(design.build(*circuits.back()));
+    }
+
+    std::vector<std::thread> threads;
+    for (auto& c : circuits)
+        threads.emplace_back([&c] {
+            c->input("s0")->set(State::ON);
+            c->settle(200);
+        });
+    for (std::thread& t : threads)
+        t.join();
+
+    for (std::size_t i = 0; i < circuits.size(); ++i)
+    {
+        INFO("circuit " << i);
+        CHECK(circuits[i]->time() == reference.time());
+        check_same(rn, nets[i]);
+    }
 }

@@ -10,20 +10,35 @@
  * both directions. It doesn't look inside them; CircuitSync (circuitsync.h)
  * decides what to send and how to apply what arrives.
  *
+ * Threading: the WebSocket lives on a thread of its own
+ * (CircuitSyncClientWorker, clientworker.h), so sending, receiving and
+ * framing messages (a snapshot can be megabytes) never stalls the GUI.
+ * This object is the GUI thread's handle on it: call it and connect to it
+ * from the thread that made it, exactly as if the socket were local.
+ * Signals arrive in the order the socket produced them.
+ *
  * *****************************/
 
 #pragma once
 
 #include <QObject>
-#include <QTimer>
-#include <QUrl>
-#include <QWebSocket>
+#include <QThread>
+
+class CircuitSyncClientWorker;
 
 class CircuitSyncClient : public QObject
 {
     Q_OBJECT
 public:
     explicit CircuitSyncClient(QObject* parent = nullptr);
+
+    /****************************************************************************
+     * @brief Disconnects and stops the socket's thread
+     ****************************************************************************/
+    ~CircuitSyncClient() override;
+
+    CircuitSyncClient(const CircuitSyncClient&) = delete;
+    CircuitSyncClient& operator=(const CircuitSyncClient&) = delete;
 
     /****************************************************************************
      * @brief Connects to a session. Emits sessionJoined() or sessionError().
@@ -39,8 +54,11 @@ public:
 
     /****************************************************************************
      * @brief true while connected to a session
+     * @details
+     * Becomes true just before sessionJoined() is emitted and false as soon
+     * as leaveSession() is called or sessionLeft()/sessionError() is emitted.
      ****************************************************************************/
-    [[nodiscard]] bool inSession() const;
+    [[nodiscard]] bool inSession() const { return in_session_; }
 
     /****************************************************************************
      * @brief Sends a message to the server, if connected
@@ -75,6 +93,8 @@ private:
      ****************************************************************************/
     static constexpr int K_CONNECT_TIMEOUT_MS = 5000;
 
-    QWebSocket socket_;
-    QTimer connect_timer_;
+    QThread thread_;
+    CircuitSyncClientWorker* worker_; // lives on thread_
+    quint64 attempt_ = 0;     // current joinSession(); older signals ignored
+    bool in_session_ = false; // only touched on this object's thread
 };

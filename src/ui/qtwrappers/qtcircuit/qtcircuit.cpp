@@ -235,11 +235,12 @@ void QtCircuit::evaluate()
     // net follows the wiring (QtComponent::inputWiresChanged); only these
     // input port nets get extra drivers - the output nets stay gate-owned.
     // Never call inner->settle() here: the scheduler queues are shared.
+    // May run on a simulation worker thread, so no update() either;
+    // CircuitScene::refreshPins() repaints afterwards.
     if (p_scheduler_)
         for (std::size_t i = 0; i < p_in_nets_.size(); ++i)
             p_scheduler_->drive(p_in_nets_[i].get(), p_in_slots_[i],
                                 p_inputs_[i]->get_state());
-    update();
 }
 
 QRectF QtCircuit::boundingRect() const

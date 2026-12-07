@@ -293,8 +293,9 @@ void QtComponent::set(State s)
 
 void QtComponent::evaluate()
 {
+    // May run on a simulation worker thread (Scheduler::step()), so it must
+    // not touch the scene. CircuitScene::refreshPins() repaints afterwards.
     BasicComponent::evaluate();
-    update();
 }
 
 

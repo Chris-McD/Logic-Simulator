@@ -11,41 +11,59 @@
 
 #include "network/client.h"
 #include <QDebug>
-#include "network/protocol.h"
+#include <QMetaObject>
+#include <QUrl>
+#include "network/clientworker.h"
 
 CircuitSyncClient::CircuitSyncClient(QObject* parent)
-    : QObject(parent)
+    : QObject(parent),
+      worker_(new CircuitSyncClientWorker(K_CONNECT_TIMEOUT_MS))
 {
-    connect(&socket_, &QWebSocket::connected, this, [this] {
-        connect_timer_.stop();
-        emit sessionJoined();
-    });
-    connect(&socket_, &QWebSocket::disconnected, this,
-            &CircuitSyncClient::sessionLeft);
+    thread_.setObjectName(QStringLiteral("CircuitSyncClient"));
+    worker_->moveToThread(&thread_);
 
-    socket_.setMaxAllowedIncomingMessageSize(proto::K_MAX_MESSAGE_BYTES);
-    connect(&socket_, &QWebSocket::binaryMessageReceived, this,
-            [this](const QByteArray& message) {
-                proto::logWire("client <-", socket_.peerAddress().toString(),
-                               message);
-                emit messageReceived(message);
+    // Queued (the worker is on another thread), so these run here, in the
+    // order the socket emitted them
+    connect(worker_, &CircuitSyncClientWorker::connected, this,
+            [this](quint64 attempt) {
+                if (attempt != attempt_)
+                    return;
+                in_session_ = true;
+                emit sessionJoined();
+            });
+    connect(worker_, &CircuitSyncClientWorker::disconnected, this,
+            [this](quint64 attempt) {
+                if (attempt != attempt_)
+                    return;
+                in_session_ = false;
+                emit sessionLeft();
+            });
+    connect(worker_, &CircuitSyncClientWorker::error, this,
+            [this](quint64 attempt, const QString& message) {
+                if (attempt != attempt_)
+                    return;
+                in_session_ = false;
+                emit sessionError(message);
+            });
+    connect(worker_, &CircuitSyncClientWorker::messageReceived, this,
+            [this](quint64 attempt, const QByteArray& message) {
+                if (attempt == attempt_ && in_session_)
+                    emit messageReceived(message);
             });
 
-    connect(&socket_, &QWebSocket::errorOccurred, this,
-            [this](QAbstractSocket::SocketError) {
-                connect_timer_.stop();
-                emit sessionError(socket_.errorString());
-            });
+    // The socket must be closed and destroyed on its own thread: the worker
+    // (and the socket it owns) is deleted there as the thread finishes
+    connect(&thread_, &QThread::finished, worker_, &QObject::deleteLater);
 
-    // A wrong address can leave the socket "connecting" with no error, so
-    // give up after a while instead of waiting silently forever
-    connect_timer_.setSingleShot(true);
-    connect_timer_.setInterval(K_CONNECT_TIMEOUT_MS);
-    connect(&connect_timer_, &QTimer::timeout, this, [this] {
-        socket_.abort();
-        emit sessionError(tr("No answer from the host after %1 seconds")
-                              .arg(K_CONNECT_TIMEOUT_MS / 1000));
-    });
+    thread_.start();
+    QMetaObject::invokeMethod(worker_, &CircuitSyncClientWorker::init,
+                              Qt::BlockingQueuedConnection);
+}
+
+CircuitSyncClient::~CircuitSyncClient()
+{
+    thread_.quit();
+    thread_.wait();
 }
 
 void CircuitSyncClient::joinSession(const QString& host, quint16 port)
@@ -62,20 +80,17 @@ void CircuitSyncClient::joinSession(const QString& host, quint16 port)
     }
 
     qDebug() << "Joining session at" << url.toString();
-    connect_timer_.start();
-    socket_.open(url);
+    in_session_ = false;
+    const quint64 attempt = ++attempt_;
+    QMetaObject::invokeMethod(worker_, [w = worker_, url, attempt] {
+        w->open(url, attempt);
+    });
 }
 
 void CircuitSyncClient::leaveSession()
 {
-    connect_timer_.stop();
-    if (socket_.state() != QAbstractSocket::UnconnectedState)
-        socket_.close();
-}
-
-bool CircuitSyncClient::inSession() const
-{
-    return socket_.state() == QAbstractSocket::ConnectedState;
+    in_session_ = false;
+    QMetaObject::invokeMethod(worker_, &CircuitSyncClientWorker::close);
 }
 
 void CircuitSyncClient::sendMessage(const QByteArray& message)
@@ -85,6 +100,7 @@ void CircuitSyncClient::sendMessage(const QByteArray& message)
         return;
     }
 
-    proto::logWire("client ->", socket_.peerAddress().toString(), message);
-    socket_.sendBinaryMessage(message);
+    QMetaObject::invokeMethod(worker_, [w = worker_, message] {
+        w->send(message);
+    });
 }

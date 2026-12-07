@@ -32,7 +32,7 @@ QT_END_NAMESPACE
 
 class CircuitSync;
 class CircuitSyncClient;
-class CircuitSyncServer;
+class CircuitSyncServerThread;
 
 /*****************************************************************************
  * @brief MainWindow Class. Top-level window of the GUI.
@@ -274,7 +274,7 @@ private:
     QComboBox* subcircuit_combo_ = nullptr;
 
     CircuitSyncClient* sync_client_ = nullptr;
-    CircuitSyncServer* sync_server_ = nullptr; // only while hosting
+    CircuitSyncServerThread* sync_server_ = nullptr; // only while hosting
     CircuitSync* circuit_sync_ = nullptr;      // sends/applies individual edits
     QString session_address_; // "host:port", for the status bar
     QString project_path_;    // empty while untitled

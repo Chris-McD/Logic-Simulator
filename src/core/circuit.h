@@ -320,6 +320,20 @@ public:
     void reset() override { set(State::U); }
 
     /*************************************************************************
+     * @brief Turns multithreaded passes on or off for the whole hierarchy
+     * @param[in] enabled false runs every pass on the calling thread
+     * @param[in] min_batch Smallest pass that is split across threads
+     * @details
+     * On by default; only passes with at least min_batch components or
+     * nets are split, so small circuits always run serially.
+     *************************************************************************/
+    void set_parallel(bool enabled,
+                      std::size_t min_batch = Scheduler::K_PARALLEL_MIN_BATCH)
+    {
+        p_scheduler_->set_parallel(enabled, min_batch);
+    }
+
+    /*************************************************************************
      * @brief Current simulation time
      *************************************************************************/
     [[nodiscard]] sim_time_t time() const { return p_scheduler_->now(); }
