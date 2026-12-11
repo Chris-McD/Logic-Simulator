@@ -2068,7 +2068,7 @@ TEST_CASE("test_parallel_matches_serial")
         const std::vector<Net*> sn = design.build(serial);
         const std::vector<Net*> pn = design.build(parallel);
 
-        std::mt19937 rng(static_cast<result_type>(seed * 7919u));
+        std::mt19937 rng(static_cast<std::bernoulli_distribution::result_type>(seed * 7919u));
         for (int round = 0; round < 12; ++round)
         {
             for (int pass = 0; pass < 25; ++pass)
