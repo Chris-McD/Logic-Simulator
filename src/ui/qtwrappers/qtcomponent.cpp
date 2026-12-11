@@ -55,9 +55,9 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t output_count,
     {
         switch (kind)
         {
-        case BasicComponents::LED:    addInput({10, 20}); break;
+        case BasicComponents::LED:                 addInput({10, 20}); break;
         case BasicComponents::NOT:
-        case BasicComponents::BUFFER: addInput({0, 20}); break;
+        case BasicComponents::BUFFER:              addInput({0, 20}); break;
         case BasicComponents::CONTROLLED_BUFFER:
         case BasicComponents::AND:
         case BasicComponents::NAND:
@@ -71,8 +71,7 @@ QtComponent::QtComponent(BasicComponents kind, std::size_t output_count,
             addInput({0, 10});
             addInput({0, 30});
             break;
-        case BasicComponents::SWITCH:
-            break;
+        case BasicComponents::SWITCH:    break;
         case BasicComponents::QTCIRCUIT: break;
         }
 

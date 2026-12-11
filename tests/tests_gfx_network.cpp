@@ -5,8 +5,8 @@
 #include <QElapsedTimer>
 #include <QList>
 #include <QSignalSpy>
-#include <QThread>
 #include <QTcpServer>
+#include <QThread>
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 #include <optional>
@@ -83,7 +83,8 @@ proto::Op addOp(quint64 id, const QString& label)
 }
 } // namespace
 
-TEST_CASE("network: threaded server and clients relay ops and acks and snapshots")
+TEST_CASE(
+    "network: threaded server and clients relay ops and acks and snapshots")
 {
     guiApp();
     const quint16 port = freePort();
@@ -101,7 +102,8 @@ TEST_CASE("network: threaded server and clients relay ops and acks and snapshots
     host.joinSession(QStringLiteral("127.0.0.1"), port);
     REQUIRE(waitFor([&] { return host_joined.count() == 1; }));
     CHECK(host.inSession());
-    REQUIRE(waitFor([&] { return bool(host_in.last(proto::MsgType::WELCOME)); }));
+    REQUIRE(
+        waitFor([&] { return bool(host_in.last(proto::MsgType::WELCOME)); }));
 
     // the host shares a circuit: Reset + one component
     host.sendMessage(proto::encode(
@@ -112,7 +114,8 @@ TEST_CASE("network: threaded server and clients relay ops and acks and snapshots
     // a late joiner gets that circuit as a snapshot, then its user id
     QSignalSpy guest_joined(&guest, &CircuitSyncClient::sessionJoined);
     guest.joinSession(QStringLiteral("127.0.0.1"), port);
-    REQUIRE(waitFor([&] { return bool(guest_in.last(proto::MsgType::WELCOME)); }));
+    REQUIRE(
+        waitFor([&] { return bool(guest_in.last(proto::MsgType::WELCOME)); }));
     CHECK(guest_joined.count() == 1);
     CHECK(server->connectionCount() == 2);
     {
@@ -294,8 +297,7 @@ TEST_CASE("network: subcircuits and their edits reach collaborators")
     edited.components[0].kind = BasicComponents::BUFFER;
     REQUIRE(host.scene.doSetDefinition(placed, edited));
     REQUIRE(waitFor([&] {
-        return copy->definition().components[0].kind ==
-               BasicComponents::BUFFER;
+        return copy->definition().components[0].kind == BasicComponents::BUFFER;
     }));
     CHECK(copy->outputPin(0)->state() == State::OFF); // BUFFER(off)
 
@@ -321,10 +323,10 @@ TEST_CASE("network: the server rejects a subcircuit whose pins don't match")
     QSignalSpy guest_joined(&guest, &CircuitSyncClient::sessionJoined);
     host.joinSession(QStringLiteral("127.0.0.1"), port);
     guest.joinSession(QStringLiteral("127.0.0.1"), port);
-    REQUIRE(waitFor([&] {
-        return host_joined.count() == 1 && guest_joined.count() == 1;
-    }));
-    REQUIRE(waitFor([&] { return bool(guest_in.last(proto::MsgType::WELCOME)); }));
+    REQUIRE(waitFor(
+        [&] { return host_joined.count() == 1 && guest_joined.count() == 1; }));
+    REQUIRE(
+        waitFor([&] { return bool(guest_in.last(proto::MsgType::WELCOME)); }));
 
     proto::Op bad;
     bad.type = proto::OpType::ADD;

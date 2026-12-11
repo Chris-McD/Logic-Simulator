@@ -32,7 +32,8 @@ CircuitSyncClientWorker::~CircuitSyncClientWorker()
 
 void CircuitSyncClientWorker::init()
 {
-    socket_ = new QWebSocket(QString(), QWebSocketProtocol::VersionLatest, this);
+    socket_ =
+        new QWebSocket(QString(), QWebSocketProtocol::VersionLatest, this);
     connect_timer_ = new QTimer(this);
 
     connect(socket_, &QWebSocket::connected, this, [this] {
@@ -62,10 +63,9 @@ void CircuitSyncClientWorker::init()
     connect_timer_->setInterval(connect_timeout_ms_);
     connect(connect_timer_, &QTimer::timeout, this, [this] {
         socket_->abort();
-        emit error(attempt_,
-                   CircuitSyncClient::tr(
-                       "No answer from the host after %1 seconds")
-                       .arg(connect_timeout_ms_ / 1000));
+        emit error(attempt_, CircuitSyncClient::tr(
+                                 "No answer from the host after %1 seconds")
+                                 .arg(connect_timeout_ms_ / 1000));
     });
 }
 

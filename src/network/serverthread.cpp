@@ -14,8 +14,7 @@
 #include "network/server.h"
 
 CircuitSyncServerThread::CircuitSyncServerThread(quint16 port, QObject* parent)
-    : QObject(parent),
-      anchor_(new QObject)
+    : QObject(parent), anchor_(new QObject)
 {
     thread_.setObjectName(QStringLiteral("CircuitSyncServer"));
     anchor_->moveToThread(&thread_);

@@ -80,17 +80,17 @@ inline bool isPresence(MsgType t)
 }
 
 enum class OpType : quint8 {
-    RESET,      ///< delete everything
-    ADD,        ///< id, kind, nIn, nOut, pos, label, on, facing, negated,
-                ///< def (subcircuits only)
-    REMOVE,     ///< id (its wires go with it)
-    CONNECT,    ///< out, in (replaces whatever drove `in`)
-    DISCONNECT, ///< out, in
-    MOVE,       ///< id, pos
-    SET_LABEL,   ///< id, label
-    SET_SWITCH,  ///< id, on
-    SET_FACING,  ///< id, facing
-    SET_INPUTS,  ///< id, nIn, negated (input count and inverted inputs)
+    RESET,          ///< delete everything
+    ADD,            ///< id, kind, nIn, nOut, pos, label, on, facing, negated,
+                    ///< def (subcircuits only)
+    REMOVE,         ///< id (its wires go with it)
+    CONNECT,        ///< out, in (replaces whatever drove `in`)
+    DISCONNECT,     ///< out, in
+    MOVE,           ///< id, pos
+    SET_LABEL,      ///< id, label
+    SET_SWITCH,     ///< id, on
+    SET_FACING,     ///< id, facing
+    SET_INPUTS,     ///< id, nIn, negated (input count and inverted inputs)
     SET_DEFINITION, ///< id, def (a subcircuit instance's gates were edited)
 };
 
@@ -187,7 +187,7 @@ using Key = QPair<quint64, quint16>;
 
 inline Key key(quint64 id, Field f, quint8 pin = 0)
 {
-    return Key(id, quint16(quint16(f) << 8 | pin));
+    return {id, quint16(quint16(f) << 8 | pin)};
 }
 
 /****************************************************************************

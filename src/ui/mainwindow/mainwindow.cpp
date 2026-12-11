@@ -416,8 +416,7 @@ void MainWindow::createActions()
            "debug output"));
     const bool net_debug_on =
         QSettings()
-            .value(QStringLiteral("debug/network"),
-                   lcProto().isDebugEnabled())
+            .value(QStringLiteral("debug/network"), lcProto().isDebugEnabled())
             .toBool();
     const auto apply_net_debug = [](bool on) {
         QLoggingCategory::setFilterRules(

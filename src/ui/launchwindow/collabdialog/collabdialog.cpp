@@ -74,9 +74,9 @@ QUrl parseAddress(const QString& typed)
     const QString text = typed.trimmed();
     if (text.isEmpty())
         return {};
-    return QUrl(text.contains(QStringLiteral("://"))
+    return {text.contains(QStringLiteral("://"))
                     ? text
-                    : QStringLiteral("ws://") + text);
+                    : QStringLiteral("ws://") + text};
 }
 } // namespace
 

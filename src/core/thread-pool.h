@@ -53,7 +53,7 @@ public:
     ~ThreadPool()
     {
         {
-            std::lock_guard<std::mutex> lock(m_);
+            std::scoped_lock lock(m_);
             stop_ = true;
         }
         wake_.notify_all();
@@ -72,7 +72,8 @@ public:
      *************************************************************************/
     static ThreadPool& shared()
     {
-        static ThreadPool pool(std::max(1u, std::thread::hardware_concurrency()));
+        static ThreadPool pool(
+            std::max(1u, std::thread::hardware_concurrency()));
         return pool;
     }
 
@@ -110,7 +111,7 @@ public:
         }
 
         {
-            std::lock_guard<std::mutex> lock(m_);
+            std::scoped_lock lock(m_);
             job_ = &job;
             chunks_ = chunks;
             next_.store(0, std::memory_order_relaxed);
@@ -152,7 +153,7 @@ private:
         {
             // stop handing out chunks and report the first failure
             next_.store(chunks, std::memory_order_relaxed);
-            std::lock_guard<std::mutex> lock(m_);
+            std::scoped_lock lock(m_);
             if (!error_)
                 error_ = std::current_exception();
         }
@@ -170,8 +171,7 @@ private:
             std::size_t chunks = 0;
             {
                 std::unique_lock<std::mutex> lock(m_);
-                wake_.wait(lock,
-                           [&] { return stop_ || generation_ != seen; });
+                wake_.wait(lock, [&] { return stop_ || generation_ != seen; });
                 if (stop_)
                     return;
                 seen = generation_;
@@ -181,23 +181,23 @@ private:
 
             drain(*job, chunks);
 
-            std::lock_guard<std::mutex> lock(m_);
+            std::scoped_lock lock(m_);
             if (--active_ == 0)
                 done_.notify_one();
         }
     }
 
     std::vector<std::thread> workers_;
-    std::atomic<bool> busy_ {false};      ///< a run() is in progress
-    std::atomic<std::size_t> next_ {0};   ///< next chunk to hand out
+    std::atomic<bool> busy_ {false};    ///< a run() is in progress
+    std::atomic<std::size_t> next_ {0}; ///< next chunk to hand out
 
-    std::mutex m_;                        ///< guards everything below
-    std::condition_variable wake_;        ///< a job was posted, or stop
-    std::condition_variable done_;        ///< the last worker finished
-    const Job* job_ = nullptr;            ///< job being run
-    std::size_t chunks_ = 0;              ///< its chunk count
-    std::size_t active_ = 0;              ///< workers still on this job
-    std::uint64_t generation_ = 0;        ///< bumped for every job
-    std::exception_ptr error_;            ///< first exception from a chunk
-    bool stop_ = false;                   ///< destructor is running
+    std::mutex m_;                 ///< guards everything below
+    std::condition_variable wake_; ///< a job was posted, or stop
+    std::condition_variable done_; ///< the last worker finished
+    const Job* job_ = nullptr;     ///< job being run
+    std::size_t chunks_ = 0;       ///< its chunk count
+    std::size_t active_ = 0;       ///< workers still on this job
+    std::uint64_t generation_ = 0; ///< bumped for every job
+    std::exception_ptr error_;     ///< first exception from a chunk
+    bool stop_ = false;            ///< destructor is running
 };

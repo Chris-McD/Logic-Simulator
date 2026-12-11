@@ -142,8 +142,7 @@ QPainterPath QtGate::bodyPath() const
         path.addRoundedRect(
             QRectF(15, inputTop(), 50, inputBottom() - inputTop()), 3, 3);
         break;
-    default:
-        break;
+    default: break;
     }
     return path;
 }

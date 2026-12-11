@@ -13,8 +13,7 @@ format:
 	clang-format -i $(SRC)
 
 tidy:
-	run-clang-tidy-21 -clang-tidy-binary clang-tidy-21 -clang-apply-replacements-binary clang-apply-replacements-21 \
-		-p $(BUILD_DIR) -quiet -fix $(TIDY_SRC)
+	run-clang-tidy -p $(BUILD_DIR) -quiet -fix $(TIDY_SRC)
 
 tidy-check:
 	run-clang-tidy -p $(BUILD_DIR) -quiet $(TIDY_SRC)

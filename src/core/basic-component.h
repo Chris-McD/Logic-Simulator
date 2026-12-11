@@ -224,7 +224,7 @@ private:
                         ? r
                         : logical_not(r));
 
-        case BasicComponents::BUFFER: return r;
+        case BasicComponents::BUFFER:            return r;
         case BasicComponents::CONTROLLED_BUFFER:
         case BasicComponents::CONTROLLED_INVERTER:
         {

@@ -101,8 +101,8 @@ public:
         // exchange makes sure only one thread queues it during a parallel
         // commit.
         if (c->evaluation_marker_.load(std::memory_order_relaxed) == target ||
-            c->evaluation_marker_.exchange(target,
-                                           std::memory_order_relaxed) == target)
+            c->evaluation_marker_.exchange(target, std::memory_order_relaxed) ==
+                target)
             return;
 
         // Add component to queue if no
@@ -259,9 +259,9 @@ private:
      *************************************************************************/
     struct Local
     {
-        std::vector<Net*> dirty;                               ///< -> dirty_
-        std::vector<Component*> eval;                          ///< -> next_eval_
-        std::vector<std::pair<sim_time_t, Event>> delayed;     ///< -> wheel_
+        std::vector<Net*> dirty;                           ///< -> dirty_
+        std::vector<Component*> eval;                      ///< -> next_eval_
+        std::vector<std::pair<sim_time_t, Event>> delayed; ///< -> wheel_
     };
 
     /*************************************************************************
@@ -276,14 +276,14 @@ private:
         Local* local;
     };
     // zero initialized, like every thread_local: no owner, no chunk
-    static inline thread_local Binding t_binding_;
+    static inline thread_local Binding t_binding;
 
     /*************************************************************************
      * @brief This thread's chunk buffers, or nullptr outside parallel work
      *************************************************************************/
     [[nodiscard]] Local* local() const
     {
-        return t_binding_.owner == this ? t_binding_.local : nullptr;
+        return t_binding.owner == this ? t_binding.local : nullptr;
     }
 
     void push_dirty(Net* n)
@@ -322,18 +322,18 @@ private:
                     locals_.resize(chunks);
 
                 const ThreadPool::Job job = [&](std::size_t k) {
-                    const Binding saved = t_binding_;
-                    t_binding_ = {this, &locals_[k]};
+                    const Binding saved = t_binding;
+                    t_binding = {this, &locals_[k]};
                     try
                     {
                         body(k * n / chunks, (k + 1) * n / chunks);
                     }
                     catch (...)
                     {
-                        t_binding_ = saved;
+                        t_binding = saved;
                         throw;
                     }
-                    t_binding_ = saved;
+                    t_binding = saved;
                 };
                 if (pool.run(chunks, job))
                 {

@@ -62,8 +62,8 @@ public:
     [[nodiscard]] int connectionCount() const;
 private:
     QThread thread_;
-    QObject* anchor_;                      // lives on thread_, runs our calls
-    CircuitSyncServer* server_ = nullptr;  // lives on thread_
-    bool listening_ = false;               // written before the ctor returns
-    QString error_;                        // likewise
+    QObject* anchor_;                     // lives on thread_, runs our calls
+    CircuitSyncServer* server_ = nullptr; // lives on thread_
+    bool listening_ = false;              // written before the ctor returns
+    QString error_;                       // likewise
 };

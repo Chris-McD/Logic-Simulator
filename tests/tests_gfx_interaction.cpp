@@ -8,13 +8,13 @@
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <optional>
+#include "tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 #include "ui/theme.h"
-#include "tests_gfx_support.h"
 
 namespace
 {

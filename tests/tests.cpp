@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <atomic>
 #include <catch2/catch_test_macros.hpp>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <random>
@@ -546,7 +547,7 @@ AluResult alu_model(unsigned op, unsigned a, unsigned b)
         out.r = (op == AND)   ? (a & b)
                 : (op == OR)  ? (a | b)
                 : (op == XOR) ? (a ^ b)
-                               : (~a & 0xFF);
+                              : (~a & 0xFF);
     }
     out.z = out.r == 0;
     out.n = out.r >> 7;
@@ -663,7 +664,7 @@ void build_alu(Circuit& c)
     // flags
     std::vector<Component*> rbits;
     rbits.reserve(8);
-for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 8; ++i)
         rbits.push_back(c.net(idx("R", i)));
     c.add(rbits, {c.net("Z")}, "zero", BC::NOR);
     c.add({c.net("R7")}, {c.net("N")}, "neg", BC::BUFFER);
@@ -792,7 +793,7 @@ void build_netlist(Circuit& c, const std::vector<std::string>& inputs,
     {
         std::vector<Component*> in;
         in.reserve(g.in.size());
-for (const auto& l : g.in)
+        for (const auto& l : g.in)
             in.push_back(get_net(c, l));
         c.add(in, {get_net(c, g.out)}, "g_" + g.out, g.id)
             ->set_delay(g.delay, g.model);
@@ -1477,14 +1478,14 @@ void build_instance(Circuit& c, const SubcircuitDef& def,
                     std::vector<BasicComponent*>& leds)
 {
     std::vector<Component*> in_nets, out_nets;
-    for (const auto & input : def.inputs)
+    for (const auto& input : def.inputs)
     {
         Net* n = c.add_net("in_" + input.label);
         in_nets.push_back(n);
-        switches.push_back(c.add({}, {n}, input.label + "_drv",
-                                 BC::SWITCH, State::OFF));
+        switches.push_back(
+            c.add({}, {n}, input.label + "_drv", BC::SWITCH, State::OFF));
     }
-    for (const auto & output : def.outputs)
+    for (const auto& output : def.outputs)
     {
         Net* n = c.add_net("out_" + output.label);
         out_nets.push_back(n);
@@ -1783,19 +1784,18 @@ void build_class_instance(Circuit& c, const Subcircuit& def,
                           std::vector<BasicComponent*>& leds)
 {
     std::vector<Component*> in_nets, out_nets;
-    for (const auto & i : def.inputs)
+    for (const auto& i : def.inputs)
     {
         Net* n = c.add_net("cin_" + i.label);
         in_nets.push_back(n);
-        switches.push_back(c.add({}, {n}, i.label + "_drv",
-                                 BC::SWITCH, State::OFF));
+        switches.push_back(
+            c.add({}, {n}, i.label + "_drv", BC::SWITCH, State::OFF));
     }
-    for (const auto & i : def.outputs)
+    for (const auto& i : def.outputs)
     {
         Net* n = c.add_net("cout_" + i.label);
         out_nets.push_back(n);
-        leds.push_back(
-            c.add({n}, {}, i.label + "_led", BC::LED));
+        leds.push_back(c.add({n}, {}, i.label + "_led", BC::LED));
     }
     def.instantiate(std::move(in_nets), std::move(out_nets), c);
 }
@@ -1999,19 +1999,17 @@ struct RandomDesign
             RandomGate gate;
             gate.kind = static_cast<BasicComponents>(
                 first + static_cast<int>(pick(last - first + 1)));
-            const std::size_t n_in =
-                (gate.kind == BasicComponents::NOT ||
-                 gate.kind == BasicComponents::BUFFER)
-                    ? 1
-                    : 2 + pick(3);
+            const std::size_t n_in = (gate.kind == BasicComponents::NOT ||
+                                      gate.kind == BasicComponents::BUFFER)
+                                         ? 1
+                                         : 2 + pick(3);
             for (std::size_t i = 0; i < n_in; ++i)
                 gate.in.push_back(pick(nets));
             // switch nets have one driver; the rest are fair game, and with
             // fewer nets than gates some get several drivers
             gate.out = switches + pick(nets - switches);
             gate.delay = 1 + pick(4);
-            gate.model =
-                pick(2) ? DelayModel::INERTIAL : DelayModel::TRANSPORT;
+            gate.model = pick(2) ? DelayModel::INERTIAL : DelayModel::TRANSPORT;
             gates.push_back(gate);
         }
     }
@@ -2030,7 +2028,8 @@ struct RandomDesign
         {
             const RandomGate& gate = gates[g];
             std::vector<Component*> in;
-            for (std::size_t i : gate.in)
+            in.reserve(gate.in.size());
+for (std::size_t i : gate.in)
                 in.push_back(n[i]);
             c.add(in, {n[gate.out]}, "g" + std::to_string(g), gate.kind)
                 ->set_delay(gate.delay, gate.model);
@@ -2069,7 +2068,7 @@ TEST_CASE("test_parallel_matches_serial")
         const std::vector<Net*> sn = design.build(serial);
         const std::vector<Net*> pn = design.build(parallel);
 
-        std::mt19937 rng(seed * 7919u);
+        std::mt19937 rng(static_cast<result_type>(seed * 7919u));
         for (int round = 0; round < 12; ++round)
         {
             for (int pass = 0; pass < 25; ++pass)
@@ -2180,7 +2179,8 @@ TEST_CASE("test_parallel_circuits_on_many_threads")
     }
 
     std::vector<std::thread> threads;
-    for (auto& c : circuits)
+    threads.reserve(circuits.size());
+for (auto& c : circuits)
         threads.emplace_back([&c] {
             c->input("s0")->set(State::ON);
             c->settle(200);

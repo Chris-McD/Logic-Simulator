@@ -366,7 +366,7 @@ signals:
     void componentMoved(QtComponent* c);
     void labelChanged(QtComponent* c);
     void facingChanged(QtComponent* c);
-    void inputsChanged(QtComponent* c); // input count or negation
+    void inputsChanged(QtComponent* c);   // input count or negation
     void definitionChanged(QtCircuit* c); // subcircuit instance edited
     void switchChanged(QtSwitch* sw);
     void circuitReset();

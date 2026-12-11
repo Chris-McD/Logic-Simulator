@@ -43,10 +43,10 @@ enum class BasicComponents {
     // 0 in 1 out
     SWITCH,
     // 1 in 1 out
-    NOT,               ///< inverter
-    BUFFER,            ///< passes its input through
-    CONTROLLED_BUFFER, ///< buffer with a control input
-                       // 2 ins 1 out
+    NOT,                 ///< inverter
+    BUFFER,              ///< passes its input through
+    CONTROLLED_BUFFER,   ///< buffer with a control input
+                         // 2 ins 1 out
     AND,                 ///< logical AND
     NAND,                ///< inverted AND
     OR,                  ///< logical OR
@@ -55,9 +55,9 @@ enum class BasicComponents {
     XNOR,                ///< inverted XOR
     CONTROLLED_INVERTER, ///< inverter with a control input
                          // ? ins 1 out
-    EVEN_PARITY, ///< even parity of its inputs
-    ODD_PARITY,  ///< odd parity of its inputs
-    INVALID      ///< used for bad data in JSON
+    EVEN_PARITY,         ///< even parity of its inputs
+    ODD_PARITY,          ///< odd parity of its inputs
+    INVALID              ///< used for bad data in JSON
 };
 
 /****************************************************************************

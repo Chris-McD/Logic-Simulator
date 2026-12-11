@@ -82,9 +82,8 @@ void CircuitSyncClient::joinSession(const QString& host, quint16 port)
     qDebug() << "Joining session at" << url.toString();
     in_session_ = false;
     const quint64 attempt = ++attempt_;
-    QMetaObject::invokeMethod(worker_, [w = worker_, url, attempt] {
-        w->open(url, attempt);
-    });
+    QMetaObject::invokeMethod(
+        worker_, [w = worker_, url, attempt] { w->open(url, attempt); });
 }
 
 void CircuitSyncClient::leaveSession()
@@ -100,7 +99,6 @@ void CircuitSyncClient::sendMessage(const QByteArray& message)
         return;
     }
 
-    QMetaObject::invokeMethod(worker_, [w = worker_, message] {
-        w->send(message);
-    });
+    QMetaObject::invokeMethod(worker_,
+                              [w = worker_, message] { w->send(message); });
 }

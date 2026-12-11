@@ -9,9 +9,9 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#include "tests_gfx_support.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/subcircuit/subcircuit-json.h"
-#include "tests_gfx_support.h"
 
 /****************************************************************************
  * @brief A definition with 2 inputs, 1 output, 3 gates and 4 wires
@@ -356,8 +356,8 @@ TEST_CASE("protocol: subcircuit definitions survive encode/decode")
     set_def.id = 7;
     set_def.def = add.def;
 
-    const auto msg = proto::decode(
-        proto::encode({proto::MsgType::OPS, 3, {add, set_def}}));
+    const auto msg =
+        proto::decode(proto::encode({proto::MsgType::OPS, 3, {add, set_def}}));
     REQUIRE(msg);
     REQUIRE(msg->ops.size() == 2);
     CHECK(msg->ops[0].type == proto::OpType::ADD);

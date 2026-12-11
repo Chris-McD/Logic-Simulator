@@ -148,7 +148,7 @@ void CircuitView::animateCursors()
 QRect CircuitView::cursorRect(const QPointF& scene_pos) const
 {
     // Arrow plus name tag, drawn at a fixed size whatever the zoom
-    return QRect(mapFromScene(scene_pos) - QPoint(2, 2), QSize(110, 44));
+    return {mapFromScene(scene_pos) - QPoint(2, 2), QSize(110, 44)};
 }
 
 void CircuitView::drawForeground(QPainter* p, const QRectF& rect)

@@ -217,9 +217,9 @@ protected:
         return State::U;
     }
 
-    std::vector<State> slots_; ///< last value from every driver
+    std::vector<State> slots_;        ///< last value from every driver
     std::atomic<bool> dirty_ {false}; ///< slot changed from last commit
-    bool conflict_ = false;    ///< true if drivers disagreed this pass
+    bool conflict_ = false;           ///< true if drivers disagreed this pass
 };
 
 /****************************************************************************

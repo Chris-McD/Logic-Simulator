@@ -8,11 +8,11 @@
 #include <QtGlobal>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include "tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/theme.h"
-#include "tests_gfx_support.h"
 
 namespace
 {
@@ -108,7 +108,8 @@ TEST_CASE("wire route loops around a pin behind the source")
 
     const double mid_y = path.elementAt(2).y;
     REQUIRE(same(mid_y, 40.0));
-    REQUIRE(same(mid_y, std::round(mid_y / Theme::GRID_SIZE) * Theme::GRID_SIZE));
+    REQUIRE(
+        same(mid_y, std::round(mid_y / Theme::GRID_SIZE) * Theme::GRID_SIZE));
     REQUIRE(same(path.elementAt(1).x, a.x() + 20)); // out stub
     REQUIRE(same(path.elementAt(1).y, a.y()));
     REQUIRE(same(path.elementAt(3).x, b.x() - 20)); // in stub

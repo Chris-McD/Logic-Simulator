@@ -38,20 +38,19 @@ void writeOp(QDataStream& s, const Op& op)
     case OpType::RESET: break;
     case OpType::ADD:
         s << op.id << op.kind << op.nIn << op.nOut << op.pos.x() << op.pos.y()
-          << op.label.toUtf8() << op.on << op.facing << op.negated
-          << op.def;
+          << op.label.toUtf8() << op.on << op.facing << op.negated << op.def;
         break;
-    case OpType::REMOVE: s << op.id; break;
+    case OpType::REMOVE:  s << op.id; break;
     case OpType::CONNECT:
     case OpType::DISCONNECT:
         writePin(s, op.out);
         writePin(s, op.in);
         break;
-    case OpType::MOVE:      s << op.id << op.pos.x() << op.pos.y(); break;
-    case OpType::SET_LABEL:  s << op.id << op.label.toUtf8(); break;
-    case OpType::SET_SWITCH: s << op.id << op.on; break;
-    case OpType::SET_FACING: s << op.id << op.facing; break;
-    case OpType::SET_INPUTS: s << op.id << op.nIn << op.negated; break;
+    case OpType::MOVE:           s << op.id << op.pos.x() << op.pos.y(); break;
+    case OpType::SET_LABEL:      s << op.id << op.label.toUtf8(); break;
+    case OpType::SET_SWITCH:     s << op.id << op.on; break;
+    case OpType::SET_FACING:     s << op.id << op.facing; break;
+    case OpType::SET_INPUTS:     s << op.id << op.nIn << op.negated; break;
     case OpType::SET_DEFINITION: s << op.id << op.def; break;
     }
 }
@@ -74,17 +73,17 @@ bool readOp(QDataStream& s, Op& op)
         s >> op.id >> op.kind >> op.nIn >> op.nOut >> x >> y >> label >>
             op.on >> op.facing >> op.negated >> op.def;
         break;
-    case OpType::REMOVE: s >> op.id; break;
+    case OpType::REMOVE:  s >> op.id; break;
     case OpType::CONNECT:
     case OpType::DISCONNECT:
         readPin(s, op.out);
         readPin(s, op.in);
         break;
-    case OpType::MOVE:      s >> op.id >> x >> y; break;
-    case OpType::SET_LABEL:  s >> op.id >> label; break;
-    case OpType::SET_SWITCH: s >> op.id >> op.on; break;
-    case OpType::SET_FACING: s >> op.id >> op.facing; break;
-    case OpType::SET_INPUTS: s >> op.id >> op.nIn >> op.negated; break;
+    case OpType::MOVE:           s >> op.id >> x >> y; break;
+    case OpType::SET_LABEL:      s >> op.id >> label; break;
+    case OpType::SET_SWITCH:     s >> op.id >> op.on; break;
+    case OpType::SET_FACING:     s >> op.id >> op.facing; break;
+    case OpType::SET_INPUTS:     s >> op.id >> op.nIn >> op.negated; break;
     case OpType::SET_DEFINITION: s >> op.id >> op.def; break;
     }
     op.pos = QPointF(x, y);
@@ -150,7 +149,7 @@ std::optional<Message> decode(const QByteArray& bytes)
     switch (msg.type)
     {
     case MsgType::OPS:
-    case MsgType::ACK: s >> msg.seq; break;
+    case MsgType::ACK:     s >> msg.seq; break;
     case MsgType::WELCOME:
     case MsgType::LEFT:
         s >> msg.user;
@@ -201,18 +200,18 @@ QList<Key> writes(const Op& op)
     {
     case OpType::RESET: return {key(0, Field::EVERYTHING)};
     case OpType::ADD:
-        return {key(op.id, Field::EXISTS), key(op.id, Field::POS),
-                key(op.id, Field::LABEL),  key(op.id, Field::SWITCH),
-                key(op.id, Field::FACING), key(op.id, Field::INPUTS),
+        return {key(op.id, Field::EXISTS),    key(op.id, Field::POS),
+                key(op.id, Field::LABEL),     key(op.id, Field::SWITCH),
+                key(op.id, Field::FACING),    key(op.id, Field::INPUTS),
                 key(op.id, Field::DEFINITION)};
     case OpType::REMOVE:     return {key(op.id, Field::EXISTS)};
     case OpType::CONNECT:
     case OpType::DISCONNECT: return {key(op.in.comp, Field::DRIVER, op.in.pin)};
     case OpType::MOVE:       return {key(op.id, Field::POS)};
-    case OpType::SET_LABEL:   return {key(op.id, Field::LABEL)};
-    case OpType::SET_SWITCH:  return {key(op.id, Field::SWITCH)};
-    case OpType::SET_FACING:  return {key(op.id, Field::FACING)};
-    case OpType::SET_INPUTS:  return {key(op.id, Field::INPUTS)};
+    case OpType::SET_LABEL:  return {key(op.id, Field::LABEL)};
+    case OpType::SET_SWITCH: return {key(op.id, Field::SWITCH)};
+    case OpType::SET_FACING: return {key(op.id, Field::FACING)};
+    case OpType::SET_INPUTS: return {key(op.id, Field::INPUTS)};
     case OpType::SET_DEFINITION: return {key(op.id, Field::DEFINITION)};
     }
     return {};
@@ -234,7 +233,7 @@ QList<Key> touches(const Op& op)
     case OpType::SET_FACING:
     case OpType::SET_INPUTS:
     case OpType::SET_DEFINITION: keys << key(op.id, Field::EXISTS); break;
-    default:                break;
+    default:                     break;
     }
     keys << key(0, Field::EVERYTHING); // our own pending Reset beats anything
     return keys;

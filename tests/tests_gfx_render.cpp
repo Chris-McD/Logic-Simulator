@@ -19,11 +19,11 @@
 #define LSAN_ENABLE() __lsan_enable()
 #endif
 
+#include "tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/theme.h"
-#include "tests_gfx_support.h"
 
 namespace
 {
