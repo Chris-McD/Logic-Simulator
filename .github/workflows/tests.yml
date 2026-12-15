@@ -24,12 +24,12 @@ jobs:
       - uses: lukka/get-cmake@v4.5.1
 
       # Per-OS dependencies: Qt6, Catch2 3 and ninja.
-      # Qt6 components Core/Gui/Widgets/Test/WebSockets are all in qtbase.
+      # Core/Gui/Widgets/Test ship in qt6-base-dev; WebSockets is its own package.
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-base-dev catch2 ninja-build
+          sudo apt-get install -y qt6-base-dev qt6-websockets-dev catch2 ninja-build
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
