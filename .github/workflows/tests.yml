@@ -53,7 +53,7 @@ jobs:
         run: |
           cmake -S . -B build \
             ${{ matrix.os == 'windows-latest' && '-A x64 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '-G Ninja -DCMAKE_BUILD_TYPE=Release' }} \
-            ${{ matrix.os == 'macos-latest' && "-DCMAKE_PREFIX_PATH=$(brew --prefix qt);$(brew --prefix)" || '' }}
+            ${{ matrix.os == 'macos-latest' && '-DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix)"' || '' }}
 
       - name: Build tests
         run: cmake --build build --config Release --target tests tests_gfx
