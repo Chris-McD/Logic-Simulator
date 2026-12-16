@@ -12,20 +12,26 @@
  *
  ****************************************************************************/
 #include <QClipboard>
+#include <QGraphicsView>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMainWindow>
 #include <QMimeData>
 #include <QRandomGenerator>
 #include <QSignalBlocker>
+#include <QStatusBar>
 #include <cmath>
 #include <map>
 #include <memory>
 #include <utility>
 #include "core/utils.h"
 #include "ui/circuitscene/undocommands.h"
+#include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 
 /*****************************************************************************
@@ -362,7 +368,37 @@ namespace
 {
 const QString K_CLIPBOARD_MIME =
     QStringLiteral("application/x-logicsim-components");
+
+/*****************************************************************************
+ * @brief The library of the CircuitView showing this scene, or nullptr when
+ *        the scene is shown nowhere
+ * @details paste() rebuilds QTCIRCUIT entries from it, mirroring
+ *          MainWindow::makeSubcircuit's library lookup.
+ *****************************************************************************/
+const SubcircuitLibrary* libraryOf(const CircuitScene& scene)
+{
+    for (QGraphicsView* view : scene.views())
+        if (auto* circuit_view = dynamic_cast<CircuitView*>(view))
+            return &circuit_view->library();
+    return nullptr;
 }
+
+/*****************************************************************************
+ * @brief Shows a status hint in the window's status bar
+ * @details The scene has no status channel of its own, so the hint travels
+ *          through the view showing the scene to its window (the run-011
+ *          Copy-hint convention). Nothing happens when no window shows it.
+ *****************************************************************************/
+void showSceneHint(const CircuitScene& scene, const QString& text)
+{
+    for (QGraphicsView* view : scene.views())
+        if (auto* win = qobject_cast<QMainWindow*>(view->window()))
+        {
+            win->statusBar()->showMessage(text);
+            return;
+        }
+}
+} // namespace
 
 /*****************************************************************************
  * @brief CircuitScene copySelection puts the selected components and the
@@ -373,7 +409,10 @@ bool CircuitScene::copySelection()
 {
     QList<QtComponent*> comps;
     for (QGraphicsItem* it : selectedItems())
-        if (auto* c = dynamic_cast<QtComponent*>(it))
+        // Boundary ports share the QTCIRCUIT kind with instances but are
+        // structural level furniture: they never enter the clipboard.
+        if (auto* c = dynamic_cast<QtComponent*>(it);
+            c != nullptr && dynamic_cast<QtPort*>(c) == nullptr)
             comps << c;
     if (comps.isEmpty())
     {
@@ -472,6 +511,8 @@ void CircuitScene::paste()
     undo_stk_.beginMacro(tr("Paste"));
     clearSelection();
 
+    const SubcircuitLibrary* library = libraryOf(*this);
+    bool skipped_definition = false;
     QList<QtComponent*> built;
     for (const QJsonValueConstRef& v : jcomps)
     {
@@ -486,7 +527,21 @@ void CircuitScene::paste()
         const std::string label = e["label"].toString().toStdString();
 
         QtComponent* c;
-        if (kind == BasicComponents::SWITCH)
+        if (kind == BasicComponents::QTCIRCUIT)
+        {
+            // Instances rebuild from the library by label, mirroring
+            // MainWindow::makeSubcircuit; a definition deleted or renamed
+            // after the copy is skipped; the wire loop tolerates nullptr.
+            const SubcircuitDef* def = library ? library->get(label) : nullptr;
+            if (!def)
+            {
+                built.append(nullptr);
+                skipped_definition = true;
+                continue;
+            }
+            c = new QtCircuit(*def);
+        }
+        else if (kind == BasicComponents::SWITCH)
             c = new QtSwitch(label);
         else if (kind == BasicComponents::LED)
             c = new QtLed(label);
@@ -502,7 +557,10 @@ void CircuitScene::paste()
         addComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()) + offset);
 
         const int inputs = e["inputs"].toInt(int(c->inputPins().size()));
-        if (inputs != int(c->inputPins().size()))
+        // A subcircuit's pins come from its definition, never from the
+        // clipboard (mirrors CircuitSync::applyRemoteInputs).
+        if (inputs != int(c->inputPins().size()) &&
+            kind != BasicComponents::QTCIRCUIT)
             setInputCount(c, inputs);
         for (const QJsonValueConstRef& n : e["negated"].toArray())
             if (c->canNegateInputs() && n.toInt() < int(c->inputPins().size()))
@@ -530,6 +588,10 @@ void CircuitScene::paste()
     }
 
     undo_stk_.endMacro();
+
+    if (skipped_definition)
+        showSceneHint(*this,
+                      tr("Subcircuit missing from library; entry skipped"));
 }
 
 /*****************************************************************************

@@ -15,6 +15,7 @@
 #include <QPoint>
 #include <QPointF>
 #include <QRect>
+#include <QStatusBar>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QWidget>
@@ -29,6 +30,7 @@
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/mainwindow/mainwindow.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 #include "ui/theme.h"
@@ -3145,4 +3147,138 @@ TEST_CASE("breadcrumb strip stays pinned at the viewport top-left")
     view.popOneLevel();
     CHECK(crumbs->isHidden());
     CHECK(crumbs->pos() == QPoint(0, 0));
+}
+
+TEST_CASE("copying and pasting a subcircuit instance places a second instance")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // The instance carries a library definition, as placed instances do.
+    const SubcircuitDef def = and2Def();
+    REQUIRE(view->library().add(def));
+    auto* instance = new QtCircuit(def);
+    auto* led = new QtLed("L");
+    root->addComponent(instance, QPointF(0, 0));
+    root->addComponent(led, QPointF(300, 0));
+    root->connectPins(instance->outputPin(0), led->inputPin(0));
+    const int wires_before = countWires(*root);
+
+    root->clearSelection();
+    instance->setSelected(true);
+    led->setSelected(true);
+    REQUIRE(root->copySelection());
+    root->paste();
+
+    // A second instance of the same definition, offset from the first.
+    QtCircuit* pasted_instance = nullptr;
+    int instances = 0;
+    for (QtComponent* c : root->components())
+        if (auto* qc = dynamic_cast<QtCircuit*>(c))
+        {
+            ++instances;
+            if (qc != instance)
+                pasted_instance = qc;
+        }
+    REQUIRE(instances == 2);
+    REQUIRE(pasted_instance != nullptr);
+    CHECK(pasted_instance->kind() == BasicComponents::QTCIRCUIT);
+    CHECK(pasted_instance->label() == def.name);
+    CHECK(pasted_instance->pos() != instance->pos());
+
+    // The wire between the two replayed onto the pasted pair: exactly one
+    // new wire, none lost.
+    CHECK(countWires(*root) == wires_before + 1);
+}
+
+TEST_CASE("pasting skips an instance whose library definition is gone")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    const SubcircuitDef def = and2Def();
+    REQUIRE(view->library().add(def));
+    auto* instance = new QtCircuit(def);
+    auto* led = new QtLed("L");
+    root->addComponent(instance, QPointF(0, 0));
+    root->addComponent(led, QPointF(300, 0));
+    root->connectPins(instance->outputPin(0), led->inputPin(0));
+
+    root->clearSelection();
+    instance->setSelected(true);
+    led->setSelected(true);
+    REQUIRE(root->copySelection());
+
+    // The definition leaves the library after the copy.
+    REQUIRE(view->library().remove(def.name));
+    root->paste();
+
+    // The instance entry is skipped; the LED still pastes and the wire
+    // whose source was skipped is left out.
+    int instances = 0;
+    bool led_pasted = false;
+    for (QtComponent* c : root->components())
+    {
+        if (c->kind() == BasicComponents::QTCIRCUIT)
+            ++instances;
+        if (c != led && c->kind() == BasicComponents::LED)
+            led_pasted = true;
+    }
+    CHECK(instances == 1); // only the original instance
+    CHECK(led_pasted);
+    CHECK(countWires(*root) == 1);
+
+    // The status bar says why the entry did not paste (run-011 hint
+    // convention).
+    CHECK(win.statusBar()->currentMessage().contains(
+        QStringLiteral("Subcircuit missing from library")));
+}
+
+TEST_CASE("boundary ports never enter the clipboard")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    QList<QtPort*> ports;
+    for (QGraphicsItem* it : level->items())
+        if (auto* port = dynamic_cast<QtPort*>(it))
+            ports << port;
+    REQUIRE_FALSE(ports.isEmpty());
+
+    // Ports refuse selection headlessly (verified): the ctor drops
+    // ItemIsSelectable and Qt never sets the flag for items without it,
+    // so a forced setSelected() leaves isSelected() false. The copy-side
+    // port filter below is the structural guarantee for REQ-3 on top.
+    for (QtPort* port : ports)
+        port->setSelected(true);
+    for (QtPort* port : ports)
+        CHECK_FALSE(port->isSelected());
+    CHECK(level->selectedItems().isEmpty());
+
+    // Whatever the flags did: a ports-only selection must never reach the
+    // clipboard — copySelection() reports no components, clears it, and a
+    // following paste pastes nothing.
+    CHECK_FALSE(level->copySelection());
+    CHECK_FALSE(CircuitScene::canPaste());
+    const auto before = level->components().size();
+    level->paste();
+    CHECK(level->components().size() == before);
 }
