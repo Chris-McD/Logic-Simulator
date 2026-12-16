@@ -279,6 +279,53 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
 }
 
 /*****************************************************************************
+ * @brief CircuitScene applyInstanceEdit replaces one instance's definition
+ *        and marks it diverged (undoable)
+ * @param[in] instance The instance to edit
+ * @param[in] def Replacement definition
+ *****************************************************************************/
+void CircuitScene::applyInstanceEdit(QtCircuit* instance,
+                                     const SubcircuitDef& def)
+{
+    if (!instance)
+        return;
+    undo_stk_.push(new ApplySubcircuitEdit(this, instance->netId(),
+                                           instance->definition(),
+                                           instance->diverged(), def));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene applyDefinitionEdit replaces a library definition and
+ *        rebuilds every non-diverged instance of that name (undoable)
+ * @param[in] name Name of the edited definition
+ * @param[in] def Replacement definition
+ * @param[in] library Library whose entry is replaced
+ *****************************************************************************/
+void CircuitScene::applyDefinitionEdit(const std::string& name,
+                                       const SubcircuitDef& def,
+                                       SubcircuitLibrary& library)
+{
+    // Enumerate the fan-out targets once, by id: pointers could dangle by
+    // the time the command undoes.
+    QList<ApplySubcircuitEdit::Target> targets;
+    for (QtComponent* c : components())
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c);
+            circuit && circuit->definition().name == name)
+            targets.append(ApplySubcircuitEdit::Target {
+                circuit->netId(), circuit->definition(), circuit->diverged()});
+
+    const bool existed = library.contains(name);
+    const SubcircuitDef old_lib_def =
+        existed ? library.get(name)->clone() : SubcircuitDef();
+
+    // One macro so the whole fan-out undoes as a single step.
+    undo_stk_.beginMacro(tr("Edit subcircuit definition"));
+    undo_stk_.push(new ApplySubcircuitEdit(this, &library, name, old_lib_def,
+                                           existed, targets, def));
+    undo_stk_.endMacro();
+}
+
+/*****************************************************************************
  * @brief CircuitScene clearCircuit deletes everything as a single undo step
  *****************************************************************************/
 void CircuitScene::clearCircuit()

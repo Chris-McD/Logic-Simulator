@@ -30,6 +30,8 @@ class QtCircuit;
 
 class QGraphicsPathItem;
 
+class SubcircuitLibrary;
+
 /*****************************************************************************
  * @brief The two pins a wire joins. Wires are identified by their pins
  *        because wire objects are destroyed and recreated by undo/redo.
@@ -112,6 +114,32 @@ public:
      * instance, and reattach the wires that crossed the selection boundary.
      *************************************************************************/
     std::optional<SubcircuitDef> createSubcircuit(const std::string& name);
+
+    /*************************************************************************
+     * @brief Replaces one instance's definition and marks it diverged
+     *        (undoable, one step)
+     * @param[in] instance The instance to edit
+     * @param[in] def Replacement definition
+     * @details
+     * Redo applies the definition and sets the diverged flag; undo restores
+     * the previous definition and flag. A diverged instance keeps its def
+     * when a library definition edit fans out.
+     *************************************************************************/
+    void applyInstanceEdit(QtCircuit* instance, const SubcircuitDef& def);
+
+    /*************************************************************************
+     * @brief Replaces a library definition and rebuilds every non-diverged
+     *        instance of that name (undoable, one step)
+     * @param[in] name Name of the edited definition
+     * @param[in] def Replacement definition
+     * @param[in] library Library whose entry is replaced
+     * @details
+     * The targets are enumerated once when the edit is made; targets that
+     * leave the scene before the undo are skipped. Diverged instances keep
+     * their own definition.
+     *************************************************************************/
+    void applyDefinitionEdit(const std::string& name, const SubcircuitDef& def,
+                             SubcircuitLibrary& library);
 
     /*************************************************************************
      * @brief Deletes everything (one undo step)

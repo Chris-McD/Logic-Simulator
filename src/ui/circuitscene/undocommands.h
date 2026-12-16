@@ -7,7 +7,8 @@
  * @details
  * QUndoCommand subclasses for every undoable edit of the CircuitScene:
  * add, remove, connect, disconnect, toggle switch, rename label, drag,
- * and the properties panel edits *facing, input count, input negation).
+ * the properties panel edits *facing, input count, input negation), and
+ * subcircuit definition edits (instance and library fan-out).
  *
  * Rules the commands follow:
  *  - They never touch scene internals; they only call the do* operations
@@ -23,7 +24,9 @@
 #include <QPointF>
 #include <QString>
 #include <QUndoCommand>
+#include <string>
 #include "ui/circuitscene/circuitscene.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 /*****************************************************************************
  * @brief Adds a component to the scene. Owns the component until the first
@@ -213,4 +216,80 @@ private:
     QtComponent* comp_;
     int index_;
     bool negated_;
+};
+
+/*****************************************************************************
+ * @brief Applies a subcircuit definition edit, in two modes:
+ *        instance mode replaces one instance's definition and marks it
+ *        diverged; definition mode replaces the library entry and rebuilds
+ *        every non-diverged instance of that name.
+ * @details
+ * Instances are recorded by netId, never by pointer: a target that left the
+ * scene is looked up at apply/undo time and skipped when missing. A target
+ * that is diverged keeps its own definition. The definition fan-out is
+ * pushed as one macro, so the whole rebuild undoes in a single step.
+ *****************************************************************************/
+class ApplySubcircuitEdit : public QUndoCommand
+{
+public:
+    /*************************************************************************
+     * @brief One instance a definition edit may rebuild
+     *************************************************************************/
+    struct Target
+    {
+        quint64 id = 0;        ///< netId of the instance
+        SubcircuitDef def;     ///< definition it carried before the edit
+        bool diverged = false; ///< its diverged flag before the edit
+    };
+
+    /*************************************************************************
+     * @brief Instance mode: edits one instance
+     * @param[in] scene Scene the instance lives in
+     * @param[in] instance_id netId of the instance being edited
+     * @param[in] old_def Definition the instance carried before the edit
+     * @param[in] old_diverged Its diverged flag before the edit
+     * @param[in] new_def Replacement definition
+     *************************************************************************/
+    ApplySubcircuitEdit(CircuitScene* scene, quint64 instance_id,
+                        const SubcircuitDef& old_def, bool old_diverged,
+                        const SubcircuitDef& new_def);
+
+    /*************************************************************************
+     * @brief Definition mode: edits the library entry and its fan-out
+     * @param[in] scene Scene the instances live in
+     * @param[in] library Library whose entry is replaced
+     * @param[in] lib_name Name of the edited definition
+     * @param[in] old_lib_def Library entry before the edit
+     * @param[in] old_lib_def_existed Whether the name was in the library
+     * @param[in] targets Instances of that name, recorded up front
+     * @param[in] new_def Replacement definition
+     *************************************************************************/
+    ApplySubcircuitEdit(CircuitScene* scene, SubcircuitLibrary* library,
+                        const std::string& lib_name,
+                        const SubcircuitDef& old_lib_def,
+                        bool old_lib_def_existed, const QList<Target>& targets,
+                        const SubcircuitDef& new_def);
+
+    void undo() override;
+    void redo() override;
+private:
+    enum class Mode { Instance, Definition };
+
+    /*************************************************************************
+     * @brief Looks an instance up by its recorded id
+     * @return The instance, or nullptr when it left the scene
+     *************************************************************************/
+    [[nodiscard]] QtCircuit* find(quint64 id) const;
+
+    Mode mode_;
+    CircuitScene* scene_;
+    SubcircuitLibrary* library_ = nullptr; ///< definition mode only
+    std::string lib_name_;                 ///< definition mode only
+    SubcircuitDef old_lib_def_;            ///< definition mode only
+    bool old_lib_def_existed_ = false;     ///< definition mode only
+    QList<Target> targets_;                ///< definition mode only
+    quint64 instance_id_ = 0;              ///< instance mode only
+    SubcircuitDef old_def_;                ///< instance mode only
+    bool old_diverged_ = false;            ///< instance mode only
+    SubcircuitDef new_def_;
 };

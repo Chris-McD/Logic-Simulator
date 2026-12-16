@@ -1369,3 +1369,174 @@ TEST_CASE("deleting a library entry leaves existing instances simulating")
     scene.simulate();
     CHECK(y->get_state() == State::ON);
 }
+
+namespace
+{
+// A 2-input AND with one inner gate, as a library definition would hold.
+SubcircuitDef and2Def()
+{
+    SubcircuitDef def;
+    def.name = "AND2";
+    def.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    return def;
+}
+} // namespace
+
+TEST_CASE("instance subcircuit edit applies and undoes in one step")
+{
+    guiApp();
+    CircuitScene scene("apply-instance");
+    auto* circuit = new QtCircuit(and2Def());
+    scene.addComponent(circuit, QPointF(0, 0));
+
+    int definition_changes = 0;
+    int component_changes = 0;
+    QObject::connect(&scene, &CircuitScene::definitionChanged,
+                     [&](QtCircuit*) { ++definition_changes; });
+    QObject::connect(&scene, &CircuitScene::componentChanged,
+                     [&](QtComponent*) { ++component_changes; });
+
+    // A drill-down edit: same ports, inner gate AND -> NOT.
+    SubcircuitDef edited = circuit->definition();
+    edited.components[0].kind = BasicComponents::NOT;
+
+    CHECK_FALSE(circuit->diverged());
+    const int before = scene.undoStack()->count();
+
+    scene.applyInstanceEdit(circuit, edited);
+
+    // AC1: one undo step; the instance def is replaced and it diverges.
+    CHECK(scene.undoStack()->count() == before + 1);
+    CHECK(circuit->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(circuit->diverged());
+    CHECK(definition_changes == 1);
+    CHECK(component_changes == 1);
+
+    scene.undoStack()->undo();
+    CHECK(circuit->definition().components[0].kind == BasicComponents::AND);
+    CHECK_FALSE(circuit->diverged());
+    CHECK(definition_changes == 2);
+    CHECK(component_changes == 2);
+
+    scene.undoStack()->redo();
+    CHECK(circuit->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(circuit->diverged());
+    CHECK(definition_changes == 3);
+    CHECK(component_changes == 3);
+
+    // A second edit on the diverged instance: undo restores the definition
+    // that was in place before it and keeps the flag diverged.
+    SubcircuitDef again = circuit->definition();
+    again.components[0].label = "H";
+    scene.applyInstanceEdit(circuit, again);
+    scene.undoStack()->undo();
+    CHECK(circuit->definition().components[0].label == "G");
+    CHECK(circuit->definition().components[0].kind == BasicComponents::NOT);
+    CHECK(circuit->diverged());
+}
+
+TEST_CASE(
+    "definition subcircuit edit fan-out is one undo step and skips diverged")
+{
+    guiApp();
+    SubcircuitLibrary library;
+    const SubcircuitDef def = and2Def();
+    REQUIRE(library.add(def));
+
+    CircuitScene scene("apply-definition");
+    auto* first = new QtCircuit(def);
+    auto* diverged_one = new QtCircuit(def);
+    scene.addComponent(first, QPointF(0, 0));
+    scene.addComponent(diverged_one, QPointF(200, 0));
+
+    int definition_changes = 0;
+    int component_changes = 0;
+    QObject::connect(&scene, &CircuitScene::definitionChanged,
+                     [&](QtCircuit*) { ++definition_changes; });
+    QObject::connect(&scene, &CircuitScene::componentChanged,
+                     [&](QtComponent*) { ++component_changes; });
+
+    // Diverge one instance first: an instance edit (AND -> NOT) that stays
+    // applied, so the fan-out below has a diverged target to skip.
+    SubcircuitDef instance_edit = diverged_one->definition();
+    instance_edit.components[0].kind = BasicComponents::NOT;
+    scene.applyInstanceEdit(diverged_one, instance_edit);
+    CHECK(definition_changes == 1);
+
+    // Definition edit: same ports, inner gate label changes.
+    SubcircuitDef fanout = def;
+    fanout.components[0].label = "Renamed";
+
+    const int before = scene.undoStack()->count();
+    scene.applyDefinitionEdit("AND2", fanout, library);
+
+    // AC2: the library updates, every non-diverged instance rebuilds, the
+    // diverged one keeps its def — all as ONE undo step.
+    CHECK(scene.undoStack()->count() == before + 1);
+    REQUIRE(library.get("AND2") != nullptr);
+    CHECK(library.get("AND2")->components[0].label == "Renamed");
+    CHECK(first->definition().components[0].label == "Renamed");
+    CHECK_FALSE(first->diverged());
+    CHECK(diverged_one->definition().components[0].label == "G");
+    CHECK(diverged_one->definition().components[0].kind ==
+          BasicComponents::NOT);
+    CHECK(diverged_one->diverged());
+    // AC3: only the rebuilt instance fires the signals.
+    CHECK(definition_changes == 2);
+    CHECK(component_changes == 2);
+
+    // ONE undo step restores the library def and the rebuilt instance; the
+    // diverged one is untouched.
+    scene.undoStack()->undo();
+    CHECK(library.get("AND2")->components[0].label == "G");
+    CHECK(first->definition().components[0].label == "G");
+    CHECK(first->definition().components[0].kind == BasicComponents::AND);
+    CHECK_FALSE(first->diverged());
+    CHECK(diverged_one->definition().components[0].label == "G");
+    CHECK(diverged_one->definition().components[0].kind ==
+          BasicComponents::NOT);
+    CHECK(diverged_one->diverged());
+    CHECK(definition_changes == 3); // only "first" was rebuilt again
+    CHECK(component_changes == 3);
+
+    scene.undoStack()->redo();
+    CHECK(library.get("AND2")->components[0].label == "Renamed");
+    CHECK(first->definition().components[0].label == "Renamed");
+    CHECK(diverged_one->definition().components[0].label == "G");
+    CHECK(definition_changes == 4);
+}
+
+TEST_CASE(
+    "definition edit undo skips a target instance deleted since the apply")
+{
+    guiApp();
+    SubcircuitLibrary library;
+    const SubcircuitDef def = and2Def();
+    REQUIRE(library.add(def));
+
+    CircuitScene scene("apply-definition-missing");
+    auto* kept = new QtCircuit(def);
+    auto* doomed = new QtCircuit(def);
+    scene.addComponent(kept, QPointF(0, 0));
+    scene.addComponent(doomed, QPointF(200, 0));
+
+    SubcircuitDef fanout = def;
+    fanout.components[0].label = "Renamed";
+
+    scene.applyDefinitionEdit("AND2", fanout, library);
+    REQUIRE(kept->definition().components[0].label == "Renamed");
+
+    // AC4: take a target out of the scene without an undo command, then undo
+    // the definition apply: the missing target is skipped, not crashed on.
+    scene.doRemoveComponent(doomed);
+    delete doomed;
+
+    scene.undoStack()->undo();
+    CHECK(kept->definition().components[0].label == "G");
+    CHECK(library.get("AND2")->components[0].label == "G");
+}

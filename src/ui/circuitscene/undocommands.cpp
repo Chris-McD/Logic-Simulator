@@ -9,6 +9,7 @@
  ****************************************************************************/
 #include "ui/circuitscene/undocommands.h"
 #include <QObject> // QObject::tr for command texts
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 
 // ---------------------------------------------------------------------------
 // AddComponentCommand
@@ -262,4 +263,100 @@ void SetInputNegatedCommand::redo()
 void SetInputNegatedCommand::undo()
 {
     scene_->doSetInputNegated(comp_, index_, !negated_);
+}
+
+// ---------------------------------------------------------------------------
+// ApplySubcircuitEdit
+// ---------------------------------------------------------------------------
+ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
+                                         quint64 instance_id,
+                                         const SubcircuitDef& old_def,
+                                         bool old_diverged,
+                                         const SubcircuitDef& new_def)
+    : mode_(Mode::Instance),
+      scene_(scene),
+      instance_id_(instance_id),
+      old_def_(old_def),
+      old_diverged_(old_diverged),
+      new_def_(new_def)
+{
+    setText(QObject::tr("Edit subcircuit instance"));
+}
+
+ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
+                                         SubcircuitLibrary* library,
+                                         const std::string& lib_name,
+                                         const SubcircuitDef& old_lib_def,
+                                         bool old_lib_def_existed,
+                                         const QList<Target>& targets,
+                                         const SubcircuitDef& new_def)
+    : mode_(Mode::Definition),
+      scene_(scene),
+      library_(library),
+      lib_name_(lib_name),
+      old_lib_def_(old_lib_def),
+      old_lib_def_existed_(old_lib_def_existed),
+      targets_(targets),
+      new_def_(new_def)
+{
+    setText(QObject::tr("Edit subcircuit definition"));
+}
+
+QtCircuit* ApplySubcircuitEdit::find(quint64 id) const
+{
+    // The instance may be gone: its id is all that was recorded, so a
+    // missing lookup is a skipped target, never a crash.
+    return dynamic_cast<QtCircuit*>(scene_->componentById(id));
+}
+
+void ApplySubcircuitEdit::redo()
+{
+    if (mode_ == Mode::Definition)
+    {
+        library_->set(new_def_);
+        for (const Target& t : targets_)
+        {
+            QtCircuit* c = find(t.id);
+            // A diverged instance keeps its own definition; a deleted one
+            // is skipped.
+            if (!c || c->diverged())
+                continue;
+            scene_->doSetDefinition(c, new_def_);
+        }
+        return;
+    }
+
+    QtCircuit* c = find(instance_id_);
+    if (!c)
+        return;
+    if (scene_->doSetDefinition(c, new_def_))
+        c->setDiverged(true);
+}
+
+void ApplySubcircuitEdit::undo()
+{
+    if (mode_ == Mode::Definition)
+    {
+        if (old_lib_def_existed_)
+            library_->set(old_lib_def_);
+        else
+            library_->remove(lib_name_);
+        for (const Target& t : targets_)
+        {
+            QtCircuit* c = find(t.id);
+            // Mirror redo: diverged targets were never rebuilt, deleted ones
+            // are gone.
+            if (!c || c->diverged())
+                continue;
+            if (scene_->doSetDefinition(c, t.def))
+                c->setDiverged(t.diverged);
+        }
+        return;
+    }
+
+    QtCircuit* c = find(instance_id_);
+    if (!c)
+        return;
+    if (scene_->doSetDefinition(c, old_def_))
+        c->setDiverged(old_diverged_);
 }
