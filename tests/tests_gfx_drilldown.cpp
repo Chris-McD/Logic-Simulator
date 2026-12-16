@@ -1,10 +1,13 @@
 // Round-trip tests for the drill-down level machinery: the def <-> scene
 // conversion, port editability and deletion resistance, and the level
 // scene's self-simulation.
+#include <QAction>
 #include <QGraphicsScene>
+#include <QList>
 #include <QPointF>
 #include <QString>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -13,10 +16,13 @@
 #include "./tests_gfx_support.h"
 #include "core/subcircuit.h"
 #include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/circuitview.h"
+#include "ui/mainwindow/mainwindow.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtport/qtport.h"
 #include "ui/qtwrappers/qtwire/qtwire.h"
 #include "ui/subcircuit/levelscene.h"
+#include "ui/theme.h"
 
 namespace
 {
@@ -198,6 +204,33 @@ SubcircuitDef directDef()
     // the output port's input pin.
     def.wires.push_back(Wire {{0, 0, true, false}, {0, 0, true, true}});
     return def;
+}
+
+// The toolbar's component tool with the given text. The library dock lists
+// components as items rather than actions, so the text is unique.
+QAction* toolAction(MainWindow& win, const QString& text)
+{
+    for (QAction* a : win.findChildren<QAction*>())
+        if (a->text() == text)
+            return a;
+    return nullptr;
+}
+
+// Where the toolbar drops a new component: the viewport centre mapped
+// through the current view (the first placement carries no cascade offset).
+QPointF viewCentre(const CircuitView& view)
+{
+    return view.mapToScene(view.viewport()->rect().center());
+}
+
+// True when the component's centre sits within one grid step of the target:
+// QtComponent snaps its position to the grid, so the exact centre is off by
+// at most half a step.
+bool centreNear(const QtComponent& c, const QPointF& target)
+{
+    const QPointF placed = c.pos() + c.boundingRect().center();
+    return std::abs(placed.x() - target.x()) <= Theme::GRID_SIZE &&
+           std::abs(placed.y() - target.y()) <= Theme::GRID_SIZE;
 }
 } // namespace
 
@@ -385,4 +418,66 @@ TEST_CASE("setInputCount cannot change a port's pin count", "[drilldown]")
     CHECK(output_port->inputPins().size() == 1);
     // Nothing changed, so nothing was recorded on the undo stack.
     CHECK(scene.undoStack()->count() == before);
+}
+
+TEST_CASE("toolbar placement inside a level lands in the level scene",
+          "[drilldown]")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // Drill into a level built from the simple definition.
+    auto* instance = new QtCircuit(simpleDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    REQUIRE(level != root);
+
+    // Snapshot both scenes, then trigger the toolbar's NOT tool.
+    const QPointF centre = viewCentre(*view);
+    const QList<QtComponent*> level_before = level->components();
+    QAction* not_tool = toolAction(win, QStringLiteral("NOT"));
+    REQUIRE(not_tool != nullptr);
+    not_tool->trigger();
+
+    // D5=a: the component lands in the LEVEL scene — the scene the view
+    // shows and the coordinates were mapped through — not the hidden root.
+    QList<QtComponent*> added;
+    for (QtComponent* c : level->components())
+        if (!level_before.contains(c))
+            added << c;
+    REQUIRE(added.size() == 1);
+    CHECK(added.first()->scene() == level);
+    CHECK(centreNear(*added.first(), centre));
+
+    // The root scene is untouched: still just the drilled instance.
+    CHECK(root->components().size() == 1);
+    CHECK(root->components().contains(instance));
+}
+
+TEST_CASE("toolbar placement at root still lands at root", "[drilldown]")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // No level open: the active scene is the root, and the placement maps
+    // through the view exactly as before.
+    const QPointF centre = viewCentre(*view);
+    QAction* not_tool = toolAction(win, QStringLiteral("NOT"));
+    REQUIRE(not_tool != nullptr);
+    not_tool->trigger();
+
+    REQUIRE(root->components().size() == 1);
+    QtComponent* placed = root->components().first();
+    CHECK(placed->scene() == root);
+    CHECK(centreNear(*placed, centre));
 }

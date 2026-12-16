@@ -1092,8 +1092,12 @@ void MainWindow::placeAt(QtComponent* c, const QPointF& scene_pos)
     if (dynamic_cast<QtLed*>(c))
         ++output_count_;
 
-    circuitscene_->clearSelection();
-    circuitscene_->addComponent(c, scene_pos - c->boundingRect().center());
+    // D5=a: place into the ACTIVE scene. Inside a level the caller's
+    // coordinates come from the view mapped through that level, so the
+    // hidden root must not be the target (Run-010 task-11).
+    CircuitScene* scene = activeScene();
+    scene->clearSelection();
+    scene->addComponent(c, scene_pos - c->boundingRect().center());
     c->setSelected(true);
 }
 
