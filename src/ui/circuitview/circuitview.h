@@ -19,9 +19,13 @@
 #include <QHash>
 #include <QTimer>
 #include <memory>
+#include <string>
 #include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/navstack.h"
 
+class QKeyEvent;
 class QMenu;
+class NavBreadcrumbs;
 class SubcircuitLibrary;
 
 /*****************************************************************************
@@ -60,12 +64,52 @@ public:
      *************************************************************************/
     void renameComponent(QtComponent* comp, const QString& text);
 
+    /*************************************************************************
+     * @brief The scene the view shows now: the top drill-down level, or the
+     *        root scene when no level is open
+     *************************************************************************/
+    [[nodiscard]] CircuitScene* currentScene() const;
+
+    /*************************************************************************
+     * @brief Number of open drill-down levels above the root scene
+     *************************************************************************/
+    [[nodiscard]] int navDepth() const;
+
+    /*************************************************************************
+     * @brief Opens one instance's definition as a new drill-down level
+     * @param[in] instance The instance to drill into
+     * @details
+     * Builds the level scene from the instance's definition, inherits the
+     * outgoing scene's AutoRun state and swaps the view to the level. Does
+     * nothing for a null instance.
+     *************************************************************************/
+    void pushInstance(QtCircuit* instance);
+
+    /*************************************************************************
+     * @brief Opens a library definition as a new drill-down level
+     * @param[in] name Name of the definition to drill into
+     * @details Does nothing when the library holds no such definition.
+     *************************************************************************/
+    void pushDefinition(const std::string& name);
+
+    /*************************************************************************
+     * @brief Closes the top level, applying its edits (the Esc key)
+     *************************************************************************/
+    void popOneLevel();
+
 Q_SIGNALS:
     /*************************************************************************
      * @brief A new definition was registered and can now be placed
      * @param[in] name Name of the registered definition
      *************************************************************************/
     void subcircuitAdded(const QString& name);
+
+    /*************************************************************************
+     * @brief The view switched to another scene (a level was opened or
+     *        closed)
+     * @param[in] scene The scene the view shows now
+     *************************************************************************/
+    void sceneChanged(CircuitScene* scene);
 
 public slots:
     /*************************************************************************
@@ -93,6 +137,11 @@ private slots:
      * @brief Prompts for a label, then renames the context component
      *************************************************************************/
     void renameFromContext();
+    /*************************************************************************
+     * @brief Closes every level above the clicked breadcrumb segment
+     * @param[in] index Index of the clicked segment (0 = root)
+     *************************************************************************/
+    void onCrumbClicked(int index);
 public slots:
 
     /*************************************************************************
@@ -181,12 +230,41 @@ protected:
      * @brief Reports the mouse leaving the canvas
      ***********************************************************************/
     bool viewportEvent(QEvent* e) override;
+    /*************************************************************************
+     * @brief Key press: Esc closes one level while any level is open
+     *************************************************************************/
+    void keyPressEvent(QKeyEvent* e) override;
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range
      ***********************************************************************/
     void zoomBy(double factor);
+    /*************************************************************************
+     * @brief Builds a level from a definition and pushes it onto the stack
+     * @param[in] def Definition the level shows
+     * @param[in] mode Which side of the definition the level was opened from
+     * @param[in] source Drilled instance (Instance mode), null otherwise
+     * @param[in] lib_name Library definition name (Definition mode)
+     *************************************************************************/
+    void pushLevel(const SubcircuitDef& def, NavMode mode, QtCircuit* source,
+                   const std::string& lib_name);
+    /*************************************************************************
+     * @brief Closes every level above keep, applying their edits as it goes
+     * @param[in] keep Index of the deepest level to keep; -1 for the root
+     * @details
+     * Nested exits commit straight into the parent scene's source item;
+     * the root-level exit records its task 03 command as ONE undo macro on
+     * the root stack.
+     *************************************************************************/
+    void popTo(int keep);
+    /*************************************************************************
+     * @brief Rebuilds the breadcrumb trail and its visibility from the stack
+     *************************************************************************/
+    void updateBreadcrumbs();
+
     CircuitScene* circuitscene_;
+    NavStack nav_stack_;
+    NavBreadcrumbs* p_crumbs_ = nullptr;
     std::unique_ptr<SubcircuitLibrary> p_library_;
     QtComponent* p_context_component_ = nullptr;
     bool panning_ = false;

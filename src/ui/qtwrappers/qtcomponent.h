@@ -92,10 +92,11 @@ public:
      * @brief Fewest / most inputs this kind can have
      * @details
      * Equal for kinds with a fixed count (NOT, LED, controlled buffers);
-     * both 0 for a switch.
+     * both 0 for a switch. Virtual so a kind can pin its count (QtPort
+     * fixes it per direction); no other subclass overrides them.
      *************************************************************************/
-    [[nodiscard]] int minInputs() const;
-    [[nodiscard]] int maxInputs() const;
+    [[nodiscard]] virtual int minInputs() const;
+    [[nodiscard]] virtual int maxInputs() const;
 
     /*************************************************************************
      * @brief Changes how many input pins this component has

@@ -414,13 +414,23 @@ void MainWindow::createActions()
     exit_act_->setStatusTip(tr("Exit the application"));
     connect(exit_act_, &QAction::triggered, this, &QWidget::close);
 
-    undo_act_ = circuitscene_->undoStack()->createUndoAction(this, tr("&Undo"));
+    // Undo/redo route to the ACTIVE scene (a drill-down level has its own
+    // stack); enablement is rebound on every scene change.
+    undo_act_ = new QAction(tr("&Undo"), this);
     undo_act_->setShortcuts(QKeySequence::Undo);
     undo_act_->setStatusTip(tr("Undo the last operation"));
+    connect(undo_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->undoStack()->undo();
+    });
 
-    redo_act_ = circuitscene_->undoStack()->createRedoAction(this, tr("&Redo"));
+    redo_act_ = new QAction(tr("&Redo"), this);
     redo_act_->setShortcuts(QKeySequence::Redo);
     redo_act_->setStatusTip(tr("Redo the last operation"));
+    connect(redo_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->undoStack()->redo();
+    });
 
     select_all_act_ = new QAction(tr("Select &All"), this);
     select_all_act_->setShortcuts(QKeySequence::SelectAll);
@@ -432,42 +442,36 @@ void MainWindow::createActions()
                            tr("Cu&t"), this);
     cut_act_->setShortcuts(QKeySequence::Cut);
     cut_act_->setStatusTip(tr("Cut the selected components to the clipboard"));
-    connect(cut_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::cutSelection);
+    connect(cut_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->cutSelection();
+    });
 
     copy_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),
                             tr("&Copy"), this);
     copy_act_->setShortcuts(QKeySequence::Copy);
     copy_act_->setStatusTip(
         tr("Copy the selected components to the clipboard"));
-    connect(copy_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::copySelection);
+    connect(copy_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->copySelection();
+    });
 
     paste_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),
                              tr("&Paste"), this);
     paste_act_->setShortcuts(QKeySequence::Paste);
     paste_act_->setStatusTip(tr("Paste components from the clipboard"));
-    connect(paste_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::paste);
+    connect(paste_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->paste();
+    });
 
-    // Cut/Copy need a selected component, Paste needs copied components
-    auto update_clipboard_actions = [this] {
-        bool any_comp = false;
-        for (QGraphicsItem* it : circuitscene_->selectedItems())
-            if (dynamic_cast<QtComponent*>(it))
-            {
-                any_comp = true;
-                break;
-            }
-        cut_act_->setEnabled(any_comp);
-        copy_act_->setEnabled(any_comp);
-        paste_act_->setEnabled(CircuitScene::canPaste());
-    };
-    connect(circuitscene_, &QGraphicsScene::selectionChanged, this,
-            update_clipboard_actions);
+    // Cut/Copy need a selected component in the ACTIVE scene, Paste copied
+    // components on the clipboard; the selection source follows the scene.
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this,
-            update_clipboard_actions);
-    update_clipboard_actions();
+            &MainWindow::updateClipboardActions);
+    connect(circuitview_, &CircuitView::sceneChanged, this,
+            &MainWindow::rebindSceneActions);
 
     // ----- Simulator --------------------------------------------------------
     auto_run_act_ = new QAction(tr("&AutoRun"), this);
@@ -477,7 +481,8 @@ void MainWindow::createActions()
     auto_run_act_->setStatusTip(tr("Simulate after every change. Turn off to "
                                    "run or step the simulation by hand"));
     connect(auto_run_act_, &QAction::toggled, this, [this](bool on) {
-        circuitscene_->setAutoRun(on);
+        if (auto* scene = activeScene())
+            scene->setAutoRun(on);
         updateActions();
     });
 
@@ -507,6 +512,7 @@ void MainWindow::createActions()
             &CircuitScene::resetSimulation);
 
     updateActions();
+    rebindSceneActions(); // bind edit enablement to the root scene
 
     controls_act_ = new QAction(tr("&Controls"), this);
     controls_act_->setObjectName(QStringLiteral("helpControlsAction"));
@@ -759,6 +765,67 @@ void MainWindow::updateActions()
     run_act_->setEnabled(!circuitscene_->autoRun());
 }
 
+/*****************************************************************************
+ * @brief MainWindow activeScene, the scene the editing actions act on
+ * @return The view's active drill-down level, or the root scene at root
+ *****************************************************************************/
+CircuitScene* MainWindow::activeScene() const
+{
+    return circuitview_ ? circuitview_->currentScene() : circuitscene_;
+}
+
+/*****************************************************************************
+ * @brief MainWindow updateClipboardActions refreshes the edit enablement
+ * @details
+ * Cut/Copy need a selected component in the ACTIVE scene; Paste needs
+ * copied components on the clipboard.
+ *****************************************************************************/
+void MainWindow::updateClipboardActions()
+{
+    bool any_comp = false;
+    if (CircuitScene* scene = activeScene())
+    {
+        for (QGraphicsItem* it : scene->selectedItems())
+            if (dynamic_cast<QtComponent*>(it))
+            {
+                any_comp = true;
+                break;
+            }
+    }
+    cut_act_->setEnabled(any_comp);
+    copy_act_->setEnabled(any_comp);
+    paste_act_->setEnabled(CircuitScene::canPaste());
+}
+
+/*****************************************************************************
+ * @brief MainWindow rebindSceneActions rebinds edit enablement to the
+ *        active scene
+ * @details
+ * Undo/redo enablement follows the active scene's stack, the clipboard
+ * enablement its selection, and the AutoRun check its state — all after a
+ * drill-down push or pop swapped the scene.
+ *****************************************************************************/
+void MainWindow::rebindSceneActions()
+{
+    QObject::disconnect(scene_sel_conn_);
+    QObject::disconnect(undo_conn_);
+    QObject::disconnect(redo_conn_);
+
+    CircuitScene* scene = activeScene();
+    if (!scene)
+        return;
+
+    scene_sel_conn_ = connect(scene, &QGraphicsScene::selectionChanged, this,
+                              &MainWindow::updateClipboardActions);
+    undo_conn_ = connect(scene->undoStack(), &QUndoStack::canUndoChanged,
+                         undo_act_, &QAction::setEnabled);
+    redo_conn_ = connect(scene->undoStack(), &QUndoStack::canRedoChanged,
+                         redo_act_, &QAction::setEnabled);
+
+    auto_run_act_->setChecked(scene->autoRun());
+    updateClipboardActions();
+}
+
 // Render a component's own paint() into a pixmap for the toolbar icon.
 QIcon MainWindow::iconFor(BasicComponents kind) const
 {
@@ -823,8 +890,11 @@ void MainWindow::buildToolbar()
 
     QAction* del = tb->addAction(QStringLiteral("Delete"));
     del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    connect(del, &QAction::triggered, circuitscene_,
-            &CircuitScene::deleteSelected);
+    // Delete routes to the ACTIVE scene, never blindly to the root.
+    connect(del, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->deleteSelected();
+    });
 
     QAction* clear = tb->addAction(QStringLiteral("Clear"));
     connect(clear, &QAction::triggered, this, [this] {

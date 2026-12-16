@@ -16,15 +16,18 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMimeData>
 #include <QScrollBar>
 #include <QWheelEvent>
 #include <QtMath>
+#include "ui/circuitview/navbreadcrumbs.h"
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
+#include "ui/subcircuit/levelscene.h"
 #include "ui/subcircuit/subcircuiteditor.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 
@@ -87,6 +90,192 @@ CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     cursor_anim_.setInterval(16);
     connect(&cursor_anim_, &QTimer::timeout, this,
             &CircuitView::animateCursors);
+
+    // Breadcrumb trail, pinned to the viewport's top-left corner; hidden
+    // while the root scene shows.
+    p_crumbs_ = new NavBreadcrumbs(viewport());
+    p_crumbs_->move(0, 0);
+    p_crumbs_->hide();
+    connect(p_crumbs_, &NavBreadcrumbs::crumbClicked, this,
+            &CircuitView::onCrumbClicked);
+}
+
+// ===========================================================================
+// Drill-down navigation
+// ===========================================================================
+
+CircuitScene* CircuitView::currentScene() const
+{
+    return nav_stack_.empty() ? circuitscene_ : nav_stack_.top()->scene.get();
+}
+
+int CircuitView::navDepth() const
+{
+    return nav_stack_.depth();
+}
+
+/*****************************************************************************
+ * @brief Opens one instance's definition as a new drill-down level
+ * @param[in] instance The instance to drill into
+ *****************************************************************************/
+void CircuitView::pushInstance(QtCircuit* instance)
+{
+    if (!instance)
+        return;
+    pushLevel(instance->definition(), NavMode::Instance, instance, {});
+}
+
+/*****************************************************************************
+ * @brief Opens a library definition as a new drill-down level
+ * @param[in] name Name of the definition to drill into
+ *****************************************************************************/
+void CircuitView::pushDefinition(const std::string& name)
+{
+    const SubcircuitDef* def = p_library_->get(name);
+    if (!def)
+        return;
+    pushLevel(*def, NavMode::Definition, nullptr, name);
+}
+
+/*****************************************************************************
+ * @brief Builds a level from a definition and pushes it onto the stack
+ * @param[in] def Definition the level shows
+ * @param[in] mode Which side of the definition the level was opened from
+ * @param[in] source Drilled instance (Instance mode), null otherwise
+ * @param[in] lib_name Library definition name (Definition mode)
+ * @details
+ * The level scene inherits the outgoing scene's AutoRun state, the view
+ * swaps to it and the breadcrumb trail and listeners follow.
+ *****************************************************************************/
+void CircuitView::pushLevel(const SubcircuitDef& def, NavMode mode,
+                            QtCircuit* source, const std::string& lib_name)
+{
+    auto level = std::make_unique<NavLevel>();
+    level->scene = buildLevelScene(def);
+    // Building the level records its items as undo commands; the build is
+    // not a user edit, so the level starts with a clean undo history.
+    level->scene->undoStack()->clear();
+    level->def = def;
+    level->mode = mode;
+    level->source = source;
+    level->lib_name = lib_name;
+    level->parent = nav_stack_.top();
+    level->scene->setAutoRun(currentScene()->autoRun());
+    nav_stack_.push(std::move(level));
+
+    setScene(nav_stack_.top()->scene.get());
+    updateBreadcrumbs();
+    emit sceneChanged(currentScene());
+}
+
+/*****************************************************************************
+ * @brief Closes the top level, applying its edits (the Esc key)
+ *****************************************************************************/
+void CircuitView::popOneLevel()
+{
+    popTo(nav_stack_.depth() - 2);
+}
+
+/*****************************************************************************
+ * @brief Closes every level above keep, applying their edits as it goes
+ * @param[in] keep Index of the deepest level to keep; -1 for the root
+ * @details
+ * The exiting levels commit deepest first, so a level's edit lands on the
+ * source item of the level below before that level extracts. A nested exit
+ * commits straight into the parent scene's source item; the root-level exit
+ * records its task 03 command as ONE undo macro on the root stack.
+ *****************************************************************************/
+void CircuitView::popTo(int keep)
+{
+    const int depth = nav_stack_.depth();
+    if (keep >= depth - 1)
+        return; // nothing above the kept level
+
+    bool macro_open = false;
+    for (int i = depth - 1; i > keep; --i)
+    {
+        NavLevel* level = nav_stack_.at(i);
+        const SubcircuitDef extracted = extractLevelScene(*level->scene);
+        if (i == 0)
+        {
+            // Root-level exit: the task 03 command, as ONE undo macro.
+            if (!macro_open)
+            {
+                circuitscene_->undoStack()->beginMacro(tr("Exit subcircuit"));
+                macro_open = true;
+            }
+            if (level->mode == NavMode::Instance)
+                circuitscene_->applyInstanceEdit(level->source, extracted);
+            else
+                circuitscene_->applyDefinitionEdit(level->lib_name, extracted,
+                                                   *p_library_);
+        }
+        else if (level->source)
+        {
+            // Nested exit: commit into the parent scene's source item.
+            level->source->rebuild(extracted);
+        }
+    }
+    if (macro_open)
+        circuitscene_->undoStack()->endMacro();
+
+    nav_stack_.truncate(keep);
+    setScene(keep >= 0 ? nav_stack_.at(keep)->scene.get() : circuitscene_);
+    updateBreadcrumbs();
+    emit sceneChanged(currentScene());
+}
+
+/*****************************************************************************
+ * @brief Rebuilds the breadcrumb trail and its visibility from the stack
+ * @details
+ * The root segment is "Project"; every level adds "Name (Inst.)" or
+ * "Name (Defn.)". The trail hides while the root scene shows.
+ *****************************************************************************/
+void CircuitView::updateBreadcrumbs()
+{
+    QStringList segments {tr("Project")};
+    for (int i = 0; i < nav_stack_.depth(); ++i)
+    {
+        const NavLevel* level = nav_stack_.at(i);
+        const bool defn = level->mode == NavMode::Definition;
+        const std::string name =
+            defn
+                ? level->lib_name
+                : (level->source ? std::string(level->source->definition().name)
+                                 : std::string());
+        segments << QStringLiteral("%1 (%2)").arg(
+            QString::fromStdString(name), defn ? tr("Defn.") : tr("Inst."));
+    }
+    p_crumbs_->setSegments(segments);
+    p_crumbs_->setVisible(!nav_stack_.empty());
+}
+
+/*****************************************************************************
+ * @brief Closes every level above the clicked breadcrumb segment
+ * @param[in] index Index of the clicked segment (0 = root)
+ * @details
+ * Segment 0 is the root; segment k keeps the levels 0..k-1 open.
+ *****************************************************************************/
+void CircuitView::onCrumbClicked(int index)
+{
+    popTo(index - 1);
+}
+
+/*****************************************************************************
+ * @brief Key press: Esc closes one level while any level is open
+ * @param[in] e The key event
+ * @details
+ * At root level the key falls through to the view's own handling.
+ *****************************************************************************/
+void CircuitView::keyPressEvent(QKeyEvent* e)
+{
+    if (e->key() == Qt::Key_Escape && !nav_stack_.empty())
+    {
+        popOneLevel();
+        e->accept();
+        return;
+    }
+    QGraphicsView::keyPressEvent(e);
 }
 
 // ===========================================================================
@@ -199,7 +388,13 @@ bool CircuitView::viewportEvent(QEvent* e)
     return QGraphicsView::viewportEvent(e);
 }
 
-CircuitView::~CircuitView() = default;
+CircuitView::~CircuitView()
+{
+    // Detach the view before the drill-down levels — and the scenes they
+    // own — die with it, so the view never points at a destroyed scene.
+    setScene(nullptr);
+    nav_stack_.truncate(-1);
+}
 
 SubcircuitLibrary& CircuitView::library() const
 {

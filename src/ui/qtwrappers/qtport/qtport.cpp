@@ -58,6 +58,24 @@ QtPort::QtPort(QtPin::Direction dir, const std::string& label)
 }
 
 /*****************************************************************************
+ * @brief QtPort minInputs, the fixed input-pin count by direction
+ * @return 0 for an input port, 1 for an output port
+ *****************************************************************************/
+int QtPort::minInputs() const
+{
+    return direction_ == QtPin::INPUT ? 0 : 1;
+}
+
+/*****************************************************************************
+ * @brief QtPort maxInputs, the same fixed count as minInputs()
+ * @return 0 for an input port, 1 for an output port
+ *****************************************************************************/
+int QtPort::maxInputs() const
+{
+    return minInputs();
+}
+
+/*****************************************************************************
  * @brief QtPort paint, draws the port circle, its direction mark and label
  * @param[in] p Painter
  * @param[in] option QStyleOptionGraphicsItem

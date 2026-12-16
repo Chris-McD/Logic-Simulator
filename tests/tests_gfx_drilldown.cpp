@@ -357,3 +357,32 @@ TEST_CASE("Level scene simulates itself; input ports stay passive",
     CHECK(y->inputPin(0)->state() == State::OFF); // NOT of ON
     CHECK(z->inputPin(0)->state() == State::ON);  // BUFFER of ON
 }
+
+TEST_CASE("setInputCount cannot change a port's pin count", "[drilldown]")
+{
+    CircuitScene scene("port-pin-count");
+    auto* input_port = new QtPort(QtPin::INPUT, "A");
+    auto* output_port = new QtPort(QtPin::OUTPUT, "Y");
+    scene.addComponent(input_port, QPointF(0, 0));
+    scene.addComponent(output_port, QPointF(0, 0));
+
+    // An input port has no input pin; an output port has exactly its one
+    // sink pin.
+    REQUIRE(input_port->inputPins().empty());
+    REQUIRE(output_port->inputPins().size() == 1);
+
+    // Neither path may grow or shrink the pins: the scene's clamped edit
+    // (the route any properties panel or menu would take) and the item's
+    // own setter. The two addComponent calls above already sit on the undo
+    // stack; no further entry may appear.
+    const int before = scene.undoStack()->count();
+    scene.setInputCount(input_port, 4);
+    scene.setInputCount(output_port, 4);
+    input_port->setInputCount(4);
+    output_port->setInputCount(4);
+
+    CHECK(input_port->inputPins().empty());
+    CHECK(output_port->inputPins().size() == 1);
+    // Nothing changed, so nothing was recorded on the undo stack.
+    CHECK(scene.undoStack()->count() == before);
+}

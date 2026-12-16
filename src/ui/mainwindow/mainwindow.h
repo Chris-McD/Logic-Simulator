@@ -259,6 +259,20 @@ private:
      *************************************************************************/
     void updateActions();
     /*************************************************************************
+     * @brief The scene the editing actions act on: the view's active level
+     *        (drill-down), or the root scene when no level is open
+     *************************************************************************/
+    [[nodiscard]] CircuitScene* activeScene() const;
+    /*************************************************************************
+     * @brief Refreshes the Cut/Copy/Paste enablement from the active scene
+     *************************************************************************/
+    void updateClipboardActions();
+    /*************************************************************************
+     * @brief Rebinds undo/redo enablement, the selection source and the
+     *        AutoRun check to the active scene after a drill-down change
+     *************************************************************************/
+    void rebindSceneActions();
+    /*************************************************************************
      * @brief Shows and raises the properties panel for a component
      * @param[in] c Component to select and show
      *************************************************************************/
@@ -299,6 +313,12 @@ private:
     QAction* start_session_act_ = nullptr;
     QAction* leave_session_act_ = nullptr;
     QAction* net_debug_act_ = nullptr;
+
+    // Edit-enablement sources, rebound to the active scene on every
+    // drill-down change (rebindSceneActions).
+    QMetaObject::Connection scene_sel_conn_;
+    QMetaObject::Connection undo_conn_;
+    QMetaObject::Connection redo_conn_;
 
     CircuitSyncClient* sync_client_ = nullptr;
     CircuitSyncServerThread* sync_server_ = nullptr; // only while hosting

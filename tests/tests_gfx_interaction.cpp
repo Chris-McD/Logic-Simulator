@@ -1,3 +1,4 @@
+#include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -19,7 +20,9 @@
 #include "./tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
+#include "ui/circuitview/navbreadcrumbs.h"
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include "ui/mainwindow/mainwindow.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
@@ -1539,4 +1542,379 @@ TEST_CASE(
     scene.undoStack()->undo();
     CHECK(kept->definition().components[0].label == "G");
     CHECK(library.get("AND2")->components[0].label == "G");
+}
+
+namespace
+{
+// An outer definition holding one nested inner instance, for the
+// multi-level drills. No wires are needed to exercise the navigation.
+SubcircuitDef nestedOuterDef()
+{
+    SubcircuitDef inner;
+    inner.name = "Inner";
+    inner.inputs = {{"I", 0, 20}};
+    inner.outputs = {{"O", 200, 20}};
+    inner.components = {{BasicComponents::BUFFER, "IB", 100, 20}};
+
+    SubcircuitDef outer;
+    outer.name = "Outer";
+    outer.inputs = {{"A", 0, 20}};
+    outer.outputs = {{"Y", 200, 20}};
+    outer.components = {{BasicComponents::BUFFER, "B", 100, 20, State::OFF, 0}};
+    outer.nested.push_back(std::move(inner));
+    return outer;
+}
+
+// The nested QtCircuit instance a level scene holds, if any.
+QtCircuit* findNestedInstance(const CircuitScene& scene)
+{
+    for (QtComponent* c : scene.components())
+        if (auto* nested = dynamic_cast<QtCircuit*>(c))
+            return nested;
+    return nullptr;
+}
+
+// The scene item of a kind, if the scene holds exactly one.
+QtComponent* findGate(const CircuitScene& scene, BasicComponents kind)
+{
+    QtComponent* found = nullptr;
+    for (QtComponent* c : scene.components())
+        if (c->kind() == kind)
+            found = c;
+    return found;
+}
+
+NavBreadcrumbs* crumbsOf(CircuitView& view)
+{
+    auto* crumbs = view.findChild<NavBreadcrumbs*>();
+    REQUIRE(crumbs != nullptr);
+    return crumbs;
+}
+
+QStringList crumbTexts(NavBreadcrumbs* crumbs)
+{
+    QStringList texts;
+    for (QAbstractButton* b : crumbs->findChildren<QAbstractButton*>())
+        texts << b->text();
+    return texts;
+}
+
+QAction* actionWithText(const MainWindow& win, const QString& text)
+{
+    for (QAction* a : win.findChildren<QAction*>())
+        if (a->text() == text)
+            return a;
+    return nullptr;
+}
+} // namespace
+
+TEST_CASE("drill-down push shows the level and pop restores the root")
+{
+    guiApp();
+    CircuitScene root("nav-root");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    CHECK(view.navDepth() == 0);
+    CHECK(view.currentScene() == &root);
+
+    view.pushInstance(instance);
+
+    // AC1: the view shows the level scene built from the instance's def.
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+    CHECK(level != &root);
+    CHECK(view.scene() == level);
+    CHECK(view.navDepth() == 1);
+    // The AND2 content: two input ports, one output port, one gate, and the
+    // def's three wires.
+    CHECK(level->components().size() == 4);
+    CHECK(countWires(*level) == 3);
+
+    // The root scene is untouched while the level is shown.
+    CHECK(root.components().size() == 1);
+    CHECK(root.components().contains(instance));
+
+    view.popOneLevel();
+
+    // AC1: popping restores the root scene, intact.
+    CHECK(view.navDepth() == 0);
+    CHECK(view.currentScene() == &root);
+    CHECK(view.scene() == &root);
+    CHECK(root.components().size() == 1);
+    CHECK(root.components().contains(instance));
+}
+
+TEST_CASE("breadcrumbs list the path and hide at root")
+{
+    guiApp();
+    CircuitScene root("nav-crumbs");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    // AC2: hidden while the view shows the root level.
+    CHECK(crumbs->isHidden());
+
+    view.pushInstance(instance);
+    CHECK_FALSE(crumbs->isHidden());
+
+    // AC2: the root segment plus one segment per level, "Name (Inst.)".
+    CHECK(crumbTexts(crumbs) == (QStringList {"Project", "AND2 (Inst.)"}));
+
+    // AC2: pinned to the viewport's top-left corner.
+    CHECK(crumbs->parent() == view.viewport());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    view.popOneLevel();
+    CHECK(crumbs->isHidden()); // hidden again at root
+}
+
+TEST_CASE("Esc pops one level and auto-applies the edit")
+{
+    guiApp();
+    CircuitScene root("nav-esc");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    view.pushInstance(instance);
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+
+    // An edit inside the level: rename the inner gate.
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    level->renameLabel(gate, QStringLiteral("Renamed"));
+
+    const int root_before = root.undoStack()->count();
+
+    // Esc pops exactly one level.
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    CHECK(view.navDepth() == 0);
+    CHECK(view.currentScene() == &root);
+
+    // AC3/AC4: the edit was auto-applied through the task 03 instance
+    // command: the root instance carries it, diverges, and the exit is one
+    // undo step on the root stack.
+    CHECK(instance->definition().components[0].label == "Renamed");
+    CHECK(instance->diverged());
+    CHECK(root.undoStack()->count() == root_before + 1);
+}
+
+TEST_CASE("crumb click exits every level as one undo step")
+{
+    guiApp();
+    const SubcircuitDef outer = nestedOuterDef();
+    CircuitScene root("nav-crumb");
+    auto* a = new QtCircuit(outer);
+    root.addComponent(a, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    // Two levels: Outer's content, then the nested Inner inside it.
+    view.pushInstance(a);
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+    CircuitScene* level1 = view.currentScene();
+    REQUIRE(level1 != nullptr);
+    CHECK(view.navDepth() == 2);
+
+    // An edit inside the deepest level: rename Inner's gate.
+    QtComponent* gate = findGate(*level1, BasicComponents::BUFFER);
+    REQUIRE(gate != nullptr);
+    level1->renameLabel(gate, QStringLiteral("Renamed"));
+
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    CHECK(crumbTexts(crumbs) ==
+          (QStringList {"Project", "Outer (Inst.)", "Inner (Inst.)"}));
+
+    const int root_before = root.undoStack()->count();
+
+    // AC3: clicking the root crumb pops every level above it...
+    crumbs->findChildren<QAbstractButton*>().first()->click();
+    CHECK(view.navDepth() == 0);
+    CHECK(view.currentScene() == &root);
+    CHECK(crumbs->isHidden());
+
+    // ...as ONE undo step on the root stack.
+    CHECK(root.undoStack()->count() == root_before + 1);
+
+    // The nested edit reached the root instance through level 0's extract.
+    REQUIRE(a->definition().nested.size() == 1);
+    CHECK(a->definition().nested[0].components[0].label == "Renamed");
+
+    // ...and the single step undoes the whole exit.
+    root.undoStack()->undo();
+    CHECK(a->definition().nested[0].components[0].label == "IB");
+    CHECK_FALSE(a->diverged());
+}
+
+TEST_CASE("nested exit commits into the parent level scene")
+{
+    guiApp();
+    CircuitScene root("nav-nested-exit");
+    auto* a = new QtCircuit(nestedOuterDef());
+    root.addComponent(a, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    view.pushInstance(a);
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+    CircuitScene* level1 = view.currentScene();
+    REQUIRE(level1 != nullptr);
+
+    // An edit inside the nested level.
+    QtComponent* gate = findGate(*level1, BasicComponents::BUFFER);
+    REQUIRE(gate != nullptr);
+    level1->renameLabel(gate, QStringLiteral("Renamed"));
+
+    const int root_before = root.undoStack()->count();
+
+    // Esc pops ONE level: the parent level survives and is shown again.
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    CHECK(view.navDepth() == 1);
+    CHECK(view.currentScene() == level0);
+
+    // AC4: the parent scene's source item carries the new definition
+    // (p_def_ + rebuild), directly — no undo command is recorded anywhere.
+    CHECK(b->definition().components[0].label == "Renamed");
+    CHECK(root.undoStack()->count() == root_before);
+
+    // The root instance stays untouched until the root level exits.
+    CHECK(a->definition().nested[0].components[0].label == "IB");
+}
+
+TEST_CASE("definition drill exit fans out through the library")
+{
+    guiApp();
+    CircuitScene root("nav-defn-exit");
+    CircuitView view(&root);
+    view.resize(800, 600);
+    REQUIRE(view.library().add(and2Def()));
+
+    auto* first = new QtCircuit(and2Def());
+    auto* diverged_one = new QtCircuit(and2Def());
+    SubcircuitDef own = and2Def();
+    own.components[0].label = "Own";
+    REQUIRE(diverged_one->rebuild(own));
+    diverged_one->setDiverged(true);
+    root.addComponent(first, QPointF(0, 0));
+    root.addComponent(diverged_one, QPointF(200, 0));
+
+    view.pushDefinition(std::string("AND2"));
+    CHECK(view.navDepth() == 1);
+    CHECK(crumbTexts(crumbsOf(view)) ==
+          (QStringList {"Project", "AND2 (Defn.)"}));
+
+    // An edit inside the definition level.
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    level->renameLabel(gate, QStringLiteral("Renamed"));
+
+    const int root_before = root.undoStack()->count();
+    view.popOneLevel();
+
+    // AC4: the root definition exit used the task 03 fan-out command: the
+    // library entry and every non-diverged instance carry the edit.
+    CHECK(view.navDepth() == 0);
+    REQUIRE(view.library().get("AND2") != nullptr);
+    CHECK(view.library().get("AND2")->components[0].label == "Renamed");
+    CHECK(first->definition().components[0].label == "Renamed");
+    CHECK_FALSE(first->diverged());
+    // The diverged instance kept its own definition.
+    CHECK(diverged_one->definition().components[0].label == "Own");
+    CHECK(diverged_one->diverged());
+    CHECK(root.undoStack()->count() == root_before + 1);
+
+    // One undo step restores the library and the rebuilt instance.
+    root.undoStack()->undo();
+    CHECK(view.library().get("AND2")->components[0].label == "G");
+    CHECK(first->definition().components[0].label == "G");
+    CHECK(diverged_one->definition().components[0].label == "Own");
+}
+
+TEST_CASE("editing actions route to the active scene")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    REQUIRE(level != root);
+
+    // Undo routes to the level's stack, not the hidden root's.
+    auto* extra = new QtGate(BasicComponents::NOT, "N");
+    level->addComponent(extra, QPointF(500, 0));
+    const int root_before = root->undoStack()->count();
+
+    QAction* undo_act = actionWithText(win, QStringLiteral("&Undo"));
+    REQUIRE(undo_act != nullptr);
+    REQUIRE(undo_act->isEnabled()); // the level stack gained a command
+    undo_act->trigger();
+    CHECK(level->components().size() == 4); // the added gate is gone again
+    CHECK_FALSE(level->undoStack()->canUndo());
+    CHECK(root->undoStack()->count() == root_before);
+
+    // Redo routes to the level's stack as well.
+    QAction* redo_act = actionWithText(win, QStringLiteral("&Redo"));
+    REQUIRE(redo_act != nullptr);
+    REQUIRE(redo_act->isEnabled());
+    redo_act->trigger();
+    CHECK(level->components().size() == 5); // the gate is back
+    CHECK(root->undoStack()->count() == root_before);
+
+    // Delete routes to the active scene.
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    gate->setSelected(true);
+    QAction* del_act = actionWithText(win, QStringLiteral("Delete"));
+    REQUIRE(del_act != nullptr);
+    del_act->trigger();
+    CHECK(level->components().size() == 4); // the gate is gone, ports remain
+    CHECK(root->components().size() == 1);  // the root scene is untouched
+
+    // Copy and Paste route to the active scene. Ports are unselectable, so
+    // the copy source is a freshly placed gate.
+    auto* copy_me = new QtGate(BasicComponents::XOR, "X");
+    level->addComponent(copy_me, QPointF(600, 0));
+    copy_me->setSelected(true);
+    QAction* copy_act = actionWithText(win, QStringLiteral("&Copy"));
+    REQUIRE(copy_act != nullptr);
+    REQUIRE(copy_act->isEnabled());
+    copy_act->trigger();
+    QAction* paste_act = actionWithText(win, QStringLiteral("&Paste"));
+    REQUIRE(paste_act != nullptr);
+    REQUIRE(paste_act->isEnabled());
+    paste_act->trigger();
+    CHECK(level->components().size() == 6); // pasted into the level
+    CHECK(root->components().size() == 1);
+
+    // The AutoRun toggle routes to the active scene.
+    const bool root_auto = root->autoRun();
+    QAction* auto_run_act = actionWithText(win, QStringLiteral("&AutoRun"));
+    REQUIRE(auto_run_act != nullptr);
+    auto_run_act->trigger();
+    CHECK(level->autoRun() != root_auto);
+    CHECK(root->autoRun() == root_auto);
 }

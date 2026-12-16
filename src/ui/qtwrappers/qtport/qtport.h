@@ -45,6 +45,17 @@ public:
      *************************************************************************/
     [[nodiscard]] QtPin::Direction direction() const { return direction_; }
 
+    /*************************************************************************
+     * @brief The port's pin count is fixed by its direction
+     * @details
+     * An input port drives the level through its output pin and has no
+     * input pin (0..0); an output port has exactly its one sink pin
+     * (1..1). Every setInputCount path clamps to that, so it can never
+     * grow or shrink a port's pins.
+     *************************************************************************/
+    [[nodiscard]] int minInputs() const override;
+    [[nodiscard]] int maxInputs() const override;
+
     void paint(QPainter* p, const QStyleOptionGraphicsItem* option,
                QWidget* widget) override;
     [[nodiscard]] QRectF boundingRect() const override;
