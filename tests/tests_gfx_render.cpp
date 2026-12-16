@@ -7,6 +7,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <catch2/catch_test_macros.hpp>
+#include <utility>
 #include "core/subcircuit.h"
 
 // MSVC ships no LeakSanitizer, and builds without ASan (Release) have no
@@ -112,6 +113,26 @@ int countPixelsNear(const RenderedRegion& r, const QRectF& region,
                             target, tolerance))
                 ++count;
     return count;
+}
+
+// Horizontal extent of a rendered body fill: the leftmost and rightmost
+// scene x of an exactly BODY-coloured pixel (the fill is a solid brush;
+// text antialiasing blends never match it exactly). When no body pixel was
+// found the minimum stays above every possible x, so the callers' checks
+// fail.
+std::pair<int, int> bodyFillExtentX(const RenderedRegion& r)
+{
+    int min_x = r.image.width();
+    int max_x = -1;
+    for (int y = 0; y < r.image.height(); ++y)
+        for (int x = 0; x < r.image.width(); ++x)
+            if (r.image.pixelColor(x, y) == Theme::BODY)
+            {
+                const int scene_x = int(r.sceneRect.left()) + x;
+                min_x = qMin(min_x, scene_x);
+                max_x = qMax(max_x, scene_x);
+            }
+    return {min_x, max_x};
 }
 
 // Switch at (0,0) drives an LED at (200,0): output (60,20), input (210,20),
@@ -442,7 +463,57 @@ TEST_CASE("QtCircuit simulates two independent instances after clear")
     CHECK(yb->get_state() == State::ON);
 }
 
-TEST_CASE("QtCircuit renders pin labels beside their pins")
+TEST_CASE("QtCircuit body spans the pin columns so pins sit on the edges")
+{
+    guiApp();
+    const SubcircuitDef def = makeAndDef(); // labels A/B/Y, name AND2
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    // The alignment must not move the canonical pin positions.
+    CHECK(item->inputPin(0)->pos() == QPointF(0, 10));
+    CHECK(item->inputPin(1)->pos() == QPointF(0, 30));
+    CHECK(item->outputPin(0)->pos() == QPointF(80, 20));
+
+    // The body fill must start at the input pin column (x = 0) and end at
+    // the output pin column (x = 80), so the pins sit on the box edges and
+    // wires attach there. The outline stroke and antialiasing may bleed a
+    // couple of pixels either side of the edge.
+    const RenderedRegion r = renderRegion(scene, item->boundingRect());
+    const std::pair<int, int> fill = bodyFillExtentX(r);
+    CHECK(fill.first >= 0);
+    CHECK(fill.first <= 3);
+    CHECK(fill.second >= 77);
+    CHECK(fill.second <= 80);
+}
+
+TEST_CASE("QtCircuit wires attach at the body edge pins")
+{
+    guiApp();
+    CircuitScene scene("qtcircuit-wire-edge");
+    SubcircuitDef def = makeAndDef();
+    def.name = "";
+    def.inputs[0].label = "";
+    def.inputs[1].label = "";
+    def.outputs[0].label = "";
+
+    auto* item = new QtCircuit(def);
+    scene.addComponent(item, QPointF(0, 0));
+    auto* sw = new QtSwitch("S");
+    scene.addComponent(sw, QPointF(-200, 0));
+    REQUIRE(scene.connectPins(sw->outputPin(0), item->inputPin(0)));
+    scene.simulate();
+
+    // The wire ends at the input pin (0, 10) on the body's left edge; its
+    // final segment runs in from the left, clear of the pin dot and body.
+    const RenderedRegion r = renderRegion(scene, QRectF(-160, -30, 200, 90));
+    CHECK(countPixelsNear(r, QRectF(-20, 4, 16, 12),
+                          Theme::stateColor(State::OFF)) > 0);
+}
+
+TEST_CASE("QtCircuit renders pin labels outside the body")
 {
     guiApp();
     SubcircuitDef def = makeAndDef();
@@ -455,14 +526,25 @@ TEST_CASE("QtCircuit renders pin labels beside their pins")
     scene.addItem(item);
     item->setPos(0, 0);
 
-    // Input labels sit left of the input pins (x = 0), output labels right
-    // of the output pin (x = 80). The bands stop clear of the pin dots.
+    // The body spans the pin columns x = 0..80: input labels paint left of
+    // the left edge, output labels right of the right edge, upright and
+    // readable, and no label text falls inside the body.
     const QRectF region(-60, -30, 200, 90);
-    const QRectF left_band(-60, -30, 56, 90); // x in [-60, -4]
-    const QRectF right_band(84, -30, 56, 90); // x in [84, 140]
+    const QRectF left_of_body(-60, -30, 60, 90); // x in [-60, 0)
+    const QRectF inside_body(0, -30, 80, 90);    // x in [0, 80)
+    const QRectF right_of_body(80, -30, 60, 90); // x in [80, 140)
     const RenderedRegion r = renderRegion(scene, region);
-    CHECK(countPixelsNear(r, left_band, Theme::TEXT) > 0);
-    CHECK(countPixelsNear(r, right_band, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(r, left_of_body, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(r, right_of_body, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(r, inside_body, Theme::TEXT) == 0);
+
+    // No text may sit on the body fill itself: locate the fill extent and
+    // assert no text pixels overlap it.
+    const std::pair<int, int> fill =
+        bodyFillExtentX(renderRegion(scene, item->boundingRect()));
+    CHECK(countPixelsNear(r,
+                          QRectF(fill.first, -30, fill.second - fill.first, 90),
+                          Theme::TEXT) == 0);
 }
 
 TEST_CASE("QtCircuit bounding rect encloses long pin labels")
@@ -497,14 +579,15 @@ TEST_CASE("QtCircuit bounding rect encloses long pin labels")
     const RenderedRegion spacious =
         renderRegion(scene, tight.adjusted(-30, -30, 30, 30));
 
-    // Both sides carry label ink next to their pins.
-    CHECK(countPixelsNear(clipped,
-                          QRectF(tight.left(), tight.top(), -4 - tight.left(),
-                                 tight.height()),
-                          Theme::TEXT) > 0);
+    // Both sides carry label ink outside the body: left of the left edge
+    // (x = 0) and right of the right edge (x = 80), next to their pins.
     CHECK(countPixelsNear(
               clipped,
-              QRectF(84, tight.top(), tight.right() - 84, tight.height()),
+              QRectF(tight.left(), tight.top(), -tight.left(), tight.height()),
+              Theme::TEXT) > 0);
+    CHECK(countPixelsNear(
+              clipped,
+              QRectF(80, tight.top(), tight.right() - 80, tight.height()),
               Theme::TEXT) > 0);
 
     bool identical = true;
@@ -531,7 +614,7 @@ TEST_CASE("QtCircuit bounding rect encloses long pin labels")
     CHECK(identical);
 }
 
-TEST_CASE("QtCircuit rebuild updates pin labels")
+TEST_CASE("QtCircuit rebuild updates pin labels and geometry")
 {
     guiApp();
     SubcircuitDef def = makeAndDef();
@@ -546,27 +629,30 @@ TEST_CASE("QtCircuit rebuild updates pin labels")
     item->setPos(0, 0);
 
     const QRectF region(-60, -30, 200, 90);
-    const QRectF left_band(-60, -30, 56, 90); // x in [-60, -4]
-    const QRectF right_band(84, -30, 56, 90); // x in [84, 140]
+    const QRectF left_of_body(-60, -30, 60, 90); // x in [-60, 0)
+    const QRectF right_of_body(80, -30, 60, 90); // x in [80, 140)
 
     // An unnamed definition paints no pin-label text.
     const RenderedRegion bare = renderRegion(scene, region);
-    CHECK(countPixelsNear(bare, left_band, Theme::TEXT) == 0);
-    CHECK(countPixelsNear(bare, right_band, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(bare, left_of_body, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(bare, right_of_body, Theme::TEXT) == 0);
+    const double bare_width = item->boundingRect().width();
 
-    // Editing the labels shows them next to the pins.
+    // Editing the labels shows them outside the body and widens the rect.
     SubcircuitDef named = def;
     named.inputs[0].label = "AA";
     named.inputs[1].label = "BB";
     named.outputs[0].label = "CC";
     REQUIRE(item->rebuild(named));
+    CHECK(item->boundingRect().width() > bare_width);
     const RenderedRegion labelled = renderRegion(scene, region);
-    CHECK(countPixelsNear(labelled, left_band, Theme::TEXT) > 0);
-    CHECK(countPixelsNear(labelled, right_band, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(labelled, left_of_body, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(labelled, right_of_body, Theme::TEXT) > 0);
 
-    // Emptying them again removes the text.
+    // Emptying them again removes the text and the extra width.
     REQUIRE(item->rebuild(def));
+    CHECK(item->boundingRect().width() == bare_width);
     const RenderedRegion cleared = renderRegion(scene, region);
-    CHECK(countPixelsNear(cleared, left_band, Theme::TEXT) == 0);
-    CHECK(countPixelsNear(cleared, right_band, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(cleared, left_of_body, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(cleared, right_of_body, Theme::TEXT) == 0);
 }

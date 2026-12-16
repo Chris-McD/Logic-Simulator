@@ -315,13 +315,46 @@ void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
     const QRectF outer = boundingRect();
-    const QRectF body = outer.adjusted(6, 6, -6, -6);
+    const QRectF body = bodyRect();
     p->setPen(QPen(Theme::OUTLINE, Theme::BODY_PEN));
     p->setBrush(Theme::BODY);
     p->drawRoundedRect(body, 6, 6);
     drawSelection(p, outer);
     drawPinLabels(p);
     drawLabel(p, body);
+}
+
+/*****************************************************************************
+ * @brief The body rectangle derived from the pin positions
+ * @details The body spans the pin columns so the pins sit on the left and
+ *          right edges of the box instead of floating inside it: wires
+ *          attach at the edge pins and the pin labels paint outside the
+ *          body. The vertical margin past the outermost pins keeps their
+ *          dots (and highlight rings) inside the outline. boundingRect()
+ *          always encloses it.
+ *****************************************************************************/
+QRectF QtCircuit::bodyRect() const
+{
+    const QList<QtPin*> all_pins = pins();
+    if (all_pins.isEmpty())
+        return QRectF(0, 0, 1, 1).adjusted(0, -8, 0, 8); // no pins: thin body
+
+    // QRectF::united() swaps zero-size rects out, so the pin-point bounds
+    // are tracked explicitly instead of uniting point rects.
+    qreal left = all_pins.first()->pos().x();
+    qreal right = left;
+    qreal top = all_pins.first()->pos().y();
+    qreal bottom = top;
+    for (QtPin* pin : all_pins)
+    {
+        left = qMin(left, pin->pos().x());
+        right = qMax(right, pin->pos().x());
+        top = qMin(top, pin->pos().y());
+        bottom = qMax(bottom, pin->pos().y());
+    }
+    // The vertical margin past the outermost pins keeps their dots (and
+    // highlight rings) inside the outline.
+    return QRectF(left, top, right - left, bottom - top).adjusted(0, -8, 0, 8);
 }
 
 /*****************************************************************************

@@ -109,6 +109,14 @@ private:
     static QPointF canonicalPinPos(QtPin::Direction dir, std::size_t index,
                                    std::size_t input_count,
                                    std::size_t output_count);
+    /*************************************************************************
+     * @brief The body rectangle derived from the pin positions
+     * @details Spans the pin columns so input pins sit on the left edge and
+     *          output pins on the right edge of the box, with a margin past
+     *          the outermost pins so their dots stay inside the outline.
+     *          Wires attach at the edge pins; labels paint outside.
+     *************************************************************************/
+    [[nodiscard]] QRectF bodyRect() const;
     void applyCanonicalLayout();
     void applyPinLabels();
     void drawPinLabels(QPainter* p) const;
