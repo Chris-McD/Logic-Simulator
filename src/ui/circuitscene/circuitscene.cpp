@@ -1068,6 +1068,7 @@ void CircuitScene::setAutoRun(bool on)
 void CircuitScene::resetSimulation()
 {
     p_scheduler_->clear();
+    p_scheduler_->resetTime();
 
     const QList<QtComponent*> comps = components();
     for (QtComponent* c : comps)

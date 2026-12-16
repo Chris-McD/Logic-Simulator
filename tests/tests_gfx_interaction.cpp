@@ -2628,6 +2628,38 @@ TEST_CASE("status bar follows the active scene's simulation status")
     CHECK(sim_label->text().contains(QStringLiteral("Stable")));
 }
 
+TEST_CASE("Reset zeroes the simulation clock")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    auto* sim_label = win.findChild<QLabel*>(QStringLiteral("simStatusLabel"));
+    REQUIRE(sim_label != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // Advance the clock: one step moves time by one, guards a vacuous pass.
+    root->stepSimulation();
+    REQUIRE(root->time() > 0);
+
+    // Manual mode: Reset's afterEdit() must not re-simulate, so the zeroed
+    // clock stays observable (AutoRun would re-advance it while settling).
+    QAction* auto_run_act = actionWithText(win, QStringLiteral("&AutoRun"));
+    REQUIRE(auto_run_act != nullptr);
+    auto_run_act->trigger();
+    CHECK_FALSE(root->autoRun());
+
+    // Reset routes to the active scene: its clock goes back to zero and the
+    // status bar's existing refresh shows it.
+    QAction* reset_act =
+        actionWithText(win, QStringLiteral("R&eset Simulation"));
+    REQUIRE(reset_act != nullptr);
+    reset_act->trigger();
+    CHECK(root->time() == 0);
+    CHECK(sim_label->text().contains(QStringLiteral("Time 0")));
+}
+
 TEST_CASE("properties panel follows the active scene's selection")
 {
     guiApp();

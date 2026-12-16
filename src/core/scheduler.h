@@ -247,6 +247,11 @@ public:
         dirty_.clear();
         wheel_.clear();
     }
+
+    /************************************************************************
+     * @brief Resets the simulation clock to zero
+     ************************************************************************/
+    void resetTime() { now_ = 0; }
 private:
     struct Event
     {
