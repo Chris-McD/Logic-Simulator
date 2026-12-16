@@ -497,8 +497,9 @@ void MainWindow::createActions()
             scene->paste();
     });
 
-    // Cut/Copy need a selected component in the ACTIVE scene, Paste copied
-    // components on the clipboard; the selection source follows the scene.
+    // Cut needs a selected component and Copy a non-empty selection in the
+    // ACTIVE scene; Paste copied components on the clipboard. The selection
+    // source follows the scene.
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this,
             &MainWindow::updateClipboardActions);
     connect(circuitview_, &CircuitView::sceneChanged, this,
@@ -844,23 +845,32 @@ CircuitScene* MainWindow::activeScene() const
 /*****************************************************************************
  * @brief MainWindow updateClipboardActions refreshes the edit enablement
  * @details
- * Cut/Copy need a selected component in the ACTIVE scene; Paste needs
- * copied components on the clipboard.
+ * Cut needs a selected component, Copy a non-empty selection (a
+ * component-less copy clears the clipboard), Paste copied components on
+ * the clipboard.
  *****************************************************************************/
 void MainWindow::updateClipboardActions()
 {
     bool any_comp = false;
+    bool any_item = false;
     if (CircuitScene* scene = activeScene())
     {
         for (QGraphicsItem* it : scene->selectedItems())
+        {
+            any_item = true;
             if (dynamic_cast<QtComponent*>(it))
             {
                 any_comp = true;
                 break;
             }
+        }
     }
     cut_act_->setEnabled(any_comp);
-    copy_act_->setEnabled(any_comp);
+    // Copy runs for ANY non-empty selection: copying a component-less
+    // selection (e.g. a lone wire) clears the clipboard (QA D2), so gating
+    // it on a selected component would grey the action out before the
+    // shortcut ever reaches the clearing copySelection() path.
+    copy_act_->setEnabled(any_item);
     paste_act_->setEnabled(CircuitScene::canPaste());
 }
 

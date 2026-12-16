@@ -2892,3 +2892,53 @@ TEST_CASE("copying a component-less selection clears the clipboard")
     fx.scene.paste();
     CHECK(fx.scene.components().size() == before);
 }
+
+TEST_CASE("wire-only Copy is enabled and reaches the clipboard-clear path")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* scene = view->currentScene();
+    REQUIRE(scene != nullptr);
+
+    QtSwitch* sw = new QtSwitch("S");
+    QtLed* led = new QtLed("L");
+    scene->addComponent(sw, QPointF(0, 0));
+    scene->addComponent(led, QPointF(200, 0));
+    scene->connectPins(sw->outputPin(0), led->inputPin(0));
+
+    QAction* copy_act = actionWithText(win, QStringLiteral("&Copy"));
+    QAction* paste_act = actionWithText(win, QStringLiteral("&Paste"));
+    REQUIRE(copy_act != nullptr);
+    REQUIRE(paste_act != nullptr);
+
+    // Seed the clipboard through the action with a component copy.
+    scene->clearSelection();
+    sw->setSelected(true);
+    REQUIRE(copy_act->isEnabled());
+    copy_act->trigger();
+    REQUIRE(CircuitScene::canPaste());
+
+    // QA D2 live repro: a wire-only selection must still enable Copy, or
+    // Ctrl+C never reaches the clipboard-clearing copySelection().
+    // Wire-only: Copy enabled, Cut unchanged (still component-gated).
+    scene->clearSelection();
+    onlyWire(sw->outputPin(0))->setSelected(true);
+    CHECK(copy_act->isEnabled());
+    QAction* cut_act = actionWithText(win, QStringLiteral("Cu&t"));
+    REQUIRE(cut_act != nullptr);
+    CHECK_FALSE(cut_act->isEnabled());
+
+    // Copy via the ACTION clears the clipboard; the following paste then
+    // pastes nothing instead of the stale switch.
+    copy_act->trigger();
+    CHECK_FALSE(CircuitScene::canPaste());
+    const auto before = scene->components().size();
+    paste_act->trigger();
+    CHECK(scene->components().size() == before);
+
+    // Empty selection: Copy stays disabled (unchanged).
+    scene->clearSelection();
+    CHECK_FALSE(copy_act->isEnabled());
+}
