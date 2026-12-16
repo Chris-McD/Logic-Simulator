@@ -28,12 +28,18 @@ NavBreadcrumbs::NavBreadcrumbs(QWidget* parent)
  * @brief NavBreadcrumbs setSegments, rebuilds one button per segment
  * @param[in] segments Segment labels, root segment first
  * @details
- * The old buttons are deleted; each new button emits crumbClicked() with
- * its own index when clicked.
+ * The old buttons leave the layout and are deleted; each new button joins
+ * the row layout, emits crumbClicked() with its own index when clicked, and
+ * the strip resizes to the row's size hint so the segments paint and
+ * hit-test instead of collapsing.
  *****************************************************************************/
 void NavBreadcrumbs::setSegments(const QStringList& segments)
 {
-    qDeleteAll(findChildren<QToolButton*>());
+    for (QToolButton* button : findChildren<QToolButton*>())
+    {
+        layout()->removeWidget(button);
+        delete button;
+    }
 
     for (int i = 0; i < segments.size(); ++i)
     {
@@ -41,7 +47,10 @@ void NavBreadcrumbs::setSegments(const QStringList& segments)
         button->setText(segments.at(i));
         button->setAutoRaise(true);
         button->setCursor(Qt::PointingHandCursor);
+        layout()->addWidget(button);
         connect(button, &QToolButton::clicked, this,
                 [this, i] { emit crumbClicked(i); });
     }
+    resize(sizeHint());
+    layout()->activate(); // place the buttons inside the new size right away
 }

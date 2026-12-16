@@ -1669,6 +1669,141 @@ TEST_CASE("breadcrumbs list the path and hide at root")
     CHECK(crumbs->isHidden()); // hidden again at root
 }
 
+TEST_CASE("breadcrumb strip renders with real geometry")
+{
+    guiApp();
+    CircuitScene root("nav-crumbs-geometry");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    view.pushInstance(instance);
+
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    // AC1: the strip is visible at depth 1 with a non-zero size — the
+    // segments would otherwise be unobservable and unclickable.
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->width() > 0);
+    CHECK(crumbs->height() > 0);
+
+    // AC2: one button per segment, laid out in a row inside the strip so
+    // every segment paints and hit-tests at its own spot.
+    const QStringList texts = crumbTexts(crumbs);
+    CHECK(texts == (QStringList {"Project", "AND2 (Inst.)"}));
+    const QList<QAbstractButton*> buttons =
+        crumbs->findChildren<QAbstractButton*>();
+    REQUIRE(buttons.size() == texts.size());
+    int previous_right = 0;
+    for (const QAbstractButton* button : buttons)
+    {
+        const QRect r = button->geometry();
+        CHECK(r.width() > 0);
+        CHECK(r.height() > 0);
+        CHECK(crumbs->rect().contains(r));
+        CHECK(r.x() >= previous_right); // a row, left to right
+        previous_right = r.right();
+    }
+
+    // A second, deeper drill keeps the strip laid out: root + two levels.
+    const SubcircuitDef outer = nestedOuterDef();
+    auto* a = new QtCircuit(outer);
+    root.addComponent(a, QPointF(0, 0));
+    view.popOneLevel();
+    view.pushInstance(a);
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+
+    CHECK(crumbTexts(crumbs) ==
+          (QStringList {"Project", "Outer (Inst.)", "Inner (Inst.)"}));
+    CHECK(crumbs->width() > 0);
+    CHECK(crumbs->height() > 0);
+    previous_right = 0;
+    for (const QAbstractButton* button :
+         crumbs->findChildren<QAbstractButton*>())
+    {
+        const QRect r = button->geometry();
+        CHECK(crumbs->rect().contains(r));
+        CHECK(r.x() >= previous_right);
+        previous_right = r.right();
+    }
+}
+
+TEST_CASE("middle crumb click exits only the levels above it")
+{
+    guiApp();
+    const SubcircuitDef outer = nestedOuterDef();
+    CircuitScene root("nav-crumb-middle");
+    auto* a = new QtCircuit(outer);
+    root.addComponent(a, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    view.pushInstance(a);
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+    CircuitScene* level1 = view.currentScene();
+    REQUIRE(level1 != nullptr);
+    CHECK(view.navDepth() == 2);
+
+    // An edit inside the deepest level.
+    QtComponent* gate = findGate(*level1, BasicComponents::BUFFER);
+    REQUIRE(gate != nullptr);
+    level1->renameLabel(gate, QStringLiteral("Renamed"));
+
+    const int root_before = root.undoStack()->count();
+
+    // AC3: clicking the "Outer (Inst.)" crumb (index 1) exits every level
+    // above it — just the deepest one here — and keeps level 0 open.
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    crumbs->findChildren<QAbstractButton*>().at(1)->click();
+    CHECK(view.navDepth() == 1);
+    CHECK(view.currentScene() == level0);
+    CHECK(view.scene() == level0);
+
+    // The deepest level's edit committed into the parent scene's instance.
+    CHECK(b->definition().components[0].label == "Renamed");
+    // The root stays untouched until the last level exits: no undo step.
+    CHECK(root.undoStack()->count() == root_before);
+    CHECK(a->definition().nested[0].components[0].label == "IB");
+}
+
+TEST_CASE("Esc at depth 2 pops exactly one level per press")
+{
+    guiApp();
+    const SubcircuitDef outer = nestedOuterDef();
+    CircuitScene root("nav-esc-depth2");
+    auto* a = new QtCircuit(outer);
+    root.addComponent(a, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+
+    view.pushInstance(a);
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+    REQUIRE(view.navDepth() == 2);
+
+    // AC5: the first Esc closes exactly the top level...
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    CHECK(view.navDepth() == 1);
+    CHECK(view.currentScene() == level0);
+
+    // ...and the second Esc closes exactly the next one: one level per
+    // press, no press lost and no double pop.
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    CHECK(view.navDepth() == 0);
+    CHECK(view.currentScene() == &root);
+}
+
 TEST_CASE("Esc pops one level and auto-applies the edit")
 {
     guiApp();
