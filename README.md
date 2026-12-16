@@ -77,8 +77,10 @@ The same reference is available in the app under **Help > Controls**.
 
 - **Menus**: File, Edit, Collaborate, View, Simulator and Help.
 - **Toolbar**: Open, Save, buttons for Input, Output and the gates (NOT,
-  AND, OR, XOR, NAND, NOR), plus Delete, Clear, Fit and Select All. The
-  Subcircuits combo and its Place button place a chosen subcircuit.
+  AND, OR, XOR, NAND, NOR), plus Delete, Clear, Fit and Select All.
+  Subcircuits are placed from the Circuits folder in the Components
+  dock: double-click or Enter places, dragging onto the canvas drops
+  at the cursor.
 - **Panels**: the Components and Properties docks can be shown or hidden
   from the View menu (`Alt+L`, `Alt+Enter`); the status bar shows the
   simulation and session state.
