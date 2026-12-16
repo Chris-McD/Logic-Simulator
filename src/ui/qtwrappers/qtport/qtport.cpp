@@ -18,10 +18,17 @@
 
 namespace
 {
-// Body radius of the port circle; the pin sits at its centre.
+// Body radius of the port circle.
 constexpr double BODY_RADIUS = 12.0;
 // Vertical offset of the label band above the body.
 constexpr double LABEL_OFFSET = 26.0;
+// Horizontal offset of the wiring pin from the body centre, on the side
+// the wires run: RIGHT for an input port, LEFT for an output port. The
+// same pin-to-body distance the basic components keep (qtcomponent.cpp:
+// the SWITCH output pin {60, 20} sits 30 right of its body centre
+// (30, 20), the LED input pin {10, 20} 30 left of its body centre
+// (40, 20)).
+constexpr double PIN_OFFSET = 30.0;
 } // namespace
 
 /*****************************************************************************
@@ -42,18 +49,20 @@ QtPort::QtPort(QtPin::Direction dir, const std::string& label)
     if (dir == QtPin::INPUT)
     {
         // The base constructor built one output net (and registered this
-        // port as its driver); one pin sits on it.
-        addOutput({0, 0});
+        // port as its driver); one pin sits on it, offset right of the
+        // body towards the level's interior.
+        addOutput({PIN_OFFSET, 0});
     }
     else
     {
         // An output port owns a sink net for its unwired pin; wiring the
         // pin repoints it at the driver's net (QtComponent::
         // inputWiresChanged). The port never reads it, so it is not
-        // registered as a load.
+        // registered as a load. The pin sits left of the body, towards
+        // the level's interior.
         in_net_ = std::make_unique<Net>(label + ".sink");
         p_inputs_.push_back(in_net_.get());
-        addInput({0, 0});
+        addInput({-PIN_OFFSET, 0});
     }
 }
 
@@ -106,13 +115,18 @@ void QtPort::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 }
 
 /*****************************************************************************
- * @brief QtPort boundingRect, body circle plus the label band above it
+ * @brief QtPort boundingRect, body circle, label band and the offset pin
  *****************************************************************************/
 QRectF QtPort::boundingRect() const
 {
-    return labelRect(QPointF(0, -LABEL_OFFSET))
-        .united(QRectF(-BODY_RADIUS - 2, -BODY_RADIUS - 2, 2 * BODY_RADIUS + 4,
-                       2 * BODY_RADIUS + 4));
+    QRectF r = labelRect(QPointF(0, -LABEL_OFFSET))
+                   .united(QRectF(-BODY_RADIUS - 2, -BODY_RADIUS - 2,
+                                  2 * BODY_RADIUS + 4, 2 * BODY_RADIUS + 4));
+    // The wiring pin is a child item offset from the body; its rect must
+    // stay covered so it is never clipped.
+    for (QtPin* pin : pins())
+        r = r.united(pin->boundingRect().translated(pin->pos()));
+    return r;
 }
 
 /*****************************************************************************

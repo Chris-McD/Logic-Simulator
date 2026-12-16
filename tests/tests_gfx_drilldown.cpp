@@ -286,6 +286,54 @@ TEST_CASE("Level builder creates the definition's items", "[drilldown]")
     CHECK(n2->inputPin(0)->net() == a->outputPin(0)->net());
 }
 
+TEST_CASE("Boundary pins sit offset from the port anchor", "[drilldown]")
+{
+    const SubcircuitDef def = roundTripDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    // The wiring pin keeps the pin-to-body distance the basic components
+    // keep (the literals in qtcomponent.cpp): the SWITCH output pin
+    // {60, 20} sits 30 right of its body centre (30, 20), the LED input
+    // pin {10, 20} 30 left of its body centre (40, 20). An input port's
+    // pin renders RIGHT of the port marker, an output port's pin LEFT;
+    // the port anchor itself stays at the stored Pin position.
+    constexpr double PIN_OFFSET = 30.0;
+
+    for (const SubcircuitDef::Pin& pin : def.inputs)
+    {
+        QtPort* port = findPort(*scene, pin.label);
+        REQUIRE(port != nullptr);
+        CHECK(port->pos() == QPointF(pin.x, pin.y));
+        CHECK(port->outputPin(0)->pos() == QPointF(PIN_OFFSET, 0));
+        CHECK(port->outputPin(0)->scenePos() ==
+              port->scenePos() + QPointF(PIN_OFFSET, 0));
+        // No overlap: the pin dot (hit shape radius 7, qtpin.cpp) sits
+        // fully outside the body circle (radius 12, qtport.cpp).
+        CHECK(port->outputPin(0)->pos().x() - 7.0 > 12.0);
+    }
+    for (const SubcircuitDef::Pin& pin : def.outputs)
+    {
+        QtPort* port = findPort(*scene, pin.label);
+        REQUIRE(port != nullptr);
+        CHECK(port->pos() == QPointF(pin.x, pin.y));
+        CHECK(port->inputPin(0)->pos() == QPointF(-PIN_OFFSET, 0));
+        CHECK(port->inputPin(0)->scenePos() ==
+              port->scenePos() + QPointF(-PIN_OFFSET, 0));
+        CHECK(std::abs(port->inputPin(0)->pos().x()) - 7.0 > 12.0);
+    }
+
+    // The offsets do not drift the round trip: extract still recovers the
+    // stored anchors and the committed definition.
+    const SubcircuitDef back = extractLevelScene(*scene);
+    CHECK(defsEqual(back, def));
+
+    // The pin rides with the port when the user drags it.
+    QtPort* a = findPort(*scene, "A");
+    REQUIRE(a != nullptr);
+    a->setPos(QPointF(100, 100));
+    CHECK(a->outputPin(0)->scenePos() == QPointF(130, 100));
+}
+
 TEST_CASE("Level extract recovers an equal definition", "[drilldown]")
 {
     const SubcircuitDef def = roundTripDef();
