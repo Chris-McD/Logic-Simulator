@@ -9,9 +9,13 @@
  ****************************************************************************/
 
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include <QContextMenuEvent>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QStyle>
 #include <QTreeWidget>
@@ -25,12 +29,13 @@ constexpr int SUB_NAME_ROLE = Qt::UserRole + 1; // subcircuit name, as string
 
 /*****************************************************************************
  * @brief The tree: drags carry the component kind or subcircuit name,
- *        Enter places it
+ *        Enter places it, right-click opens the entry's menu
  *****************************************************************************/
 class LibraryTree : public QTreeWidget
 {
 public:
     std::function<void(QTreeWidgetItem*)> activate;
+    std::function<std::unique_ptr<QMenu>(QTreeWidgetItem*)> build_menu;
 protected:
     [[nodiscard]] QStringList mimeTypes() const override
     {
@@ -69,6 +74,22 @@ protected:
             return;
         }
         QTreeWidget::keyPressEvent(e);
+    }
+
+    void contextMenuEvent(QContextMenuEvent* e) override
+    {
+        QTreeWidgetItem* item = itemAt(e->pos());
+        if (item && build_menu)
+        {
+            std::unique_ptr<QMenu> menu = build_menu(item);
+            if (menu)
+            {
+                menu->exec(e->globalPos());
+                e->accept();
+                return;
+            }
+        }
+        QTreeWidget::contextMenuEvent(e);
     }
 };
 
@@ -142,6 +163,9 @@ ComponentLibrary::ComponentLibrary(IconMaker make_icon, QWidget* parent)
         else
             item->setExpanded(!item->isExpanded()); // Enter on a folder
     };
+    t->build_menu = [this](QTreeWidgetItem* item) {
+        return buildItemMenu(item);
+    };
     connect(tree_, &QTreeWidget::itemActivated, this,
             [t](QTreeWidgetItem* item, int) { t->activate(item); });
     connect(filter_, &QLineEdit::textChanged, this,
@@ -178,6 +202,59 @@ void ComponentLibrary::setSubcircuits(const QStringList& names)
     circuits_folder_->setHidden(names.isEmpty());
     if (!filter_->text().isEmpty())
         applyFilter(filter_->text()); // keep the view consistent
+}
+
+/*****************************************************************************
+ * @brief ComponentLibrary buildItemMenu builds the menu for a tree entry
+ * @param[in] item Item found under the cursor
+ * @return Menu with Rename / Delete / Edit definition for a subcircuit
+ *         entry, nullptr for anything else
+ *****************************************************************************/
+std::unique_ptr<QMenu> ComponentLibrary::buildItemMenu(QTreeWidgetItem* item)
+{
+    const QVariant name = item->data(0, SUB_NAME_ROLE);
+    if (!name.isValid())
+        return nullptr; // only Circuits entries are managed here
+    const QString sub = name.toString();
+
+    auto menu = std::make_unique<QMenu>(this);
+    connect(menu->addAction(tr("Rename")), &QAction::triggered, this,
+            [this, sub] { renameFromMenu(sub); });
+    connect(menu->addAction(tr("Delete")), &QAction::triggered, this,
+            [this, sub] { deleteFromMenu(sub); });
+    connect(menu->addAction(tr("Edit definition")), &QAction::triggered, this,
+            [this, sub] { emit subcircuitEditDefRequested(sub); });
+    return menu;
+}
+
+/*****************************************************************************
+ * @brief ComponentLibrary renameFromMenu prompts for a new name (the same
+ *        mechanism as the canvas Rename), then announces the request
+ * @param[in] name The subcircuit's current name
+ *****************************************************************************/
+void ComponentLibrary::renameFromMenu(const QString& name)
+{
+    bool ok = false;
+    const QString text =
+        QInputDialog::getText(this, tr("Rename Subcircuit"), tr("New name:"),
+                              QLineEdit::Normal, name, &ok);
+    if (ok && !text.isEmpty() && text != name)
+        emit subcircuitRenameRequested(name, text);
+}
+
+/*****************************************************************************
+ * @brief ComponentLibrary deleteFromMenu confirms the deletion (existing
+ *        instances are unaffected), then announces the request
+ * @param[in] name The subcircuit's name
+ *****************************************************************************/
+void ComponentLibrary::deleteFromMenu(const QString& name)
+{
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, tr("Delete Subcircuit"),
+        tr("Delete \"%1\"? Existing instances are unaffected.").arg(name),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer == QMessageBox::Yes)
+        emit subcircuitDeleteRequested(name);
 }
 
 /*****************************************************************************

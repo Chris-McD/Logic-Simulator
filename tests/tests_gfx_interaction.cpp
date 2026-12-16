@@ -1175,3 +1175,197 @@ TEST_CASE("Dropping a subcircuit on the view announces name and position")
     view.dropEvent(&comp_drop);
     CHECK(dropped_kind == BasicComponents::AND);
 }
+
+// Exposes the per-item context-menu builder so the tests can inspect the
+// actions a right-click on a tree entry would show without opening a popup.
+namespace gfx_library_menu_test
+{
+class MenuLibrary : public ComponentLibrary
+{
+public:
+    using ComponentLibrary::buildItemMenu;
+    using ComponentLibrary::ComponentLibrary;
+};
+} // namespace gfx_library_menu_test
+
+TEST_CASE("Circuits entries offer Rename, Delete and Edit definition")
+{
+    guiApp();
+
+    gfx_library_menu_test::MenuLibrary library(
+        [](BasicComponents) { return QIcon(); });
+    library.setSubcircuits({QStringLiteral("Inv")});
+    QTreeWidget* tree = libraryTree(&library);
+    QTreeWidgetItem* circuits = findFolder(tree, QStringLiteral("Circuits"));
+    REQUIRE(circuits != nullptr);
+    QTreeWidgetItem* inv = circuits->child(0);
+    REQUIRE(inv != nullptr);
+
+    // AC1: the menu offers Rename / Delete / Edit definition.
+    std::unique_ptr<QMenu> menu = library.buildItemMenu(inv);
+    REQUIRE(menu != nullptr);
+    CHECK(gfx_context_test::findAction(menu.get(), QStringLiteral("Rename")) !=
+          nullptr);
+    CHECK(gfx_context_test::findAction(menu.get(), QStringLiteral("Delete")) !=
+          nullptr);
+    QAction* edit_def = gfx_context_test::findAction(
+        menu.get(), QStringLiteral("Edit definition"));
+    REQUIRE(edit_def != nullptr);
+
+    // AC4: Edit definition emits the request signal with the entry's name.
+    QString requested;
+    QObject::connect(&library, &ComponentLibrary::subcircuitEditDefRequested,
+                     [&requested](const QString& name) { requested = name; });
+    edit_def->trigger();
+    CHECK(requested == QStringLiteral("Inv"));
+
+    // Component entries and folders get no subcircuit menu.
+    QTreeWidgetItem* gates = findFolder(tree, QStringLiteral("Gates"));
+    REQUIRE(gates != nullptr);
+    CHECK(library.buildItemMenu(gates->child(0)) == nullptr);
+    CHECK(library.buildItemMenu(circuits) == nullptr);
+}
+
+TEST_CASE("SubcircuitLibrary rename, remove and set mutate the registry")
+{
+    SubcircuitDef a;
+    a.name = "A";
+    SubcircuitDef b;
+    b.name = "B";
+
+    SubcircuitLibrary library;
+    int changes = 0;
+    library.on_change = [&changes] { ++changes; };
+
+    REQUIRE(library.add(a));
+    REQUIRE(library.add(b));
+    CHECK(changes == 2); // every mutation notifies
+
+    // Rename succeeds and keeps the insertion position.
+    CHECK(library.rename("A", "C"));
+    CHECK(changes == 3);
+    CHECK_FALSE(library.contains("A"));
+    CHECK(library.contains("C"));
+    REQUIRE(library.definitions().size() == 2);
+    CHECK(library.definitions()[0].name == "C");
+    CHECK(library.definitions()[1].name == "B");
+
+    // Renaming onto an existing name is rejected; the library is unchanged.
+    CHECK_FALSE(library.rename("C", "B"));
+    CHECK(changes == 3); // no notification on rejection
+    CHECK(library.contains("C"));
+    CHECK(library.get("C")->name == "C");
+
+    // Renaming an unknown name is rejected.
+    CHECK_FALSE(library.rename("X", "Y"));
+
+    // Renaming to the same name is a no-op success.
+    CHECK(library.rename("C", "C"));
+    CHECK(changes == 3);
+
+    // Remove succeeds once, then reports the missing name.
+    CHECK(library.remove("C"));
+    CHECK(changes == 4);
+    CHECK_FALSE(library.contains("C"));
+    CHECK_FALSE(library.remove("C"));
+    CHECK(changes == 4);
+
+    // set replaces the stored definition in place ...
+    SubcircuitDef updated = b;
+    updated.inputs = {{"A", 0, 20}};
+    library.set(updated);
+    CHECK(changes == 5);
+    REQUIRE(library.definitions().size() == 1);
+    REQUIRE(library.get("B") != nullptr);
+    CHECK(library.get("B")->inputs.size() == 1);
+
+    // ... and inserts when the name is new.
+    SubcircuitDef fresh;
+    fresh.name = "D";
+    library.set(fresh);
+    CHECK(changes == 6);
+    REQUIRE(library.definitions().size() == 2);
+    CHECK(library.definitions()[1].name == "D");
+}
+
+TEST_CASE("renaming a library entry leaves instance labels unchanged")
+{
+    guiApp();
+
+    SubcircuitDef def;
+    def.name = "Inv";
+    def.inputs = {{"A", 0, 20}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::NOT, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(def));
+
+    CircuitScene scene("rename-library");
+    auto* instance = new QtCircuit(def);
+    scene.addComponent(instance, QPointF(0, 0));
+
+    // The instance's display label comes from the definition it was built
+    // from, not from the library entry.
+    CHECK(instance->label() == "Inv");
+
+    REQUIRE(library.rename("Inv", "Inverter"));
+    CHECK(library.contains("Inverter"));
+    CHECK_FALSE(library.contains("Inv"));
+
+    // AC2: the instance keeps its label and its own copy of the definition.
+    CHECK(instance->label() == "Inv");
+    CHECK(instance->definition().name == "Inv");
+}
+
+TEST_CASE("deleting a library entry leaves existing instances simulating")
+{
+    guiApp();
+
+    // A 2-input AND with one inner gate, as a library definition would hold.
+    SubcircuitDef def;
+    def.name = "AND2";
+    def.inputs = {{"A", 0, 10}, {"B", 0, 30}};
+    def.outputs = {{"Y", 80, 20}};
+    def.components = {{BasicComponents::AND, "G", 40, 20}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{1, 0, true, false}, {0, 1, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+
+    SubcircuitLibrary library;
+    REQUIRE(library.add(def));
+
+    CircuitScene scene("delete-library");
+    auto* circuit = new QtCircuit(def);
+    scene.addComponent(circuit, QPointF(0, 0));
+    auto* a = new QtSwitch("A");
+    auto* b = new QtSwitch("B");
+    auto* y = new QtLed("Y");
+    scene.addComponent(a, QPointF(-200, 0));
+    scene.addComponent(b, QPointF(-200, 100));
+    scene.addComponent(y, QPointF(400, 0));
+    REQUIRE(scene.connectPins(a->outputPin(0), circuit->inputPin(0)));
+    REQUIRE(scene.connectPins(b->outputPin(0), circuit->inputPin(1)));
+    REQUIRE(scene.connectPins(circuit->outputPin(0), y->inputPin(0)));
+
+    scene.toggleSwitch(a);
+    scene.toggleSwitch(b);
+    scene.simulate();
+    REQUIRE(y->get_state() == State::ON); // 1 AND 1
+
+    // AC3: delete through the API (the confirmation dialog is UI-only) drops
+    // the library entry while the instance stays in the scene.
+    CHECK(library.remove("AND2"));
+    CHECK_FALSE(library.contains("AND2"));
+    CHECK(scene.components().contains(circuit));
+
+    // The instance still simulates from its own copy of the definition.
+    scene.toggleSwitch(a); // 0 AND 1
+    scene.simulate();
+    CHECK(y->get_state() == State::OFF);
+    scene.toggleSwitch(a); // 1 AND 1
+    scene.simulate();
+    CHECK(y->get_state() == State::ON);
+}

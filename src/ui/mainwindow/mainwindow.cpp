@@ -642,6 +642,25 @@ void MainWindow::createLibraryDock()
                     placeAt(c, pos);
             });
 
+    // Every library mutation (add, rename, delete, definition edit) refills
+    // the Circuits folder. Rename collisions are rejected with feedback;
+    // delete only drops the library entry, leaving instances untouched.
+    // Edit definition is wired up when drill-down navigation lands.
+    circuitview_->library().on_change = [this] { refreshSubcircuits(); };
+    connect(
+        component_library_, &ComponentLibrary::subcircuitRenameRequested, this,
+        [this](const QString& from, const QString& to) {
+            if (!circuitview_->library().rename(from.toStdString(),
+                                                to.toStdString()))
+                QMessageBox::warning(
+                    this, tr("Rename Subcircuit"),
+                    tr("A subcircuit named \"%1\" already exists.").arg(to));
+        });
+    connect(component_library_, &ComponentLibrary::subcircuitDeleteRequested,
+            this, [this](const QString& name) {
+                circuitview_->library().remove(name.toStdString());
+            });
+
     refreshSubcircuits();
 }
 
