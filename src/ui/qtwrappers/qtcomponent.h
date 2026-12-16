@@ -254,6 +254,19 @@ protected:
     QVariant itemChange(GraphicsItemChange change,
                         const QVariant& value) override;
 
+    /*************************************************************************
+     * @brief The point the component turns about when its facing changes
+     * @details
+     * The centre of the component's body/hit rect, not of the label-
+     * expanded boundingRect(), so a long label never moves the pivot.
+     * Defaults to boundingRect()'s centre for kinds whose rect does not
+     * grow with the label.
+     *************************************************************************/
+    [[nodiscard]] virtual QPointF rotationCenter() const
+    {
+        return boundingRect().center();
+    }
+
     // Shared drawing helpers
     /*
      * @brief Draws the line between the component and Qtpin.
@@ -270,6 +283,21 @@ protected:
      * @param[in] r The box to draw
      */
     void drawSelection(QPainter* p, const QRectF& r) const;
+    /*************************************************************************
+     * @brief The font drawLabel() paints component labels with
+     * @details
+     * 9pt bold. labelRect() measures the label with this font, so the
+     * item geometry and the painted text always agree.
+     *************************************************************************/
+    static QFont labelFont();
+    /*
+     * @brief Rect covering the whole label text
+     * @param[in] center The point the label is centred on, in item
+     *        coordinates (the subclass's existing label anchor)
+     * @return Label rect sized from the label font metrics, or an empty
+     *         rect when the label is empty
+     */
+    [[nodiscard]] QRectF labelRect(const QPointF& center) const;
     void drawLabel(QPainter* p, const QRectF& r) const;
     /*
      * @brief Draws text in r that stays upright whatever the facing.

@@ -79,6 +79,11 @@ public:
      *************************************************************************/
     [[nodiscard]] QRectF boundingRect() const override;
 
+    [[nodiscard]] QPointF rotationCenter() const override
+    {
+        return pinBounds().center();
+    }
+
     /*************************************************************************
      * @brief Joins the scene scheduler and builds the inner circuit once
      * @param[in] s Scheduler shared by the enclosing circuit hierarchy
@@ -112,6 +117,14 @@ private:
     void buildInner(Scheduler* s);
     void cacheInnerParts();
     void unregisterInnerGates();
+
+    /*************************************************************************
+     * @brief Rect enclosing every pin, padded into the body/hit rect
+     * @details
+     * The body and the selection outline follow the pins only: the name
+     * label never resizes them (pin labels are issue #32).
+     *************************************************************************/
+    [[nodiscard]] QRectF pinBounds() const;
 
     SubcircuitDef p_def_;                         ///< Cloned definition
     std::unique_ptr<Circuit> p_inner_;            ///< Instance-local circuit

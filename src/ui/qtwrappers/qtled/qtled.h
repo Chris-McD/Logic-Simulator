@@ -32,7 +32,15 @@ public:
 
     [[nodiscard]] QRectF boundingRect() const override
     {
-        return {-8, -22, 76, 70};
+        // The hit rect plus the label band above the LED, which grows
+        // with the label (the old fixed rect clipped long labels).
+        const QRectF label = labelRect(QPointF(40, -12));
+        return label.isEmpty() ? hitRect() : hitRect().united(label);
+    }
+
+    [[nodiscard]] QPointF rotationCenter() const override
+    {
+        return hitRect().center();
     }
 
     /*************************************************************************
@@ -42,4 +50,7 @@ public:
      * @param[in] parent QWidget
      *************************************************************************/
     void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
+private:
+    // Body, selection and label band: the area paint() draws inside.
+    static QRectF hitRect() { return {-8, -22, 76, 70}; }
 };
