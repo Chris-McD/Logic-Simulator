@@ -2390,8 +2390,7 @@ TEST_CASE("status bar follows the active scene's simulation status")
     MainWindow win;
     auto* view = win.findChild<CircuitView*>();
     REQUIRE(view != nullptr);
-    QLabel* sim_label =
-        win.findChild<QLabel*>(QStringLiteral("simStatusLabel"));
+    auto* sim_label = win.findChild<QLabel*>(QStringLiteral("simStatusLabel"));
     REQUIRE(sim_label != nullptr);
     CHECK(sim_label->text().contains(QStringLiteral("Stable")));
 
@@ -2437,7 +2436,7 @@ TEST_CASE("properties panel follows the active scene's selection")
     REQUIRE(view != nullptr);
     auto* panel = win.findChild<PropertiesPanel*>();
     REQUIRE(panel != nullptr);
-    QLineEdit* label_edit = panel->findChild<QLineEdit*>();
+    auto* label_edit = panel->findChild<QLineEdit*>();
     REQUIRE(label_edit != nullptr);
 
     CircuitScene* root = view->currentScene();
@@ -2466,7 +2465,7 @@ TEST_CASE("Properties from inside a level selects and shows in the level")
     REQUIRE(view != nullptr);
     auto* panel = win.findChild<PropertiesPanel*>();
     REQUIRE(panel != nullptr);
-    QLineEdit* label_edit = panel->findChild<QLineEdit*>();
+    auto* label_edit = panel->findChild<QLineEdit*>();
     REQUIRE(label_edit != nullptr);
 
     CircuitScene* root = view->currentScene();
