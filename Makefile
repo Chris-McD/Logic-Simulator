@@ -1,4 +1,5 @@
 BUILD_DIR ?= build
+RELEASE_BUILD_DIR ?= build-release
 CMAKE ?= cmake
 NINJA ?= ninja
 SRC := $(shell git ls-files '*.c' '*.cc' '*.cpp' '*.h' '*.hpp')
@@ -7,7 +8,7 @@ TIDY_SRC := $(addprefix $(CURDIR)/,$(shell git ls-files '*.c' '*.cc' '*.cpp'))
 .DEFAULT_GOAL := all
 
 .PHONY: format tidy tidy-check format-check check-includes lint \
-	configure all main tests tests_gfx run test clean help
+	configure all main tests tests_gfx run test release clean help
 
 format:
 	clang-format -i $(SRC)
@@ -27,7 +28,7 @@ check-includes:
 lint: format-check check-includes tidy-check
 
 configure:
-	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_CXX_FLAGS=-I$(CURDIR)/src
+	$(CMAKE) -S . -B $(BUILD_DIR) -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-I$(CURDIR)/src
 
 all: configure
 	$(NINJA) -C $(BUILD_DIR) build_all
@@ -48,8 +49,12 @@ test: tests tests_gfx
 	./$(BUILD_DIR)/tests
 	./$(BUILD_DIR)/tests_gfx
 
+release:
+	$(CMAKE) -S . -B $(RELEASE_BUILD_DIR) -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-I$(CURDIR)/src
+	$(NINJA) -C $(RELEASE_BUILD_DIR) main
+
 clean:
-	$(CMAKE) -E rm -rf $(BUILD_DIR)
+	$(CMAKE) -E rm -rf $(BUILD_DIR) $(RELEASE_BUILD_DIR)
 
 help:
 	@echo "Available targets:"
@@ -63,5 +68,6 @@ help:
 	@echo "  tests_gfx  - Build the graphics tests executable"
 	@echo "  run        - Build and run ./$(BUILD_DIR)/main"
 	@echo "  test       - Build and run ./$(BUILD_DIR)/tests and ./$(BUILD_DIR)/tests_gfx"
-	@echo "  clean      - Remove the $(BUILD_DIR) directory"
+	@echo "  release    - Build an optimized ./$(RELEASE_BUILD_DIR)/main (Release, no sanitizers)"
+	@echo "  clean      - Remove the $(BUILD_DIR) and $(RELEASE_BUILD_DIR) directories"
 	@echo "  help       - Show this help"
