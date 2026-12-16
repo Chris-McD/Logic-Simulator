@@ -563,6 +563,16 @@ TEST_CASE("network: dock rename and delete sync from the real handlers")
     auto* guest_view = guest.findChild<CircuitView*>();
     REQUIRE(guest_view != nullptr);
 
+    // beginSession() returns before the async handshake completes, and the
+    // server relays library ops only to clients it has registered — the
+    // circuit-only join snapshot carries no library and nothing is replayed
+    // to late joiners. WELCOME carries the user id and follows registration,
+    // so a non-zero userId means the guest is registered (the Peer::join
+    // idiom): wait for it before the host's edit fires.
+    auto* guest_sync = guest.findChild<CircuitSync*>();
+    REQUIRE(guest_sync != nullptr);
+    REQUIRE(waitFor([&] { return guest_sync->userId() != 0; }));
+
     // Every library mutation on the guest fires on_change, which is what
     // refills the Circuits dock
     int refills = 0;
