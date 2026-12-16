@@ -2,9 +2,13 @@
 // conversion, port editability and deletion resistance, and the level
 // scene's self-simulation.
 #include <QAction>
+#include <QColor>
 #include <QGraphicsScene>
+#include <QImage>
 #include <QList>
+#include <QPainter>
 #include <QPointF>
+#include <QRectF>
 #include <QString>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
@@ -62,6 +66,28 @@ int countWires(const CircuitScene& scene)
         if (dynamic_cast<QtWire*>(item))
             ++n;
     return n;
+}
+
+// Renders the scene region 1:1 into an image (one scene unit per pixel, the
+// region's top-left at pixel (0,0)) over the scene background, and returns
+// the pixel at the given scene position. Same convention as the wire pixel
+// tests in tests_gfx_render.cpp.
+QColor scenePixel(QGraphicsScene& scene, const QRectF& region,
+                  const QPointF& scene_pos)
+{
+    QImage image(int(region.width()), int(region.height()),
+                 QImage::Format_ARGB32);
+    image.fill(Theme::BACKGROUND);
+    QPainter painter(&image);
+    scene.render(&painter, QRectF(image.rect()), region);
+    painter.end();
+    const int x = int(scene_pos.x() - region.left());
+    const int y = int(scene_pos.y() - region.top());
+    REQUIRE(x >= 0);
+    REQUIRE(y >= 0);
+    REQUIRE(x < image.width());
+    REQUIRE(y < image.height());
+    return image.pixelColor(x, y);
 }
 
 bool endpointsEqual(const SubcircuitDef::Endpoint& a,
@@ -292,13 +318,11 @@ TEST_CASE("Boundary pins sit offset from the port anchor", "[drilldown]")
     const SubcircuitDef def = roundTripDef();
     const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
 
-    // The wiring pin keeps the pin-to-body distance the basic components
-    // keep (the literals in qtcomponent.cpp): the SWITCH output pin
-    // {60, 20} sits 30 right of its body centre (30, 20), the LED input
-    // pin {10, 20} 30 left of its body centre (40, 20). An input port's
-    // pin renders RIGHT of the port marker, an output port's pin LEFT;
-    // the port anchor itself stays at the stored Pin position.
-    constexpr double PIN_OFFSET = 30.0;
+    // The wiring pin sits 20 units from the body centre on the side the
+    // wires run: an input port's pin renders RIGHT of the port marker, an
+    // output port's pin LEFT. The port anchor itself stays at the stored
+    // Pin position.
+    constexpr double PIN_OFFSET = 20.0;
 
     for (const SubcircuitDef::Pin& pin : def.inputs)
     {
@@ -332,7 +356,32 @@ TEST_CASE("Boundary pins sit offset from the port anchor", "[drilldown]")
     QtPort* a = findPort(*scene, "A");
     REQUIRE(a != nullptr);
     a->setPos(QPointF(100, 100));
-    CHECK(a->outputPin(0)->scenePos() == QPointF(130, 100));
+    CHECK(a->outputPin(0)->scenePos() == QPointF(120, 100));
+}
+
+TEST_CASE("Port pin connects to its body with a lead", "[drilldown]")
+{
+    const SubcircuitDef def = roundTripDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    // Like the LED/switch leads, a line in the pin's state colour runs from
+    // the body edge to the pin, on both sides. Input port A (0, 100): the
+    // lead is visible between the body edge (radius 12 plus its pen) and the
+    // pin dot (radius 3.5 plus its pen, centred at x=20), so sample x=14.
+    // Output port Y (400, 100) mirrors it on the left: sample x=386.
+    QtPort* a = findPort(*scene, "A");
+    REQUIRE(a != nullptr);
+    QtPort* y = findPort(*scene, "Y");
+    REQUIRE(y != nullptr);
+
+    const QColor a_lead = Theme::stateColor(a->outputPin(0)->state());
+    const QColor y_lead = Theme::stateColor(y->inputPin(0)->state());
+    CHECK(colorsClose(scenePixel(*scene, QRectF(-30, 70, 80, 60),
+                                 a->scenePos() + QPointF(14, 0)),
+                      a_lead));
+    CHECK(colorsClose(scenePixel(*scene, QRectF(360, 70, 80, 60),
+                                 y->scenePos() + QPointF(-14, 0)),
+                      y_lead));
 }
 
 TEST_CASE("Level extract recovers an equal definition", "[drilldown]")

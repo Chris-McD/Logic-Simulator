@@ -7,8 +7,8 @@
  * @details
  * Defines the QtPort class implementation of the GUI.
  * Builds the port's single pin and its net, refuses selection so no
- * deletion path can reach the port, and paints the port body, its
- * direction mark and its label.
+ * deletion path can reach the port, and paints the body-to-pin lead, the
+ * port body, its direction mark and its label.
  *
  ****************************************************************************/
 #include "ui/qtwrappers/qtport/qtport.h"
@@ -23,12 +23,9 @@ constexpr double BODY_RADIUS = 12.0;
 // Vertical offset of the label band above the body.
 constexpr double LABEL_OFFSET = 26.0;
 // Horizontal offset of the wiring pin from the body centre, on the side
-// the wires run: RIGHT for an input port, LEFT for an output port. The
-// same pin-to-body distance the basic components keep (qtcomponent.cpp:
-// the SWITCH output pin {60, 20} sits 30 right of its body centre
-// (30, 20), the LED input pin {10, 20} 30 left of its body centre
-// (40, 20)).
-constexpr double PIN_OFFSET = 30.0;
+// the wires run: RIGHT for an input port, LEFT for an output port. A lead
+// (drawLead, as on the basic components) connects the body edge to the pin.
+constexpr double PIN_OFFSET = 20.0;
 } // namespace
 
 /*****************************************************************************
@@ -85,7 +82,8 @@ int QtPort::maxInputs() const
 }
 
 /*****************************************************************************
- * @brief QtPort paint, draws the port circle, its direction mark and label
+ * @brief QtPort paint, draws the body-to-pin lead, the port circle, its
+ *        direction mark and label
  * @param[in] p Painter
  * @param[in] option QStyleOptionGraphicsItem
  * @param[in] widget QWidget
@@ -96,6 +94,13 @@ void QtPort::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 
     // Label band above the body, sized by the label font metrics.
     drawLabel(p, labelRect(QPointF(0, -LABEL_OFFSET)));
+
+    // Lead from the body edge to the pin, like the basic components'
+    // (qtled.cpp / qtswitch.cpp). Drawn before the body so the circle caps
+    // its inner end.
+    const QtPin* pin = pins().first();
+    const double side = direction_ == QtPin::INPUT ? 1.0 : -1.0;
+    drawLead(p, QPointF(side * BODY_RADIUS, 0), pin->pos(), pin->state());
 
     QPen outline(Theme::OUTLINE, Theme::BODY_PEN);
     p->setPen(outline);
