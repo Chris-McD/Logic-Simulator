@@ -10,7 +10,9 @@
  ****************************************************************************/
 #include "ui/circuitview/navbreadcrumbs.h"
 #include <QHBoxLayout>
+#include <QPalette>
 #include <QToolButton>
+#include "ui/theme.h"
 
 /*****************************************************************************
  * @brief NavBreadcrumbs constructor, lays the segments out in a row
@@ -47,6 +49,13 @@ void NavBreadcrumbs::setSegments(const QStringList& segments)
         button->setText(segments.at(i));
         button->setAutoRaise(true);
         button->setCursor(Qt::PointingHandCursor);
+        // The strip sits on the dark canvas: the default palette's
+        // near-black text is illegible there, so paint the glyph with
+        // the theme's light text colour (ButtonText is the role the
+        // style uses for a tool button's label).
+        QPalette palette = button->palette();
+        palette.setColor(QPalette::ButtonText, Theme::TEXT);
+        button->setPalette(palette);
         layout()->addWidget(button);
         // Qt keeps a widget constructed under an already-visible parent
         // hidden until shown; without this, rebuilding while the strip is

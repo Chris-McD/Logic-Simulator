@@ -1894,6 +1894,48 @@ TEST_CASE("breadcrumb strip paints on a shown view at every depth")
     CHECK(stripPainted(view, *crumbs));
 }
 
+TEST_CASE("breadcrumb glyphs render light on dark canvas")
+{
+    guiApp();
+    CircuitScene root("nav-crumbs-contrast");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+    view.show();
+    QTest::qWait(30);
+
+    view.pushInstance(instance);
+    QTest::qWait(30);
+
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    REQUIRE_FALSE(crumbs->isHidden());
+
+    // The glyphs must stay legible on the dark canvas: grab the shown
+    // view's strip region and require Theme::TEXT-light pixels on the
+    // deepest crumb, whose transparent button sits on the bare canvas.
+    // The default widget palette paints the glyphs near-black, blending
+    // into the canvas (30, 31, 36) and leaving no light pixel; Theme::TEXT
+    // (#e5e7eb) glyphs do. (The first crumb can carry a hover background
+    // under the offscreen platform's resting mouse position, so the
+    // assertion stays off it.)
+    const QList<QAbstractButton*> buttons =
+        crumbs->findChildren<QAbstractButton*>();
+    REQUIRE(buttons.size() >= 2);
+    const QRect region = buttons.last()->geometry().translated(crumbs->pos());
+    const QImage grab = view.viewport()->grab().toImage().copy(region);
+    int light_pixels = 0;
+    for (int y = 0; y < grab.height(); ++y)
+    {
+        for (int x = 0; x < grab.width(); ++x)
+        {
+            if (colorsClose(grab.pixelColor(x, y), Theme::TEXT))
+                ++light_pixels;
+        }
+    }
+    CHECK(light_pixels > 0);
+}
+
 TEST_CASE("middle crumb click exits only the levels above it")
 {
     guiApp();
