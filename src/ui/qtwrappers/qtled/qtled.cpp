@@ -36,7 +36,8 @@ void QtLed::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     const double r = 18;
 
     drawSelection(p, QRectF(-4, -20, 68, 64));
-    drawLabel(p, QRectF(center.x() - 30, -20, 60, 16));
+    // Label band above the LED, sized by the label font metrics.
+    drawLabel(p, labelRect(QPointF(40, -12)));
     drawLead(p, in_pins_[0]->pos(), QPointF(center.x() - r, 20), get_state());
 
     if (false)

@@ -39,7 +39,15 @@ public:
 
     [[nodiscard]] QRectF boundingRect() const override
     {
-        return {-8, -22, 76, 70};
+        // The hit rect plus the label band above the body, which grows
+        // with the label (the old fixed rect clipped long labels).
+        const QRectF label = labelRect(QPointF(30, -12));
+        return label.isEmpty() ? hitRect() : hitRect().united(label);
+    }
+
+    [[nodiscard]] QPointF rotationCenter() const override
+    {
+        return hitRect().center();
     }
 protected:
     /*************************************************************************
@@ -55,5 +63,7 @@ protected:
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* e) override;
 private:
     static QRectF bodyRect() { return {0, 0, 40, 40}; }
+    // Body, selection and label band: the area paint() draws inside.
+    static QRectF hitRect() { return {-8, -22, 76, 70}; }
     QPointF press_pos_;
 };

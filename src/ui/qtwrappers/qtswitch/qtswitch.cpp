@@ -41,7 +41,8 @@ void QtSwitch::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     QColor indicator_color = Theme::stateColor(get_state());
 
     drawSelection(p, QRectF(-4, -20, 72, 64));
-    drawLabel(p, QRectF(r.left(), -20, r.width(), 16));
+    // Label band above the body, sized by the label font metrics.
+    drawLabel(p, labelRect(QPointF(30, -12)));
     drawLead(p, QPointF(r.right(), 20), out_pins_[0]->pos(), get_state());
 
     // Square body

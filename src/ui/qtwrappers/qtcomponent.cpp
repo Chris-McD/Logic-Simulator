@@ -114,7 +114,13 @@ QtComponent::QtComponent(Circuit* circuit)
 
 void QtComponent::setLabel(const QString& label)
 {
-    label_ = label.toStdString();
+    const std::string text = label.toStdString();
+    if (label_ == text)
+        return;
+    // The boundingRect covers the label extent, so it grows or shrinks
+    // with the label: tell the scene before the geometry changes.
+    prepareGeometryChange();
+    label_ = text;
     update();
 }
 
@@ -256,7 +262,8 @@ void QtComponent::setFacing(Facing f)
     facing_ = f;
     // Turn about the snapped centre: every pin offset from it is a
     // multiple of the grid, so pins stay on grid points after the turn.
-    const QPointF c = boundingRect().center();
+    // The centre excludes the label, so its length cannot move the pivot.
+    const QPointF c = rotationCenter();
     const double g = Theme::GRID_SIZE;
     setTransformOriginPoint(std::round(c.x() / g) * g,
                             std::round(c.y() / g) * g);
@@ -405,16 +412,32 @@ void QtComponent::drawSelection(QPainter* p, const QRectF& r) const
     p->drawRoundedRect(r, 4, 4);
 }
 
+QFont QtComponent::labelFont()
+{
+    QFont f;
+    f.setPointSizeF(9);
+    f.setBold(true);
+    return f;
+}
+
+QRectF QtComponent::labelRect(const QPointF& center) const
+{
+    if (label_ == "")
+        return {};
+    const QFontMetrics fm(labelFont());
+    const QString text = QString::fromStdString(label_);
+    // A little padding keeps glyph side bearings inside the rect.
+    constexpr qreal PADDING = 8;
+    const qreal w = fm.horizontalAdvance(text) + PADDING;
+    const qreal h = fm.height();
+    return {center.x() - w / 2, center.y() - h / 2, w, h};
+}
+
 void QtComponent::drawLabel(QPainter* p, const QRectF& r) const
 {
     if (label_ == "")
         return;
-    QFont f = p->font();
-
-    f.setPointSizeF(9);
-    f.setBold(true);
-
-    p->setFont(f);
+    p->setFont(labelFont());
     p->setPen(Theme::TEXT);
     drawUprightText(p, r, Qt::AlignCenter, QString::fromStdString(label_));
 }

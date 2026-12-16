@@ -245,7 +245,7 @@ void QtCircuit::evaluate()
                                 p_inputs_[i]->get_state());
 }
 
-QRectF QtCircuit::boundingRect() const
+QRectF QtCircuit::pinBounds() const
 {
     QRectF r(0, 0, 1, 1);
     for (QtPin* pin : pins())
@@ -253,14 +253,23 @@ QRectF QtCircuit::boundingRect() const
     return r.adjusted(-12, -14, 14, 14);
 }
 
+QRectF QtCircuit::boundingRect() const
+{
+    const QRectF pins = pinBounds();
+    // The name label is centred on the body but never resizes it: the
+    // bounding rect is the pin rect plus whatever label width it needs.
+    const QRectF label = labelRect(pins.adjusted(6, 6, -6, -6).center());
+    return label.isEmpty() ? pins : pins.united(label);
+}
+
 void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const QRectF outer = boundingRect();
+    const QRectF outer = pinBounds();
     const QRectF body = outer.adjusted(6, 6, -6, -6);
     p->setPen(QPen(Theme::OUTLINE, Theme::BODY_PEN));
     p->setBrush(Theme::BODY);
     p->drawRoundedRect(body, 6, 6);
     drawSelection(p, outer);
-    drawLabel(p, body);
+    drawLabel(p, labelRect(body.center()));
 }

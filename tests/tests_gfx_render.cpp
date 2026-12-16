@@ -1,12 +1,15 @@
 // subcircuit.h declares a local variable named `slots`, so include it before
 // any Qt header (Qt defines `slots` as a macro).
 #include <QColor>
+#include <QFont>
+#include <QFontMetrics>
 #include <QGraphicsScene>
 #include <QImage>
 #include <QPainter>
 #include <QPointF>
 #include <QRectF>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include "core/subcircuit.h"
 
 // MSVC ships no LeakSanitizer, and builds without ASan (Release) have no
@@ -440,4 +443,266 @@ TEST_CASE("QtCircuit simulates two independent instances after clear")
     scene.simulate();
     CHECK(ya->get_state() == State::OFF);
     CHECK(yb->get_state() == State::ON);
+}
+
+namespace
+{
+// A label far wider than any old hitbox-derived label rect (the widest was
+// 60 units), so clipping at the old bounds is unmistakable.
+const QString LONG_LABEL =
+    QStringLiteral("Long label that must not be clipped");
+
+// The font drawLabel() paints component labels with: 9pt bold. Its metrics
+// give the text extent the label rect has to cover.
+QFontMetrics labelMetrics()
+{
+    QFont f;
+    f.setPointSizeF(9);
+    f.setBold(true);
+    return QFontMetrics(f);
+}
+
+// Horizontal extent of the Theme::TEXT pixels of a rendered region: the
+// component label plus the state glyph, the only TEXT-coloured paint. A
+// tighter tolerance than the default keeps the antialiased edges of the
+// near-white body outline out of the extent.
+struct InkExtent
+{
+    int min_x = 0;
+    int max_x = 0;
+    bool found = false;
+};
+
+InkExtent textInkExtent(const RenderedRegion& r)
+{
+    InkExtent extent;
+    for (int x = 0; x < r.image.width(); ++x)
+    {
+        for (int y = 0; y < r.image.height(); ++y)
+        {
+            if (!colorsClose(r.image.pixelColor(x, y), Theme::TEXT, 8))
+                continue;
+            if (!extent.found)
+            {
+                extent.min_x = extent.max_x = x;
+                extent.found = true;
+            }
+            else
+            {
+                extent.min_x = qMin(extent.min_x, x);
+                extent.max_x = qMax(extent.max_x, x);
+            }
+            break; // this column carries text; the next one may too
+        }
+    }
+    return extent;
+}
+
+// True when every TEXT-coloured pixel of the render lies inside the
+// scene-space rect.
+bool inkInside(const RenderedRegion& r, const QRectF& in_scene,
+               const InkExtent& ink)
+{
+    for (int x = ink.min_x; x <= ink.max_x; ++x)
+        for (int y = 0; y < r.image.height(); ++y)
+            if (colorsClose(r.image.pixelColor(x, y), Theme::TEXT, 8) &&
+                !in_scene.contains(r.sceneRect.topLeft() + QPointF(x, y)))
+                return false;
+    return true;
+}
+} // namespace
+
+TEST_CASE("long labels paint fully inside the bounding rect")
+{
+    guiApp();
+    const qreal advance = labelMetrics().horizontalAdvance(LONG_LABEL);
+    // A region wide enough for the whole label plus the body and pins.
+    const QRectF region(-advance, -60, 3 * advance + 140, 180);
+
+    SECTION("switch")
+    {
+        QGraphicsScene scene;
+        auto* sw = new QtSwitch(LONG_LABEL.toStdString());
+        scene.addItem(sw);
+        sw->setPos(0, 0);
+
+        const QRectF b = sw->boundingRect();
+        CHECK(b.width() > 76); // the old fixed rect was 76 units wide
+
+        const RenderedRegion r = renderRegion(scene, region);
+        const InkExtent ink = textInkExtent(r);
+        REQUIRE(ink.found);
+        // The text spans its full font-metric width, not the old 40-unit rect.
+        CHECK(ink.max_x - ink.min_x >= advance - 12);
+
+        // Nothing TEXT-coloured is painted outside the item's boundingRect.
+        CHECK(inkInside(r, sw->mapToScene(b).boundingRect(), ink));
+
+        // Body and pin geometry is untouched by the long label.
+        CHECK(sw->outputPin(0)->pos() == QPointF(60, 20));
+    }
+
+    SECTION("led")
+    {
+        QGraphicsScene scene;
+        auto* led = new QtLed(LONG_LABEL.toStdString());
+        scene.addItem(led);
+        led->setPos(0, 0);
+
+        const QRectF b = led->boundingRect();
+        CHECK(b.width() > 76); // the old fixed rect was 76 units wide
+
+        const RenderedRegion r = renderRegion(scene, region);
+        const InkExtent ink = textInkExtent(r);
+        REQUIRE(ink.found);
+        CHECK(ink.max_x - ink.min_x >= advance - 12);
+
+        CHECK(inkInside(r, led->mapToScene(b).boundingRect(), ink));
+
+        CHECK(led->inputPin(0)->pos() == QPointF(10, 20));
+    }
+
+    SECTION("subcircuit")
+    {
+        QGraphicsScene scene;
+        auto* circuit = new QtCircuit(makeAndDef());
+        circuit->setLabel(LONG_LABEL);
+        scene.addItem(circuit);
+        circuit->setPos(0, 0);
+
+        const QRectF b = circuit->boundingRect();
+        const RenderedRegion r = renderRegion(scene, region);
+        const InkExtent ink = textInkExtent(r);
+        REQUIRE(ink.found);
+        CHECK(ink.max_x - ink.min_x >= advance - 12);
+
+        CHECK(inkInside(r, circuit->mapToScene(b).boundingRect(), ink));
+
+        // The body follows the pins, never the label.
+        CHECK(circuit->boundingRect().width() > 107); // old pin-derived width
+        CHECK(circuit->inputPin(0)->pos() == QPointF(0, 10));
+        CHECK(circuit->inputPin(1)->pos() == QPointF(0, 30));
+        CHECK(circuit->outputPin(0)->pos() == QPointF(80, 20));
+    }
+}
+
+TEST_CASE("renaming a label updates the geometry immediately")
+{
+    guiApp();
+    const qreal half = labelMetrics().horizontalAdvance(LONG_LABEL) / 2.0;
+
+    SECTION("switch")
+    {
+        QGraphicsScene scene;
+        auto* sw = new QtSwitch("S");
+        scene.addItem(sw);
+        sw->setPos(0, 0);
+
+        const QRectF before = sw->boundingRect();
+        const QRectF scene_before = scene.itemsBoundingRect();
+
+        sw->setLabel(LONG_LABEL);
+        CHECK(sw->boundingRect().width() > before.width());
+        CHECK(scene.itemsBoundingRect().width() > scene_before.width());
+        // The whole text extent is inside the new rect: the label is centred
+        // on the band above the body (old rect {10,-20,40,16}).
+        CHECK(sw->boundingRect().contains(QPointF(30 - half, -12)));
+        CHECK(sw->boundingRect().contains(QPointF(30 + half, -12)));
+
+        // Renaming back shrinks the geometry again.
+        sw->setLabel(QStringLiteral("S"));
+        CHECK(sw->boundingRect() == before);
+    }
+
+    SECTION("led")
+    {
+        QGraphicsScene scene;
+        auto* led = new QtLed("L");
+        scene.addItem(led);
+        led->setPos(0, 0);
+
+        const QRectF before = led->boundingRect();
+        const QRectF scene_before = scene.itemsBoundingRect();
+
+        led->setLabel(LONG_LABEL);
+        CHECK(led->boundingRect().width() > before.width());
+        CHECK(scene.itemsBoundingRect().width() > scene_before.width());
+        // The label is centred on the LED body (x = 40), the band above it.
+        CHECK(led->boundingRect().contains(QPointF(40 - half, -12)));
+        CHECK(led->boundingRect().contains(QPointF(40 + half, -12)));
+
+        led->setLabel(QStringLiteral("L"));
+        CHECK(led->boundingRect() == before);
+    }
+
+    SECTION("subcircuit")
+    {
+        QGraphicsScene scene;
+        auto* circuit = new QtCircuit(makeAndDef());
+        scene.addItem(circuit);
+        circuit->setPos(0, 0);
+
+        const QRectF before = circuit->boundingRect();
+        const QRectF scene_before = scene.itemsBoundingRect();
+
+        circuit->setLabel(LONG_LABEL);
+        CHECK(circuit->boundingRect().width() > before.width());
+        CHECK(scene.itemsBoundingRect().width() > scene_before.width());
+
+        circuit->setLabel(QStringLiteral("AND2"));
+        CHECK(circuit->boundingRect() == before);
+    }
+}
+
+TEST_CASE("facing rotation ignores the label length")
+{
+    guiApp();
+    const qreal half = labelMetrics().horizontalAdvance(LONG_LABEL) / 2.0;
+
+    for (Facing facing :
+         {Facing::EAST, Facing::SOUTH, Facing::WEST, Facing::NORTH})
+    {
+        CAPTURE(static_cast<int>(facing));
+
+        // The switch pivots about its body centre: the long label must not
+        // move it, so both switches' pins land on the same grid points.
+        QGraphicsScene scene;
+        auto* short_sw = new QtSwitch("S");
+        auto* long_sw = new QtSwitch(LONG_LABEL.toStdString());
+        scene.addItem(short_sw);
+        scene.addItem(long_sw);
+        short_sw->setPos(0, 0);
+        long_sw->setPos(0, 0);
+        short_sw->setFacing(facing);
+        long_sw->setFacing(facing);
+
+        CHECK(long_sw->outputPin(0)->scenePos() ==
+              short_sw->outputPin(0)->scenePos());
+        const QPointF out = long_sw->outputPin(0)->scenePos();
+        CHECK(out.x() ==
+              std::round(out.x() / Theme::GRID_SIZE) * Theme::GRID_SIZE);
+        CHECK(out.y() ==
+              std::round(out.y() / Theme::GRID_SIZE) * Theme::GRID_SIZE);
+        CHECK(long_sw->pos() == short_sw->pos());
+        // The item rect still encloses the full label extent at this facing.
+        CHECK(long_sw->boundingRect().contains(QPointF(30 - half, -12)));
+        CHECK(long_sw->boundingRect().contains(QPointF(30 + half, -12)));
+
+        // The LED label is centred on the body (x = 40), 10 units right of
+        // the old boundingRect centre: the pivot must not follow it.
+        QGraphicsScene led_scene;
+        auto* short_led = new QtLed("L");
+        auto* long_led = new QtLed(LONG_LABEL.toStdString());
+        led_scene.addItem(short_led);
+        led_scene.addItem(long_led);
+        short_led->setPos(0, 0);
+        long_led->setPos(0, 0);
+        short_led->setFacing(facing);
+        long_led->setFacing(facing);
+
+        CHECK(long_led->inputPin(0)->scenePos() ==
+              short_led->inputPin(0)->scenePos());
+        CHECK(long_led->boundingRect().contains(QPointF(40 - half, -12)));
+        CHECK(long_led->boundingRect().contains(QPointF(40 + half, -12)));
+    }
 }
