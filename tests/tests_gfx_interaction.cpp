@@ -2510,7 +2510,7 @@ TEST_CASE("copying a component-less selection clears the clipboard")
     CHECK_FALSE(CircuitScene::canPaste());
 
     // A following paste pastes nothing — no stale switch reappears.
-    const int before = fx.scene.components().size();
+    const auto before = fx.scene.components().size();
     fx.scene.paste();
     CHECK(fx.scene.components().size() == before);
 }
