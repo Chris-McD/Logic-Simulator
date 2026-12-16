@@ -485,7 +485,13 @@ void MainWindow::createActions()
         tr("Copy the selected components to the clipboard"));
     connect(copy_act_, &QAction::triggered, this, [this] {
         if (auto* scene = activeScene())
-            scene->copySelection();
+        {
+            // D1=c: a component-less selection (e.g. a lone wire) still
+            // clears the clipboard, so the status bar says why nothing was
+            // copied instead of the action looking broken.
+            if (!scene->copySelection())
+                statusBar()->showMessage(tr("No components to copy"));
+        }
     });
 
     paste_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),

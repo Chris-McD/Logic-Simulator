@@ -1,3 +1,4 @@
+#include <QAction>
 #include <QApplication>
 #include <QDialog>
 #include <QFileDialog>
@@ -5,13 +6,18 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPointF>
+#include <QStatusBar>
 #include <QTextBrowser>
 #include <QTextDocument>
 #include <QTimer>
 #include <QtGlobal>
 #include <catch2/catch_test_macros.hpp>
 #include "./tests_gfx_support.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/circuitview/circuitview.h"
 #include "ui/mainwindow/mainwindow.h"
+#include "ui/qtwrappers/qtwrappers.h"
 
 namespace
 {
@@ -30,6 +36,17 @@ QMenu* menuWithTitle(const QMenuBar& bar, const QString& title)
                 return m;
         }
     }
+    return nullptr;
+}
+
+/****************************************************************************
+ * @brief The action of @p win whose visible title is @p text, or nullptr
+ ****************************************************************************/
+QAction* actionWithText(const MainWindow& win, const QString& text)
+{
+    for (QAction* a : win.findChildren<QAction*>())
+        if (a->text() == text)
+            return a;
     return nullptr;
 }
 } // namespace
@@ -203,4 +220,79 @@ TEST_CASE("About text is app-specific")
     });
     about_act->trigger();
     CHECK(shown == text);
+}
+
+TEST_CASE("wire-only copy shows status hint and clears clipboard")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* scene = view->currentScene();
+    REQUIRE(scene != nullptr);
+
+    QtSwitch* sw = new QtSwitch("S");
+    QtLed* led = new QtLed("L");
+    scene->addComponent(sw, QPointF(0, 0));
+    scene->addComponent(led, QPointF(200, 0));
+    scene->connectPins(sw->outputPin(0), led->inputPin(0));
+
+    QAction* copy_act = actionWithText(win, QStringLiteral("&Copy"));
+    QAction* paste_act = actionWithText(win, QStringLiteral("&Paste"));
+    REQUIRE(copy_act != nullptr);
+    REQUIRE(paste_act != nullptr);
+
+    // Seed the clipboard through a component copy so a stale paste is
+    // detectable below.
+    scene->clearSelection();
+    sw->setSelected(true);
+    REQUIRE(copy_act->isEnabled());
+    copy_act->trigger();
+    REQUIRE(CircuitScene::canPaste());
+
+    // D1=c: a wire-only selection keeps today's clipboard-clear behaviour...
+    scene->clearSelection();
+    QtWire* wire = sw->outputPin(0)->wires().first();
+    wire->setSelected(true);
+    copy_act->trigger();
+    const auto before = scene->components().size();
+    paste_act->trigger();
+    CHECK(scene->components().size() == before);
+
+    // ...but the status bar says why nothing was copied, so the action does
+    // not look broken.
+    CHECK(win.statusBar()->currentMessage().contains(
+        QStringLiteral("No components to copy")));
+    CHECK_FALSE(CircuitScene::canPaste());
+}
+
+TEST_CASE("component copy shows no hint")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* scene = view->currentScene();
+    REQUIRE(scene != nullptr);
+
+    QtSwitch* sw = new QtSwitch("S");
+    scene->addComponent(sw, QPointF(0, 0));
+
+    QAction* copy_act = actionWithText(win, QStringLiteral("&Copy"));
+    QAction* paste_act = actionWithText(win, QStringLiteral("&Paste"));
+    REQUIRE(copy_act != nullptr);
+    REQUIRE(paste_act != nullptr);
+
+    scene->clearSelection();
+    sw->setSelected(true);
+    copy_act->trigger();
+
+    // AC2: a component copy behaves exactly as before — no hint appears and
+    // the clipboard is filled (the paste really pastes the switch).
+    CHECK_FALSE(win.statusBar()->currentMessage().contains(
+        QStringLiteral("No components to copy")));
+    CHECK(CircuitScene::canPaste());
+    const auto before = scene->components().size();
+    paste_act->trigger();
+    CHECK(scene->components().size() == before + 1);
 }
