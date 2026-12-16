@@ -11,6 +11,7 @@
 #include <QPoint>
 #include <QPointF>
 #include <QRect>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QWidget>
 #include <QtTest/QTest>
@@ -222,10 +223,6 @@ QAction* findAction(const QMenu* menu, const QString& text)
 }
 
 } // namespace gfx_context_test
-
-// circuitview.cpp applies an accepted editor result through this named helper,
-// the same one the "Edit Subcircuit" context-menu action calls.
-bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def);
 
 TEST_CASE("drag from output pin to input pin wires them")
 {
@@ -753,10 +750,9 @@ TEST_CASE("editing one subcircuit instance rebuilds only that instance")
     REQUIRE(ya->get_state() == State::ON); // 1 AND 1
     REQUIRE(yb->get_state() == State::ON);
 
-    // Apply the drill-down edit to one instance: the editor works on a private
-    // copy of definition(), then hands the accepted result to rebuild(). Copy
-    // that definition and change its single inner gate from AND to NOT here,
-    // which is exactly what the editor's definition() would return.
+    // Apply a drill-down edit to one instance: edit a private copy of
+    // definition(), then hand the result to rebuild(). Copy that definition
+    // and change its single inner gate from AND to NOT here.
     SubcircuitDef edited = first->definition();
     REQUIRE(edited.components[0].kind == BasicComponents::AND);
     edited.components[0].kind = BasicComponents::NOT;
@@ -925,9 +921,9 @@ TEST_CASE("subcircuit output wire updates after rebuild")
     REQUIRE(edited.components[0].kind == BasicComponents::NOT);
     edited.components[0].kind = BasicComponents::BUFFER;
 
-    // This is the same apply step the "Edit Subcircuit" menu action performs
-    // after the editor is accepted; no manual scene.simulate() in the test.
-    REQUIRE(applySubcircuitEdit(circuit, edited));
+    // The drill-down exit's apply step: the task 03 instance command. No
+    // manual scene.simulate() in the test.
+    f.scene.applyInstanceEdit(circuit, edited);
 
     CHECK(out->state() == State::OFF); // BUFFER(0) = 0
     CHECK(Theme::stateColor(wire->from()->state()) == Theme::OFF);
@@ -1845,6 +1841,163 @@ TEST_CASE("definition drill exit fans out through the library")
     CHECK(view.library().get("AND2")->components[0].label == "G");
     CHECK(first->definition().components[0].label == "G");
     CHECK(diverged_one->definition().components[0].label == "Own");
+}
+
+TEST_CASE("canvas menu on a library-backed instance offers Edit instance and "
+          "Edit definition")
+{
+    guiApp();
+    CircuitScene scene("menu-lib-instance");
+    auto* instance = new QtCircuit(and2Def());
+    scene.addComponent(instance, QPointF(0, 0));
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+    REQUIRE(view.library().add(and2Def()));
+
+    // AC1: both drill-down entries; the old modal-editor entry is gone.
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(instance);
+    CHECK(gfx_context_test::findAction(
+              menu.get(), QStringLiteral("Edit Subcircuit")) == nullptr);
+    QAction* edit_instance = gfx_context_test::findAction(
+        menu.get(), QStringLiteral("Edit instance"));
+    REQUIRE(edit_instance != nullptr);
+    QAction* edit_definition = gfx_context_test::findAction(
+        menu.get(), QStringLiteral("Edit definition"));
+    REQUIRE(edit_definition != nullptr);
+
+    // A pin sitting on the instance resolves to the same circuit.
+    std::unique_ptr<QMenu> pin_menu =
+        view.buildContextMenu(instance->inputPin(0));
+    CHECK(gfx_context_test::findAction(
+              pin_menu.get(), QStringLiteral("Edit instance")) != nullptr);
+    CHECK(gfx_context_test::findAction(
+              pin_menu.get(), QStringLiteral("Edit definition")) != nullptr);
+
+    // Edit instance pushes an Inst.-mode level through the task 05 API.
+    edit_instance->trigger();
+    CHECK(view.navDepth() == 1);
+    CHECK(view.currentScene() != &scene);
+    CHECK(crumbTexts(crumbsOf(view)) ==
+          (QStringList {"Project", "AND2 (Inst.)"}));
+    view.popOneLevel();
+    CHECK(view.navDepth() == 0);
+
+    // Edit definition pushes a Defn.-mode level for the library name.
+    edit_definition->trigger();
+    CHECK(view.navDepth() == 1);
+    CHECK(crumbTexts(crumbsOf(view)) ==
+          (QStringList {"Project", "AND2 (Defn.)"}));
+    view.popOneLevel();
+    CHECK(view.navDepth() == 0);
+}
+
+TEST_CASE("canvas menu on a non-library instance offers Edit instance only")
+{
+    guiApp();
+    CircuitScene scene("menu-nonlib-instance");
+    SubcircuitDef custom = and2Def();
+    custom.name = "Custom"; // deliberately not in the library
+    auto* instance = new QtCircuit(custom);
+    scene.addComponent(instance, QPointF(0, 0));
+    gfx_context_test::MenuView view(&scene);
+    view.resize(800, 600);
+
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(instance);
+    CHECK(gfx_context_test::findAction(
+              menu.get(), QStringLiteral("Edit instance")) != nullptr);
+    CHECK(gfx_context_test::findAction(
+              menu.get(), QStringLiteral("Edit definition")) == nullptr);
+}
+
+TEST_CASE("canvas menu on a nested embedded instance offers Edit instance only")
+{
+    guiApp();
+    CircuitScene root("menu-nested-instance");
+    auto* a = new QtCircuit(nestedOuterDef());
+    root.addComponent(a, QPointF(0, 0));
+    gfx_context_test::MenuView view(&root);
+    view.resize(800, 600);
+    // Even when the nested def's name is in the library, the embedded item
+    // stays instance-only: its content is not the library's.
+    REQUIRE(view.library().add(nestedOuterDef().nested[0]));
+
+    view.pushInstance(a);
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+    QtCircuit* b = findNestedInstance(*level);
+    REQUIRE(b != nullptr);
+
+    // AC2: the nested embedded item offers Edit instance only.
+    std::unique_ptr<QMenu> menu = view.buildContextMenu(b);
+    CHECK(gfx_context_test::findAction(
+              menu.get(), QStringLiteral("Edit instance")) != nullptr);
+    CHECK(gfx_context_test::findAction(
+              menu.get(), QStringLiteral("Edit definition")) == nullptr);
+
+    // Its pins resolve to the same instance-only item.
+    std::unique_ptr<QMenu> pin_menu = view.buildContextMenu(b->inputPin(0));
+    CHECK(gfx_context_test::findAction(
+              pin_menu.get(), QStringLiteral("Edit instance")) != nullptr);
+    CHECK(gfx_context_test::findAction(
+              pin_menu.get(), QStringLiteral("Edit definition")) == nullptr);
+}
+
+TEST_CASE("dock Edit definition opens the library definition as a level")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    REQUIRE(view->library().add(and2Def())); // on_change refills the dock
+
+    auto* library = win.findChild<ComponentLibrary*>();
+    REQUIRE(library != nullptr);
+
+    // The dock's request signal pushes a Defn.-mode level at root.
+    library->subcircuitEditDefRequested(QStringLiteral("AND2"));
+    CHECK(view->navDepth() == 1);
+    CHECK(crumbTexts(crumbsOf(*view)) ==
+          (QStringList {"Project", "AND2 (Defn.)"}));
+
+    view->popOneLevel();
+    CHECK(view->navDepth() == 0);
+}
+
+TEST_CASE("definition edit is refused inside a level with feedback")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance); // one level open
+    REQUIRE(view->library().add(and2Def()));
+    CHECK(view->navDepth() == 1);
+
+    auto* library = win.findChild<ComponentLibrary*>();
+    REQUIRE(library != nullptr);
+
+    // The refusal is a modal box; close it from inside its own event loop
+    // so the test does not block.
+    QWidget* feedback = nullptr;
+    QTimer::singleShot(0, [&feedback] {
+        feedback = QApplication::activeModalWidget();
+        if (feedback)
+            feedback->close();
+    });
+    library->subcircuitEditDefRequested(QStringLiteral("AND2"));
+
+    // AC6 (05-r1 R3): the Definition push is refused with user-visible
+    // feedback instead of silently dropping the level's edits on exit.
+    CHECK(feedback != nullptr);
+    CHECK(view->navDepth() == 1); // no Definition level was pushed
+
+    view->popOneLevel();
+    CHECK(view->navDepth() == 0);
 }
 
 TEST_CASE("editing actions route to the active scene")

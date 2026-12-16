@@ -28,42 +28,7 @@
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/levelscene.h"
-#include "ui/subcircuit/subcircuiteditor.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
-
-/*****************************************************************************
- * @brief Applies an accepted editor result to one subcircuit instance
- * @param[in] circuit Instance to rebuild
- * @param[in] def Definition accepted by the editor
- * @return true when the definition was accepted and rebuilt
- * @details Goes through CircuitScene::doSetDefinition(), which re-runs the
- *          simulation so pin states and wire colours follow, and tells
- *          collaborators about the edit.
- *****************************************************************************/
-bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def)
-{
-    if (!circuit)
-        return false;
-    // Through the scene, so collaborators get the edit too
-    if (auto* scene = qobject_cast<CircuitScene*>(circuit->scene()))
-        return scene->doSetDefinition(circuit, def);
-    return circuit->rebuild(def);
-}
-
-/*****************************************************************************
- * @brief Opens the per-instance editor and applies an accepted result
- * @param[in] circuit Instance to edit; null does nothing
- * @details The dialog edits a private copy, so Cancel leaves the instance and
- *          the library untouched. Only this instance is rebuilt.
- *****************************************************************************/
-static void editSubcircuitInstance(QtCircuit* circuit)
-{
-    if (!circuit)
-        return;
-    SubcircuitEditor dialog(circuit->definition());
-    if (dialog.exec() == QDialog::Accepted)
-        applySubcircuitEdit(circuit, dialog.definition());
-}
 
 /*****************************************************************************
  * @brief CircuitView constructor, initializes the view with scene and parent
@@ -526,7 +491,8 @@ void CircuitView::wheelEvent(QWheelEvent* e)
  * @brief Builds the menu for an item under the cursor
  * @param[in] item Item found at the cursor position
  * @return Menu with Rename and Properties for a component, Create Subcircuit
- *         for a component selection
+ *         for a component selection, and the drill-down entries for a
+ *         subcircuit instance or a pin sitting on one
  *****************************************************************************/
 std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
 {
@@ -554,6 +520,23 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
     if (has_component_selection || (comp && comp->isSelected()))
         connect(menu->addAction(tr("Create Subcircuit")), &QAction::triggered,
                 this, &CircuitView::createFromContext);
+
+    // A pin sits on top of its parent item; the edit entries serve both.
+    auto* circuit = dynamic_cast<QtCircuit*>(item);
+    if (!circuit)
+        circuit = dynamic_cast<QtCircuit*>(item->parentItem());
+    if (circuit)
+    {
+        connect(menu->addAction(tr("Edit instance")), &QAction::triggered, this,
+                [this, circuit] { pushInstance(circuit); });
+        // The definition entry needs the name to resolve in the library,
+        // and only at the root: inside a level the item is embedded, and a
+        // Definition push there would drop the level's edits on exit.
+        const std::string def_name = circuit->definition().name;
+        if (navDepth() == 0 && p_library_->contains(def_name))
+            connect(menu->addAction(tr("Edit definition")), &QAction::triggered,
+                    this, [this, def_name] { pushDefinition(def_name); });
+    }
     return menu;
 }
 
@@ -562,9 +545,9 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
  * @param[in] event The context menu event
  * @details
  * Blank space under the cursor gets no options. Rename and Properties act on
- * the component under the cursor. Create Subcircuit collapses the selection
- * and registers the extracted definition; Edit Subcircuit opens the instance
- * editor.
+ * the component under the cursor; Create Subcircuit collapses the selection
+ * and registers the extracted definition; Edit instance and Edit definition
+ * open the drill-down levels.
  *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
@@ -572,19 +555,7 @@ void CircuitView::contextMenuEvent(QContextMenuEvent* event)
     if (!item)
         return;
 
-    std::unique_ptr<QMenu> menu = buildContextMenu(item);
-    // A pin sits on top of its parent item; offer the editor for both.
-    auto* circuit = dynamic_cast<QtCircuit*>(item);
-    if (!circuit)
-        circuit = dynamic_cast<QtCircuit*>(item->parentItem());
-
-    QAction* edit_action = nullptr;
-    if (circuit)
-        edit_action = menu->addAction(tr("Edit Subcircuit"));
-
-    QAction* chosen = menu->exec(event->globalPos());
-    if (edit_action && chosen == edit_action)
-        editSubcircuitInstance(circuit);
+    buildContextMenu(item)->exec(event->globalPos());
 }
 
 /*****************************************************************************

@@ -48,7 +48,11 @@ TEST_CASE("controls reference covers every implemented control")
         "Rename",
         "Properties",
         "Create Subcircuit",
-        "Edit Subcircuit",
+        "Edit instance",
+        "Edit definition",
+        // subcircuit drill-down
+        "breadcrumb",
+        "Esc",
         // keyboard shortcuts
         "Ctrl+N",
         "Ctrl+O",

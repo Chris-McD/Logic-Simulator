@@ -188,8 +188,9 @@ protected:
     /*************************************************************************
      * @brief Builds the menu for an item under the cursor
      * @param[in] item Item found at the cursor position
-     * @return Menu with Rename for a component and Create Subcircuit for a
-     *         component selection
+     * @return Menu with Rename and Properties for a component, Create
+     *         Subcircuit for a component selection, and Edit instance /
+     *         Edit definition for a subcircuit instance or its pin
      *************************************************************************/
     std::unique_ptr<QMenu> buildContextMenu(QGraphicsItem* item);
     /*************************************************************************

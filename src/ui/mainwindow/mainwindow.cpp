@@ -337,14 +337,33 @@ QString MainWindow::controlsReferenceHtml()
         "<li><b>Double-click</b> an entry, or select it and press "
         "<b>Enter</b>, to place it in the middle of the view.</li>"
         "<li>The <b>filter field</b> narrows the list of components.</li>"
+        "<li>Right-click a Circuits entry: <b>Rename</b>, <b>Delete</b> or "
+        "<b>Edit definition</b>. Rename rejects a name that already "
+        "exists; Delete asks for confirmation and leaves existing "
+        "instances untouched; Edit definition opens the library definition "
+        "as a drill-down level.</li>"
         "</ul>"
         "<h2>Context menus</h2>"
         "<ul>"
         "<li>Right-click a component: <b>Rename</b>, "
         "<b>Properties...</b></li>"
         "<li>Right-click a selection: <b>Create Subcircuit</b></li>"
-        "<li>Right-click a subcircuit or its pin: "
-        "<b>Edit Subcircuit</b></li>"
+        "<li>Right-click a subcircuit instance or its pin: "
+        "<b>Edit instance</b> — opens the instance's definition as a "
+        "drill-down level.</li>"
+        "<li>Right-click a top-level subcircuit whose name is in the "
+        "library: <b>Edit instance</b> and <b>Edit definition</b> — the "
+        "definition level edits the library entry and fans the edit out to "
+        "every non-diverged instance.</li>"
+        "</ul>"
+        "<h2>Subcircuit drill-down</h2>"
+        "<ul>"
+        "<li><b>Edit instance</b> / <b>Edit definition</b> open a level "
+        "scene showing the definition's content.</li>"
+        "<li>The <b>breadcrumb</b> trail at the top-left shows the path; "
+        "clicking a crumb exits every level above it, applying the edits "
+        "as one undo step.</li>"
+        "<li><b>Esc</b> exits one level, applying its edits.</li>"
         "</ul>"
         "<h2>Keyboard shortcuts</h2>"
         "<table>"
@@ -363,6 +382,8 @@ QString MainWindow::controlsReferenceHtml()
         "<tr><td>F10</td><td>Step the simulation</td></tr>"
         "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation</td></tr>"
         "<tr><td>Delete / Backspace</td><td>Delete the selection</td></tr>"
+        "<tr><td>Esc</td><td>Exit the current subcircuit level, applying "
+        "its edits</td></tr>"
         "<tr><td>F</td><td>Fit the view</td></tr>"
         "<tr><td>+ / -</td><td>Zoom in / out</td></tr>"
         "<tr><td>← / → / ↑ / ↓</td><td>Pan the view</td></tr>"
@@ -651,7 +672,9 @@ void MainWindow::createLibraryDock()
     // Every library mutation (add, rename, delete, definition edit) refills
     // the Circuits folder. Rename collisions are rejected with feedback;
     // delete only drops the library entry, leaving instances untouched.
-    // Edit definition is wired up when drill-down navigation lands.
+    // Edit definition opens the library definition as a drill-down level;
+    // inside an open level the push is refused with feedback, since the
+    // level's edits would otherwise be dropped on exit (05-r1 R3).
     circuitview_->library().on_change = [this] { refreshSubcircuits(); };
     connect(
         component_library_, &ComponentLibrary::subcircuitRenameRequested, this,
@@ -665,6 +688,18 @@ void MainWindow::createLibraryDock()
     connect(component_library_, &ComponentLibrary::subcircuitDeleteRequested,
             this, [this](const QString& name) {
                 circuitview_->library().remove(name.toStdString());
+            });
+    connect(component_library_, &ComponentLibrary::subcircuitEditDefRequested,
+            this, [this](const QString& name) {
+                if (circuitview_->navDepth() > 0)
+                {
+                    QMessageBox::warning(
+                        this, tr("Edit Definition"),
+                        tr("Close the open level first: editing a definition "
+                           "inside a level would discard the level's edits."));
+                    return;
+                }
+                circuitview_->pushDefinition(name.toStdString());
             });
 
     refreshSubcircuits();
