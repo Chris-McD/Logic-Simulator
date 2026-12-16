@@ -20,10 +20,12 @@
 namespace
 {
 
-constexpr int KIND_ROLE = Qt::UserRole; // BasicComponents value, as int
+constexpr int KIND_ROLE = Qt::UserRole;         // BasicComponents value, as int
+constexpr int SUB_NAME_ROLE = Qt::UserRole + 1; // subcircuit name, as string
 
 /*****************************************************************************
- * @brief The tree: drags carry the component kind, Enter places it
+ * @brief The tree: drags carry the component kind or subcircuit name,
+ *        Enter places it
  *****************************************************************************/
 class LibraryTree : public QTreeWidget
 {
@@ -32,18 +34,29 @@ public:
 protected:
     [[nodiscard]] QStringList mimeTypes() const override
     {
-        return {QString::fromLatin1(ComponentLibrary::MIME_TYPE)};
+        return {QString::fromLatin1(ComponentLibrary::MIME_TYPE),
+                QString::fromLatin1(ComponentLibrary::SUBCIRCUIT_MIME_TYPE)};
     }
 
     [[nodiscard]] QMimeData* mimeData(
         const QList<QTreeWidgetItem*>& items) const override
     {
-        if (items.isEmpty() || !items.first()->data(0, KIND_ROLE).isValid())
+        if (items.isEmpty())
             return nullptr; // folders don't drag
+        const QTreeWidgetItem* item = items.first();
+        const QVariant name = item->data(0, SUB_NAME_ROLE);
+        if (name.isValid())
+        {
+            auto* mime = new QMimeData;
+            mime->setData(ComponentLibrary::SUBCIRCUIT_MIME_TYPE,
+                          name.toString().toUtf8());
+            return mime;
+        }
+        if (!item->data(0, KIND_ROLE).isValid())
+            return nullptr;
         auto* mime = new QMimeData;
-        mime->setData(
-            ComponentLibrary::MIME_TYPE,
-            QByteArray::number(items.first()->data(0, KIND_ROLE).toInt()));
+        mime->setData(ComponentLibrary::MIME_TYPE,
+                      QByteArray::number(item->data(0, KIND_ROLE).toInt()));
         return mime;
     }
 
@@ -115,10 +128,16 @@ ComponentLibrary::ComponentLibrary(IconMaker make_icon, QWidget* parent)
     addComponent(gates, tr("Odd parity"), BasicComponents::ODD_PARITY,
                  tr("1 when an odd number of inputs are 1"));
 
+    // Filled by setSubcircuits(); hidden while there are no subcircuits.
+    circuits_folder_ = addFolder(tr("Circuits"));
+    circuits_folder_->setHidden(true);
+
     // ----- Signals ---------------------------------------------------------
     t->activate = [this](QTreeWidgetItem* item) {
-        const QVariant k = item->data(0, KIND_ROLE);
-        if (k.isValid())
+        const QVariant name = item->data(0, SUB_NAME_ROLE);
+        if (name.isValid())
+            emit subcircuitPlaceRequested(name.toString());
+        else if (const QVariant k = item->data(0, KIND_ROLE); k.isValid())
             emit placeRequested(static_cast<BasicComponents>(k.toInt()));
         else
             item->setExpanded(!item->isExpanded()); // Enter on a folder
@@ -141,6 +160,39 @@ bool ComponentLibrary::decodeKind(const QByteArray& data, BasicComponents* kind)
         return false;
     *kind = static_cast<BasicComponents>(k);
     return true;
+}
+
+QString ComponentLibrary::decodeSubcircuitName(const QByteArray& data)
+{
+    return QString::fromUtf8(data);
+}
+
+/*****************************************************************************
+ * @brief ComponentLibrary setSubcircuits replaces the listed subcircuits
+ *****************************************************************************/
+void ComponentLibrary::setSubcircuits(const QStringList& names)
+{
+    qDeleteAll(circuits_folder_->takeChildren());
+    for (const QString& name : names)
+        addSubcircuit(name);
+    circuits_folder_->setHidden(names.isEmpty());
+    if (!filter_->text().isEmpty())
+        applyFilter(filter_->text()); // keep the view consistent
+}
+
+/*****************************************************************************
+ * @brief ComponentLibrary addSubcircuit adds a subcircuit entry to the
+ *        Circuits folder
+ *****************************************************************************/
+void ComponentLibrary::addSubcircuit(const QString& name)
+{
+    auto* item = new QTreeWidgetItem(circuits_folder_, {name});
+    item->setData(0, SUB_NAME_ROLE, name);
+    item->setIcon(0, style()->standardIcon(QStyle::SP_FileIcon));
+    item->setToolTip(
+        0, tr("%1\nDouble-click to add, or drag onto the canvas").arg(name));
+    item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable |
+                   Qt::ItemIsDragEnabled);
 }
 
 /*****************************************************************************

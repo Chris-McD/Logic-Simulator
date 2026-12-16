@@ -23,7 +23,6 @@
 QT_BEGIN_NAMESPACE
 class QAction;
 class QActionGroup;
-class QComboBox;
 class QDockWidget;
 class QLabel;
 class QMenu;
@@ -100,9 +99,11 @@ private slots:
     void aboutQt();
 
     /*************************************************************************
-     * @brief Places a fresh instance of the selected library definition
+     * @brief Places a fresh instance of the named library definition at the
+     *        view centre
+     * @param[in] name Which subcircuit
      *************************************************************************/
-    void placeSubcircuit();
+    void placeSubcircuit(const QString& name);
 
     /*************************************************************************
      * @brief Places a fresh component of the kind stored on the clicked tool
@@ -189,6 +190,12 @@ private:
      *************************************************************************/
     [[nodiscard]] QtComponent* makeNew(BasicComponents kind) const;
     /*************************************************************************
+     * @brief Makes a new, unplaced instance of a named library subcircuit
+     * @param[in] name Which subcircuit
+     * @return nullptr when the library doesn't know the name
+     *************************************************************************/
+    [[nodiscard]] QtComponent* makeSubcircuit(const QString& name) const;
+    /*************************************************************************
      * @brief Creates the dockable component library on the left
      *************************************************************************/
     void createLibraryDock();
@@ -202,10 +209,10 @@ private:
      *************************************************************************/
     void buildToolbar();
     /*************************************************************************
-     * @brief Refills the subcircuit combo from the library
-     * @param[in] preferred Name to select after refilling, if present
+     * @brief Refills the library dock's Circuits folder from the view's
+     *        library
      *************************************************************************/
-    void refreshSubcircuits(const QString& preferred = QString());
+    void refreshSubcircuits();
 
     /*************************************************************************
      * @brief Adds the definition of every subcircuit in the scene that the
@@ -278,8 +285,6 @@ private:
     QAction* start_session_act_ = nullptr;
     QAction* leave_session_act_ = nullptr;
     QAction* net_debug_act_ = nullptr;
-
-    QComboBox* subcircuit_combo_ = nullptr;
 
     CircuitSyncClient* sync_client_ = nullptr;
     CircuitSyncServerThread* sync_server_ = nullptr; // only while hosting

@@ -128,6 +128,13 @@ signals:
      * @param[in] scenePos Where it was dropped, in scene coordinates
      ***********************************************************************/
     void componentDropped(BasicComponents kind, const QPointF& scene_pos);
+
+    /***********************************************************************
+     * @brief A subcircuit was dragged from the library and dropped
+     * @param[in] name The subcircuit's name
+     * @param[in] scenePos Where it was dropped, in scene coordinates
+     ***********************************************************************/
+    void subcircuitDropped(const QString& name, const QPointF& scene_pos);
 protected:
     /*************************************************************************
      * @brief Builds the menu for an item under the cursor

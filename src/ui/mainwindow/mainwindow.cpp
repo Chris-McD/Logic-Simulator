@@ -48,7 +48,6 @@ MainWindow::MainWindow()
     buildToolbar();
     connect(circuitview_, &CircuitView::subcircuitAdded, this,
             &MainWindow::refreshSubcircuits);
-    refreshSubcircuits();
 
     auto* layout = new QVBoxLayout;
     layout->setContentsMargins(5, 5, 5, 5);
@@ -483,8 +482,8 @@ void MainWindow::createMenus()
  * @brief MainWindow createLibraryDock puts the component library in a dock
  *        on the left
  * @details
- * Double-click (or Enter) adds a component in the middle of the view;
- * dragging one onto the canvas drops it under the cursor.
+ * Double-click (or Enter) adds a component or subcircuit in the middle of
+ * the view; dragging one onto the canvas drops it under the cursor.
  *****************************************************************************/
 void MainWindow::createLibraryDock()
 {
@@ -505,10 +504,19 @@ void MainWindow::createLibraryDock()
 
     connect(component_library_, &ComponentLibrary::placeRequested, this,
             [this](BasicComponents kind) { place(makeNew(kind)); });
+    connect(component_library_, &ComponentLibrary::subcircuitPlaceRequested,
+            this, &MainWindow::placeSubcircuit);
     connect(circuitview_, &CircuitView::componentDropped, this,
             [this](BasicComponents kind, const QPointF& pos) {
                 placeAt(makeNew(kind), pos);
             });
+    connect(circuitview_, &CircuitView::subcircuitDropped, this,
+            [this](const QString& name, const QPointF& pos) {
+                if (QtComponent* c = makeSubcircuit(name))
+                    placeAt(c, pos);
+            });
+
+    refreshSubcircuits();
 }
 
 
@@ -696,38 +704,19 @@ void MainWindow::buildToolbar()
     connect(zout, &QAction::triggered, circuitview_, &CircuitView::zoomOut);
 
     addActions({zin, zout, undo_act_, redo_act_});
-
-    QToolBar* sub_tb = addToolBar(QStringLiteral("Subcircuits"));
-    sub_tb->setMovable(false);
-    subcircuit_combo_ = new QComboBox(sub_tb);
-    subcircuit_combo_->setObjectName(QStringLiteral("subcircuitCombo"));
-    subcircuit_combo_->setMinimumWidth(120);
-    sub_tb->addWidget(subcircuit_combo_);
-
-    QAction* place_sub = sub_tb->addAction(QStringLiteral("Place"));
-    place_sub->setObjectName(QStringLiteral("placeSubcircuit"));
-    place_sub->setToolTip(QStringLiteral("Place the selected subcircuit"));
-    connect(place_sub, &QAction::triggered, this, &MainWindow::placeSubcircuit);
-    connect(subcircuit_combo_, &QComboBox::textActivated, this,
-            &MainWindow::placeSubcircuit);
 }
 
 /*****************************************************************************
- * @brief Refills the subcircuit combo from the view's library
+ * @brief Refills the library dock's Circuits folder from the view's library
  *****************************************************************************/
-void MainWindow::refreshSubcircuits(const QString& preferred)
+void MainWindow::refreshSubcircuits()
 {
-    if (!subcircuit_combo_)
+    if (!component_library_)
         return;
-    subcircuit_combo_->clear();
+    QStringList names;
     for (const SubcircuitDef& def : circuitview_->library().definitions())
-        subcircuit_combo_->addItem(QString::fromStdString(def.name));
-    if (!preferred.isEmpty())
-    {
-        const int index = subcircuit_combo_->findText(preferred);
-        if (index >= 0)
-            subcircuit_combo_->setCurrentIndex(index);
-    }
+        names << QString::fromStdString(def.name);
+    component_library_->setSubcircuits(names);
 }
 
 void MainWindow::adoptSceneSubcircuits()
@@ -737,23 +726,18 @@ void MainWindow::adoptSceneSubcircuits()
         if (const auto* circuit = dynamic_cast<const QtCircuit*>(c))
             added |= circuitview_->library().add(circuit->definition());
     if (added)
-        refreshSubcircuits(subcircuit_combo_ ? subcircuit_combo_->currentText()
-                                             : QString());
+        refreshSubcircuits();
 }
 
 /*****************************************************************************
- * @brief Places a fresh instance of the selected library definition
+ * @brief Places a fresh instance of the named library definition at the
+ *        view centre
  * @details Goes through place()/addComponent() so each placement is undoable.
  *****************************************************************************/
-void MainWindow::placeSubcircuit()
+void MainWindow::placeSubcircuit(const QString& name)
 {
-    if (!subcircuit_combo_ || subcircuit_combo_->currentIndex() < 0)
-        return;
-    const SubcircuitDef* def = circuitview_->library().get(
-        subcircuit_combo_->currentText().toStdString());
-    if (!def)
-        return;
-    place(new QtCircuit(*def));
+    if (QtComponent* c = makeSubcircuit(name))
+        place(c);
 }
 
 // Make a new component of a kind, named the way the toolbar names them.
@@ -768,6 +752,14 @@ QtComponent* MainWindow::makeNew(BasicComponents kind) const
         return new QtLed("Q" + std::to_string(output_count_));
     default: return new QtGate(kind);
     }
+}
+
+// Make a new, unplaced instance of a named library subcircuit, or nullptr
+// when the library doesn't know the name.
+QtComponent* MainWindow::makeSubcircuit(const QString& name) const
+{
+    const SubcircuitDef* def = circuitview_->library().get(name.toStdString());
+    return def ? new QtCircuit(*def) : nullptr;
 }
 
 // Place a new component near the centre of the view, cascading so
