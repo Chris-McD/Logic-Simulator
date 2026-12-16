@@ -1,6 +1,6 @@
-# Builds and runs the test binaries on Linux, Windows and macOS.
-# tests_gfx forces the offscreen QPA platform in-process, so no display
-# server or extra environment is needed.
+# Builds and runs the test binaries (Debug configuration) on Linux,
+# Windows and macOS. tests_gfx forces the offscreen QPA platform
+# in-process, so no display server or extra environment is needed.
 name: Tests
 
 on:
@@ -52,16 +52,16 @@ jobs:
         shell: bash
         run: |
           cmake -S . -B build \
-            ${{ matrix.os == 'windows-latest' && '-A x64 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '-G Ninja -DCMAKE_BUILD_TYPE=Release' }} \
+            ${{ matrix.os == 'windows-latest' && '-A x64 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '-G Ninja -DCMAKE_BUILD_TYPE=Debug' }} \
             ${{ matrix.os == 'macos-latest' && '-DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix)"' || '' }}
 
       - name: Build tests
-        run: cmake --build build --config Release --target tests tests_gfx
+        run: cmake --build build --config Debug --target tests tests_gfx
 
       - name: Run tests
         shell: bash
-        run: ./build/${{ runner.os == 'Windows' && 'Release/tests.exe' || 'tests' }}
+        run: ./build/${{ runner.os == 'Windows' && 'Debug/tests.exe' || 'tests' }}
 
       - name: Run tests_gfx
         shell: bash
-        run: ./build/${{ runner.os == 'Windows' && 'Release/tests_gfx.exe' || 'tests_gfx' }}
+        run: ./build/${{ runner.os == 'Windows' && 'Debug/tests_gfx.exe' || 'tests_gfx' }}

@@ -9,8 +9,9 @@
 #include <catch2/catch_test_macros.hpp>
 #include "core/subcircuit.h"
 
-// MSVC ships no LeakSanitizer, so the suppression calls below become no-ops
-#ifdef _MSC_VER
+// MSVC ships no LeakSanitizer, and builds without ASan (Release) have no
+// LSan runtime, so the suppression calls below become no-ops
+#if defined(_MSC_VER) || !defined(LOGISIM_ASAN)
 #define LSAN_DISABLE()
 #define LSAN_ENABLE()
 #else
