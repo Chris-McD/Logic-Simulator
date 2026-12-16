@@ -67,6 +67,15 @@ public:
      *************************************************************************/
     bool beginSession(CollabDialog::SessionRole role, const QString& host,
                       quint16 port);
+
+    /*************************************************************************
+     * @brief The controls reference shown by Help > Controls
+     * @details
+     * Read-only HTML listing every implemented mouse gesture, context menu,
+     * library placement and keyboard shortcut. Shared by the dialog and the
+     * tests so they cannot drift apart.
+     *************************************************************************/
+    [[nodiscard]] static QString controlsReferenceHtml();
 protected:
 #ifndef QT_NO_CONTEXTMENU
     /*************************************************************************
@@ -97,6 +106,10 @@ private slots:
      * @brief About Qt action handler, currently a no-op
      *************************************************************************/
     void aboutQt();
+    /*************************************************************************
+     * @brief Controls action handler, shows the controls reference dialog
+     *************************************************************************/
+    void showControlsHelp();
 
     /*************************************************************************
      * @brief Places a fresh instance of the named library definition at the
@@ -280,6 +293,7 @@ private:
     QAction* step_act_ = nullptr;
     QAction* reset_sim_act_ = nullptr;
     QLabel* sim_status_label_ = nullptr;
+    QAction* controls_act_ = nullptr; ///< Help > Controls reference
     QAction* about_act_ = nullptr;
     QAction* about_qt_act_ = nullptr;
     QAction* start_session_act_ = nullptr;

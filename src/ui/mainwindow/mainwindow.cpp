@@ -269,6 +269,103 @@ void MainWindow::aboutQt()
     return;
 }
 
+/*****************************************************************************
+ * @brief MainWindow showControlsHelp shows the controls reference dialog
+ * @details
+ * A non-modal dialog with a read-only, scrollable browser showing the same
+ * reference as the README Controls section.
+ *****************************************************************************/
+void MainWindow::showControlsHelp()
+{
+    auto* dialog = new QDialog(this);
+    dialog->setObjectName(QStringLiteral("controlsDialog"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(tr("Controls"));
+
+    auto* browser = new QTextBrowser(dialog);
+    browser->setReadOnly(true);
+    browser->setHtml(controlsReferenceHtml());
+
+    auto* layout = new QVBoxLayout(dialog);
+    layout->addWidget(browser);
+
+    dialog->resize(560, 520);
+    dialog->show();
+}
+
+/*****************************************************************************
+ * @brief MainWindow controlsReferenceHtml returns the controls reference
+ * @details
+ * Single source for the Help > Controls dialog and its tests; keep it in
+ * sync with the README Controls section.
+ *****************************************************************************/
+QString MainWindow::controlsReferenceHtml()
+{
+    return tr(
+        "<h2>Mouse and keyboard on the canvas</h2>"
+        "<ul>"
+        "<li><b>Mouse wheel</b>: zoom in and out around the cursor.</li>"
+        "<li><b>Middle-button drag</b>: pan the view.</li>"
+        "<li><b>Left-drag from a pin</b>: draw a wire; release on another "
+        "pin to connect them.</li>"
+        "<li><b>Left-drag a selected component</b>: move the whole "
+        "selection as one undoable step.</li>"
+        "<li><b>Click a switch</b>: toggle it.</li>"
+        "</ul>"
+        "<h2>Component library</h2>"
+        "<ul>"
+        "<li><b>Drag</b> a library entry onto the canvas to place it under "
+        "the cursor.</li>"
+        "<li><b>Double-click</b> an entry, or select it and press "
+        "<b>Enter</b>, to place it in the middle of the view.</li>"
+        "<li>The <b>filter field</b> narrows the list of components.</li>"
+        "</ul>"
+        "<h2>Context menus</h2>"
+        "<ul>"
+        "<li>Right-click a component: <b>Rename</b>, "
+        "<b>Properties...</b></li>"
+        "<li>Right-click a selection: <b>Create Subcircuit</b></li>"
+        "<li>Right-click a subcircuit or its pin: "
+        "<b>Edit Subcircuit</b></li>"
+        "</ul>"
+        "<h2>Keyboard shortcuts</h2>"
+        "<table>"
+        "<tr><td>Ctrl+N</td><td>New project</td></tr>"
+        "<tr><td>Ctrl+O</td><td>Open project</td></tr>"
+        "<tr><td>Ctrl+S</td><td>Save project</td></tr>"
+        "<tr><td>Ctrl+Q</td><td>Quit</td></tr>"
+        "<tr><td>Ctrl+Z</td><td>Undo</td></tr>"
+        "<tr><td>Ctrl+Y</td><td>Redo</td></tr>"
+        "<tr><td>Ctrl+A</td><td>Select all</td></tr>"
+        "<tr><td>Ctrl+X</td><td>Cut selection</td></tr>"
+        "<tr><td>Ctrl+C</td><td>Copy selection</td></tr>"
+        "<tr><td>Ctrl+V</td><td>Paste</td></tr>"
+        "<tr><td>Ctrl+E</td><td>Toggle AutoRun</td></tr>"
+        "<tr><td>F5</td><td>Run the simulation</td></tr>"
+        "<tr><td>F10</td><td>Step the simulation</td></tr>"
+        "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation</td></tr>"
+        "<tr><td>Delete / Backspace</td><td>Delete the selection</td></tr>"
+        "<tr><td>F</td><td>Fit the view</td></tr>"
+        "<tr><td>+ / -</td><td>Zoom in / out</td></tr>"
+        "<tr><td>Alt+L</td><td>Show or hide the Components dock</td></tr>"
+        "<tr><td>Alt+Enter</td><td>Show or hide the Properties panel</td></tr>"
+        "</table>"
+        "<h2>Menus, toolbar and panels</h2>"
+        "<ul>"
+        "<li><b>Menus</b>: File, Edit, Collaborate, View, Simulator and "
+        "Help.</li>"
+        "<li><b>Toolbar</b>: Open, Save, buttons for Input, Output and the "
+        "gates, plus Delete, Clear, Fit and Select All; the Subcircuits "
+        "combo places a chosen subcircuit.</li>"
+        "<li><b>Panels</b>: the Components and Properties docks can be "
+        "shown or hidden from the View menu (Alt+L, Alt+Enter); the status "
+        "bar shows simulation and session state.</li>"
+        "<li><b>Launch window</b>: start a new project, open a saved one, "
+        "collaborate or open the demo circuit; recent projects open with a "
+        "double-click.</li>"
+        "</ul>");
+}
+
 void MainWindow::createActions()
 {
     new_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::DocumentNew),
@@ -390,6 +487,13 @@ void MainWindow::createActions()
 
     updateActions();
 
+    controls_act_ = new QAction(tr("&Controls"), this);
+    controls_act_->setObjectName(QStringLiteral("helpControlsAction"));
+    controls_act_->setStatusTip(
+        tr("Show a reference of the controls and shortcuts"));
+    connect(controls_act_, &QAction::triggered, this,
+            &MainWindow::showControlsHelp);
+
     about_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::HelpAbout),
                              tr("&About"), this);
     about_act_->setStatusTip(tr("Show the application's About box"));
@@ -474,6 +578,7 @@ void MainWindow::createMenus()
     sim_menu_->addAction(reset_sim_act_);
 
     help_menu_ = menuBar()->addMenu(tr("&Help"));
+    help_menu_->addAction(controls_act_);
     help_menu_->addAction(about_act_);
     help_menu_->addAction(about_qt_act_);
 }

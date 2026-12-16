@@ -19,6 +19,72 @@ interface, so editing and simulation happen in one window.
 - **Qt graphical UI** — a drag-and-drop canvas with switches, wires, labels,
   remote cursors and selection locks.
 
+## Controls
+
+The same reference is available in the app under **Help > Controls**.
+
+### Mouse and keyboard on the canvas
+
+| Action | How |
+| --- | --- |
+| Zoom | Mouse wheel (zooms around the cursor), or `+` / `-` |
+| Pan | Drag with the middle mouse button |
+| Wire two pins | Left-drag from a pin to another pin and release to connect |
+| Move components | Drag a selected component; the whole selection moves as one undoable step |
+| Toggle a switch | Click the switch body |
+| Fit the view | `F`, or the Fit toolbar button |
+| Delete the selection | `Delete` or `Backspace`, or the Delete toolbar button |
+
+### Component library
+
+- **Drag** a library entry onto the canvas to place it under the cursor.
+- **Double-click** an entry, or select it and press `Enter`, to place it in
+  the middle of the view.
+- The **filter field** narrows the list of components.
+
+### Context menus
+
+- Right-click a component: **Rename**, **Properties...**
+- Right-click a selection: **Create Subcircuit**
+- Right-click a subcircuit or its pin: **Edit Subcircuit**
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+N` | New project |
+| `Ctrl+O` | Open project |
+| `Ctrl+S` | Save project |
+| `Ctrl+Q` | Quit |
+| `Ctrl+Z` | Undo |
+| `Ctrl+Y` | Redo |
+| `Ctrl+A` | Select all |
+| `Ctrl+X` | Cut selection |
+| `Ctrl+C` | Copy selection |
+| `Ctrl+V` | Paste |
+| `Ctrl+E` | Toggle AutoRun |
+| `F5` | Run the simulation |
+| `F10` | Step the simulation |
+| `Ctrl+Shift+R` | Reset the simulation |
+| `Delete` / `Backspace` | Delete the selection |
+| `F` | Fit the view |
+| `+` / `-` | Zoom in / out |
+| `Alt+L` | Show or hide the Components dock |
+| `Alt+Enter` | Show or hide the Properties panel |
+| `Enter` (in the library) | Place the selected component |
+
+### Menus, toolbar and panels
+
+- **Menus**: File, Edit, Collaborate, View, Simulator and Help.
+- **Toolbar**: Open, Save, buttons for Input, Output and the gates (NOT,
+  AND, OR, XOR, NAND, NOR), plus Delete, Clear, Fit and Select All. The
+  Subcircuits combo and its Place button place a chosen subcircuit.
+- **Panels**: the Components and Properties docks can be shown or hidden
+  from the View menu (`Alt+L`, `Alt+Enter`); the status bar shows the
+  simulation and session state.
+- **Launch window**: start a new project, open a saved one, collaborate or
+  open the demo circuit; recent projects open with a double-click.
+
 ## Install
 
 To be added.
