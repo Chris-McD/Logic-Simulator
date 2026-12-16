@@ -20,6 +20,7 @@
 #include "ui/mainwindow/mainwindow.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtport/qtport.h"
+#include "ui/qtwrappers/qtswitch/qtswitch.h"
 #include "ui/qtwrappers/qtwire/qtwire.h"
 #include "ui/subcircuit/levelscene.h"
 #include "ui/theme.h"
@@ -437,6 +438,108 @@ TEST_CASE("Level scene simulates itself; input ports stay passive",
     CHECK(a->outputPin(0)->state() == State::ON);
     CHECK(y->inputPin(0)->state() == State::OFF); // NOT of ON
     CHECK(z->inputPin(0)->state() == State::ON);  // BUFFER of ON
+}
+
+TEST_CASE(
+    "entering an instance seeds its level from the parent's current values",
+    "[drilldown]")
+{
+    guiApp();
+    CircuitScene root("seed-entry");
+    auto* sw = new QtSwitch("S");
+    auto* instance = new QtCircuit(simpleDef());
+    root.addComponent(sw, QPointF(-100, 0));
+    root.addComponent(instance, QPointF(0, 0));
+    REQUIRE(root.connectPins(sw->outputPin(0), instance->inputPin(0)));
+
+    // AutoRun: the toggle settles, so the instance's input pin net carries
+    // the parent's driven value.
+    root.toggleSwitch(sw);
+    REQUIRE(instance->inputPin(0)->net()->get_state() == State::ON);
+
+    CircuitView view(&root);
+    view.pushInstance(instance);
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+
+    // AC1: the level's input port shows the parent's value...
+    QtPort* a = findPort(*level, "A");
+    QtComponent* n1 = findByLabel(*level, "N1");
+    QtComponent* n2 = findByLabel(*level, "N2");
+    REQUIRE(a != nullptr);
+    REQUIRE(n1 != nullptr);
+    REQUIRE(n2 != nullptr);
+    CHECK(a->outputPin(0)->state() == State::ON);
+    // ...and the level's interior propagated from the seeded boundary.
+    CHECK(n1->get_state() == State::OFF); // NOT of ON
+    CHECK(n2->get_state() == State::ON);  // BUFFER of ON
+    CHECK(level->simStatus() == CircuitScene::SimStatus::SETTLED);
+}
+
+TEST_CASE("manual entry freezes the propagated state without settling pending "
+          "parent edits",
+          "[drilldown]")
+{
+    guiApp();
+    CircuitScene root("seed-manual");
+    root.setAutoRun(false);
+    auto* sw = new QtSwitch("S");
+    auto* instance = new QtCircuit(simpleDef());
+    root.addComponent(sw, QPointF(-100, 0));
+    root.addComponent(instance, QPointF(0, 0));
+    REQUIRE(root.connectPins(sw->outputPin(0), instance->inputPin(0)));
+
+    // A pending parent edit: the toggle commits its net at once, but the
+    // root's simulation stays queued.
+    root.toggleSwitch(sw);
+    REQUIRE(root.simStatus() == CircuitScene::SimStatus::PENDING);
+    REQUIRE(instance->inputPin(0)->net()->get_state() == State::ON);
+
+    CircuitView view(&root);
+    view.pushInstance(instance);
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+    CHECK_FALSE(level->autoRun()); // inherited from the Manual root
+
+    // AC2: the level shows the parent's CURRENT state, frozen at entry.
+    QtPort* a = findPort(*level, "A");
+    QtComponent* n2 = findByLabel(*level, "N2");
+    REQUIRE(a != nullptr);
+    REQUIRE(n2 != nullptr);
+    CHECK(a->outputPin(0)->state() == State::ON);
+    CHECK(n2->get_state() == State::ON);
+
+    // The entry must NOT settle the pending parent edits.
+    CHECK(root.simStatus() == CircuitScene::SimStatus::PENDING);
+}
+
+TEST_CASE("instance exit commits the definition unchanged by the entry seeds",
+          "[drilldown]")
+{
+    guiApp();
+    CircuitScene root("seed-roundtrip");
+    auto* sw = new QtSwitch("S");
+    auto* instance = new QtCircuit(simpleDef());
+    root.addComponent(sw, QPointF(-100, 0));
+    root.addComponent(instance, QPointF(0, 0));
+    REQUIRE(root.connectPins(sw->outputPin(0), instance->inputPin(0)));
+    root.toggleSwitch(sw); // the entry will seed ON into the level
+
+    const SubcircuitDef before = instance->definition();
+
+    CircuitView view(&root);
+    view.pushInstance(instance);
+    CircuitScene* level = view.currentScene();
+    REQUIRE(level != nullptr);
+    // The seeds really landed: the level's input port carries ON...
+    QtPort* a = findPort(*level, "A");
+    REQUIRE(a != nullptr);
+    CHECK(a->outputPin(0)->state() == State::ON);
+
+    // AC3: exiting commits the level's definition; the seeded sim state
+    // must not leak into it.
+    view.popOneLevel();
+    CHECK(defsEqual(instance->definition(), before));
 }
 
 TEST_CASE("setInputCount cannot change a port's pin count", "[drilldown]")

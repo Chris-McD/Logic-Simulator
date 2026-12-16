@@ -25,12 +25,56 @@
 #include <QShowEvent>
 #include <QWheelEvent>
 #include <QtMath>
+#include <algorithm>
+#include <cstddef>
+#include <vector>
 #include "ui/circuitview/navbreadcrumbs.h"
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/levelscene.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
+
+namespace
+{
+/*****************************************************************************
+ * @brief Seeds a freshly built level's input ports from the drilled instance
+ * @param[in] scene The level scene, built from the instance's definition
+ * @param[in] source The drilled instance carrying the parent-side values
+ * @details
+ * On entry the level shows the parent's CURRENT input state: each input
+ * port pairs with the instance's input pin of the same definition index
+ * (ascending net id, the order buildLevelScene added them) and is set() to
+ * that pin's net state -- QtPort is otherwise passive, set() is the only
+ * way onto its net. One settle then propagates the seeds through the
+ * level's interior. The instance's own scheduler is never touched, so
+ * pending parent edits stay pending.
+ *****************************************************************************/
+void seedLevelInputs(CircuitScene& scene, const QtCircuit& source)
+{
+    std::vector<QtPort*> inputs;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* port = dynamic_cast<QtPort*>(item);
+            port != nullptr && port->direction() == QtPin::INPUT)
+            inputs.push_back(port);
+    std::sort(inputs.begin(), inputs.end(),
+              [](const QtPort* a, const QtPort* b) {
+                  return a->netId() < b->netId();
+              });
+
+    const std::size_t n =
+        std::min(inputs.size(), source.definition().inputs.size());
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        const State value =
+            source.inputPin(static_cast<int>(i))->net()->get_state();
+        inputs[i]->set(value);
+    }
+
+    scene.simulate(); // propagate the seeds through the level's interior
+}
+} // namespace
 
 /*****************************************************************************
  * @brief CircuitView constructor, initializes the view with scene and parent
@@ -111,8 +155,9 @@ void CircuitView::pushDefinition(const std::string& name)
  * @param[in] source Drilled instance (Instance mode), null otherwise
  * @param[in] lib_name Library definition name (Definition mode)
  * @details
- * The level scene inherits the outgoing scene's AutoRun state, the view
- * swaps to it and the breadcrumb trail and listeners follow.
+ * The level scene inherits the outgoing scene's AutoRun state; an instance
+ * level is seeded with the source's current input values and settled on
+ * them. The view swaps to it and the breadcrumb trail and listeners follow.
  *****************************************************************************/
 void CircuitView::pushLevel(const SubcircuitDef& def, NavMode mode,
                             QtCircuit* source, const std::string& lib_name)
@@ -128,6 +173,10 @@ void CircuitView::pushLevel(const SubcircuitDef& def, NavMode mode,
     level->lib_name = lib_name;
     level->parent = nav_stack_.top();
     level->scene->setAutoRun(currentScene()->autoRun());
+    // Instance entry: carry the parent's current input values into the
+    // level and settle it once on them; a definition entry has no source.
+    if (source)
+        seedLevelInputs(*level->scene, *source);
     nav_stack_.push(std::move(level));
 
     setScene(nav_stack_.top()->scene.get());
