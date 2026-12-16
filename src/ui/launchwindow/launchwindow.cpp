@@ -8,7 +8,7 @@
  * Implements the LaunchWindow class. See launchwindow.h.
  *
  ****************************************************************************/
-#include "launchwindow.h"
+#include "ui/launchwindow/launchwindow.h"
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -24,6 +24,8 @@
 
 namespace
 {
+// text is the label, hint the tooltip
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 QPushButton* makeButton(const QString& text, const QString& hint,
                         QWidget* parent)
 {

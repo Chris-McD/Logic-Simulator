@@ -8,7 +8,7 @@
  * spelling of the corresponding enum values, matching the prototype schema.
  *
  ****************************************************************************/
-#include "subcircuit-json.h"
+#include "ui/subcircuit/subcircuit-json.h"
 #include <QJsonDocument>
 #include <cmath>
 #include <cstddef>
@@ -149,7 +149,7 @@ static bool pinsFromJson(const QJsonObject& root, const QString& key,
 {
     if (!root.value(key).isArray())
         return false;
-    for (const QJsonValue& value : root.value(key).toArray())
+    for (const QJsonValueConstRef& value : root.value(key).toArray())
     {
         if (!value.isObject())
             return false;
@@ -192,7 +192,7 @@ static bool componentsFromJson(const QJsonObject& root,
 {
     if (!root.value("components").isArray())
         return false;
-    for (const QJsonValue& value : root.value("components").toArray())
+    for (const QJsonValueConstRef& value : root.value("components").toArray())
     {
         if (!value.isObject())
             return false;
@@ -285,7 +285,7 @@ static bool wiresFromJson(const QJsonObject& root, const SubcircuitDef& def,
 {
     if (!root.value("wires").isArray())
         return false;
-    for (const QJsonValue& value : root.value("wires").toArray())
+    for (const QJsonValueConstRef& value : root.value("wires").toArray())
     {
         if (!value.isObject())
             return false;
@@ -361,7 +361,7 @@ std::vector<std::pair<SubcircuitDef, QPointF>> subcircuitInstancesFromJson(
     const QJsonArray& json)
 {
     std::vector<std::pair<SubcircuitDef, QPointF>> out;
-    for (const QJsonValue& value : json)
+    for (const QJsonValueConstRef& value : json)
     {
         if (!value.isObject())
             continue;

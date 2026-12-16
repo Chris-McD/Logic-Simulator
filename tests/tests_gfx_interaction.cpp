@@ -8,7 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
 #include <optional>
-#include "tests_gfx_support.h"
+#include "./tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
@@ -498,10 +498,13 @@ TEST_CASE("createSubcircuit replaces selection and preserves boundary wires")
     f.selectBlock();
     const std::optional<SubcircuitDef> def = f.scene.createSubcircuit("Block");
     REQUIRE(def.has_value());
-    CHECK(def->name == "Block");
-    CHECK(def->inputs.size() == 1);
-    CHECK(def->outputs.size() == 1);
-    CHECK(def->components.size() == 1);
+    if (def.has_value())
+    {
+        CHECK(def.value().name == "Block");
+        CHECK(def.value().inputs.size() == 1);
+        CHECK(def.value().outputs.size() == 1);
+        CHECK(def.value().components.size() == 1);
+    }
     CHECK(f.scene.undoStack()->count() == before + 1); // one macro
 
     QtCircuit* circ = onlyCircuit(f.scene);

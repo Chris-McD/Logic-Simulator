@@ -15,12 +15,22 @@
 #define LSAN_DISABLE()
 #define LSAN_ENABLE()
 #else
+#if __has_include(<sanitizer/lsan_interface.h>)
 #include <sanitizer/lsan_interface.h>
+#else
+// Hosts without compiler-rt headers (e.g. clang-tidy linting a GCC build):
+// the ASan runtime provides the hooks, so declare them locally.
+extern "C"
+{
+    void __lsan_disable();
+    void __lsan_enable();
+}
+#endif
 #define LSAN_DISABLE() __lsan_disable()
 #define LSAN_ENABLE() __lsan_enable()
 #endif
 
-#include "tests_gfx_support.h"
+#include "./tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"

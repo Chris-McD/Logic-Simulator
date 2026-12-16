@@ -10,7 +10,7 @@
  * handling that drives the new state onto the net and refreshes the scene.
  *
  ****************************************************************************/
-#include "qtswitch.h"
+#include "ui/qtwrappers/qtswitch/qtswitch.h"
 #include <utility>
 #include "ui/circuitscene/circuitscene.h"
 

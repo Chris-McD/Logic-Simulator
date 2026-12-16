@@ -8,7 +8,7 @@
  *
  ****************************************************************************/
 
-#include "subcircuitlibrary.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 bool SubcircuitLibrary::add(const SubcircuitDef& def)
 {

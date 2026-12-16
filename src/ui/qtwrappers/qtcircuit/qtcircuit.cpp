@@ -8,7 +8,7 @@
  * circuit, non-driving evaluation and scheduler-aware teardown.
  *
  ****************************************************************************/
-#include "qtcircuit.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include <algorithm>
 #include <utility>
 #include "ui/qtwrappers/qtpin/qtpin.h"
@@ -43,6 +43,8 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
 /*****************************************************************************
  * @brief Maps a definition port to its canonical local position
  *****************************************************************************/
+// index/input_count are distinct pin counters
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 QPointF QtCircuit::canonicalPinPos(QtPin::Direction dir, std::size_t index,
                                    std::size_t input_count,
                                    std::size_t output_count)

@@ -7,7 +7,7 @@
  * Implementation of the undo commands declared in undocommands.h.
  *
  ****************************************************************************/
-#include "undocommands.h"
+#include "ui/circuitscene/undocommands.h"
 #include <QObject> // QObject::tr for command texts
 
 // ---------------------------------------------------------------------------
@@ -75,6 +75,8 @@ void RemoveComponentCommand::undo()
 // ---------------------------------------------------------------------------
 // ConnectCommand
 // ---------------------------------------------------------------------------
+// out/in/replaced_out are semantic pin roles
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 ConnectCommand::ConnectCommand(CircuitScene* scene, QtPin* out, QtPin* in,
                                QtPin* replaced_out)
     : scene_(scene), out_(out), in_(in), replaced_out_(replaced_out)
@@ -98,6 +100,8 @@ void ConnectCommand::undo()
 // ---------------------------------------------------------------------------
 // DisconnectCommand
 // ---------------------------------------------------------------------------
+// out/in are semantic pin roles
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 DisconnectCommand::DisconnectCommand(CircuitScene* scene, QtPin* out, QtPin* in)
     : scene_(scene), out_(out), in_(in)
 {
@@ -161,6 +165,8 @@ void RenameLabelCommand::undo()
 // w/ the after command & redo should do nothing
 // ---------------------------------------------------------------------------
 DragCommand::DragCommand(CircuitScene* scene, QtComponent* comp,
+                         // before/after are undo positions
+                         // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
                          const QPointF& before, const QPointF& after)
     : scene_(scene), comp_(comp), before_(before), after_(after)
 {
@@ -180,8 +186,11 @@ void DragCommand::undo()
 // ---------------------------------------------------------------------------
 // SetFacingCommand
 // ---------------------------------------------------------------------------
-SetFacingCommand::SetFacingCommand(CircuitScene* scene, QtComponent* comp,
-                                   Facing before, Facing after)
+SetFacingCommand::SetFacingCommand(
+    CircuitScene* scene, QtComponent* comp,
+    // before/after are undo facings
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    Facing before, Facing after)
     : scene_(scene), comp_(comp), before_(before), after_(after)
 {
     setText(QObject::tr("Turn component to %1").arg(facingName(after)));
@@ -200,9 +209,11 @@ void SetFacingCommand::undo()
 // ---------------------------------------------------------------------------
 // SetInputCountCommand
 // ---------------------------------------------------------------------------
-SetInputCountCommand::SetInputCountCommand(CircuitScene* scene,
-                                           QtComponent* comp, int before,
-                                           int after)
+SetInputCountCommand::SetInputCountCommand(
+    CircuitScene* scene,
+    // before/after are undo counts
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    QtComponent* comp, int before, int after)
     : scene_(scene), comp_(comp), before_(before), after_(after)
 {
     setText(QObject::tr("Set inputs to %1").arg(after));

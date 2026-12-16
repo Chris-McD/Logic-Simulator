@@ -22,8 +22,8 @@
 #include <cmath>
 #include <utility>
 #include "core/utils.h"
+#include "ui/circuitscene/undocommands.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
-#include "undocommands.h"
 
 
 /*****************************************************************************
@@ -395,7 +395,7 @@ void CircuitScene::paste()
     clearSelection();
 
     QList<QtComponent*> built;
-    for (const QJsonValue& v : jcomps)
+    for (const QJsonValueConstRef& v : jcomps)
     {
         const QJsonObject e = v.toObject();
         const int kind_val = e["kind"].toInt(-1);
@@ -426,7 +426,7 @@ void CircuitScene::paste()
         const int inputs = e["inputs"].toInt(int(c->inputPins().size()));
         if (inputs != int(c->inputPins().size()))
             setInputCount(c, inputs);
-        for (const QJsonValue& n : e["negated"].toArray())
+        for (const QJsonValueConstRef& n : e["negated"].toArray())
             if (c->canNegateInputs() && n.toInt() < int(c->inputPins().size()))
                 setInputNegated(c, n.toInt(), true);
         if (e["on"].toBool())
@@ -437,7 +437,7 @@ void CircuitScene::paste()
         built.append(c);
     }
 
-    for (const QJsonValue& v : root["wires"].toArray())
+    for (const QJsonValue v : root["wires"].toArray())
     {
         const QJsonArray from = v["from"].toArray();
         const QJsonArray to = v["to"].toArray();
@@ -829,6 +829,8 @@ void CircuitScene::doSetInputNegated(QtComponent* c, int index, bool negated)
  * @param[in] to Input pin
  * @return The wire or nullptr
  *****************************************************************************/
+// from/to are semantic pin roles
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 QtWire* CircuitScene::findWire(QtPin* from, QtPin* to) const
 {
     for (QtWire* w : from->wires())

@@ -10,7 +10,7 @@
  * a bounding box that grows with the inputs.
  *
  ****************************************************************************/
-#include "qtgate.h"
+#include "ui/qtwrappers/qtgate/qtgate.h"
 #include <utility>
 #include "ui/qtwrappers/qtpin/qtpin.h"
 
@@ -191,8 +191,9 @@ double QtGate::outputLeadStart() const
 {
     switch (kind())
     {
-    case BasicComponents::NAND:   return 63.0;
-    case BasicComponents::NOT:    return 63.0; // after the inversion bubble
+    case BasicComponents::NAND:
+    case BasicComponents::NOT: // after the inversion bubble
+        return 63.0;
     case BasicComponents::BUFFER: return 55.0;
     case BasicComponents::AND:    return 60.0;
     default:                      return 65.0;

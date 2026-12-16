@@ -206,6 +206,8 @@ int settle_count(Circuit& c, int max_passes = 100)
 /****************************************************************************
  * @brief Drives an n bit value onto input switches named prefix0..prefixN-1
  ****************************************************************************/
+// n is the bit count, value the bits to drive
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void set_bus(Circuit& c, const std::string& prefix, int n, unsigned value)
 {
     for (int i = 0; i < n; ++i)
@@ -779,6 +781,8 @@ Net* get_net(Circuit& c, const std::string& label)
  *                both the component list and the net list come out in a
  *                different order
  ****************************************************************************/
+// inputs/outputs are distinct netlist labels
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void build_netlist(Circuit& c, const std::vector<std::string>& inputs,
                    const std::vector<std::string>& outputs,
                    std::vector<Gate> gates, std::mt19937* rng = nullptr)
@@ -804,6 +808,8 @@ void build_netlist(Circuit& c, const std::vector<std::string>& inputs,
  * @brief Adds a gated D latch (NOR based) to a netlist
  ****************************************************************************/
 void add_d_latch(std::vector<Gate>& g, const std::string& p,
+                 // signal roles are distinct per netlist
+                 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
                  const std::string& d, const std::string& en,
                  const std::string& q, const std::string& qn)
 {
@@ -818,6 +824,8 @@ void add_d_latch(std::vector<Gate>& g, const std::string& p,
  * @brief Adds a rising edge master-slave D flip-flop to a netlist
  * @details Master latch is open while clk is low, slave while clk is high.
  ****************************************************************************/
+// signal roles are distinct per netlist
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void add_dff(std::vector<Gate>& g, const std::string& p, const std::string& d,
              const std::string& clk, const std::string& q)
 {
@@ -1168,6 +1176,8 @@ TEST_CASE("test_races")
  * @param[in] total Passes to record in all
  * @return Y per pass as a string of 0/1/U/Z
  ****************************************************************************/
+// width is the pulse length, total the pass count
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 std::string pulse_trace(Circuit& c, int width, int total)
 {
     c.reset();
@@ -1984,6 +1994,8 @@ struct RandomDesign
     std::size_t switches = 0;
     std::vector<RandomGate> gates;
 
+    // seed feeds the rng, sizes count elements
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     RandomDesign(std::uint32_t seed, std::size_t n_switches,
                  std::size_t n_gates)
         : nets(n_switches + n_gates * 9 / 10), switches(n_switches)
@@ -2029,7 +2041,7 @@ struct RandomDesign
             const RandomGate& gate = gates[g];
             std::vector<Component*> in;
             in.reserve(gate.in.size());
-for (std::size_t i : gate.in)
+            for (std::size_t i : gate.in)
                 in.push_back(n[i]);
             c.add(in, {n[gate.out]}, "g" + std::to_string(g), gate.kind)
                 ->set_delay(gate.delay, gate.model);
@@ -2068,7 +2080,8 @@ TEST_CASE("test_parallel_matches_serial")
         const std::vector<Net*> sn = design.build(serial);
         const std::vector<Net*> pn = design.build(parallel);
 
-        std::mt19937 rng(static_cast<std::bernoulli_distribution::result_type>(seed * 7919u));
+        std::mt19937 rng(static_cast<std::bernoulli_distribution::result_type>(
+            seed * 7919u));
         for (int round = 0; round < 12; ++round)
         {
             for (int pass = 0; pass < 25; ++pass)
@@ -2180,7 +2193,7 @@ TEST_CASE("test_parallel_circuits_on_many_threads")
 
     std::vector<std::thread> threads;
     threads.reserve(circuits.size());
-for (auto& c : circuits)
+    for (auto& c : circuits)
         threads.emplace_back([&c] {
             c->input("s0")->set(State::ON);
             c->settle(200);

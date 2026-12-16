@@ -9,7 +9,7 @@
  *
  ****************************************************************************/
 
-#include "propertiespanel.h"
+#include "ui/mainwindow/propertiespanel/propertiespanel.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>

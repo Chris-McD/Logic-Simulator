@@ -9,7 +9,7 @@
  * how conflicting edits are resolved.
  *
  ****************************************************************************/
-#include "circuitsync.h"
+#include "ui/circuitsync/circuitsync.h"
 #include <QDebug>
 #include <QGuiApplication>
 #include <algorithm>
@@ -454,6 +454,8 @@ void CircuitSync::applyRemote(const Op& op)
  * @brief Gives a component the input count and inverted inputs another
  *        collaborator set, changing only what differs
  *****************************************************************************/
+// n_in is a count, negated a bit mask
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void CircuitSync::applyRemoteInputs(QtComponent* c, int n_in, quint64 negated)
 {
     // A subcircuit's pins come from its definition, never from here

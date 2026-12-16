@@ -27,7 +27,7 @@
 #include "core/basic-component.h"
 #include "core/net.h"
 #include "core/utils.h"
-#include "facing.h"
+#include "ui/qtwrappers/facing.h"
 #include "ui/theme.h"
 
 class QtWire;

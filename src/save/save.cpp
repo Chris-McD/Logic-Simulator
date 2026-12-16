@@ -232,7 +232,7 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json,
     if (library)
     {
         library->clear();
-        for (const QJsonValue& v : file["subcircuits"].toArray())
+        for (const QJsonValueConstRef& v : file["subcircuits"].toArray())
         {
             if (const auto def = subcircuitFromJson(v.toObject()))
             {
@@ -244,7 +244,7 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json,
     // rebuild components, built[i] is the component saved at index i
     QList<QtComponent*> built;
 
-    for (const QJsonValue& v : file["components"].toArray())
+    for (const QJsonValueConstRef& v : file["components"].toArray())
     {
         const QJsonObject entry = v.toObject();
         const std::optional<BasicComponents> kind =
@@ -302,7 +302,7 @@ bool circuitFromJson(CircuitScene& scene, const QByteArray& json,
     }
 
     // rebuild wires, skipping any that point outside the file (damaged file)
-    for (const QJsonValue& v : file["wires"].toArray())
+    for (const QJsonValue v : file["wires"].toArray())
     {
         const QJsonObject from = v["from"].toObject();
         const QJsonObject to = v["to"].toObject();

@@ -8,7 +8,7 @@
  *
  ****************************************************************************/
 
-#include "componentlibrary.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QLineEdit>

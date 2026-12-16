@@ -13,10 +13,10 @@
 
 #pragma once
 
-#include "qtcircuit/qtcircuit.h"
-#include "qtcomponent.h"
-#include "qtgate/qtgate.h"
-#include "qtled/qtled.h"
-#include "qtpin/qtpin.h"
-#include "qtswitch/qtswitch.h"
-#include "qtwire/qtwire.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtcomponent.h"
+#include "ui/qtwrappers/qtgate/qtgate.h"
+#include "ui/qtwrappers/qtled/qtled.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
+#include "ui/qtwrappers/qtswitch/qtswitch.h"
+#include "ui/qtwrappers/qtwire/qtwire.h"

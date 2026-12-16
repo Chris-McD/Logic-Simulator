@@ -10,4 +10,4 @@
  *
  ****************************************************************************/
 
-#include "subcircuiteditor.h"
+#include "ui/subcircuit/subcircuiteditor.h"

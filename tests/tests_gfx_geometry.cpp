@@ -8,7 +8,7 @@
 #include <QtGlobal>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
-#include "tests_gfx_support.h"
+#include "./tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtwrappers.h"

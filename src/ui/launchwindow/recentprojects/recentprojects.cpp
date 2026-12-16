@@ -8,7 +8,7 @@
  * Implements the RecentProjects helpers. See recentprojects.h.
  *
  ****************************************************************************/
-#include "recentprojects.h"
+#include "ui/launchwindow/recentprojects/recentprojects.h"
 #include <QFileInfo>
 #include <QSettings>
 

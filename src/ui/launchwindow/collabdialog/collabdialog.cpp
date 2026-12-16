@@ -8,7 +8,7 @@
  * Implements the CollabDialog class. See collabdialog.h.
  *
  ****************************************************************************/
-#include "collabdialog.h"
+#include "ui/launchwindow/collabdialog/collabdialog.h"
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLineEdit>
@@ -75,8 +75,8 @@ QUrl parseAddress(const QString& typed)
     if (text.isEmpty())
         return {};
     return {text.contains(QStringLiteral("://"))
-                    ? text
-                    : QStringLiteral("ws://") + text};
+                ? text
+                : QStringLiteral("ws://") + text};
 }
 } // namespace
 

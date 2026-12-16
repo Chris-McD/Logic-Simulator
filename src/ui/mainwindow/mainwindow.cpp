@@ -11,7 +11,7 @@
  *
  ****************************************************************************/
 
-#include "mainwindow.h"
+#include "ui/mainwindow/mainwindow.h"
 #include <QNetworkInterface>
 #include <QtWidgets>
 #include <utility>
@@ -762,7 +762,8 @@ QtComponent* MainWindow::makeNew(BasicComponents kind) const
     switch (kind)
     {
     case BasicComponents::SWITCH:
-        return new QtSwitch(std::string(1, 'A' + (input_count_ % 26)));
+        return new QtSwitch(
+            std::string(1, static_cast<char>('A' + (input_count_ % 26))));
     case BasicComponents::LED:
         return new QtLed("Q" + std::to_string(output_count_));
     default: return new QtGate(kind);

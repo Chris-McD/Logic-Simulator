@@ -11,7 +11,7 @@
  *
  ****************************************************************************/
 
-#include "circuitview.h"
+#include "ui/circuitview/circuitview.h"
 #include <QAction>
 #include <QDragEnterEvent>
 #include <QDropEvent>

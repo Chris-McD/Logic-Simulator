@@ -10,7 +10,7 @@
  * the input net's state, plus a label, and the LED text.
  *
  ****************************************************************************/
-#include "qtled.h"
+#include "ui/qtwrappers/qtled/qtled.h"
 #include <utility>
 
 /*****************************************************************************

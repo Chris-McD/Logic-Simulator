@@ -40,7 +40,7 @@ void writeOp(QDataStream& s, const Op& op)
         s << op.id << op.kind << op.nIn << op.nOut << op.pos.x() << op.pos.y()
           << op.label.toUtf8() << op.on << op.facing << op.negated << op.def;
         break;
-    case OpType::REMOVE:  s << op.id; break;
+    case OpType::REMOVE: s << op.id; break;
     case OpType::CONNECT:
     case OpType::DISCONNECT:
         writePin(s, op.out);
@@ -73,7 +73,7 @@ bool readOp(QDataStream& s, Op& op)
         s >> op.id >> op.kind >> op.nIn >> op.nOut >> x >> y >> label >>
             op.on >> op.facing >> op.negated >> op.def;
         break;
-    case OpType::REMOVE:  s >> op.id; break;
+    case OpType::REMOVE: s >> op.id; break;
     case OpType::CONNECT:
     case OpType::DISCONNECT:
         readPin(s, op.out);
@@ -149,7 +149,7 @@ std::optional<Message> decode(const QByteArray& bytes)
     switch (msg.type)
     {
     case MsgType::OPS:
-    case MsgType::ACK:     s >> msg.seq; break;
+    case MsgType::ACK: s >> msg.seq; break;
     case MsgType::WELCOME:
     case MsgType::LEFT:
         s >> msg.user;
@@ -204,14 +204,14 @@ QList<Key> writes(const Op& op)
                 key(op.id, Field::LABEL),     key(op.id, Field::SWITCH),
                 key(op.id, Field::FACING),    key(op.id, Field::INPUTS),
                 key(op.id, Field::DEFINITION)};
-    case OpType::REMOVE:     return {key(op.id, Field::EXISTS)};
+    case OpType::REMOVE:         return {key(op.id, Field::EXISTS)};
     case OpType::CONNECT:
-    case OpType::DISCONNECT: return {key(op.in.comp, Field::DRIVER, op.in.pin)};
-    case OpType::MOVE:       return {key(op.id, Field::POS)};
-    case OpType::SET_LABEL:  return {key(op.id, Field::LABEL)};
-    case OpType::SET_SWITCH: return {key(op.id, Field::SWITCH)};
-    case OpType::SET_FACING: return {key(op.id, Field::FACING)};
-    case OpType::SET_INPUTS: return {key(op.id, Field::INPUTS)};
+    case OpType::DISCONNECT:     return {key(op.in.comp, Field::DRIVER, op.in.pin)};
+    case OpType::MOVE:           return {key(op.id, Field::POS)};
+    case OpType::SET_LABEL:      return {key(op.id, Field::LABEL)};
+    case OpType::SET_SWITCH:     return {key(op.id, Field::SWITCH)};
+    case OpType::SET_FACING:     return {key(op.id, Field::FACING)};
+    case OpType::SET_INPUTS:     return {key(op.id, Field::INPUTS)};
     case OpType::SET_DEFINITION: return {key(op.id, Field::DEFINITION)};
     }
     return {};

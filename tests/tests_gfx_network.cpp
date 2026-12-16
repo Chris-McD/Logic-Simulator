@@ -10,11 +10,11 @@
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 #include <optional>
+#include "./tests_gfx_support.h"
 #include "core/utils.h"
 #include "network/client.h"
 #include "network/protocol.h"
 #include "network/serverthread.h"
-#include "tests_gfx_support.h"
 
 namespace
 {
@@ -109,7 +109,10 @@ TEST_CASE(
     host.sendMessage(proto::encode(
         {proto::MsgType::OPS, 1, {proto::Op {}, addOp(42, "A")}}));
     REQUIRE(waitFor([&] { return bool(host_in.last(proto::MsgType::ACK)); }));
-    CHECK(host_in.last(proto::MsgType::ACK)->seq == 1);
+    const auto ack = host_in.last(proto::MsgType::ACK);
+    REQUIRE(ack.has_value());
+    if (ack.has_value())
+        CHECK(ack.value().seq == 1);
 
     // a late joiner gets that circuit as a snapshot, then its user id
     QSignalSpy guest_joined(&guest, &CircuitSyncClient::sessionJoined);
@@ -121,11 +124,18 @@ TEST_CASE(
     {
         const auto snap = guest_in.last(proto::MsgType::OPS);
         REQUIRE(snap);
-        REQUIRE(snap->ops.size() == 2);
-        CHECK(snap->ops[1].id == 42);
-        CHECK(snap->ops[1].label == QStringLiteral("A"));
-        CHECK(guest_in.last(proto::MsgType::WELCOME)->user !=
-              host_in.last(proto::MsgType::WELCOME)->user);
+        if (snap.has_value())
+        {
+            REQUIRE(snap.value().ops.size() == 2);
+            CHECK(snap.value().ops[1].id == 42);
+            CHECK(snap.value().ops[1].label == QStringLiteral("A"));
+        }
+        const auto guest_welcome = guest_in.last(proto::MsgType::WELCOME);
+        const auto host_welcome = host_in.last(proto::MsgType::WELCOME);
+        REQUIRE(guest_welcome.has_value());
+        REQUIRE(host_welcome.has_value());
+        if (guest_welcome.has_value() && host_welcome.has_value())
+            CHECK(guest_welcome.value().user != host_welcome.value().user);
     }
 
     // many edits from the guest arrive at the host in order
@@ -349,6 +359,10 @@ TEST_CASE("network: the server rejects a subcircuit whose pins don't match")
         proto::encode({proto::MsgType::OPS, 1, {bad, garbage, good}}));
     REQUIRE(waitFor([&] { return bool(guest_in.last(proto::MsgType::OPS)); }));
     const auto relayed = guest_in.last(proto::MsgType::OPS);
-    REQUIRE(relayed->ops.size() == 1);
-    CHECK(relayed->ops[0].id == 3);
+    REQUIRE(relayed.has_value());
+    if (relayed.has_value())
+    {
+        REQUIRE(relayed.value().ops.size() == 1);
+        CHECK(relayed.value().ops[0].id == 3);
+    }
 }

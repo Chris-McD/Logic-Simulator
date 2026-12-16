@@ -11,7 +11,7 @@
  * multiple wires sharing a trunk.
  *
  ****************************************************************************/
-#include "qtwire.h"
+#include "ui/qtwrappers/qtwire/qtwire.h"
 
 /*****************************************************************************
  * @brief QtWire constructor, wires the wire to both pins
@@ -21,6 +21,8 @@
  * Sets the wire's transparent transparent pen, attaches it to both pins,
  * and updates its path.
  *****************************************************************************/
+// from/to are semantic pin roles
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 QtWire::QtWire(QtPin* from, QtPin* to)
     : from_(from), to_(to)
 {

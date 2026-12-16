@@ -10,7 +10,7 @@
  * state, and handles wire attach/detach and hover/highlight updates.
  *
  ****************************************************************************/
-#include "qtpin.h"
+#include "ui/qtwrappers/qtpin/qtpin.h"
 #include "ui/qtwrappers/qtwire/qtwire.h"
 
 /*****************************************************************************
