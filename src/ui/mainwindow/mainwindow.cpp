@@ -189,11 +189,29 @@ bool MainWindow::openProject(const QString& path)
  *****************************************************************************/
 void MainWindow::loadDemo()
 {
-    circuitscene_->clearCircuit();
-    input_count_ = output_count_ = place_count_ = 0;
-    buildDemo();
+    QFile resource(QStringLiteral(":/demo.json"));
+    // removed from disk when it goes out of scope
+    const std::unique_ptr<QTemporaryFile> file(
+        QTemporaryFile::createNativeFile(resource));
+    if (file) file->close(); 
+ 
+    if (!file || !loadCircuit(*circuitscene_, file->fileName().toStdString(),
+                              &circuitview_->library()))
+    {
+        QMessageBox::warning(this, tr("Demo"),
+                             tr("Could not load the demo circuit"));
+        return;
+    }
+    refreshSubcircuits();
+    recountLabels();
     circuitview_->fitCircuit();
     setProjectPath({});
+    
+    // circuitscene_->clearCircuit();
+    // input_count_ = output_count_ = place_count_ = 0;
+    // buildDemo();
+    // circuitview_->fitCircuit();
+    // setProjectPath({});
 }
 
 /*****************************************************************************
