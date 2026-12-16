@@ -486,11 +486,15 @@ unchanged. They are **not** part of the snapshot — a late joiner adopts
 library entries from the instances it receives, as before.
 
 Who sends them: the code that initiates a library mutation, after the
-local mutation succeeded — `CircuitSync::sendLibrarySet()` when a
-definition edit replaces the library entry, `sendLibraryRename()` and
-`sendLibraryDelete()` after a rename/delete. Adding the ops bumped
-`K_VERSION` (section 10, step 8): an old peer would drop the whole batch,
-not just the unknown ops.
+local mutation succeeded. The dock's rename and delete handlers in
+`MainWindow` call `CircuitSync::sendLibraryRename()` /
+`sendLibraryDelete()`; the definition fan-out command
+(`ApplySubcircuitEdit`, fed the scene's sync by `CircuitScene`) calls
+`CircuitSync::sendLibrarySet()` when its redo replaces the library
+entry. `MainWindow` hands `CircuitSync` the view's library, so remote
+ops land in the same entries the dock shows. Adding the ops bumped
+`K_VERSION` (section 10, step 8): an old peer would drop the whole
+batch, not just the unknown ops.
 
 ### Divergence policy
 

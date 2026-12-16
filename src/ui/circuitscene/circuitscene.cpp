@@ -321,8 +321,17 @@ void CircuitScene::applyDefinitionEdit(const std::string& name,
     // One macro so the whole fan-out undoes as a single step.
     undo_stk_.beginMacro(tr("Edit subcircuit definition"));
     undo_stk_.push(new ApplySubcircuitEdit(this, &library, name, old_lib_def,
-                                           existed, targets, def));
+                                           existed, targets, def, sync_));
     undo_stk_.endMacro();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setSync sets the session the definition fan-out
+ *        notifies
+ *****************************************************************************/
+void CircuitScene::setSync(CircuitSync* sync)
+{
+    sync_ = sync;
 }
 
 /*****************************************************************************

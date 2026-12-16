@@ -9,6 +9,7 @@
  ****************************************************************************/
 #include "ui/circuitscene/undocommands.h"
 #include <QObject> // QObject::tr for command texts
+#include "ui/circuitsync/circuitsync.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 
 // ---------------------------------------------------------------------------
@@ -283,13 +284,11 @@ ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
     setText(QObject::tr("Edit subcircuit instance"));
 }
 
-ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
-                                         SubcircuitLibrary* library,
-                                         const std::string& lib_name,
-                                         const SubcircuitDef& old_lib_def,
-                                         bool old_lib_def_existed,
-                                         const QList<Target>& targets,
-                                         const SubcircuitDef& new_def)
+ApplySubcircuitEdit::ApplySubcircuitEdit(
+    CircuitScene* scene, SubcircuitLibrary* library,
+    const std::string& lib_name, const SubcircuitDef& old_lib_def,
+    bool old_lib_def_existed, const QList<Target>& targets,
+    const SubcircuitDef& new_def, CircuitSync* sync)
     : mode_(Mode::Definition),
       scene_(scene),
       library_(library),
@@ -297,6 +296,7 @@ ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
       old_lib_def_(old_lib_def),
       old_lib_def_existed_(old_lib_def_existed),
       targets_(targets),
+      sync_(sync),
       new_def_(new_def)
 {
     setText(QObject::tr("Edit subcircuit definition"));
@@ -314,6 +314,11 @@ void ApplySubcircuitEdit::redo()
     if (mode_ == Mode::Definition)
     {
         library_->set(new_def_);
+        // The library entry itself goes out as a LIBRARY_SET; the instance
+        // rebuilds below sync through definitionChanged like any instance
+        // edit
+        if (sync_)
+            sync_->sendLibrarySet(new_def_);
         for (const Target& t : targets_)
         {
             QtCircuit* c = find(t.id);

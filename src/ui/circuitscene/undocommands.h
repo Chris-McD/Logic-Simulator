@@ -28,6 +28,8 @@
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 
+class CircuitSync;
+
 /*****************************************************************************
  * @brief Adds a component to the scene. Owns the component until the first
  *        redo, and again whenever the add is undone.
@@ -263,12 +265,14 @@ public:
      * @param[in] old_lib_def_existed Whether the name was in the library
      * @param[in] targets Instances of that name, recorded up front
      * @param[in] new_def Replacement definition
+     * @param[in] sync Session the library entry is shared with, or nullptr
      *************************************************************************/
     ApplySubcircuitEdit(CircuitScene* scene, SubcircuitLibrary* library,
                         const std::string& lib_name,
                         const SubcircuitDef& old_lib_def,
                         bool old_lib_def_existed, const QList<Target>& targets,
-                        const SubcircuitDef& new_def);
+                        const SubcircuitDef& new_def,
+                        CircuitSync* sync = nullptr);
 
     void undo() override;
     void redo() override;
@@ -288,6 +292,7 @@ private:
     SubcircuitDef old_lib_def_;            ///< definition mode only
     bool old_lib_def_existed_ = false;     ///< definition mode only
     QList<Target> targets_;                ///< definition mode only
+    CircuitSync* sync_ = nullptr;          ///< definition mode only
     quint64 instance_id_ = 0;              ///< instance mode only
     SubcircuitDef old_def_;                ///< instance mode only
     bool old_diverged_ = false;            ///< instance mode only

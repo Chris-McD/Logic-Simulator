@@ -30,6 +30,8 @@ class QtCircuit;
 
 class QGraphicsPathItem;
 
+class CircuitSync;
+
 class SubcircuitLibrary;
 
 /*****************************************************************************
@@ -140,6 +142,16 @@ public:
      *************************************************************************/
     void applyDefinitionEdit(const std::string& name, const SubcircuitDef& def,
                              SubcircuitLibrary& library);
+
+    /*************************************************************************
+     * @brief Sets the session sync the definition fan-out notifies
+     * @param[in] sync Session sync, or nullptr when not collaborating
+     * @details
+     * The fan-out command sends the library entry it replaces through
+     * the session; the instance rebuilds travel through the
+     * definitionChanged signal on their own.
+     *************************************************************************/
+    void setSync(CircuitSync* sync);
 
     /*************************************************************************
      * @brief Deletes everything (one undo step)
@@ -483,6 +495,7 @@ private:
         QList<WireKey> wires;
     };
     QHash<quint16, RemoteSelection> remote_sel_; // user -> what they hold
+    CircuitSync* sync_ = nullptr;                // session the fan-out notifies
     QHash<quint64, QColor> comp_lock_;           // locked component -> color
     QHash<WireKey, QColor> wire_lock_;           // locked wire -> color
     QHash<quint64, QPointF> drag_start_; // netId -> pos of each component

@@ -69,7 +69,9 @@ MainWindow::MainWindow()
     connect(sync_client_, &CircuitSyncClient::sessionError, this,
             &MainWindow::onSessionError);
 
-    circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this);
+    circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this,
+                                    &circuitview_->library());
+    circuitscene_->setSync(circuit_sync_); // fan-outs share the library entry
     connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
             &MainWindow::recountLabels);
     connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
@@ -672,9 +674,11 @@ void MainWindow::createLibraryDock()
     // Every library mutation (add, rename, delete, definition edit) refills
     // the Circuits folder. Rename collisions are rejected with feedback;
     // delete only drops the library entry, leaving instances untouched.
-    // Edit definition opens the library definition as a drill-down level;
-    // inside an open level the push is refused with feedback, since the
-    // level's edits would otherwise be dropped on exit (05-r1 R3).
+    // Successful renames and deletes also travel to the session, so the
+    // collaborators' libraries and docks follow. Edit definition opens the
+    // library definition as a drill-down level; inside an open level the
+    // push is refused with feedback, since the level's edits would
+    // otherwise be dropped on exit (05-r1 R3).
     circuitview_->library().on_change = [this] { refreshSubcircuits(); };
     connect(
         component_library_, &ComponentLibrary::subcircuitRenameRequested, this,
@@ -684,10 +688,14 @@ void MainWindow::createLibraryDock()
                 QMessageBox::warning(
                     this, tr("Rename Subcircuit"),
                     tr("A subcircuit named \"%1\" already exists.").arg(to));
+            else
+                circuit_sync_->sendLibraryRename(from.toStdString(),
+                                                 to.toStdString());
         });
     connect(component_library_, &ComponentLibrary::subcircuitDeleteRequested,
             this, [this](const QString& name) {
-                circuitview_->library().remove(name.toStdString());
+                if (circuitview_->library().remove(name.toStdString()))
+                    circuit_sync_->sendLibraryDelete(name.toStdString());
             });
     connect(component_library_, &ComponentLibrary::subcircuitEditDefRequested,
             this, [this](const QString& name) {

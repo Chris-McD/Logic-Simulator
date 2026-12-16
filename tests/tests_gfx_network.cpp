@@ -227,6 +227,9 @@ TEST_CASE("network: leaving mid-connect ignores the stale attempt")
 
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitsync/circuitsync.h"
+#include "ui/circuitview/circuitview.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
+#include "ui/mainwindow/mainwindow.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/subcircuit/subcircuit-json.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
@@ -531,4 +534,110 @@ TEST_CASE("network: a definition fan-out syncs every rebuilt instance")
           BasicComponents::BUFFER);
     CHECK(guest.library.get("Inv")->components[0].kind ==
           BasicComponents::BUFFER);
+}
+
+TEST_CASE("network: dock rename and delete sync from the real handlers")
+{
+    guiApp();
+    const quint16 port = freePort();
+
+    MainWindow host;
+    auto* host_view = host.findChild<CircuitView*>();
+    REQUIRE(host_view != nullptr);
+    // Local setup only: adding to the library is not one of the hooked
+    // mutations, so the guest must learn the entry another way
+    REQUIRE(host_view->library().add(inverterDef()));
+    CircuitScene* host_scene = host_view->currentScene();
+    REQUIRE(host_scene != nullptr);
+    REQUIRE(host.beginSession(CollabDialog::SessionRole::HOST,
+                              QStringLiteral("localhost"), port));
+    // Ops queue only while in a session: wait for the host's own join to
+    // finish before editing the library
+    auto* host_client = host.findChild<CircuitSyncClient*>();
+    REQUIRE(host_client != nullptr);
+    REQUIRE(waitFor([&] { return host_client->inSession(); }));
+
+    MainWindow guest;
+    REQUIRE(guest.beginSession(CollabDialog::SessionRole::JOIN,
+                               QStringLiteral("localhost"), port));
+    auto* guest_view = guest.findChild<CircuitView*>();
+    REQUIRE(guest_view != nullptr);
+
+    // Every library mutation on the guest fires on_change, which is what
+    // refills the Circuits dock
+    int refills = 0;
+    guest_view->library().on_change = [&] { ++refills; };
+
+    // A definition edit is the one synced path that puts an entry into a
+    // collaborator without an instance: run it fan-out-less so the guest
+    // learns "Inv" before the rename
+    SubcircuitDef edited = inverterDef();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    host_scene->applyDefinitionEdit("Inv", edited, host_view->library());
+    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv"); }));
+    CHECK(refills == 1);
+
+    // Rename through the dock handler: the guest follows and the old name
+    // is gone there too
+    auto* host_dock = host.findChild<ComponentLibrary*>();
+    REQUIRE(host_dock != nullptr);
+    host_dock->subcircuitRenameRequested(QStringLiteral("Inv"),
+                                         QStringLiteral("Inv2"));
+    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv2"); }));
+    CHECK_FALSE(guest_view->library().contains("Inv"));
+    CHECK(refills == 2);
+
+    // Delete through the dock handler: the guest forgets it
+    host_dock->subcircuitDeleteRequested(QStringLiteral("Inv2"));
+    REQUIRE(waitFor([&] { return !guest_view->library().contains("Inv2"); }));
+    CHECK(guest_view->library().definitions().empty());
+    CHECK(refills == 3);
+}
+
+TEST_CASE("network: the fan-out command syncs a definition edit end to end")
+{
+    guiApp();
+    const quint16 port = freePort();
+
+    MainWindow host;
+    auto* host_view = host.findChild<CircuitView*>();
+    REQUIRE(host_view != nullptr);
+    REQUIRE(host_view->library().add(inverterDef()));
+    CircuitScene* host_scene = host_view->currentScene();
+    REQUIRE(host_scene != nullptr);
+    auto* placed = new QtCircuit(inverterDef());
+    host_scene->addComponent(placed, QPointF(0, 0));
+    REQUIRE(host.beginSession(CollabDialog::SessionRole::HOST,
+                              QStringLiteral("localhost"), port));
+
+    MainWindow guest;
+    REQUIRE(guest.beginSession(CollabDialog::SessionRole::JOIN,
+                               QStringLiteral("localhost"), port));
+    auto* guest_view = guest.findChild<CircuitView*>();
+    REQUIRE(guest_view != nullptr);
+    CircuitScene* guest_scene = guest_view->currentScene();
+    REQUIRE(guest_scene != nullptr);
+
+    // The guest adopts the shared instance, and with it the definition
+    QtCircuit* copy = nullptr;
+    REQUIRE(waitFor([&] {
+        copy = nullptr;
+        for (QtComponent* c : guest_scene->components())
+            if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+                copy = circuit;
+        return copy != nullptr && guest_view->library().contains("Inv");
+    }));
+
+    // A definition edit through the fan-out command: the library entry and
+    // the rebuilt instance both travel to the guest
+    SubcircuitDef edited = inverterDef();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    host_scene->applyDefinitionEdit("Inv", edited, host_view->library());
+
+    REQUIRE(waitFor([&] {
+        const SubcircuitDef* lib = guest_view->library().get("Inv");
+        return lib != nullptr &&
+               lib->components[0].kind == BasicComponents::BUFFER &&
+               copy->definition().components[0].kind == BasicComponents::BUFFER;
+    }));
 }
