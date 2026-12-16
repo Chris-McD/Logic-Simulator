@@ -1068,7 +1068,6 @@ void CircuitScene::setAutoRun(bool on)
 void CircuitScene::resetSimulation()
 {
     p_scheduler_->clear();
-    p_scheduler_->resetTime();
 
     const QList<QtComponent*> comps = components();
     for (QtComponent* c : comps)
@@ -1088,6 +1087,10 @@ void CircuitScene::resetSimulation()
 
     requeueAll();
     afterEdit();
+
+    // Zero the clock last: the passes above re-settle the reset itself, and
+    // Time 0 must be observable in every mode.
+    p_scheduler_->resetTime();
 }
 
 
