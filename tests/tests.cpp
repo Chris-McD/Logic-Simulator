@@ -1559,6 +1559,26 @@ Extraction make_xor_def()
 }
 
 /****************************************************************************
+ * @brief A shell definition that embeds the XOR definition as one instance
+ * @details The shell's ports wire through to the embedded instance's ports,
+ *          so instantiating the shell must behave like the XOR itself.
+ ****************************************************************************/
+SubcircuitDef make_nested_xor_def()
+{
+    SubcircuitDef wrapper;
+    wrapper.name = "NestedXor";
+    wrapper.inputs = {{"A", 0, 0}, {"B", 0, 20}};
+    wrapper.outputs = {{"Y", 100, 10}};
+    wrapper.components = {
+        {BasicComponents::QTCIRCUIT, "U1", 50, 10, State::OFF, 0}};
+    wrapper.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                     {{1, 0, true, false}, {0, 1, false, false}},
+                     {{0, 0, false, true}, {0, 0, true, true}}};
+    wrapper.nested.push_back(make_xor_def().def);
+    return wrapper;
+}
+
+/****************************************************************************
  * @brief AC1: switches/LEDs become pins ordered ascending by (y, then x)
  ****************************************************************************/
 TEST_CASE("test_subcircuit_extract_pins")
@@ -1913,6 +1933,150 @@ TEST_CASE("test_subcircuit_class_api")
         independent = independent && lb[0]->get_state() == on;
     }
     check_api("cloned instances simulate independently", independent);
+}
+
+/****************************************************************************
+ * @brief A pass-through chain nested `levels` levels deep
+ * @details
+ * Every level embeds the next definition as its single component and wires
+ * its input port to the embedded instance's input and its output port to
+ * the embedded instance's output. The innermost level is a leaf whose
+ * input port is wired straight to its output port.
+ ****************************************************************************/
+SubcircuitDef make_nested_chain(int levels)
+{
+    SubcircuitDef def;
+    def.name = "leaf";
+    def.inputs = {{"A", 0, 0}};
+    def.outputs = {{"Y", 40, 0}};
+    def.wires = {{{0, 0, true, false}, {0, 0, true, true}}};
+
+    for (int i = 0; i < levels; ++i)
+    {
+        SubcircuitDef wrapper;
+        wrapper.name = "level" + std::to_string(i);
+        wrapper.inputs = {{"A", 0, 0}};
+        wrapper.outputs = {{"Y", 40, 0}};
+        wrapper.components = {
+            {BasicComponents::QTCIRCUIT, "U", 20, 0, State::OFF, 0}};
+        wrapper.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                         {{0, 0, false, true}, {0, 0, true, true}}};
+        wrapper.nested.push_back(def);
+        def = wrapper;
+    }
+    return def;
+}
+
+/****************************************************************************
+ * @brief AC1: a provider maps a selected component to an embedded definition
+ ****************************************************************************/
+TEST_CASE("test_subcircuit_extract_embeds_nested")
+{
+    Circuit c("embed_src");
+    Net *a = c.add_net("A"), *y = c.add_net("Y");
+    std::vector<SelectedComponent> sel = {
+        {c.add({}, {a}, "A", BC::SWITCH, State::OFF), 0, 0},
+        {c.add({y}, {}, "Y", BC::LED), 100, 0},
+        {c.add({a}, {y}, "G", BC::NOT), 50, 0},
+    };
+
+    const SubcircuitDef embedded = make_not_def().def;
+    const SubcircuitDef* found = &embedded;
+    const Subcircuit::NestedProvider provider =
+        [found](BasicComponent* bc) -> const SubcircuitDef* {
+        return bc->kind() == BC::NOT ? found : nullptr;
+    };
+
+    Extraction ex = extract_definition(sel, "Outer", provider);
+    check_named(
+        "the provider's definition is embedded with its index set",
+        ex.def.components.size() == 1 && ex.def.components[0].nested == 0 &&
+            ex.def.nested.size() == 1 && ex.def.nested[0].name() == "NotDef" &&
+            ex.def.nested[0].components.size() == 1);
+
+    // Without a provider the same selection keeps the old stub behavior.
+    Extraction plain = extract_definition(sel, "Outer");
+    check_named("null provider keeps the stub behavior",
+                plain.def.components.size() == 1 &&
+                    plain.def.components[0].nested == -1 &&
+                    plain.def.nested.empty());
+}
+
+/****************************************************************************
+ * @brief AC2: a definition embedding an instance simulates like the inlined
+ *        content
+ ****************************************************************************/
+TEST_CASE("test_subcircuit_nested_instantiate_truth_tables")
+{
+    const State on = State::ON, off = State::OFF;
+    const SubcircuitDef nested_xor = make_nested_xor_def();
+
+    // Circuit one: a shell that embeds the XOR definition as one instance.
+    Circuit nested_c("nested_xor");
+    std::vector<BasicComponent*> sw_n, led_n;
+    build_instance(nested_c, nested_xor, sw_n, led_n);
+
+    // Circuit two: the same XOR hand-inlined from its five gates.
+    Circuit inline_c("inline_xor");
+    Net *a = inline_c.add_net("A"), *b = inline_c.add_net("B"),
+        *y = inline_c.add_net("Y");
+    Net *na = inline_c.add_net("nA"), *nb = inline_c.add_net("nB");
+    Net *t1 = inline_c.add_net("t1"), *t2 = inline_c.add_net("t2");
+    std::vector<BasicComponent*> sw_i = {
+        inline_c.add({}, {a}, "A_drv", BC::SWITCH, State::OFF),
+        inline_c.add({}, {b}, "B_drv", BC::SWITCH, State::OFF),
+    };
+    BasicComponent* led_i = inline_c.add({y}, {}, "Y_led", BC::LED);
+    inline_c.add({a}, {na}, "notA", BC::NOT);
+    inline_c.add({b}, {nb}, "notB", BC::NOT);
+    inline_c.add({a, nb}, {t1}, "and1", BC::AND);
+    inline_c.add({na, b}, {t2}, "and2", BC::AND);
+    inline_c.add({t1, t2}, {y}, "orGate", BC::OR);
+
+    bool ok = sw_n.size() == 2 && led_n.size() == 1;
+    for (auto row :
+         {std::pair<State, State> {off, off}, std::pair<State, State> {off, on},
+          std::pair<State, State> {on, off}, std::pair<State, State> {on, on}})
+    {
+        nested_c.reset();
+        inline_c.reset();
+        sw_n[0]->set(row.first);
+        sw_n[1]->set(row.second);
+        sw_i[0]->set(row.first);
+        sw_i[1]->set(row.second);
+        nested_c.settle();
+        inline_c.settle();
+        State want = (row.first == row.second) ? off : on;
+        if (led_n[0]->get_state() != want || led_i->get_state() != want ||
+            led_n[0]->get_state() != led_i->get_state())
+            ok = false;
+    }
+    check_named("the nested XOR matches the hand-inlined XOR on every row", ok);
+}
+
+/****************************************************************************
+ * @brief AC4: nesting up to 32 levels instantiates, deeper is rejected
+ ****************************************************************************/
+TEST_CASE("test_subcircuit_nesting_depth_guard")
+{
+    const State on = State::ON;
+
+    SubcircuitDef deep = make_nested_chain(32);
+    {
+        Circuit c("depth_ok");
+        std::vector<BasicComponent*> sw, led;
+        REQUIRE_NOTHROW(build_instance(c, deep, sw, led));
+        c.reset();
+        sw[0]->set(on);
+        c.settle();
+        check_named("32 nested levels still simulate",
+                    led.size() == 1 && led[0]->get_state() == on);
+    }
+
+    SubcircuitDef too_deep = make_nested_chain(33);
+    Circuit c("depth_rejected");
+    std::vector<BasicComponent*> sw, led;
+    CHECK_THROWS_AS(build_instance(c, too_deep, sw, led), InvalidArgumentError);
 }
 
 // ===========================================================================

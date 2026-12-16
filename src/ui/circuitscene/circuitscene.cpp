@@ -20,6 +20,8 @@
 #include <QRandomGenerator>
 #include <QSignalBlocker>
 #include <cmath>
+#include <map>
+#include <memory>
 #include <utility>
 #include "core/utils.h"
 #include "ui/circuitscene/undocommands.h"
@@ -215,8 +217,22 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     }
     centre /= (float)comps.size();
 
+    // A selected subcircuit instance embeds its definition instead of
+    // degrading to a stub: the provider hands extract() a clone of each
+    // QtCircuit's definition.
+    std::map<BasicComponent*, std::unique_ptr<SubcircuitDef>> embedded;
+    for (QtComponent* c : comps)
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+            embedded[c] =
+                std::make_unique<SubcircuitDef>(circuit->definition().clone());
+    const Subcircuit::NestedProvider nested_provider =
+        [&embedded](BasicComponent* bc) -> const SubcircuitDef* {
+        const auto found = embedded.find(bc);
+        return found == embedded.end() ? nullptr : found->second.get();
+    };
+
     // Read the net graph while the selection is still intact.
-    Extraction ex = extract_definition(selected, name);
+    Extraction ex = extract_definition(selected, name, nested_provider);
 
     undo_stk_.beginMacro(tr("Create subcircuit"));
 
