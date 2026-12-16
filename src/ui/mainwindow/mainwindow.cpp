@@ -195,8 +195,9 @@ void MainWindow::loadDemo()
     // removed from disk when it goes out of scope
     const std::unique_ptr<QTemporaryFile> file(
         QTemporaryFile::createNativeFile(resource));
-    if (file) file->close(); 
- 
+    if (file)
+        file->close();
+
     if (!file || !loadCircuit(*circuitscene_, file->fileName().toStdString(),
                               &circuitview_->library()))
     {
@@ -208,7 +209,7 @@ void MainWindow::loadDemo()
     recountLabels();
     circuitview_->fitCircuit();
     setProjectPath({});
-  
+
     // circuitscene_->clearCircuit();
     // input_count_ = output_count_ = place_count_ = 0;
     // buildDemo();
