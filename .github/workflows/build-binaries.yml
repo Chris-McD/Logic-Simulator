@@ -17,7 +17,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # CMake >= 4.1 (the cmake in the ubuntu apt repos is too old)
       - uses: lukka/get-cmake@v4.5.1
@@ -67,7 +67,7 @@ jobs:
         if: runner.os != 'Windows'
         run: tar -czf main-${{ runner.os }}.tar.gz -C build main
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: main-${{ matrix.os }}
           path: ${{ runner.os == 'Windows' && 'main-windows.zip' || 'main-*.tar.gz' }}
