@@ -107,11 +107,11 @@ TEST_CASE("Help menu Controls action opens a read-only scrollable dialog")
     // Triggering the action shows the reference dialog (non-modal, so the
     // test does not block); it must carry the same read-only reference.
     controls_act->trigger();
-    QDialog* dlg = win.findChild<QDialog*>(QStringLiteral("controlsDialog"));
+    auto* dlg = win.findChild<QDialog*>(QStringLiteral("controlsDialog"));
     REQUIRE(dlg != nullptr);
     REQUIRE(dlg->isVisible());
 
-    QTextBrowser* browser = dlg->findChild<QTextBrowser*>();
+    auto* browser = dlg->findChild<QTextBrowser*>();
     REQUIRE(browser != nullptr);
     REQUIRE(browser->isReadOnly());
 
