@@ -91,5 +91,14 @@ else()
     target_link_options(tests_gfx PRIVATE -fsanitize=address)
 endif()
 
+# Demo circuit, compiled in as :/demo.json 
+foreach(demo_target IN ITEMS main tests_gfx)
+    qt_add_resources(${demo_target} "${demo_target}_demo"
+        PREFIX "/"
+        BASE "${PROJECT_SOURCE_DIR}/src/ui/mainwindow"
+        FILES "${PROJECT_SOURCE_DIR}/src/ui/mainwindow/demo.json"
+    )
+endforeach()
+
 add_custom_target(build_all)
 add_dependencies(build_all tests main tests_gfx)
