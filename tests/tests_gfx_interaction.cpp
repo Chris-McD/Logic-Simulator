@@ -1,10 +1,12 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
+#include <QColor>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
 #include <QGuiApplication>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -1575,6 +1577,33 @@ SubcircuitDef nestedOuterDef()
     return outer;
 }
 
+// Three stacked single-buffer levels, for a depth-3 breadcrumb check.
+SubcircuitDef tripleNestedDef()
+{
+    SubcircuitDef innermost;
+    innermost.name = "In3";
+    innermost.inputs = {{"I", 0, 20}};
+    innermost.outputs = {{"O", 200, 20}};
+    innermost.components = {{BasicComponents::BUFFER, "IB3", 100, 20}};
+
+    SubcircuitDef middle;
+    middle.name = "Mid";
+    middle.inputs = {{"A", 0, 20}};
+    middle.outputs = {{"Y", 200, 20}};
+    middle.components = {
+        {BasicComponents::BUFFER, "BM", 100, 20, State::OFF, 0}};
+    middle.nested.push_back(std::move(innermost));
+
+    SubcircuitDef outermost;
+    outermost.name = "Out3";
+    outermost.inputs = {{"A", 0, 20}};
+    outermost.outputs = {{"Y", 200, 20}};
+    outermost.components = {
+        {BasicComponents::BUFFER, "BO", 100, 20, State::OFF, 0}};
+    outermost.nested.push_back(std::move(middle));
+    return outermost;
+}
+
 // The nested QtCircuit instance a level scene holds, if any.
 QtCircuit* findNestedInstance(const CircuitScene& scene)
 {
@@ -1607,6 +1636,25 @@ QStringList crumbTexts(NavBreadcrumbs* crumbs)
     for (QAbstractButton* b : crumbs->findChildren<QAbstractButton*>())
         texts << b->text();
     return texts;
+}
+
+// True when the viewport's top-left strip region holds pixels that are not
+// the scene background: on a shown view the strip really composites over the
+// canvas there, instead of only claiming to via internal state.
+bool stripPainted(const CircuitView& view, const NavBreadcrumbs& crumbs)
+{
+    const QImage shot = view.viewport()->grab().toImage();
+    const QColor background = view.scene()->backgroundBrush().color();
+    int painted = 0;
+    for (int y = 0; y < crumbs.height(); ++y)
+    {
+        for (int x = 0; x < crumbs.width(); ++x)
+        {
+            if (!colorsClose(shot.pixelColor(x, y), background))
+                ++painted;
+        }
+    }
+    return painted > 0;
 }
 
 QAction* actionWithText(const MainWindow& win, const QString& text)
@@ -1744,6 +1792,81 @@ TEST_CASE("breadcrumb strip renders with real geometry")
         CHECK(r.x() >= previous_right);
         previous_right = r.right();
     }
+}
+
+TEST_CASE("breadcrumb strip paints on a shown view at every depth")
+{
+    guiApp();
+    const SubcircuitDef outer = nestedOuterDef();
+    CircuitScene root("nav-crumbs-shown");
+    auto* a = new QtCircuit(outer);
+    root.addComponent(a, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+    view.show();
+    QTest::qWait(30);
+
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+    // Hidden at root even on a shown view.
+    CHECK(crumbs->isHidden());
+
+    // AC1: at depth 1 the strip is visible, pinned to the viewport's
+    // top-left corner, and really paints there — the shown-widget analogue
+    // of the live strip, which must not drift mid-canvas or stay dim.
+    view.pushInstance(a);
+    QTest::qWait(30);
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+    CHECK(crumbs->width() > 0);
+    CHECK(crumbs->height() > 0);
+    CHECK(stripPainted(view, *crumbs));
+
+    // AC2: depth 2 keeps the strip visible, pinned and painted.
+    CircuitScene* level0 = view.currentScene();
+    REQUIRE(level0 != nullptr);
+    QtCircuit* b = findNestedInstance(*level0);
+    REQUIRE(b != nullptr);
+    view.pushInstance(b);
+    QTest::qWait(30);
+    CHECK(view.navDepth() == 2);
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+    CHECK(stripPainted(view, *crumbs));
+
+    // AC3: an Esc pop keeps the strip visible and painted while still at
+    // depth 1, and hides it again at the root.
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    QTest::qWait(30);
+    CHECK(view.navDepth() == 1);
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+    CHECK(stripPainted(view, *crumbs));
+
+    QTest::keyClick(view.viewport(), Qt::Key_Escape);
+    QTest::qWait(30);
+    CHECK(view.navDepth() == 0);
+    CHECK(crumbs->isHidden());
+
+    // AC2: a third level keeps the strip visible, pinned and painted too.
+    const SubcircuitDef triple = tripleNestedDef();
+    auto* c = new QtCircuit(triple);
+    root.addComponent(c, QPointF(0, 0));
+    view.pushInstance(c);
+    CircuitScene* t0 = view.currentScene();
+    REQUIRE(t0 != nullptr);
+    QtCircuit* mid = findNestedInstance(*t0);
+    REQUIRE(mid != nullptr);
+    view.pushInstance(mid);
+    CircuitScene* t1 = view.currentScene();
+    REQUIRE(t1 != nullptr);
+    QtCircuit* in3 = findNestedInstance(*t1);
+    REQUIRE(in3 != nullptr);
+    view.pushInstance(in3);
+    QTest::qWait(30);
+    CHECK(view.navDepth() == 3);
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+    CHECK(stripPainted(view, *crumbs));
 }
 
 TEST_CASE("middle crumb click exits only the levels above it")

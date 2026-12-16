@@ -48,6 +48,10 @@ void NavBreadcrumbs::setSegments(const QStringList& segments)
         button->setAutoRaise(true);
         button->setCursor(Qt::PointingHandCursor);
         layout()->addWidget(button);
+        // Qt keeps a widget constructed under an already-visible parent
+        // hidden until shown; without this, rebuilding while the strip is
+        // visible leaves every button hidden and the layout collapses.
+        button->show();
         connect(button, &QToolButton::clicked, this,
                 [this, i] { emit crumbClicked(i); });
     }

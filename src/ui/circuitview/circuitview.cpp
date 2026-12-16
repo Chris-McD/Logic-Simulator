@@ -212,6 +212,11 @@ void CircuitView::updateBreadcrumbs()
             QString::fromStdString(name), defn ? tr("Defn.") : tr("Inst."));
     }
     p_crumbs_->setSegments(segments);
+    // The view's first show re-centers the viewport's children, overriding
+    // the ctor's move(); re-pin the strip to the corner and keep it on top
+    // on every rebuild so it stays visible at the top-left at any depth.
+    p_crumbs_->move(0, 0);
+    p_crumbs_->raise();
     p_crumbs_->setVisible(!nav_stack_.empty());
 }
 
