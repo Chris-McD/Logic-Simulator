@@ -347,6 +347,7 @@ QString MainWindow::controlsReferenceHtml()
         "<tr><td>Delete / Backspace</td><td>Delete the selection</td></tr>"
         "<tr><td>F</td><td>Fit the view</td></tr>"
         "<tr><td>+ / -</td><td>Zoom in / out</td></tr>"
+        "<tr><td>← / → / ↑ / ↓</td><td>Pan the view</td></tr>"
         "<tr><td>Alt+L</td><td>Show or hide the Components dock</td></tr>"
         "<tr><td>Alt+Enter</td><td>Show or hide the Properties panel</td></tr>"
         "</table>"

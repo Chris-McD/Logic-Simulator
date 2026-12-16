@@ -69,6 +69,7 @@ The same reference is available in the app under **Help > Controls**.
 | `Delete` / `Backspace` | Delete the selection |
 | `F` | Fit the view |
 | `+` / `-` | Zoom in / out |
+| `← / → / ↑ / ↓` | Pan the view |
 | `Alt+L` | Show or hide the Components dock |
 | `Alt+Enter` | Show or hide the Properties panel |
 | `Enter` (in the library) | Place the selected component |

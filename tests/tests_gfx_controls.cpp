@@ -70,6 +70,9 @@ TEST_CASE("controls reference covers every implemented control")
         "Alt+Enter",
         "Fit",
         "Zoom",
+        // arrow-key panning (inherited scroll-area behaviour)
+        "← / → / ↑ / ↓",
+        "Pan the view",
     };
     for (const QString& key : keys)
     {
