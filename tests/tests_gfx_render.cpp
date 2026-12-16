@@ -441,3 +441,132 @@ TEST_CASE("QtCircuit simulates two independent instances after clear")
     CHECK(ya->get_state() == State::OFF);
     CHECK(yb->get_state() == State::ON);
 }
+
+TEST_CASE("QtCircuit renders pin labels beside their pins")
+{
+    guiApp();
+    SubcircuitDef def = makeAndDef();
+    def.name = ""; // empty name: only the pin labels paint text pixels
+    def.inputs[0].label = "IN1";
+    def.inputs[1].label = "IN2";
+    def.outputs[0].label = "OUT";
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    // Input labels sit left of the input pins (x = 0), output labels right
+    // of the output pin (x = 80). The bands stop clear of the pin dots.
+    const QRectF region(-60, -30, 200, 90);
+    const QRectF left_band(-60, -30, 56, 90); // x in [-60, -4]
+    const QRectF right_band(84, -30, 56, 90); // x in [84, 140]
+    const RenderedRegion r = renderRegion(scene, region);
+    CHECK(countPixelsNear(r, left_band, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(r, right_band, Theme::TEXT) > 0);
+}
+
+TEST_CASE("QtCircuit bounding rect encloses long pin labels")
+{
+    guiApp();
+    SubcircuitDef def = makeAndDef();
+    def.name = "";
+    def.inputs[0].label = "LONG_INPUT_PIN_LABEL_AAAA";
+    def.inputs[1].label = "";
+    def.outputs[0].label = "LONG_OUTPUT_PIN_LABEL_BBBB";
+
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    // Long labels widen the rect beyond the plain pin layout, and clearing
+    // them on rebuild shrinks it back.
+    const double wide = item->boundingRect().width();
+    SubcircuitDef bare = def;
+    bare.inputs[0].label = "";
+    bare.inputs[1].label = "";
+    bare.outputs[0].label = "";
+    REQUIRE(item->rebuild(bare));
+    CHECK(item->boundingRect().width() < wide);
+
+    // Every painted pixel must fit inside boundingRect(): nothing is lost at
+    // the edges when the same item is rendered into a larger rectangle.
+    REQUIRE(item->rebuild(def));
+    const QRectF tight = item->boundingRect();
+    const RenderedRegion clipped = renderRegion(scene, tight);
+    const RenderedRegion spacious =
+        renderRegion(scene, tight.adjusted(-30, -30, 30, 30));
+
+    // Both sides carry label ink next to their pins.
+    CHECK(countPixelsNear(clipped,
+                          QRectF(tight.left(), tight.top(), -4 - tight.left(),
+                                 tight.height()),
+                          Theme::TEXT) > 0);
+    CHECK(countPixelsNear(
+              clipped,
+              QRectF(84, tight.top(), tight.right() - 84, tight.height()),
+              Theme::TEXT) > 0);
+
+    bool identical = true;
+    QPointF first_mismatch;
+    for (int x = int(tight.left()) + 2; x < int(tight.right()) - 2; x += 2)
+    {
+        for (int y = int(tight.top()) + 2; y < int(tight.bottom()) - 2; y += 2)
+        {
+            const QPointF p(x, y);
+            if (!colorsClose(
+                    sampledPixel(clipped.image, p, clipped.sceneRect),
+                    sampledPixel(spacious.image, p, spacious.sceneRect)))
+            {
+                identical = false;
+                first_mismatch = p;
+                break;
+            }
+        }
+        if (!identical)
+            break;
+    }
+    INFO("first mismatch at scene " << first_mismatch.x() << ","
+                                    << first_mismatch.y());
+    CHECK(identical);
+}
+
+TEST_CASE("QtCircuit rebuild updates pin labels")
+{
+    guiApp();
+    SubcircuitDef def = makeAndDef();
+    def.name = "";
+    def.inputs[0].label = "";
+    def.inputs[1].label = "";
+    def.outputs[0].label = "";
+
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    const QRectF region(-60, -30, 200, 90);
+    const QRectF left_band(-60, -30, 56, 90); // x in [-60, -4]
+    const QRectF right_band(84, -30, 56, 90); // x in [84, 140]
+
+    // An unnamed definition paints no pin-label text.
+    const RenderedRegion bare = renderRegion(scene, region);
+    CHECK(countPixelsNear(bare, left_band, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(bare, right_band, Theme::TEXT) == 0);
+
+    // Editing the labels shows them next to the pins.
+    SubcircuitDef named = def;
+    named.inputs[0].label = "AA";
+    named.inputs[1].label = "BB";
+    named.outputs[0].label = "CC";
+    REQUIRE(item->rebuild(named));
+    const RenderedRegion labelled = renderRegion(scene, region);
+    CHECK(countPixelsNear(labelled, left_band, Theme::TEXT) > 0);
+    CHECK(countPixelsNear(labelled, right_band, Theme::TEXT) > 0);
+
+    // Emptying them again removes the text.
+    REQUIRE(item->rebuild(def));
+    const RenderedRegion cleared = renderRegion(scene, region);
+    CHECK(countPixelsNear(cleared, left_band, Theme::TEXT) == 0);
+    CHECK(countPixelsNear(cleared, right_band, Theme::TEXT) == 0);
+}

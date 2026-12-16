@@ -75,7 +75,8 @@ public:
     void paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*) override;
 
     /*************************************************************************
-     * @brief Bounding rectangle enclosing all pins and the label
+     * @brief Bounding rectangle enclosing all pins, their labels and the
+     *        name label
      *************************************************************************/
     [[nodiscard]] QRectF boundingRect() const override;
 
@@ -109,6 +110,8 @@ private:
                                    std::size_t input_count,
                                    std::size_t output_count);
     void applyCanonicalLayout();
+    void applyPinLabels();
+    void drawPinLabels(QPainter* p) const;
     void buildInner(Scheduler* s);
     void cacheInnerParts();
     void unregisterInnerGates();

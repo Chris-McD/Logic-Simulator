@@ -37,6 +37,23 @@ QtPin::QtPin(Direction dir, QtComponent* owner, const QPointF& pos, int index)
                             : QStringLiteral("Output pin"));
 }
 
+/*****************************************************************************
+ * @brief QtPin setLabel sets the label drawn next to the pin
+ * @param[in] label The new label; empty hides it
+ * @details
+ * The owner paints the label, so it repaints. The owner's bounding rect
+ * encloses the labels, so callers changing a live pin's label must
+ * prepare the owner's geometry change first.
+ *****************************************************************************/
+void QtPin::setLabel(const QString& label)
+{
+    if (label_ == label)
+        return;
+    label_ = label;
+    if (owner_)
+        owner_->update();
+}
+
 
 /*****************************************************************************
  * @brief QtPin shape returns the pin shape (a filled ellipse)

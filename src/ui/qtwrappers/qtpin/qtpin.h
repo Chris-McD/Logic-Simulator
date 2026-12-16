@@ -60,6 +60,22 @@ public:
     } // position in owner's in/out pin list
 
     /*************************************************************************
+     * @brief The label drawn next to this pin
+     * @return The pin's label; empty when the pin is unnamed
+     *************************************************************************/
+    [[nodiscard]] QString label() const { return label_; }
+
+    /*************************************************************************
+     * @brief Sets the label drawn next to this pin
+     * @param[in] label The new label; empty hides it
+     * @details
+     * The owner paints the label, so the owner repaints. Callers that
+     * change a live pin's label prepare the owner's geometry change
+     * first (QtCircuit::applyPinLabels() does).
+     *************************************************************************/
+    void setLabel(const QString& label);
+
+    /*************************************************************************
      * @brief The simulator net on this pin
      * @return The net this pin reads or drives
      * @details
@@ -129,6 +145,7 @@ private:
     Direction dir_;
     QtComponent* owner_;
     int index_;
+    QString label_; ///< Label drawn next to the pin, empty when unnamed
     QList<QtWire*> wires_;
     State state_ = State::OFF;
     bool hover_ = false;
