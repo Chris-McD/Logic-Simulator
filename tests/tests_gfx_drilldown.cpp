@@ -1,0 +1,323 @@
+// Round-trip tests for the drill-down level machinery: the def <-> scene
+// conversion, port editability and deletion resistance, and the level
+// scene's self-simulation.
+#include <QGraphicsScene>
+#include <QPointF>
+#include <QString>
+#include <catch2/catch_test_macros.hpp>
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include "./tests_gfx_support.h"
+#include "core/subcircuit.h"
+#include "ui/circuitscene/circuitscene.h"
+#include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
+#include "ui/qtwrappers/qtwire/qtwire.h"
+#include "ui/subcircuit/levelscene.h"
+
+namespace
+{
+QtPort* findPort(const CircuitScene& scene, const std::string& label)
+{
+    for (QGraphicsItem* item : scene.items())
+        if (auto* port = dynamic_cast<QtPort*>(item);
+            port && port->label() == label)
+            return port;
+    return nullptr;
+}
+
+// Gates and nested instances only: ports have their own finder.
+QtComponent* findByLabel(const CircuitScene& scene, const std::string& label)
+{
+    for (QGraphicsItem* item : scene.items())
+        if (auto* c = dynamic_cast<QtComponent*>(item);
+            c && !dynamic_cast<QtPort*>(c) && c->label() == label)
+            return c;
+    return nullptr;
+}
+
+int countPorts(const CircuitScene& scene)
+{
+    int n = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (dynamic_cast<QtPort*>(item))
+            ++n;
+    return n;
+}
+
+int countWires(const CircuitScene& scene)
+{
+    int n = 0;
+    for (QGraphicsItem* item : scene.items())
+        if (dynamic_cast<QtWire*>(item))
+            ++n;
+    return n;
+}
+
+bool endpointsEqual(const SubcircuitDef::Endpoint& a,
+                    const SubcircuitDef::Endpoint& b)
+{
+    return a.component == b.component && a.pin == b.pin &&
+           a.isSubPin == b.isSubPin && a.isOutput == b.isOutput;
+}
+
+bool wiresEqual(const std::vector<SubcircuitDef::Wire>& a,
+                const std::vector<SubcircuitDef::Wire>& b)
+{
+    if (a.size() != b.size())
+        return false;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (!endpointsEqual(a[i].from, b[i].from) ||
+            !endpointsEqual(a[i].to, b[i].to))
+            return false;
+    return true;
+}
+
+// Round-trip equality ignores ComponentDef.state: it is transient sim
+// state, not part of the drawn circuit.
+bool defsEqual(const SubcircuitDef& a, const SubcircuitDef& b)
+{
+    if (a.name != b.name || a.inputs.size() != b.inputs.size() ||
+        a.outputs.size() != b.outputs.size() ||
+        a.components.size() != b.components.size() ||
+        a.nested.size() != b.nested.size())
+        return false;
+    for (std::size_t i = 0; i < a.inputs.size(); ++i)
+        if (a.inputs[i].label != b.inputs[i].label ||
+            a.inputs[i].x != b.inputs[i].x || a.inputs[i].y != b.inputs[i].y)
+            return false;
+    for (std::size_t i = 0; i < a.outputs.size(); ++i)
+        if (a.outputs[i].label != b.outputs[i].label ||
+            a.outputs[i].x != b.outputs[i].x ||
+            a.outputs[i].y != b.outputs[i].y)
+            return false;
+    for (std::size_t i = 0; i < a.components.size(); ++i)
+        if (a.components[i].kind != b.components[i].kind ||
+            a.components[i].label != b.components[i].label ||
+            a.components[i].x != b.components[i].x ||
+            a.components[i].y != b.components[i].y ||
+            a.components[i].nested != b.components[i].nested)
+            return false;
+    if (!wiresEqual(a.wires, b.wires))
+        return false;
+    for (std::size_t i = 0; i < a.nested.size(); ++i)
+        if (!defsEqual(a.nested[i], b.nested[i]))
+            return false;
+    return true;
+}
+
+// A definition exercising every feature of the machinery: two input ports
+// (A fans out to two gates, B drives a nested instance), three output
+// ports, two plain gates, and one nested subcircuit. Wires are listed in
+// the extractor's canonical order: gate-driven wires first (by gate
+// index), then port-driven wires (by port index, then load index).
+SubcircuitDef roundTripDef()
+{
+    using Pin = SubcircuitDef::Pin;
+    using ComponentDef = SubcircuitDef::ComponentDef;
+    using Wire = SubcircuitDef::Wire;
+
+    SubcircuitDef inner;
+    inner.name = "Inner";
+    inner.inputs.push_back(Pin {"I", 0, 20});
+    inner.outputs.push_back(Pin {"O", 200, 20});
+    inner.components.push_back(
+        ComponentDef {BasicComponents::BUFFER, "IB", 100, 20, State::OFF, -1});
+    // Sub-pin endpoints index inputs (isOutput false) or outputs (isOutput
+    // true): I drives IB, and IB drives O.
+    inner.wires.push_back(Wire {{0, 0, false, true}, {1, 0, true, true}});
+    inner.wires.push_back(Wire {{0, 0, true, false}, {0, 0, false, false}});
+
+    SubcircuitDef def;
+    def.name = "roundtrip";
+    def.inputs.push_back(Pin {"A", 0, 100});
+    def.inputs.push_back(Pin {"B", 0, 300});
+    def.outputs.push_back(Pin {"Y", 400, 100});
+    def.outputs.push_back(Pin {"Z", 400, 300});
+    def.outputs.push_back(Pin {"W", 400, 500});
+    def.components.push_back(
+        ComponentDef {BasicComponents::NOT, "N1", 200, 100, State::OFF, -1});
+    def.components.push_back(
+        ComponentDef {BasicComponents::BUFFER, "N2", 200, 300, State::OFF, -1});
+    def.components.push_back(ComponentDef {BasicComponents::QTCIRCUIT, "U1",
+                                           200, 500, State::OFF, 0});
+    def.nested.push_back(std::move(inner));
+
+    // Gate-driven wires first, by gate index: N1.out -> Y, N2.out -> Z,
+    // U1.out -> W.
+    def.wires.push_back(Wire {{0, 0, false, true}, {0, 0, true, true}});
+    def.wires.push_back(Wire {{1, 0, false, true}, {1, 0, true, true}});
+    def.wires.push_back(Wire {{2, 0, false, true}, {2, 0, true, true}});
+    // Then port-driven wires, by port index: A -> N1.in0, A -> N2.in0,
+    // B -> U1.in0.
+    def.wires.push_back(Wire {{0, 0, true, false}, {0, 0, false, false}});
+    def.wires.push_back(Wire {{0, 0, true, false}, {1, 0, false, false}});
+    def.wires.push_back(Wire {{1, 0, true, false}, {2, 0, false, false}});
+    return def;
+}
+
+// The smallest circuit that shows port fan-out and both port directions in
+// one scene: A -> NOT -> Y and A -> BUFFER -> Z.
+SubcircuitDef simpleDef()
+{
+    using Pin = SubcircuitDef::Pin;
+    using ComponentDef = SubcircuitDef::ComponentDef;
+    using Wire = SubcircuitDef::Wire;
+
+    SubcircuitDef def;
+    def.name = "simple";
+    def.inputs.push_back(Pin {"A", 0, 100});
+    def.outputs.push_back(Pin {"Y", 400, 100});
+    def.outputs.push_back(Pin {"Z", 400, 300});
+    def.components.push_back(
+        ComponentDef {BasicComponents::NOT, "N1", 200, 100, State::OFF, -1});
+    def.components.push_back(
+        ComponentDef {BasicComponents::BUFFER, "N2", 200, 300, State::OFF, -1});
+    def.wires.push_back(Wire {{0, 0, false, true}, {0, 0, true, true}});
+    def.wires.push_back(Wire {{1, 0, false, true}, {1, 0, true, true}});
+    def.wires.push_back(Wire {{0, 0, true, false}, {0, 0, false, false}});
+    def.wires.push_back(Wire {{0, 0, true, false}, {1, 0, false, false}});
+    return def;
+}
+} // namespace
+
+TEST_CASE("Level builder creates the definition's items", "[drilldown]")
+{
+    const SubcircuitDef def = roundTripDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    // One port item per def port, at its Pin position with its label.
+    REQUIRE(countPorts(*scene) ==
+            static_cast<int>(def.inputs.size() + def.outputs.size()));
+    for (const SubcircuitDef::Pin& pin : def.inputs)
+    {
+        QtPort* port = findPort(*scene, pin.label);
+        REQUIRE(port != nullptr);
+        CHECK(port->pos() == QPointF(pin.x, pin.y));
+        CHECK(port->direction() == QtPin::INPUT);
+    }
+    for (const SubcircuitDef::Pin& pin : def.outputs)
+    {
+        QtPort* port = findPort(*scene, pin.label);
+        REQUIRE(port != nullptr);
+        CHECK(port->pos() == QPointF(pin.x, pin.y));
+        CHECK(port->direction() == QtPin::OUTPUT);
+    }
+
+    // Plain gates with kind, label and position.
+    QtComponent* n1 = findByLabel(*scene, "N1");
+    REQUIRE(n1 != nullptr);
+    CHECK(n1->kind() == BasicComponents::NOT);
+    CHECK(n1->pos() == QPointF(200, 100));
+    QtComponent* n2 = findByLabel(*scene, "N2");
+    REQUIRE(n2 != nullptr);
+    CHECK(n2->kind() == BasicComponents::BUFFER);
+    CHECK(n2->pos() == QPointF(200, 300));
+
+    // The nested component is a QtCircuit instance carrying a clone of
+    // nested[0].
+    QtCircuit* u1 = dynamic_cast<QtCircuit*>(findByLabel(*scene, "U1"));
+    REQUIRE(u1 != nullptr);
+    CHECK(u1->pos() == QPointF(200, 500));
+    CHECK(defsEqual(u1->definition(), def.nested[0]));
+
+    // Exactly the def's wires.
+    CHECK(countWires(*scene) == static_cast<int>(def.wires.size()));
+
+    // Port fan-out: A's pin carries both wires and both gate inputs read
+    // A's one net.
+    QtPort* a = findPort(*scene, "A");
+    REQUIRE(a != nullptr);
+    REQUIRE(a->outputPin(0)->wires().size() == 2);
+    CHECK(n1->inputPin(0)->net() == a->outputPin(0)->net());
+    CHECK(n2->inputPin(0)->net() == a->outputPin(0)->net());
+}
+
+TEST_CASE("Level extract recovers an equal definition", "[drilldown]")
+{
+    const SubcircuitDef def = roundTripDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    const SubcircuitDef back = extractLevelScene(*scene);
+    CHECK(back.name == def.name);
+    CHECK(back.inputs.size() == def.inputs.size());
+    CHECK(back.outputs.size() == def.outputs.size());
+    CHECK(back.components.size() == def.components.size());
+    CHECK(back.wires.size() == def.wires.size());
+    CHECK(back.nested.size() == def.nested.size());
+    CHECK(defsEqual(back, def));
+}
+
+TEST_CASE("Moving and renaming a port is reflected on extract", "[drilldown]")
+{
+    const SubcircuitDef def = simpleDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    QtPort* a = findPort(*scene, "A");
+    REQUIRE(a != nullptr);
+    a->setPos(QPointF(300, 150));
+    scene->renameLabel(a, QStringLiteral("A2"));
+
+    const SubcircuitDef back = extractLevelScene(*scene);
+    REQUIRE(back.inputs.size() == 1);
+    CHECK(back.inputs[0].label == "A2");
+    CHECK(back.inputs[0].x == 300);
+    CHECK(back.inputs[0].y == 150);
+    // The rest of the definition survives the edit.
+    CHECK(back.components.size() == def.components.size());
+    CHECK(back.wires.size() == def.wires.size());
+}
+
+TEST_CASE("Port items cannot be deleted", "[drilldown]")
+{
+    const SubcircuitDef def = simpleDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    QtPort* a = findPort(*scene, "A");
+    QtComponent* n1 = findByLabel(*scene, "N1");
+    REQUIRE(a != nullptr);
+    REQUIRE(n1 != nullptr);
+
+    // Selection is refused, so no deletion path reaches the port.
+    a->setSelected(true);
+    CHECK(!a->isSelected());
+    scene->selectAllItems();
+    CHECK(!a->isSelected());
+    CHECK(n1->isSelected()); // the select-all itself worked
+
+    scene->deleteSelected();
+    CHECK(a->scene() == scene.get()); // the port survived
+    CHECK(a->label() == "A");
+    CHECK(n1->scene() == nullptr); // the gate did not
+}
+
+TEST_CASE("Level scene simulates itself; input ports stay passive",
+          "[drilldown]")
+{
+    const SubcircuitDef def = simpleDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    QtPort* a = findPort(*scene, "A");
+    QtPort* y = findPort(*scene, "Y");
+    QtPort* z = findPort(*scene, "Z");
+    REQUIRE(a != nullptr);
+    REQUIRE(y != nullptr);
+    REQUIRE(z != nullptr);
+
+    // Floating inputs: the gates settle at U and the ports stay passive.
+    REQUIRE(scene->simulate());
+    CHECK(scene->simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(a->outputPin(0)->state() == State::U);
+    CHECK(y->inputPin(0)->state() == State::U);
+    CHECK(z->inputPin(0)->state() == State::U);
+
+    // Driving the input port propagates through the gates.
+    a->set(State::ON);
+    REQUIRE(scene->simulate());
+    CHECK(a->outputPin(0)->state() == State::ON);
+    CHECK(y->inputPin(0)->state() == State::OFF); // NOT of ON
+    CHECK(z->inputPin(0)->state() == State::ON);  // BUFFER of ON
+}
