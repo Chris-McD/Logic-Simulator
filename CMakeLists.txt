@@ -71,6 +71,7 @@ add_executable(tests_gfx
     tests/tests_gfx_render.cpp
     tests/tests_gfx_serialization.cpp
     tests/tests_gfx_network.cpp
+    tests/tests_gfx_main.cpp
     ${NTWRK_SRCS}
     ${UI_SRCS}
     ${SAVE_SRCS}
@@ -78,7 +79,7 @@ add_executable(tests_gfx
 
 target_include_directories(tests_gfx PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(tests_gfx PRIVATE
-    Catch2::Catch2WithMain
+    Catch2::Catch2
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Test Qt6::WebSockets
     Threads::Threads
 )

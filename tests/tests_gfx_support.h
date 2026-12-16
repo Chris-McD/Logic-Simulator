@@ -4,16 +4,12 @@
 #include <QColor>
 #include <cstdlib>
 
-// One process-wide QApplication for every gfx test, forced headless before Qt
-// initialises its platform plugin so the binary runs without an env var.
+// One process-wide QApplication for every gfx test. It is constructed on
+// main's stack by tests_gfx_main.cpp (before Catch2 runs), so guiApp() just
+// returns the existing instance instead of creating a second app.
 inline QApplication& guiApp()
 {
-    qputenv("QT_QPA_PLATFORM", "offscreen");
-    static int argc = 1;
-    static char arg0[] = "tests_gfx";
-    static char* argv[] = {arg0, nullptr};
-    static QApplication app(argc, argv);
-    return app;
+    return *static_cast<QApplication*>(QCoreApplication::instance());
 }
 
 // Antialiasing makes exact colour equality unreliable; compare channels with
