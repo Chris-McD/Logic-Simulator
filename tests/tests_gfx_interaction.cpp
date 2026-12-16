@@ -2613,8 +2613,16 @@ TEST_CASE("status bar follows the active scene's simulation status")
 
     QTest::keyClick(view->viewport(), Qt::Key_Escape); // pop back to root
     CHECK(view->navDepth() == 0);
+    // Exiting the level commits its edit (the extracted definition): in
+    // Manual mode the root defers it instead of settling at once.
+    CHECK(root->simStatus() == CircuitScene::SimStatus::PENDING);
+    CHECK(sim_label->text().contains(QStringLiteral("Changes pending")));
+
+    // Run at the root settles the committed edit.
+    QAction* run_act = actionWithText(win, QStringLiteral("&Run Simulation"));
+    REQUIRE(run_act != nullptr);
+    run_act->trigger();
     CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
-    CHECK_FALSE(sim_label->text().contains(QStringLiteral("pending")));
     CHECK(sim_label->text().contains(QStringLiteral("Stable")));
 }
 
@@ -2740,6 +2748,103 @@ TEST_CASE("sim actions route to the active scene")
 
     // The root was never simulated by any of this.
     CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
+}
+
+TEST_CASE("Manual toggle defers propagation until Step or Run")
+{
+    guiApp();
+    Fixture f;
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+
+    f.scene.setAutoRun(false);
+    f.scene.toggleSwitch(f.sw);
+
+    // The switch's own flip shows at once; the work stays queued.
+    CHECK(f.sw->get_state() == State::ON);
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+    // DEFERRAL: the downstream LED must not move until Step/Run.
+    CHECK(f.led->get_state() == State::OFF);
+}
+
+TEST_CASE("Manual structural edits freeze values and stay pending")
+{
+    guiApp();
+    Fixture f;
+    f.scene.setAutoRun(false);
+
+    // The toggle is queued with no wire to drive anything downstream yet.
+    f.scene.toggleSwitch(f.sw);
+    REQUIRE(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+
+    // Wire-add in Manual mode queues the work too: the switch's own net
+    // commits at once, but nothing propagates to the LED.
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+    CHECK(f.out->net()->get_state() == State::ON);
+    // DEFERRAL: the LED is frozen — it never ran against a driven net.
+    CHECK(f.led->get_state() == State::U);
+}
+
+TEST_CASE("Manual Step advances queued work one pass per press")
+{
+    guiApp();
+    Fixture f;
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+
+    f.scene.setAutoRun(false);
+    f.scene.toggleSwitch(f.sw);
+    REQUIRE(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+
+    // Each press advances exactly one scheduler pass: time moves by one
+    // per press, and the queued toggle propagates.
+    const auto t0 = f.scene.time();
+    int presses = 0;
+    bool more = true;
+    while (more && presses < 10)
+    {
+        more = f.scene.stepSimulation();
+        ++presses;
+        CHECK(f.scene.time() == t0 + presses);
+    }
+    REQUIRE_FALSE(more);
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(f.led->get_state() == State::ON);
+
+    // F5 settles the next pending edit to Stable.
+    f.scene.toggleSwitch(f.sw);
+    REQUIRE(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+    CHECK(f.scene.simulate());
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(f.led->get_state() == State::OFF);
+}
+
+TEST_CASE("enabling AutoRun settles pending Manual work")
+{
+    guiApp();
+    Fixture f;
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+
+    f.scene.setAutoRun(false);
+    f.scene.toggleSwitch(f.sw);
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::PENDING);
+    CHECK(f.led->get_state() == State::OFF);
+
+    // The Ctrl+E catch-up: turning AutoRun on simulates what is queued.
+    f.scene.setAutoRun(true);
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(f.led->get_state() == State::ON);
+}
+
+TEST_CASE("AutoRun toggle propagates immediately")
+{
+    guiApp();
+    Fixture f;
+    REQUIRE(f.scene.connectPins(f.out, f.in));
+
+    // AutoRun is on by default: the toggle propagates at once.
+    f.scene.toggleSwitch(f.sw);
+    CHECK(f.scene.simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(f.led->get_state() == State::ON);
 }
 
 TEST_CASE("Run enablement follows the active scene's AutoRun")

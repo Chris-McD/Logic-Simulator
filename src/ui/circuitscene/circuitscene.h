@@ -272,7 +272,9 @@ public:
      * @brief Turns AutoRun on or off. Turning it on runs the simulation.
      * @details
      * With AutoRun off, edits (adding, wiring, toggling a switch...) only
-     * queue work; nothing propagates until simulate() or stepSimulation().
+     * queue work and mark the scene pending; nothing propagates until
+     * simulate() settles it, or stepSimulation() advances exactly one
+     * scheduler pass per call.
      *************************************************************************/
     void setAutoRun(bool on);
 

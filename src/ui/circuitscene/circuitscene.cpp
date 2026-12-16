@@ -820,9 +820,10 @@ bool CircuitScene::doSetDefinition(QtCircuit* c, const SubcircuitDef& def)
 {
     if (!c || !c->rebuild(def))
         return false;
-    // rebuild() only queues the new inner gates; run them so pin states and
-    // wire colours follow
-    simulate();
+    // rebuild() only queues the new inner gates: AutoRun runs them right
+    // away so pin states and wire colours follow, Manual leaves the work
+    // queued for Step/Run
+    afterEdit();
     emit definitionChanged(c);
     emit componentChanged(c);
     return true;
@@ -942,7 +943,8 @@ void CircuitScene::afterEdit()
  *****************************************************************************/
 void CircuitScene::refreshPins()
 {
-    settle();
+    // Redraw only: running the simulation here would defeat Manual mode's
+    // deferral (afterEdit calls this with work still queued).
     for (QtComponent* c : components())
         c->syncPins();
     update();
