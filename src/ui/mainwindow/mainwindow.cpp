@@ -864,6 +864,10 @@ void MainWindow::rebindSceneActions()
                          undo_act_, &QAction::setEnabled);
     redo_conn_ = connect(scene->undoStack(), &QUndoStack::canRedoChanged,
                          redo_act_, &QAction::setEnabled);
+    // The signals only fire on CHANGE, so rebind alone would leave the old
+    // scene's enablement on the actions: apply the new stack's state now.
+    undo_act_->setEnabled(scene->undoStack()->canUndo());
+    redo_act_->setEnabled(scene->undoStack()->canRedo());
 
     auto_run_act_->setChecked(scene->autoRun());
     updateClipboardActions();

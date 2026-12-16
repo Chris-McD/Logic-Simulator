@@ -2206,3 +2206,128 @@ TEST_CASE("editing actions route to the active scene")
     CHECK(level->autoRun() != root_auto);
     CHECK(root->autoRun() == root_auto);
 }
+
+TEST_CASE("in-level drag is undone inside the level")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    QAction* undo_act = actionWithText(win, QStringLiteral("&Undo"));
+    REQUIRE(undo_act != nullptr);
+    // The level starts with a clean stack: with no in-level edit yet, Undo
+    // shows disabled — a stale-enabled action makes Ctrl+Z a silent no-op
+    // (QA A11 b).
+    CHECK_FALSE(undo_act->isEnabled());
+
+    // Drag the inner gate's body by (100, 60) through the real
+    // press/move/release path the scene records.
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    const QPointF before = gate->pos();
+    dragView(view, before + QPointF(40, 20), before + QPointF(140, 80));
+    CHECK(gate->pos() == before + QPointF(100, 60));
+    CHECK(level->undoStack()->canUndo()); // recorded on the LEVEL's stack
+    CHECK(undo_act->isEnabled());         // the level stack gained a command
+
+    // Ctrl+Z inside the level undoes it there, not at the hidden root.
+    const int root_before = root->undoStack()->count();
+    undo_act->trigger();
+    CHECK(gate->pos() == before);
+    CHECK(root->undoStack()->count() == root_before);
+}
+
+TEST_CASE("exit-commit undo is consistent across consecutive visits")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    QAction* undo_act = actionWithText(win, QStringLiteral("&Undo"));
+    REQUIRE(undo_act != nullptr);
+
+    // Two visits with the same steps: move the inner gate, Esc out (the
+    // exit auto-applies), one Ctrl+Z at the root, re-enter. The definition
+    // must show the pre-visit position every time.
+    for (int visit = 0; visit < 2; ++visit)
+    {
+        view->pushInstance(instance);
+        CircuitScene* level = view->currentScene();
+        REQUIRE(level != nullptr);
+
+        QtComponent* gate = findGate(*level, BasicComponents::AND);
+        REQUIRE(gate != nullptr);
+        CHECK(gate->pos() == QPointF(40, 20)); // the pre-visit definition
+
+        const QPointF before = gate->pos();
+        dragView(view, before + QPointF(40, 20), before + QPointF(140, 80));
+
+        QTest::keyClick(view->viewport(), Qt::Key_Escape); // exit + apply
+        CHECK(view->navDepth() == 0);
+        CHECK(instance->definition().components[0].x == 140);
+
+        undo_act->trigger(); // ONE Ctrl+Z undoes the whole visit
+        CHECK(instance->definition().components[0].x == 40);
+    }
+}
+
+TEST_CASE("undo/redo enablement follows the active scene's stack")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0)); // root stack: one command
+
+    QAction* undo_act = actionWithText(win, QStringLiteral("&Undo"));
+    QAction* redo_act = actionWithText(win, QStringLiteral("&Redo"));
+    REQUIRE(undo_act != nullptr);
+    REQUIRE(redo_act != nullptr);
+    CHECK(undo_act->isEnabled());
+    CHECK_FALSE(redo_act->isEnabled());
+
+    // A freshly entered level: its stack is cleared by design, so BOTH
+    // actions start disabled — enablement signals do not replay on rebind.
+    view->pushInstance(instance);
+    CHECK_FALSE(undo_act->isEnabled());
+    CHECK_FALSE(redo_act->isEnabled());
+
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+
+    // An in-level edit enables Undo on the level's stack...
+    level->renameLabel(gate, QStringLiteral("Renamed"));
+    CHECK(undo_act->isEnabled());
+    CHECK_FALSE(redo_act->isEnabled());
+
+    // ...and undoing it enables Redo.
+    undo_act->trigger();
+    CHECK_FALSE(undo_act->isEnabled());
+    CHECK(redo_act->isEnabled());
+
+    // Back at the root, the enablement matches the ROOT stack again.
+    QTest::keyClick(view->viewport(), Qt::Key_Escape);
+    CHECK(view->navDepth() == 0);
+    CHECK(undo_act->isEnabled()); // the root's add is still undoable
+    CHECK_FALSE(redo_act->isEnabled());
+}
