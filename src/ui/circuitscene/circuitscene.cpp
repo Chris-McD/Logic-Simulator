@@ -376,7 +376,13 @@ bool CircuitScene::copySelection()
         if (auto* c = dynamic_cast<QtComponent*>(it))
             comps << c;
     if (comps.isEmpty())
+    {
+        // Copy REPLACES the clipboard: a component-less selection (e.g. a
+        // lone wire) clears it instead of leaving stale components that a
+        // following paste would resurrect (QA D2).
+        QGuiApplication::clipboard()->clear();
         return false;
+    }
 
     QHash<const QtComponent*, int> index;
     QJsonArray jcomps;

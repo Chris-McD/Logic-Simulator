@@ -1,9 +1,13 @@
 #include <QApplication>
 #include <QDialog>
+#include <QFileDialog>
+#include <QKeySequence>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QTextBrowser>
 #include <QTextDocument>
+#include <QTimer>
 #include <QtGlobal>
 #include <catch2/catch_test_macros.hpp>
 #include "./tests_gfx_support.h"
@@ -129,4 +133,74 @@ TEST_CASE("Help menu Controls action opens a read-only scrollable dialog")
     REQUIRE(browser->toPlainText() == expected.toPlainText());
 
     dlg->close();
+}
+
+TEST_CASE("Open action is wired to Ctrl+O and triggers the open path")
+{
+    guiApp();
+    MainWindow win;
+
+    // QA C1/E7: the File menu shows "Open... Ctrl+O" — the shortcut really
+    // belongs to this action, not to some other one.
+    QMenu* file = menuWithTitle(*win.menuBar(), QStringLiteral("File"));
+    REQUIRE(file != nullptr);
+    QAction* open_act = nullptr;
+    for (QAction* a : file->actions())
+        if (a->text() == QStringLiteral("&Open..."))
+            open_act = a;
+    REQUIRE(open_act != nullptr);
+    CHECK(open_act->isEnabled());
+    CHECK(open_act->shortcuts().contains(QKeySequence(QKeySequence::Open)));
+
+    // Triggering the action runs the open path: the modal file dialog shows
+    // up. It is closed from inside its own event loop so the test does not
+    // block.
+    QFileDialog* opened = nullptr;
+    QTimer::singleShot(0, [&opened] {
+        if (auto* w = QApplication::activeModalWidget())
+        {
+            opened = qobject_cast<QFileDialog*>(w);
+            w->close();
+        }
+    });
+    open_act->trigger();
+    REQUIRE(opened != nullptr);
+    // NOTE: a headless key event cannot assert the shortcut path — QTest key
+    // events do not reach QAction shortcut handling on the offscreen
+    // platform. The live key path was verified on Xvfb instead (see the
+    // task's progress log).
+}
+
+TEST_CASE("About text is app-specific")
+{
+    guiApp();
+    // QA E3: the About box carries the app's own description, not the Qt
+    // "Menu example" boilerplate.
+    const QString text = MainWindow::aboutText();
+    CHECK(text.contains(QStringLiteral("LogiSim")));
+    CHECK_FALSE(
+        text.contains(QStringLiteral("Menu example"), Qt::CaseInsensitive));
+
+    // The About action shows exactly that text; the modal box is closed
+    // from inside its own event loop so the test does not block.
+    MainWindow win;
+    QMenu* help = menuWithTitle(*win.menuBar(), QStringLiteral("Help"));
+    REQUIRE(help != nullptr);
+    QAction* about_act = nullptr;
+    for (QAction* a : help->actions())
+        if (a->text() == QStringLiteral("&About"))
+            about_act = a;
+    REQUIRE(about_act != nullptr);
+
+    QString shown;
+    QTimer::singleShot(0, [&shown] {
+        if (auto* box =
+                qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
+        {
+            shown = box->text();
+            box->close();
+        }
+    });
+    about_act->trigger();
+    CHECK(shown == text);
 }

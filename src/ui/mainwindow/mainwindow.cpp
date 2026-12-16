@@ -272,13 +272,21 @@ void MainWindow::save()
 /*****************************************************************************
  * @brief MainWindow about handler, shows the application About box
  * @details
- * Shows the About box with a message about the menu example.
+ * Shows the About box with the app-specific aboutText().
  *****************************************************************************/
 void MainWindow::about()
 {
-    QMessageBox::about(this, tr("About Menu"),
-                       tr("The <b>Menu</b> example shows how to create "
-                          "menu-bar menus and context menus."));
+    QMessageBox::about(this, tr("About LogiSim"), aboutText());
+}
+
+/*****************************************************************************
+ * @brief MainWindow aboutText returns the About box text
+ * @details
+ * The app name plus the one-line description the launch window shows.
+ *****************************************************************************/
+QString MainWindow::aboutText()
+{
+    return QStringLiteral("LogiSim\n") + tr("Logic circuit simulator");
 }
 
 /*****************************************************************************

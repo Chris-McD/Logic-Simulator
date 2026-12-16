@@ -2490,3 +2490,28 @@ TEST_CASE("Properties from inside a level selects and shows in the level")
     CHECK(root->selectedItems().isEmpty());
     CHECK(label_edit->text() == QStringLiteral("G")); // shown without waiting
 }
+
+TEST_CASE("copying a component-less selection clears the clipboard")
+{
+    guiApp();
+    Fixture fx;
+    fx.scene.connectPins(fx.out, fx.in); // one wire between the two pins
+
+    // Copy a component first: the clipboard holds it and paste can use it.
+    fx.scene.clearSelection();
+    fx.sw->setSelected(true);
+    REQUIRE(fx.scene.copySelection());
+    REQUIRE(CircuitScene::canPaste());
+
+    // QA D2: copying a wire-only selection REPLACES the clipboard instead
+    // of leaving the previously copied switch pasteable.
+    fx.scene.clearSelection();
+    onlyWire(fx.out)->setSelected(true);
+    CHECK_FALSE(fx.scene.copySelection());
+    CHECK_FALSE(CircuitScene::canPaste());
+
+    // A following paste pastes nothing — no stale switch reappears.
+    const int before = fx.scene.components().size();
+    fx.scene.paste();
+    CHECK(fx.scene.components().size() == before);
+}

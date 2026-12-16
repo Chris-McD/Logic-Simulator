@@ -163,6 +163,10 @@ public:
     /*************************************************************************
      * @brief Copies the selected components, and the wires between them,
      *        to the system clipboard
+     * @details
+     * Copy REPLACES the clipboard: when no component is selected (e.g. a
+     * lone wire) the clipboard is cleared, so a following paste pastes
+     * nothing instead of previously copied components.
      * @return false if no component was selected
      *************************************************************************/
     bool copySelection();

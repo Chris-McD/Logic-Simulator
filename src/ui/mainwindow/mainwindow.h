@@ -76,6 +76,14 @@ public:
      * tests so they cannot drift apart.
      *************************************************************************/
     [[nodiscard]] static QString controlsReferenceHtml();
+
+    /*************************************************************************
+     * @brief The About box text shown by Help > About
+     * @details
+     * The app name plus the one-line description the launch window shows.
+     * Shared by the dialog and the tests so the copy cannot drift apart.
+     *************************************************************************/
+    [[nodiscard]] static QString aboutText();
 protected:
 #ifndef QT_NO_CONTEXTMENU
     /*************************************************************************
