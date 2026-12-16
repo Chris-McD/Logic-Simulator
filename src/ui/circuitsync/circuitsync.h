@@ -29,6 +29,12 @@
  * every kCursorIntervalMs. What another collaborator has selected is
  * locked here (CircuitScene::setRemoteSelection).
  *
+ * Library: the subcircuit library's mutations (set, rename, delete) are
+ * ops like any other. They are sent by sendLibraryXxx() where the
+ * mutation is initiated and applied to our library on every peer, so the
+ * Circuits dock refills through the library's change hook
+ * (doc/networking.md, "Subcircuit library sync").
+ *
  ****************************************************************************/
 #pragma once
 
@@ -39,6 +45,7 @@
 #include <QObject>
 #include <QPointF>
 #include <QTimer>
+#include "core/subcircuit.h"
 #include "network/protocol.h"
 
 class CircuitScene;
@@ -47,16 +54,21 @@ class QtCircuit;
 class QtComponent;
 class QtPin;
 class QtSwitch;
+class SubcircuitLibrary;
 
 class CircuitSync : public QObject
 {
     Q_OBJECT
 public:
     /*************************************************************************
-     * @brief Watches @p scene and talks to the session through @p client
+     * @brief Watches @p scene and talks to the session through @p client.
+     *        @p library, when given, is the subcircuit library whose
+     *        mutations are shared and whose entries remote library ops
+     *        upsert
      *************************************************************************/
     CircuitSync(CircuitScene* scene, CircuitSyncClient* client,
-                QObject* parent = nullptr);
+                QObject* parent = nullptr,
+                SubcircuitLibrary* library = nullptr);
 
     /*************************************************************************
      * @brief Sends the whole local circuit (Reset + Add/Connect ops), so the
@@ -64,6 +76,27 @@ public:
      *        server.
      *************************************************************************/
     void shareCircuit();
+
+    /*************************************************************************
+     * @brief Our library gained or edited definition @p def: tell the
+     *        session, which upserts it under its name on every peer. Call
+     *        after the local mutation succeeded; the edits a fan-out makes
+     *        to instances are shared by the definitionChanged signal on
+     *        their own
+     *************************************************************************/
+    void sendLibrarySet(const SubcircuitDef& def);
+
+    /*************************************************************************
+     * @brief Our library renamed definition @p from to @p to: tell the
+     *        session. Call after the local rename succeeded
+     *************************************************************************/
+    void sendLibraryRename(const std::string& from, const std::string& to);
+
+    /*************************************************************************
+     * @brief Our library forgot definition @p name: tell the session.
+     *        Call after the local delete succeeded
+     *************************************************************************/
+    void sendLibraryDelete(const std::string& name);
 
     /*************************************************************************
      * @brief Forgets everything about the session (call when it ends)
@@ -158,6 +191,7 @@ private:
 
     CircuitScene* scene_;
     CircuitSyncClient* client_;
+    SubcircuitLibrary* library_; // the shared library, or nullptr
 
     QList<proto::Op> outgoing_;       // ops for the next batch
     QList<proto::Key> outgoing_keys_; // what they overwrite

@@ -411,6 +411,18 @@ bool CircuitSyncServer::apply(const Op& op)
         c->def = op.def;
         return true;
     }
+
+    // The server keeps no library of its own: library ops are relayed as
+    // they are, so every client sees them in the server's order
+    case OpType::LIBRARY_SET:
+        // A definition that does not parse would be ignored by every
+        // client, so it must not be ordered
+        return subcircuitFromBytes(op.def).has_value();
+
+    case OpType::LIBRARY_RENAME:
+    case OpType::LIBRARY_DELETE:
+        // Names are free-form strings; there is nothing to check against
+        return true;
     }
     return false;
 }

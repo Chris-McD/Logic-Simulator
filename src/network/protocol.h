@@ -55,7 +55,7 @@ namespace proto
 /****************************************************************************
  * Bumped whenever the wire format changes; other versions are rejected
  ****************************************************************************/
-inline constexpr quint8 K_VERSION = 5;
+inline constexpr quint8 K_VERSION = 6;
 
 /****************************************************************************
  * Largest message accepted from the network, so a bad peer can't make us
@@ -92,6 +92,10 @@ enum class OpType : quint8 {
     SET_FACING,     ///< id, facing
     SET_INPUTS,     ///< id, nIn, negated (input count and inverted inputs)
     SET_DEFINITION, ///< id, def (a subcircuit instance's gates were edited)
+    LIBRARY_SET,    ///< label, def (a library definition was added or
+                    ///< edited; upserts it under its name)
+    LIBRARY_RENAME, ///< label, new_name (a library definition was renamed)
+    LIBRARY_DELETE, ///< label (a library definition was deleted)
 };
 
 /****************************************************************************
@@ -125,6 +129,7 @@ struct Op
     quint8 nOut = 0;
     QPointF pos;
     QString label;
+    QString new_name; // LIBRARY_RENAME: the name `label` is renamed to
     bool on = false;
     quint8 facing = 0;   // Facing value: quarter turns clockwise from East
     quint64 negated = 0; // bit i set: input i is inverted
@@ -179,7 +184,9 @@ enum class Field : quint8 {
     EVERYTHING,
     FACING,
     INPUTS,
-    DEFINITION
+    DEFINITION,
+    LIBRARY ///< a library definition: the id slot of the key holds
+            ///< qHash of its name, so names' conflicts stay apart
 };
 
 /// (component id, field << 8 | pin index)

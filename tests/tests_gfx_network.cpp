@@ -229,6 +229,7 @@ TEST_CASE("network: leaving mid-connect ignores the stale attempt")
 #include "ui/circuitsync/circuitsync.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/subcircuit/subcircuit-json.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 namespace
 {
@@ -254,7 +255,8 @@ struct Peer
 {
     CircuitScene scene {"main"};
     CircuitSyncClient client;
-    CircuitSync sync {&scene, &client};
+    SubcircuitLibrary library;
+    CircuitSync sync {&scene, &client, nullptr, &library};
 
     bool join(quint16 port)
     {
@@ -365,4 +367,168 @@ TEST_CASE("network: the server rejects a subcircuit whose pins don't match")
         REQUIRE(relayed.value().ops.size() == 1);
         CHECK(relayed.value().ops[0].id == 3);
     }
+}
+
+TEST_CASE("network: library set, rename and delete reach collaborators")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    host.sync.shareCircuit();
+    Peer guest;
+    REQUIRE(guest.join(port));
+
+    // Every mutation on the peer fires the library's change hook, which is
+    // what refills the Circuits dock
+    int refills = 0;
+    guest.library.on_change = [&] { ++refills; };
+
+    auto def = [](const std::string& name, BasicComponents kind) {
+        SubcircuitDef d = inverterDef();
+        d.name = name;
+        d.components[0].kind = kind;
+        return d;
+    };
+
+    // set: upserts the definition on the peer
+    const SubcircuitDef alpha = def("Alpha", BasicComponents::NOT);
+    host.library.set(alpha);
+    host.sync.sendLibrarySet(alpha);
+    REQUIRE(waitFor([&] { return guest.library.contains("Alpha"); }));
+    CHECK(guest.library.get("Alpha")->components[0].kind ==
+          BasicComponents::NOT);
+    CHECK(refills == 1);
+
+    // set on a known name replaces it in place
+    const SubcircuitDef beta = def("Beta", BasicComponents::BUFFER);
+    host.library.set(beta);
+    host.sync.sendLibrarySet(beta);
+    const SubcircuitDef alpha2 = def("Alpha", BasicComponents::AND);
+    host.library.set(alpha2);
+    host.sync.sendLibrarySet(alpha2);
+    REQUIRE(waitFor([&] {
+        return guest.library.get("Alpha") != nullptr &&
+               guest.library.get("Alpha")->components[0].kind ==
+                   BasicComponents::AND;
+    }));
+    CHECK(guest.library.definitions().size() == 2);
+
+    // rename: the peer renames too, and the definition's name follows
+    host.library.rename("Alpha", "Gamma");
+    host.sync.sendLibraryRename("Alpha", "Gamma");
+    REQUIRE(waitFor([&] { return guest.library.contains("Gamma"); }));
+    CHECK_FALSE(guest.library.contains("Alpha"));
+    CHECK(guest.library.get("Gamma")->name == "Gamma");
+    CHECK(refills == 4); // the two sets, the replace and the rename
+
+    // A rename collision overwrites on the peer (last-writer-wins): the
+    // peer may hold a definition the sender never heard of
+    const int before = refills;
+    guest.library.add(def("Delta", BasicComponents::OR)); // local only
+    host.library.rename("Beta", "Delta"); // the host knows no "Delta"
+    host.sync.sendLibraryRename("Beta", "Delta");
+    REQUIRE(waitFor([&] {
+        const SubcircuitDef* delta = guest.library.get("Delta");
+        return delta != nullptr &&
+               delta->components[0].kind == BasicComponents::BUFFER;
+    }));
+    CHECK_FALSE(guest.library.contains("Beta"));
+    CHECK(guest.library.definitions().size() == 2); // Gamma and Delta
+    CHECK(refills >= before + 2); // the local add and the remote rename
+
+    // delete: the peer forgets it
+    host.library.remove("Gamma");
+    host.sync.sendLibraryDelete("Gamma");
+    REQUIRE(waitFor([&] { return !guest.library.contains("Gamma"); }));
+    CHECK(guest.library.definitions().size() == 1);
+    CHECK(guest.library.contains("Delta"));
+}
+
+TEST_CASE("network: a remote instance edit applies over a diverged one")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    host.sync.shareCircuit();
+
+    auto* placed = new QtCircuit(inverterDef());
+    host.scene.addComponent(placed, QPointF(0, 0));
+
+    Peer guest;
+    REQUIRE(guest.join(port));
+    REQUIRE(waitFor([&] { return guest.circuit() != nullptr; }));
+    QtCircuit* copy = guest.circuit();
+    CHECK_FALSE(copy->diverged());
+
+    // The guest's copy carries a local edit: it is diverged
+    copy->setDiverged(true);
+
+    // The host edits the instance; the edit reaches the diverged copy,
+    // replaces its definition and leaves it diverged, so later fan-outs
+    // keep what arrived
+    SubcircuitDef edited = placed->definition();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    REQUIRE(host.scene.doSetDefinition(placed, edited));
+    REQUIRE(waitFor([&] {
+        return copy->definition().components[0].kind == BasicComponents::BUFFER;
+    }));
+    CHECK(copy->diverged());
+}
+
+TEST_CASE("network: a definition fan-out syncs every rebuilt instance")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    host.sync.shareCircuit();
+    host.library.add(inverterDef());
+
+    auto* first = new QtCircuit(inverterDef());
+    auto* second = new QtCircuit(inverterDef());
+    host.scene.addComponent(first, QPointF(0, 0));
+    host.scene.addComponent(second, QPointF(100, 0));
+
+    Peer guest;
+    REQUIRE(guest.join(port));
+    auto copies = [&] {
+        QList<QtCircuit*> out;
+        for (QtComponent* c : guest.scene.components())
+            if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+                out.append(circuit);
+        return out;
+    };
+    REQUIRE(waitFor([&] { return copies().size() == 2; }));
+
+    // The host edits the library definition: the fan-out rebuilds both of
+    // its instances (each a SET_DEFINITION like any instance edit) and the
+    // library entry itself goes out as a LIBRARY_SET
+    SubcircuitDef edited = inverterDef();
+    edited.components[0].kind = BasicComponents::BUFFER;
+    host.scene.applyDefinitionEdit("Inv", edited, host.library);
+    host.sync.sendLibrarySet(edited);
+
+    REQUIRE(waitFor([&] {
+        const QList<QtCircuit*> cs = copies();
+        return cs.size() == 2 &&
+               cs[0]->definition().components[0].kind ==
+                   BasicComponents::BUFFER &&
+               cs[1]->definition().components[0].kind ==
+                   BasicComponents::BUFFER;
+    }));
+    CHECK(host.library.get("Inv")->components[0].kind ==
+          BasicComponents::BUFFER);
+    CHECK(guest.library.get("Inv")->components[0].kind ==
+          BasicComponents::BUFFER);
 }

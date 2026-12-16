@@ -19,13 +19,14 @@
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/subcircuit/subcircuit-json.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 using proto::Op;
 using proto::OpType;
 
 CircuitSync::CircuitSync(CircuitScene* scene, CircuitSyncClient* client,
-                         QObject* parent)
-    : QObject(parent), scene_(scene), client_(client)
+                         QObject* parent, SubcircuitLibrary* library)
+    : QObject(parent), scene_(scene), client_(client), library_(library)
 {
     connect(scene, &CircuitScene::componentAdded, this,
             &CircuitSync::onComponentAdded);
@@ -267,6 +268,33 @@ void CircuitSync::onCircuitReset()
     queueOp(Op {});
 }
 
+void CircuitSync::sendLibrarySet(const SubcircuitDef& def)
+{
+    Op op;
+    op.type = OpType::LIBRARY_SET;
+    op.label = QString::fromStdString(def.name);
+    op.def = subcircuitToBytes(def);
+    queueOp(op);
+}
+
+void CircuitSync::sendLibraryRename(const std::string& from,
+                                    const std::string& to)
+{
+    Op op;
+    op.type = OpType::LIBRARY_RENAME;
+    op.label = QString::fromStdString(from);
+    op.new_name = QString::fromStdString(to);
+    queueOp(op);
+}
+
+void CircuitSync::sendLibraryDelete(const std::string& name)
+{
+    Op op;
+    op.type = OpType::LIBRARY_DELETE;
+    op.label = QString::fromStdString(name);
+    queueOp(op);
+}
+
 // ===========================================================================
 // Incoming
 // ===========================================================================
@@ -445,7 +473,38 @@ void CircuitSync::applyRemote(const Op& op)
     case OpType::SET_DEFINITION:
         if (auto* circuit = dynamic_cast<QtCircuit*>(c))
             if (const auto def = subcircuitFromBytes(op.def))
-                scene_->doSetDefinition(circuit, *def);
+                if (scene_->doSetDefinition(circuit, *def))
+                    // The instance carries an edited definition now: the
+                    // local divergence policy keeps it from later fan-outs
+                    circuit->setDiverged(true);
+        break;
+
+    case OpType::LIBRARY_SET:
+        if (library_)
+            if (const auto def = subcircuitFromBytes(op.def))
+                library_->set(*def);
+        break;
+
+    case OpType::LIBRARY_RENAME:
+        if (library_)
+        {
+            const std::string from = op.label.toStdString();
+            const std::string to = op.new_name.toStdString();
+            // An unknown `from` is a no-op. The local API refuses a taken
+            // name; a collaboration rename overwrites it instead
+            // (last-writer-wins, doc/networking.md)
+            if (library_->contains(from))
+            {
+                if (from != to && library_->contains(to))
+                    library_->remove(to);
+                library_->rename(from, to);
+            }
+        }
+        break;
+
+    case OpType::LIBRARY_DELETE:
+        if (library_)
+            library_->remove(op.label.toStdString());
         break;
     }
 }
