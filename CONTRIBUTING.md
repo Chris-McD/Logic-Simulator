@@ -28,6 +28,12 @@ AddressSanitizer):
   `build-release/main`.
 - `make clean` — remove the `build/` and `build-release/` directories.
 
+Windows (MSVC) Debug caveat: AddressSanitizer covers only the `main`
+executable. vcpkg's prebuilt Catch2 is not ASan-built, and MSVC ASan
+requires every linked static library to match its ABI guards, so
+`tests`/`tests_gfx` are built without sanitizers on Windows. On
+Linux/macOS all three targets are sanitized in Debug.
+
 CI builds and runs the tests in Debug and the release binaries in Release.
 
 ## Coding style

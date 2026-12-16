@@ -23,19 +23,28 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Test WebSockets)
 
 qt_standard_project_setup()
 
-# Per-configuration flags shared by all targets, applied through the
-# $<CONFIG:...> generator expressions below: warnings in every
-# configuration; ASan (plus debug info, libstdc++ assertions and the
-# LOGISIM_ASAN definition on non-MSVC) in Debug; minimal -O2 in Release
-# (overriding CMake's default -O3), no -g, no ASan.
+# Per-configuration flags applied through the $<CONFIG:...> generator
+# expressions below: warnings in every configuration; ASan (plus debug
+# info, libstdc++ assertions and the LOGISIM_ASAN definition on
+# GCC/Clang) in Debug — on MSVC for `main` only, see the note below;
+# minimal -O2 in Release (overriding CMake's default -O3), no -g, no
+# ASan.
 if(MSVC)
     set(LOGISIM_WARN_FLAGS /W4 /utf-8)
-    set(LOGISIM_DEBUG_COMPILE_FLAGS /fsanitize=address)
-    set(LOGISIM_DEBUG_LINK_FLAGS /fsanitize=address)
+    # MSVC ASan caveat: ASan-instrumented code must link against ASan-built
+    # static libraries, but vcpkg's prebuilt Catch2 is not — mismatched
+    # annotate_* runtime guards fail the link with LNK2038. So ASan is
+    # enabled for `main` only; tests/tests_gfx stay unsanitized on Windows.
+    # /fsanitize=address is also compile-only on MSVC (the linker rejects
+    # it with LNK4044), so no link flags are set.
+    set(LOGISIM_DEBUG_COMPILE_FLAGS "")
+    set(LOGISIM_MAIN_DEBUG_COMPILE_FLAGS /fsanitize=address)
+    set(LOGISIM_DEBUG_LINK_FLAGS "")
     set(LOGISIM_RELEASE_COMPILE_FLAGS /O2)
 else()
     set(LOGISIM_WARN_FLAGS -Wall -Wextra)
     set(LOGISIM_DEBUG_COMPILE_FLAGS -fsanitize=address -g -D_GLIBCXX_ASSERTIONS)
+    set(LOGISIM_MAIN_DEBUG_COMPILE_FLAGS ${LOGISIM_DEBUG_COMPILE_FLAGS})
     set(LOGISIM_DEBUG_LINK_FLAGS -fsanitize=address)
     set(LOGISIM_RELEASE_COMPILE_FLAGS -O2)
     # Lets code referencing the LeakSanitizer interface tell that the ASan
@@ -57,7 +66,7 @@ target_link_libraries(main PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::WebSocke
 
 target_compile_options(main PRIVATE
     ${LOGISIM_WARN_FLAGS}
-    $<$<CONFIG:Debug>:${LOGISIM_DEBUG_COMPILE_FLAGS}>
+    $<$<CONFIG:Debug>:${LOGISIM_MAIN_DEBUG_COMPILE_FLAGS}>
     $<$<CONFIG:Release>:${LOGISIM_RELEASE_COMPILE_FLAGS}>
 )
 target_compile_definitions(main PRIVATE
