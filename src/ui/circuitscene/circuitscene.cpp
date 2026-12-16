@@ -1089,8 +1089,10 @@ void CircuitScene::resetSimulation()
     afterEdit();
 
     // Zero the clock last: the passes above re-settle the reset itself, and
-    // Time 0 must be observable in every mode.
+    // Time 0 must be observable in every mode. Announce the zeroed clock
+    // afterwards, so the status bar never shows the pre-reset time.
     p_scheduler_->resetTime();
+    emit simulationChanged();
 }
 
 

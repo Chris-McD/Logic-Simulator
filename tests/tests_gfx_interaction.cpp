@@ -2636,6 +2636,8 @@ TEST_CASE("Reset zeroes the simulation clock")
     REQUIRE(view != nullptr);
     CircuitScene* root = view->currentScene();
     REQUIRE(root != nullptr);
+    auto* sim_label = win.findChild<QLabel*>(QStringLiteral("simStatusLabel"));
+    REQUIRE(sim_label != nullptr);
 
     // Advance the clock: one step moves time by one, guards a vacuous pass.
     root->stepSimulation();
@@ -2649,6 +2651,10 @@ TEST_CASE("Reset zeroes the simulation clock")
     REQUIRE(reset_act != nullptr);
     reset_act->trigger();
     CHECK(root->time() == 0);
+    // The status-bar label must show the zeroed clock immediately: no extra
+    // trigger refreshes it, so the emit that updates it must follow the
+    // resetTime() that zeroes the clock.
+    CHECK(sim_label->text().contains(QStringLiteral("Time 0")));
 }
 
 TEST_CASE("properties panel follows the active scene's selection")
