@@ -1638,23 +1638,20 @@ QStringList crumbTexts(NavBreadcrumbs* crumbs)
     return texts;
 }
 
-// True when the viewport's top-left strip region holds pixels that are not
-// the scene background: on a shown view the strip really composites over the
-// canvas there, instead of only claiming to via internal state.
-bool stripPainted(const CircuitView& view, const NavBreadcrumbs& crumbs)
+// True when the strip really paints onto the canvas: grab the viewport's
+// top-left region with the strip shown, then hidden again, and require the
+// two grabs to differ there. Comparing against the scene background color
+// alone would prove nothing — drawBackground paints grid dots over the whole
+// exposed rect, so any region there looks "painted" regardless of the strip.
+// Assumes the strip is pinned at (0, 0); callers check that right before.
+bool stripPainted(const CircuitView& view, NavBreadcrumbs& crumbs)
 {
-    const QImage shot = view.viewport()->grab().toImage();
-    const QColor background = view.scene()->backgroundBrush().color();
-    int painted = 0;
-    for (int y = 0; y < crumbs.height(); ++y)
-    {
-        for (int x = 0; x < crumbs.width(); ++x)
-        {
-            if (!colorsClose(shot.pixelColor(x, y), background))
-                ++painted;
-        }
-    }
-    return painted > 0;
+    const QRect strip {0, 0, crumbs.width(), crumbs.height()};
+    const QImage shown = view.viewport()->grab().toImage().copy(strip);
+    crumbs.hide();
+    const QImage hidden = view.viewport()->grab().toImage().copy(strip);
+    crumbs.show();
+    return shown != hidden;
 }
 
 QAction* actionWithText(const MainWindow& win, const QString& text)
