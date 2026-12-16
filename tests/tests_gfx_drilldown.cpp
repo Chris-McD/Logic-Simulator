@@ -182,6 +182,23 @@ SubcircuitDef simpleDef()
     def.wires.push_back(Wire {{0, 0, true, false}, {1, 0, false, false}});
     return def;
 }
+
+// The smallest definition with a port-to-port wire: input port A drives
+// output port Y directly, with no gate in between.
+SubcircuitDef directDef()
+{
+    using Pin = SubcircuitDef::Pin;
+    using Wire = SubcircuitDef::Wire;
+
+    SubcircuitDef def;
+    def.name = "direct";
+    def.inputs.push_back(Pin {"A", 0, 100});
+    def.outputs.push_back(Pin {"Y", 400, 100});
+    // Both ends are sub_pin endpoints: the input port's output pin drives
+    // the output port's input pin.
+    def.wires.push_back(Wire {{0, 0, true, false}, {0, 0, true, true}});
+    return def;
+}
 } // namespace
 
 TEST_CASE("Level builder creates the definition's items", "[drilldown]")
@@ -248,6 +265,25 @@ TEST_CASE("Level extract recovers an equal definition", "[drilldown]")
     CHECK(back.components.size() == def.components.size());
     CHECK(back.wires.size() == def.wires.size());
     CHECK(back.nested.size() == def.nested.size());
+    CHECK(defsEqual(back, def));
+}
+
+TEST_CASE("Port-to-port wires survive the round trip", "[drilldown]")
+{
+    const SubcircuitDef def = directDef();
+    const std::unique_ptr<CircuitScene> scene = buildLevelScene(def);
+
+    // The wire exists between the two port items.
+    QtPort* a = findPort(*scene, "A");
+    QtPort* y = findPort(*scene, "Y");
+    REQUIRE(a != nullptr);
+    REQUIRE(y != nullptr);
+    CHECK(countWires(*scene) == 1);
+    CHECK(a->outputPin(0)->wires().size() == 1);
+    CHECK(y->inputPin(0)->wires().size() == 1);
+
+    // Extract re-encodes both ends as sub_pin endpoints.
+    const SubcircuitDef back = extractLevelScene(*scene);
     CHECK(defsEqual(back, def));
 }
 
