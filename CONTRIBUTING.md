@@ -16,13 +16,25 @@ Prerequisites:
 
 The lint targets additionally require `clang-format` and `run-clang-tidy`.
 
-Build commands:
+Build commands (Debug is the default — local builds carry debug info and
+AddressSanitizer):
 
-- `make configure` — configure the Ninja build tree (`cmake -S . -B build -G Ninja`).
+- `make configure` — configure the Ninja build tree (`cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug`).
 - `make all` — configure and build everything (the `build_all` target).
 - `make run` — build the main executable and run `./build/main`.
-- `make test` — build the graphics tests executable and run `./build/tests_gfx`.
-- `make clean` — remove the build directory.
+- `make test` — build and run the unit tests (`./build/tests`) and the
+  graphics tests (`./build/tests_gfx`).
+- `make release` — build an optimized `main` without sanitizers at
+  `build-release/main`.
+- `make clean` — remove the `build/` and `build-release/` directories.
+
+Windows (MSVC) Debug caveat: AddressSanitizer covers only the `main`
+executable. vcpkg's prebuilt Catch2 is not ASan-built, and MSVC ASan
+requires every linked static library to match its ABI guards, so
+`tests`/`tests_gfx` are built without sanitizers on Windows. On
+Linux/macOS all three targets are sanitized in Debug.
+
+CI builds and runs the tests in Debug and the release binaries in Release.
 
 ## Coding style
 

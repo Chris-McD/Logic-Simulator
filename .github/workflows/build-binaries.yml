@@ -1,0 +1,73 @@
+# Builds the `main` executable (Release) on Linux, Windows and macOS and
+# uploads the binaries as artifacts. The GUI app is only built, never run.
+name: Build binaries
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # CMake >= 4.1 (the cmake in the ubuntu apt repos is too old)
+      - uses: lukka/get-cmake@v4.5.1
+
+      # Per-OS dependencies: Catch2 3 and ninja. Qt6 comes from Homebrew on
+      # macOS and from install-qt-action (below) on Linux and Windows.
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y catch2 ninja-build
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install qt catch2 ninja
+
+      - name: Install dependencies (Windows)
+        if: runner.os == 'Windows'
+        run: vcpkg install catch2:x64-windows
+
+      # The action prepends Qt's bin directory to PATH, which is enough for
+      # CMake's find_package(Qt6) to locate the installation.
+      - name: Install Qt (Linux, Windows)
+        if: runner.os != 'macOS'
+        uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: '6.8.2'
+          modules: qtwebsockets
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S . -B build \
+            ${{ matrix.os == 'windows-latest' && '-A x64 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '-G Ninja -DCMAKE_BUILD_TYPE=Release' }} \
+            ${{ matrix.os == 'macos-latest' && '-DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix)"' || '' }}
+
+      - name: Build main
+        run: cmake --build build --config Release --target main
+
+      # Package the built executable (raw binary, no Qt bundling).
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive build/Release/main.exe main-windows.zip
+
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        run: tar -czf main-${{ runner.os }}.tar.gz -C build main
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: main-${{ matrix.os }}
+          path: ${{ runner.os == 'Windows' && 'main-windows.zip' || 'main-*.tar.gz' }}

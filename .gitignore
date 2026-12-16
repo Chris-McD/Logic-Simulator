@@ -1,5 +1,6 @@
 build/
 build-mac/
+build-release/
 vcpkg/
 
 .DS_store
