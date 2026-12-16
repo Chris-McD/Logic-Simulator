@@ -2944,8 +2944,8 @@ TEST_CASE("wire-only Copy is enabled and reaches the clipboard-clear path")
     CircuitScene* scene = view->currentScene();
     REQUIRE(scene != nullptr);
 
-    QtSwitch* sw = new QtSwitch("S");
-    QtLed* led = new QtLed("L");
+    auto* sw = new QtSwitch("S");
+    auto* led = new QtLed("L");
     scene->addComponent(sw, QPointF(0, 0));
     scene->addComponent(led, QPointF(200, 0));
     scene->connectPins(sw->outputPin(0), led->inputPin(0));

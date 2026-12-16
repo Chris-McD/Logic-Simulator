@@ -231,8 +231,8 @@ TEST_CASE("wire-only copy shows status hint and clears clipboard")
     CircuitScene* scene = view->currentScene();
     REQUIRE(scene != nullptr);
 
-    QtSwitch* sw = new QtSwitch("S");
-    QtLed* led = new QtLed("L");
+    auto* sw = new QtSwitch("S");
+    auto* led = new QtLed("L");
     scene->addComponent(sw, QPointF(0, 0));
     scene->addComponent(led, QPointF(200, 0));
     scene->connectPins(sw->outputPin(0), led->inputPin(0));
@@ -275,7 +275,7 @@ TEST_CASE("component copy shows no hint")
     CircuitScene* scene = view->currentScene();
     REQUIRE(scene != nullptr);
 
-    QtSwitch* sw = new QtSwitch("S");
+    auto* sw = new QtSwitch("S");
     scene->addComponent(sw, QPointF(0, 0));
 
     QAction* copy_act = actionWithText(win, QStringLiteral("&Copy"));
