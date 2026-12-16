@@ -28,7 +28,7 @@ The same reference is available in the app under **Help > Controls**.
 | Action | How |
 | --- | --- |
 | Zoom | Mouse wheel (zooms around the cursor), or `+` / `-` |
-| Pan | Drag with the middle mouse button |
+| Pan | Drag with the middle mouse button, or arrow keys |
 | Wire two pins | Left-drag from a pin to another pin and release to connect |
 | Move components | Drag a selected component; the whole selection moves as one undoable step |
 | Toggle a switch | Click the switch body |
