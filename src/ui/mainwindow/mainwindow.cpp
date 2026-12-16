@@ -208,12 +208,15 @@ void MainWindow::loadDemo()
     recountLabels();
     circuitview_->fitCircuit();
     setProjectPath({});
-    
+  
     // circuitscene_->clearCircuit();
     // input_count_ = output_count_ = place_count_ = 0;
     // buildDemo();
     // circuitview_->fitCircuit();
     // setProjectPath({});
+    // The demo is not a project file, so it gets its own title instead of
+    // the untitled-project one, to tell the two apart at a glance.
+    setWindowTitle(tr("Demo Circuit - LogiSim"));
 }
 
 /*****************************************************************************
