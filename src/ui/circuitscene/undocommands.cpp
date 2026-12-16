@@ -9,6 +9,7 @@
  ****************************************************************************/
 #include "ui/circuitscene/undocommands.h"
 #include <QObject> // QObject::tr for command texts
+#include <utility>
 #include "ui/circuitsync/circuitsync.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 
@@ -271,33 +272,32 @@ void SetInputNegatedCommand::undo()
 // ---------------------------------------------------------------------------
 ApplySubcircuitEdit::ApplySubcircuitEdit(CircuitScene* scene,
                                          quint64 instance_id,
-                                         const SubcircuitDef& old_def,
+                                         SubcircuitDef old_def,
                                          bool old_diverged,
-                                         const SubcircuitDef& new_def)
-    : mode_(Mode::Instance),
+                                         SubcircuitDef new_def)
+    : mode_(Mode::INSTANCE),
       scene_(scene),
       instance_id_(instance_id),
-      old_def_(old_def),
+      old_def_(std::move(old_def)),
       old_diverged_(old_diverged),
-      new_def_(new_def)
+      new_def_(std::move(new_def))
 {
     setText(QObject::tr("Edit subcircuit instance"));
 }
 
 ApplySubcircuitEdit::ApplySubcircuitEdit(
-    CircuitScene* scene, SubcircuitLibrary* library,
-    const std::string& lib_name, const SubcircuitDef& old_lib_def,
-    bool old_lib_def_existed, const QList<Target>& targets,
-    const SubcircuitDef& new_def, CircuitSync* sync)
-    : mode_(Mode::Definition),
+    CircuitScene* scene, SubcircuitLibrary* library, std::string lib_name,
+    SubcircuitDef old_lib_def, bool old_lib_def_existed,
+    const QList<Target>& targets, SubcircuitDef new_def, CircuitSync* sync)
+    : mode_(Mode::DEFINITION),
       scene_(scene),
       library_(library),
-      lib_name_(lib_name),
-      old_lib_def_(old_lib_def),
+      lib_name_(std::move(lib_name)),
+      old_lib_def_(std::move(old_lib_def)),
       old_lib_def_existed_(old_lib_def_existed),
       targets_(targets),
       sync_(sync),
-      new_def_(new_def)
+      new_def_(std::move(new_def))
 {
     setText(QObject::tr("Edit subcircuit definition"));
 }
@@ -311,7 +311,7 @@ QtCircuit* ApplySubcircuitEdit::find(quint64 id) const
 
 void ApplySubcircuitEdit::redo()
 {
-    if (mode_ == Mode::Definition)
+    if (mode_ == Mode::DEFINITION)
     {
         library_->set(new_def_);
         // The library entry itself goes out as a LIBRARY_SET; the instance
@@ -340,7 +340,7 @@ void ApplySubcircuitEdit::redo()
 
 void ApplySubcircuitEdit::undo()
 {
-    if (mode_ == Mode::Definition)
+    if (mode_ == Mode::DEFINITION)
     {
         if (old_lib_def_existed_)
             library_->set(old_lib_def_);

@@ -126,7 +126,7 @@ std::unique_ptr<CircuitScene> buildLevelScene(const SubcircuitDef& def)
         scene->addComponent(item, QPointF(comp.x, comp.y));
     }
 
-    auto pinFor = [&](const SubcircuitDef::Endpoint& e) -> QtPin* {
+    auto pin_for = [&](const SubcircuitDef::Endpoint& e) -> QtPin* {
         if (e.isSubPin)
         {
             // A sub_pin endpoint indexes the port series isOutput selects.
@@ -139,7 +139,7 @@ std::unique_ptr<CircuitScene> buildLevelScene(const SubcircuitDef& def)
         return e.isOutput ? comp->outputPin(e.pin) : comp->inputPin(e.pin);
     };
     for (const SubcircuitDef::Wire& wire : def.wires)
-        scene->connectPins(pinFor(wire.from), pinFor(wire.to));
+        scene->connectPins(pin_for(wire.from), pin_for(wire.to));
 
     return scene;
 }
@@ -221,7 +221,7 @@ SubcircuitDef extractLevelScene(const CircuitScene& scene)
     }
 
     // Wires: endpoints first, then the canonical order of both ends.
-    auto endpointFor = [&](const QtPin* pin) -> SubcircuitDef::Endpoint {
+    auto endpoint_for = [&](const QtPin* pin) -> SubcircuitDef::Endpoint {
         auto* owner = pin->owner();
         if (auto* port = dynamic_cast<QtPort*>(owner))
         {
@@ -244,8 +244,8 @@ SubcircuitDef extractLevelScene(const CircuitScene& scene)
     ordered.reserve(wires.size());
     for (QtWire* wire : wires)
     {
-        const SubcircuitDef::Endpoint from = endpointFor(wire->from());
-        const SubcircuitDef::Endpoint to = endpointFor(wire->to());
+        const SubcircuitDef::Endpoint from = endpoint_for(wire->from());
+        const SubcircuitDef::Endpoint to = endpoint_for(wire->to());
         ordered.push_back(OrderedWire {from, to, keyOf(from), keyOf(to)});
     }
     std::sort(ordered.begin(), ordered.end(),

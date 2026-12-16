@@ -25,8 +25,8 @@ class QtCircuit;
  * @brief Which side of a definition a level was opened from
  *****************************************************************************/
 enum class NavMode {
-    Instance,   ///< an instance's definition, applied back to that instance
-    Definition, ///< a library definition, fanned out on exit
+    INSTANCE,   ///< an instance's definition, applied back to that instance
+    DEFINITION, ///< a library definition, fanned out on exit
 };
 
 /*****************************************************************************
@@ -42,7 +42,7 @@ struct NavLevel
 {
     std::unique_ptr<CircuitScene> scene; ///< the level scene, owned here
     SubcircuitDef def;                   ///< working copy of the definition
-    NavMode mode = NavMode::Instance;
+    NavMode mode = NavMode::INSTANCE;
     QtCircuit* source = nullptr; ///< drilled instance (Instance mode)
     std::string lib_name;        ///< library definition (Definition mode)
     NavLevel* parent = nullptr;  ///< level pushed from, nullptr = root

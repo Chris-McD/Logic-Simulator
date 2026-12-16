@@ -253,8 +253,8 @@ public:
      * @param[in] new_def Replacement definition
      *************************************************************************/
     ApplySubcircuitEdit(CircuitScene* scene, quint64 instance_id,
-                        const SubcircuitDef& old_def, bool old_diverged,
-                        const SubcircuitDef& new_def);
+                        SubcircuitDef old_def, bool old_diverged,
+                        SubcircuitDef new_def);
 
     /*************************************************************************
      * @brief Definition mode: edits the library entry and its fan-out
@@ -268,16 +268,14 @@ public:
      * @param[in] sync Session the library entry is shared with, or nullptr
      *************************************************************************/
     ApplySubcircuitEdit(CircuitScene* scene, SubcircuitLibrary* library,
-                        const std::string& lib_name,
-                        const SubcircuitDef& old_lib_def,
+                        std::string lib_name, SubcircuitDef old_lib_def,
                         bool old_lib_def_existed, const QList<Target>& targets,
-                        const SubcircuitDef& new_def,
-                        CircuitSync* sync = nullptr);
+                        SubcircuitDef new_def, CircuitSync* sync = nullptr);
 
     void undo() override;
     void redo() override;
 private:
-    enum class Mode { Instance, Definition };
+    enum class Mode { INSTANCE, DEFINITION };
 
     /*************************************************************************
      * @brief Looks an instance up by its recorded id

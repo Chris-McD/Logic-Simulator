@@ -87,7 +87,7 @@ void CircuitView::pushInstance(QtCircuit* instance)
 {
     if (!instance)
         return;
-    pushLevel(instance->definition(), NavMode::Instance, instance, {});
+    pushLevel(instance->definition(), NavMode::INSTANCE, instance, {});
 }
 
 /*****************************************************************************
@@ -99,7 +99,7 @@ void CircuitView::pushDefinition(const std::string& name)
     const SubcircuitDef* def = p_library_->get(name);
     if (!def)
         return;
-    pushLevel(*def, NavMode::Definition, nullptr, name);
+    pushLevel(*def, NavMode::DEFINITION, nullptr, name);
 }
 
 /*****************************************************************************
@@ -169,7 +169,7 @@ void CircuitView::popTo(int keep)
                 circuitscene_->undoStack()->beginMacro(tr("Exit subcircuit"));
                 macro_open = true;
             }
-            if (level->mode == NavMode::Instance)
+            if (level->mode == NavMode::INSTANCE)
                 circuitscene_->applyInstanceEdit(level->source, extracted);
             else
                 circuitscene_->applyDefinitionEdit(level->lib_name, extracted,
@@ -202,7 +202,7 @@ void CircuitView::updateBreadcrumbs()
     for (int i = 0; i < nav_stack_.depth(); ++i)
     {
         const NavLevel* level = nav_stack_.at(i);
-        const bool defn = level->mode == NavMode::Definition;
+        const bool defn = level->mode == NavMode::DEFINITION;
         const std::string name =
             defn
                 ? level->lib_name
