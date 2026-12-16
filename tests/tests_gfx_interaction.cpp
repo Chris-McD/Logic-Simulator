@@ -1,6 +1,7 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QColor>
+#include <QContextMenuEvent>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QGraphicsPathItem>
@@ -223,6 +224,33 @@ QAction* findAction(const QMenu* menu, const QString& text)
         if (a->text() == text)
             return a;
     return nullptr;
+}
+
+// Drives the view's LIVE context-menu path (contextMenuEvent -> itemAt ->
+// exec) at a scene position: the event lands on the viewport like a real
+// right-click, and the popup is closed from a zero-timer so exec() returns.
+// The action texts are collected while the menu is alive — contextMenuEvent
+// owns it and destroys it on return. Returns false when no menu was built.
+bool contextMenuAt(CircuitView& view, const QPointF& scene_pos,
+                   QStringList* texts)
+{
+    view.centerOn(scene_pos);
+    const QPoint vp = toViewport(&view, scene_pos);
+    bool seen = false;
+    QTimer::singleShot(0, [&] {
+        const auto menus = view.findChildren<QMenu*>();
+        if (menus.isEmpty())
+            return;
+        seen = true;
+        QMenu* menu = menus.last();
+        for (QAction* a : menu->actions())
+            texts->append(a->text());
+        menu->close();
+    });
+    QContextMenuEvent ev(QContextMenuEvent::Mouse, vp,
+                         view.viewport()->mapToGlobal(vp));
+    QApplication::sendEvent(view.viewport(), &ev);
+    return seen;
 }
 
 } // namespace gfx_context_test
@@ -2608,6 +2636,236 @@ TEST_CASE("Properties from inside a level selects and shows in the level")
     CHECK(level->selectedItems().size() == 1);
     CHECK(root->selectedItems().isEmpty());
     CHECK(label_edit->text() == QStringLiteral("G")); // shown without waiting
+}
+
+TEST_CASE("sim actions route to the active scene")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    auto* sw =
+        dynamic_cast<QtSwitch*>(findGate(*level, BasicComponents::SWITCH));
+    QtComponent* led = findGate(*level, BasicComponents::LED);
+    REQUIRE(sw != nullptr);
+    REQUIRE(led != nullptr);
+
+    // Manual mode at the LEVEL, toggled through the menu action.
+    QAction* auto_run_act = actionWithText(win, QStringLiteral("&AutoRun"));
+    REQUIRE(auto_run_act != nullptr);
+    auto_run_act->trigger();
+    CHECK_FALSE(level->autoRun());
+
+    // Step: the pending toggle settles on the LEVEL — its status leaves
+    // PENDING only when the LEVEL's own scheduler runs.
+    level->toggleSwitch(sw);
+    REQUIRE(level->simStatus() == CircuitScene::SimStatus::PENDING);
+    QAction* step_act = actionWithText(win, QStringLiteral("&Step Simulation"));
+    REQUIRE(step_act != nullptr);
+    step_act->trigger();
+    CHECK(level->simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK(led->get_state() == State::ON); // the LEVEL's LED lit up
+
+    // Reset: the LEVEL's scheduler memory is cleared and requeued, so the
+    // LEVEL's status goes pending again while the root keeps its settled
+    // state. (Switches keep their positions, so the level re-settles to
+    // the same values.) Routing this to the hidden root left the level
+    // settled.
+    QAction* reset_act =
+        actionWithText(win, QStringLiteral("R&eset Simulation"));
+    REQUIRE(reset_act != nullptr);
+    reset_act->trigger();
+    CHECK(level->simStatus() == CircuitScene::SimStatus::PENDING);
+    CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
+
+    // Run: settles the LEVEL again, not the hidden root.
+    level->toggleSwitch(sw);
+    REQUIRE(level->simStatus() == CircuitScene::SimStatus::PENDING);
+    QAction* run_act = actionWithText(win, QStringLiteral("&Run Simulation"));
+    REQUIRE(run_act != nullptr);
+    run_act->trigger();
+    CHECK(led->get_state() == State::OFF);
+    CHECK(level->simStatus() == CircuitScene::SimStatus::SETTLED);
+
+    // The root was never simulated by any of this.
+    CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
+}
+
+TEST_CASE("Run enablement follows the active scene's AutoRun")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    QAction* run_act = actionWithText(win, QStringLiteral("&Run Simulation"));
+    REQUIRE(run_act != nullptr);
+    CHECK_FALSE(run_act->isEnabled()); // root starts in AutoRun
+
+    QAction* auto_run_act = actionWithText(win, QStringLiteral("&AutoRun"));
+    REQUIRE(auto_run_act != nullptr);
+    auto_run_act->trigger(); // manual at the ROOT
+    CHECK_FALSE(root->autoRun());
+    CHECK(run_act->isEnabled());
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    CHECK_FALSE(level->autoRun()); // inherited from the root
+    CHECK(run_act->isEnabled());
+
+    // AutoRun at the LEVEL disables Run although the root is manual:
+    // enablement follows the LEVEL, not the root.
+    auto_run_act->trigger();
+    CHECK(level->autoRun());
+    CHECK_FALSE(run_act->isEnabled());
+
+    // Pop back: the rebind sees the checked state flip (level auto -> root
+    // manual) and Run re-enables from the ROOT scene's state.
+    QTest::keyClick(view->viewport(), Qt::Key_Escape);
+    CHECK(view->navDepth() == 0);
+    CHECK_FALSE(root->autoRun());
+    CHECK(run_act->isEnabled());
+}
+
+TEST_CASE("in-level mouse selection shows the properties fields")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    auto* panel = win.findChild<PropertiesPanel*>();
+    REQUIRE(panel != nullptr);
+    auto* label_edit = panel->findChild<QLineEdit*>();
+    REQUIRE(label_edit != nullptr);
+
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    // Click the in-level gate's painted body like a user would.
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    clickView(view, QPointF(70, 40));
+    guiApp().processEvents(); // the panel's refresh is queued
+
+    CHECK(gate->isSelected());
+    CHECK(label_edit->text() == QStringLiteral("G"));
+}
+
+TEST_CASE("context menu event path inside a level")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    QtComponent* sw = findGate(*level, BasicComponents::SWITCH);
+    QtComponent* led = findGate(*level, BasicComponents::LED);
+    REQUIRE(sw != nullptr);
+    REQUIRE(led != nullptr);
+
+    // Drive the live path contextMenuEvent -> itemAt -> exec on the
+    // in-level switch body: the component entries must show up.
+    QStringList texts;
+    CHECK(gfx_context_test::contextMenuAt(*view, QPointF(45, 20), &texts));
+    CHECK(texts.contains(QStringLiteral("Rename")));
+    CHECK(texts.contains(QStringLiteral("Properties...")));
+
+    // A wire or a pin under the cursor yields a ZERO-action menu (a wire is
+    // neither a component nor a drill-down holder, a QtPin is not a
+    // QtComponent). The live exec() on an empty menu displays nothing and
+    // returns at once, so the zero-action result is pinned through the
+    // exposed builder instead. The menu-content decision is out of scope.
+    level->clearSelection();
+    QtWire* wire = sw->outputPin(0)->wires().first();
+    gfx_context_test::MenuView menu_view(level);
+    CHECK(menu_view.buildContextMenu(wire)->actions().isEmpty());
+    CHECK(menu_view.buildContextMenu(sw->outputPin(0))->actions().isEmpty());
+}
+
+TEST_CASE("Create Subcircuit follows the active scene's selection")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    QtComponent* sw = findGate(*level, BasicComponents::SWITCH);
+    QtComponent* led = findGate(*level, BasicComponents::LED);
+    REQUIRE(sw != nullptr);
+    REQUIRE(led != nullptr);
+
+    // The selection lives in the LEVEL; the right-click lands on the
+    // unselected switch, so only the active scene's selection can add the
+    // Create Subcircuit entry.
+    led->setSelected(true);
+    CHECK(root->selectedItems().isEmpty());
+
+    QStringList texts;
+    CHECK(gfx_context_test::contextMenuAt(*view, QPointF(45, 20), &texts));
+    CHECK(texts.contains(QStringLiteral("Create Subcircuit")));
+}
+
+TEST_CASE("toolbar Clear empties the active scene")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    CHECK_FALSE(level->components().isEmpty());
+
+    QAction* clear_act = actionWithText(win, QStringLiteral("Clear"));
+    REQUIRE(clear_act != nullptr);
+    clear_act->trigger();
+
+    // Clear acts where the user is editing: the LEVEL empties, the root
+    // keeps its instance.
+    CHECK(level->components().isEmpty());
+    bool root_kept_instance = false;
+    for (QtComponent* c : root->components())
+        if (c == instance)
+            root_kept_instance = true;
+    CHECK(root_kept_instance);
 }
 
 TEST_CASE("copying a component-less selection clears the clipboard")

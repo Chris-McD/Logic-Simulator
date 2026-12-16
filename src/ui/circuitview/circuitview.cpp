@@ -379,7 +379,10 @@ void CircuitView::createSubcircuitFromSelection(const QString& name)
 {
     if (name.isEmpty())
         return;
-    auto def = circuitscene_->createSubcircuit(name.toStdString());
+    // Collapse the ACTIVE scene's selection, matching the menu entry's
+    // visibility check: inside a level that is the level, with its own
+    // undo stack.
+    auto def = currentScene()->createSubcircuit(name.toStdString());
     if (def && p_library_->add(*def))
         emit subcircuitAdded(name);
 }
@@ -507,7 +510,9 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
     auto* comp = dynamic_cast<QtComponent*>(item);
 
     bool has_component_selection = false;
-    for (QGraphicsItem* selected : circuitscene_->selectedItems())
+    // The selection that matters is the ACTIVE scene's: the item under the
+    // cursor lives there, and a level's selection is invisible at the root.
+    for (QGraphicsItem* selected : currentScene()->selectedItems())
         if (dynamic_cast<QtComponent*>(selected))
         {
             has_component_selection = true;

@@ -50,7 +50,7 @@ public:
     [[nodiscard]] SubcircuitLibrary& library() const;
 
     /*************************************************************************
-     * @brief Collapses the current selection into a named subcircuit
+     * @brief Collapses the ACTIVE scene's selection into a named subcircuit
      * @param[in] name Name of the definition to register
      * @details Registers the extracted definition in the library and notifies
      *          listeners. Does nothing when nothing is selected.

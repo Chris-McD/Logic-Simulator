@@ -522,16 +522,22 @@ void MainWindow::createActions()
                     tr("&Run Simulation"), this);
     run_act_->setShortcut(QKeySequence(Qt::Key_F5));
     run_act_->setStatusTip(tr("Run until the circuit settles"));
-    connect(run_act_, &QAction::triggered, this,
-            [this] { circuitscene_->simulate(); });
+    // Run, Step and Reset act on the ACTIVE scene: a drill-down level has
+    // its own simulation, and the hidden root must not be touched.
+    connect(run_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->simulate();
+    });
 
     step_act_ =
         new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),
                     tr("&Step Simulation"), this);
     step_act_->setShortcut(QKeySequence(Qt::Key_F10));
     step_act_->setStatusTip(tr("Run one simulation pass"));
-    connect(step_act_, &QAction::triggered, this,
-            [this] { circuitscene_->stepSimulation(); });
+    connect(step_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->stepSimulation();
+    });
 
     reset_sim_act_ =
         new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
@@ -539,8 +545,10 @@ void MainWindow::createActions()
     reset_sim_act_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
     reset_sim_act_->setStatusTip(tr("Set every signal back to unknown (U); "
                                     "switches keep their positions"));
-    connect(reset_sim_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::resetSimulation);
+    connect(reset_sim_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->resetSimulation();
+    });
 
     updateActions();
     rebindSceneActions(); // bind edit enablement to the root scene
@@ -816,11 +824,12 @@ void MainWindow::updateSimStatus()
  * @brief MainWindow updateActions enables actions that can do something
  * @details
  * Cut/Copy need a selected component, Paste a circuit on the clipboard,
- * and Run is only needed with AutoRun off.
+ * and Run is only needed with the ACTIVE scene's AutoRun off.
  *****************************************************************************/
 void MainWindow::updateActions()
 {
-    run_act_->setEnabled(!circuitscene_->autoRun());
+    if (CircuitScene* scene = activeScene())
+        run_act_->setEnabled(!scene->autoRun());
 }
 
 /*****************************************************************************
@@ -970,8 +979,11 @@ void MainWindow::buildToolbar()
     });
 
     QAction* clear = tb->addAction(QStringLiteral("Clear"));
+    // Clear acts on the ACTIVE scene, like the sim actions and Delete:
+    // inside a level it empties the level, not the hidden root.
     connect(clear, &QAction::triggered, this, [this] {
-        circuitscene_->clearCircuit();
+        if (auto* scene = activeScene())
+            scene->clearCircuit();
         input_count_ = output_count_ = place_count_ = 0;
     });
 
