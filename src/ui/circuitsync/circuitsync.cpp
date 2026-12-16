@@ -498,6 +498,17 @@ void CircuitSync::applyRemote(const Op& op)
                 if (from != to && library_->contains(to))
                     library_->remove(to);
                 library_->rename(from, to);
+                // Instances built from the old name follow the rename: a
+                // later adoption of them must not re-add the old name
+                // beside the new one (QA F5a)
+                for (QtComponent* comp : scene_->components())
+                    if (auto* circuit = dynamic_cast<QtCircuit*>(comp);
+                        circuit && circuit->definition().name == from)
+                    {
+                        SubcircuitDef renamed = circuit->definition();
+                        renamed.name = to;
+                        scene_->doSetDefinition(circuit, renamed);
+                    }
             }
         }
         break;

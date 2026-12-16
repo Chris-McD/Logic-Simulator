@@ -594,6 +594,71 @@ TEST_CASE("network: dock rename and delete sync from the real handlers")
     CHECK(refills == 3);
 }
 
+TEST_CASE("network: a peer rename leaves no duplicate beside a local instance")
+{
+    guiApp();
+    const quint16 port = freePort();
+
+    MainWindow host;
+    auto* host_view = host.findChild<CircuitView*>();
+    REQUIRE(host_view != nullptr);
+    REQUIRE(host_view->library().add(inverterDef()));
+    CircuitScene* host_scene = host_view->currentScene();
+    REQUIRE(host_scene != nullptr);
+    // A top-level instance of the entry: the guest adopts it, and the
+    // adoption that follows a peer rename must not re-add the old name
+    // beside the new one (QA F5a)
+    host_scene->addComponent(new QtCircuit(inverterDef()), QPointF(0, 0));
+    REQUIRE(host.beginSession(CollabDialog::SessionRole::HOST,
+                              QStringLiteral("localhost"), port));
+    auto* host_client = host.findChild<CircuitSyncClient*>();
+    REQUIRE(host_client != nullptr);
+    REQUIRE(waitFor([&] { return host_client->inSession(); }));
+
+    MainWindow guest;
+    REQUIRE(guest.beginSession(CollabDialog::SessionRole::JOIN,
+                               QStringLiteral("localhost"), port));
+    auto* guest_view = guest.findChild<CircuitView*>();
+    REQUIRE(guest_view != nullptr);
+    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv"); }));
+    CHECK(guest_view->library().definitions().size() == 1);
+
+    // Rename through the dock handler: the guest ends with exactly the new
+    // name, not the new name beside a re-adopted old one
+    auto* host_dock = host.findChild<ComponentLibrary*>();
+    REQUIRE(host_dock != nullptr);
+    host_dock->subcircuitRenameRequested(QStringLiteral("Inv"),
+                                         QStringLiteral("Inv2"));
+    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv2"); }));
+    // One event pass for the adoption that follows the rename batch
+    waitFor([] { return false; }, 300);
+    CHECK_FALSE(guest_view->library().contains("Inv"));
+    CHECK(guest_view->library().definitions().size() == 1);
+}
+
+TEST_CASE("network: renaming a name the peer does not have is a no-op there")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    host.sync.shareCircuit();
+    Peer guest;
+    REQUIRE(guest.join(port));
+
+    // The host holds an entry the guest never received; the rename has no
+    // target there and changes nothing (doc/networking.md, section 11)
+    host.library.set(inverterDef());
+    host.sync.sendLibraryRename("Inv", "InvR");
+    waitFor([] { return false; }, 300);
+    CHECK_FALSE(guest.library.contains("Inv"));
+    CHECK_FALSE(guest.library.contains("InvR"));
+    CHECK(guest.library.definitions().empty());
+}
+
 TEST_CASE("network: the fan-out command syncs a definition edit end to end")
 {
     guiApp();
