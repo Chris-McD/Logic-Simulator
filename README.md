@@ -81,7 +81,7 @@ The same reference is available in the app under **Help > Controls**.
 | `Ctrl+E` | Toggle AutoRun |
 | `F5` | Run the simulation |
 | `F10` | Step the simulation |
-| `Ctrl+Shift+R` | Reset the simulation |
+| `Ctrl+Shift+R` | Reset the simulation; simulation time resets to 0 |
 | `Delete` / `Backspace` | Delete the selection |
 | `Esc` | Exit the current subcircuit level, applying its edits |
 | `F` | Fit the view |

@@ -334,7 +334,8 @@ public:
      * @details
      * Switches keep their positions and are driven again, so the circuit
      * recomputes from them: at once with AutoRun, or pass by pass with
-     * Step. Not undoable: it changes simulation state, not the circuit.
+     * Step; simulation time resets to 0. Not undoable: it changes
+     * simulation state, not the circuit.
      *************************************************************************/
     void resetSimulation();
 

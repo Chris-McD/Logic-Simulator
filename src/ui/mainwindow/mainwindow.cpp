@@ -394,7 +394,8 @@ QString MainWindow::controlsReferenceHtml()
         "<tr><td>Ctrl+E</td><td>Toggle AutoRun</td></tr>"
         "<tr><td>F5</td><td>Run the simulation</td></tr>"
         "<tr><td>F10</td><td>Step the simulation</td></tr>"
-        "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation</td></tr>"
+        "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation; simulation "
+        "time resets to 0</td></tr>"
         "<tr><td>Delete / Backspace</td><td>Delete the selection</td></tr>"
         "<tr><td>Esc</td><td>Exit the current subcircuit level, applying "
         "its edits</td></tr>"
@@ -558,8 +559,9 @@ void MainWindow::createActions()
         new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
                     tr("R&eset Simulation"), this);
     reset_sim_act_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
-    reset_sim_act_->setStatusTip(tr("Set every signal back to unknown (U); "
-                                    "switches keep their positions"));
+    reset_sim_act_->setStatusTip(
+        tr("Set every signal back to unknown (U); switches keep their "
+           "positions; simulation time resets to 0"));
     connect(reset_sim_act_, &QAction::triggered, this, [this] {
         if (auto* scene = activeScene())
             scene->resetSimulation();
