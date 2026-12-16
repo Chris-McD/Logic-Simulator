@@ -9,9 +9,44 @@
  *
  ****************************************************************************/
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include <QFont>
+#include <QFontMetrics>
+#include <QString>
 #include <algorithm>
 #include <utility>
 #include "ui/qtwrappers/qtpin/qtpin.h"
+
+namespace
+{
+/*****************************************************************************
+ * @brief Font of the pin labels, shared by paint() and boundingRect()
+ *****************************************************************************/
+QFont pinLabelFont()
+{
+    QFont f;
+    f.setPointSizeF(9);
+    f.setBold(true);
+    return f;
+}
+
+/*****************************************************************************
+ * @brief Text box painted next to a pin: inputs left, outputs right
+ * @param[in] pin The pin whose label box to compute
+ * @param[in] fm Metrics of the pin-label font
+ * @return The box the label is drawn in, in item coordinates
+ *****************************************************************************/
+QRectF pinLabelBox(const QtPin* pin, const QFontMetrics& fm)
+{
+    const double w = fm.horizontalAdvance(pin->label()) + 2;
+    const double h = fm.height();
+    QRectF box(0, pin->pos().y() - h / 2.0, w, h);
+    if (pin->direction() == QtPin::INPUT)
+        box.moveRight(pin->pos().x() - 6);
+    else
+        box.moveLeft(pin->pos().x() + 6);
+    return box;
+}
+} // namespace
 
 QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
     : QtComponent(BasicComponents::QTCIRCUIT, def.outputs.size(), def.name),
@@ -37,7 +72,24 @@ QtCircuit::QtCircuit(const SubcircuitDef& def, QGraphicsItem* parent)
         addOutput(canonicalPinPos(QtPin::OUTPUT, j, def.inputs.size(),
                                   def.outputs.size()));
 
+    applyPinLabels();
     setToolTip(QString::fromStdString(def.name));
+}
+
+/*****************************************************************************
+ * @brief Copies each definition port label onto its pin
+ * @details The pin lists and the definition ports have the same order and
+ *          counts (rebuild() checks this before calling here).
+ *****************************************************************************/
+void QtCircuit::applyPinLabels()
+{
+    prepareGeometryChange(); // boundingRect() encloses the pin labels
+    for (int i = 0; i < in_pins_.size(); ++i)
+        in_pins_[i]->setLabel(
+            QString::fromStdString(p_def_.inputs[std::size_t(i)].label));
+    for (int j = 0; j < out_pins_.size(); ++j)
+        out_pins_[j]->setLabel(
+            QString::fromStdString(p_def_.outputs[std::size_t(j)].label));
 }
 
 /*****************************************************************************
@@ -126,6 +178,7 @@ bool QtCircuit::rebuild(const SubcircuitDef& def)
     p_gates_.clear();
     p_inner_nets_.clear();
     p_def_ = def;
+    applyPinLabels();
     applyCanonicalLayout();
 
     if (p_scheduler_)
@@ -248,8 +301,13 @@ void QtCircuit::evaluate()
 QRectF QtCircuit::pinBounds() const
 {
     QRectF r(0, 0, 1, 1);
+    const QFontMetrics fm(pinLabelFont());
     for (QtPin* pin : pins())
+    {
         r |= QRectF(pin->pos(), QSizeF(1, 1));
+        if (!pin->label().isEmpty())
+            r |= pinLabelBox(pin, fm); // long labels must not be clipped
+    }
     return r.adjusted(-12, -14, 14, 14);
 }
 
@@ -257,19 +315,76 @@ QRectF QtCircuit::boundingRect() const
 {
     const QRectF pins = pinBounds();
     // The name label is centred on the body but never resizes it: the
-    // bounding rect is the pin rect plus whatever label width it needs.
-    const QRectF label = labelRect(pins.adjusted(6, 6, -6, -6).center());
+    // bounding rect is the pin rect plus whatever label width it needs. The
+    // anchor matches paint(), which centres the name label on bodyRect().
+    const QRectF label = labelRect(bodyRect().center());
     return label.isEmpty() ? pins : pins.united(label);
 }
 
 void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
 {
     p->setRenderHint(QPainter::Antialiasing);
-    const QRectF outer = pinBounds();
-    const QRectF body = outer.adjusted(6, 6, -6, -6);
+    const QRectF outer = boundingRect();
+    const QRectF body = bodyRect();
     p->setPen(QPen(Theme::OUTLINE, Theme::BODY_PEN));
     p->setBrush(Theme::BODY);
     p->drawRoundedRect(body, 6, 6);
     drawSelection(p, outer);
+    drawPinLabels(p);
+    // The name label keeps issue #31's font-metric sizing so a long name is
+    // never clipped, centred on the body issue #32 seats the pins on.
     drawLabel(p, labelRect(body.center()));
+}
+
+/*****************************************************************************
+ * @brief The body rectangle derived from the pin positions
+ * @details The body spans the pin columns so the pins sit on the left and
+ *          right edges of the box instead of floating inside it: wires
+ *          attach at the edge pins and the pin labels paint outside the
+ *          body. The vertical margin past the outermost pins keeps their
+ *          dots (and highlight rings) inside the outline. boundingRect()
+ *          always encloses it.
+ *****************************************************************************/
+QRectF QtCircuit::bodyRect() const
+{
+    const QList<QtPin*> all_pins = pins();
+    if (all_pins.isEmpty())
+        return QRectF(0, 0, 1, 1).adjusted(0, -8, 0, 8); // no pins: thin body
+
+    // QRectF::united() swaps zero-size rects out, so the pin-point bounds
+    // are tracked explicitly instead of uniting point rects.
+    qreal left = all_pins.first()->pos().x();
+    qreal right = left;
+    qreal top = all_pins.first()->pos().y();
+    qreal bottom = top;
+    for (QtPin* pin : all_pins)
+    {
+        left = qMin(left, pin->pos().x());
+        right = qMax(right, pin->pos().x());
+        top = qMin(top, pin->pos().y());
+        bottom = qMax(bottom, pin->pos().y());
+    }
+    // The vertical margin past the outermost pins keeps their dots (and
+    // highlight rings) inside the outline.
+    return QRectF(left, top, right - left, bottom - top).adjusted(0, -8, 0, 8);
+}
+
+/*****************************************************************************
+ * @brief Draws each pin's label next to the pin, upright whatever the facing
+ *****************************************************************************/
+void QtCircuit::drawPinLabels(QPainter* p) const
+{
+    const QFont font = pinLabelFont();
+    const QFontMetrics fm(font);
+    p->setFont(font);
+    p->setPen(Theme::TEXT);
+    for (QtPin* pin : pins())
+    {
+        if (pin->label().isEmpty())
+            continue;
+        const int align =
+            pin->direction() == QtPin::INPUT ? Qt::AlignRight : Qt::AlignLeft;
+        drawUprightText(p, pinLabelBox(pin, fm), align | Qt::AlignVCenter,
+                        pin->label());
+    }
 }
