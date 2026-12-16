@@ -2105,7 +2105,7 @@ TEST_CASE("test_parallel_large_adder")
     // A long ripple of full adders built from XOR/AND/OR settles to the
     // same sum with or without threads, and big passes really do split
     constexpr int BITS = 1024;
-    auto build = [](Circuit& c) {
+    auto build = [&BITS](Circuit& c) {
         c.add_input("cin", State::OFF);
         Net* carry = c.net("cin");
         for (int i = 0; i < BITS; ++i)
