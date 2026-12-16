@@ -20,7 +20,9 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMimeData>
+#include <QResizeEvent>
 #include <QScrollBar>
+#include <QShowEvent>
 #include <QWheelEvent>
 #include <QtMath>
 #include "ui/circuitview/navbreadcrumbs.h"
@@ -356,6 +358,44 @@ bool CircuitView::viewportEvent(QEvent* e)
     if (e->type() == QEvent::Leave)
         emit cursorLeft();
     return QGraphicsView::viewportEvent(e);
+}
+
+/*****************************************************************************
+ * @brief Show event: re-pin the breadcrumb strip to the viewport corner
+ * @param[in] e The show event
+ * @details
+ * The view's first show re-centers the viewport's children, overriding the
+ * ctor's pin, so the strip is re-pinned on every show.
+ *****************************************************************************/
+void CircuitView::showEvent(QShowEvent* e)
+{
+    QGraphicsView::showEvent(e);
+    p_crumbs_->move(0, 0);
+}
+
+/*****************************************************************************
+ * @brief Resize event: re-pin the breadcrumb strip to the viewport corner
+ * @param[in] e The resize event
+ *****************************************************************************/
+void CircuitView::resizeEvent(QResizeEvent* e)
+{
+    QGraphicsView::resizeEvent(e);
+    p_crumbs_->move(0, 0);
+}
+
+/*****************************************************************************
+ * @brief Viewport scroll: re-pin the breadcrumb strip after the scroll
+ * @param[in] dx Horizontal scroll delta
+ * @param[in] dy Vertical scroll delta
+ * @details
+ * Scrolling the viewport (Fit, middle-drag pan, scrollbar moves) carries
+ * its child widgets along, stranding the strip mid-canvas; the re-pin keeps
+ * it at the corner at any navigation depth.
+ *****************************************************************************/
+void CircuitView::scrollContentsBy(int dx, int dy)
+{
+    QGraphicsView::scrollContentsBy(dx, dy);
+    p_crumbs_->move(0, 0);
 }
 
 CircuitView::~CircuitView()

@@ -17,6 +17,8 @@
 #include <QGraphicsItem>
 #include <QGraphicsView>
 #include <QHash>
+#include <QResizeEvent>
+#include <QShowEvent>
 #include <QTimer>
 #include <memory>
 #include <string>
@@ -235,6 +237,21 @@ protected:
      * @brief Key press: Esc closes one level while any level is open
      *************************************************************************/
     void keyPressEvent(QKeyEvent* e) override;
+    /*************************************************************************
+     * @brief Show: re-pin the breadcrumb strip — the view's first show
+     *        re-centers the viewport's children, overriding earlier pins
+     *************************************************************************/
+    void showEvent(QShowEvent* e) override;
+    /*************************************************************************
+     * @brief Resize: re-pin the breadcrumb strip to the viewport corner
+     *************************************************************************/
+    void resizeEvent(QResizeEvent* e) override;
+    /*************************************************************************
+     * @brief Viewport scroll (pan, Fit, scrollbars): re-pin the breadcrumb
+     *        strip, since scrolling carries the viewport's child widgets
+     *        along with it
+     *************************************************************************/
+    void scrollContentsBy(int dx, int dy) override;
 private:
     /*************************************************************************
      * @brief Scales the view transform by a fixed factor, clamped to a range

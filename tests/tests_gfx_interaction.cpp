@@ -3089,3 +3089,60 @@ TEST_CASE("wire-only Copy is enabled and reaches the clipboard-clear path")
     scene->clearSelection();
     CHECK_FALSE(copy_act->isEnabled());
 }
+
+TEST_CASE("breadcrumb strip stays pinned at the viewport top-left")
+{
+    guiApp();
+    CircuitScene root("nav-pin");
+    auto* instance = new QtCircuit(and2Def());
+    root.addComponent(instance, QPointF(0, 0));
+    CircuitView view(&root);
+    view.resize(800, 600);
+    NavBreadcrumbs* crumbs = crumbsOf(view);
+
+    // AC2: the view's first show re-centers the viewport's children,
+    // overriding the ctor's move(); the reactive re-pin keeps the strip at
+    // the corner even while it is hidden at the root level.
+    view.show();
+    QTest::qWait(30);
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // AC2: a resize at the root keeps the strip pinned.
+    view.resize(640, 480);
+    QTest::qWait(30);
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // Level entry: the strip shows, pinned by the trail rebuild.
+    view.pushInstance(instance);
+    QTest::qWait(30);
+    REQUIRE_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // AC1 (run-012 O2): Fit pans the view through the scrollbars, and a
+    // viewport scroll carries the child widgets along — the strip must be
+    // re-pinned instead of stranded mid-canvas.
+    view.fitCircuit();
+    QTest::qWait(30);
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // The middle-drag pan shares the same scrollbar path.
+    view.centerOn(QPointF(400, 300));
+    QTest::qWait(30);
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // AC2: resize and a hide/show cycle inside a level keep the strip
+    // pinned and visible.
+    view.resize(500, 400);
+    QTest::qWait(30);
+    CHECK(crumbs->pos() == QPoint(0, 0));
+    view.hide();
+    view.show();
+    QTest::qWait(30);
+    CHECK_FALSE(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+
+    // Back at the root the strip hides again, pinned for the next visit.
+    view.popOneLevel();
+    CHECK(crumbs->isHidden());
+    CHECK(crumbs->pos() == QPoint(0, 0));
+}
