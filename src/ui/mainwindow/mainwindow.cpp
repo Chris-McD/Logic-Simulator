@@ -466,8 +466,12 @@ void MainWindow::createActions()
     select_all_act_ = new QAction(tr("Select &All"), this);
     select_all_act_->setShortcuts(QKeySequence::SelectAll);
     select_all_act_->setStatusTip(tr("Select every component and wire"));
-    connect(select_all_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::selectAllItems);
+    // D7: Select All follows the ACTIVE scene like placement does, so at
+    // depth it selects the level's items and leaves the hidden root alone.
+    connect(select_all_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->selectAllItems();
+    });
 
     cut_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),
                            tr("Cu&t"), this);

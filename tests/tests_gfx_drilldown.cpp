@@ -481,3 +481,65 @@ TEST_CASE("toolbar placement at root still lands at root", "[drilldown]")
     CHECK(placed->scene() == root);
     CHECK(centreNear(*placed, centre));
 }
+
+TEST_CASE("select all at depth selects level items, not root", "[drilldown]")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // Drill into a level built from the simple definition.
+    auto* instance = new QtCircuit(simpleDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    REQUIRE(level != root);
+
+    // Nothing is selected when Edit > Select All (Ctrl+A) fires.
+    root->clearSelection();
+    level->clearSelection();
+    QAction* select_all = toolAction(win, QStringLiteral("Select &All"));
+    REQUIRE(select_all != nullptr);
+    select_all->trigger();
+
+    // D7: the selection follows the ACTIVE scene — the level's gates and
+    // wires become selected...
+    QtComponent* n1 = findByLabel(*level, "N1");
+    QtComponent* n2 = findByLabel(*level, "N2");
+    REQUIRE(n1 != nullptr);
+    REQUIRE(n2 != nullptr);
+    CHECK(n1->isSelected());
+    CHECK(n2->isSelected());
+    for (QGraphicsItem* item : level->items())
+        if (dynamic_cast<QtWire*>(item))
+            CHECK(item->isSelected());
+
+    // ...while the hidden root keeps the drilled instance unselected.
+    CHECK_FALSE(instance->isSelected());
+}
+
+TEST_CASE("select all at root still selects root items", "[drilldown]")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // No level open: the active scene is the root, so Select All acts on
+    // the root exactly as before.
+    auto* instance = new QtCircuit(simpleDef());
+    root->addComponent(instance, QPointF(0, 0));
+    root->clearSelection();
+
+    QAction* select_all = toolAction(win, QStringLiteral("Select &All"));
+    REQUIRE(select_all != nullptr);
+    select_all->trigger();
+
+    CHECK(instance->isSelected());
+}
