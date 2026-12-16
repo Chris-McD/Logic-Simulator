@@ -1,8 +1,16 @@
+#include <QAbstractItemView>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
+#include <QGuiApplication>
+#include <QLineEdit>
 #include <QMenu>
+#include <QMimeData>
 #include <QPoint>
 #include <QPointF>
+#include <QRect>
+#include <QTreeWidget>
 #include <QWidget>
 #include <QtTest/QTest>
 #include <catch2/catch_test_macros.hpp>
@@ -11,6 +19,7 @@
 #include "./tests_gfx_support.h"
 #include "ui/circuitscene/circuitscene.h"
 #include "ui/circuitview/circuitview.h"
+#include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
 #include "ui/qtwrappers/qtwrappers.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
@@ -971,4 +980,198 @@ TEST_CASE("selectAllItems selects components and wires only")
     CHECK(scene.selectedItems().size() == 4); // 3 components + 1 wire
     CHECK(scene.components().contains(circuit));
     REQUIRE(countWires(scene) == 1);
+}
+
+namespace
+{
+
+QTreeWidgetItem* findFolder(QTreeWidget* tree, const QString& text)
+{
+    for (int i = 0; i < tree->topLevelItemCount(); ++i)
+        if (tree->topLevelItem(i)->text(0) == text)
+            return tree->topLevelItem(i);
+    return nullptr;
+}
+
+QStringList childNames(QTreeWidgetItem* folder)
+{
+    QStringList names;
+    for (int i = 0; i < folder->childCount(); ++i)
+        names << folder->child(i)->text(0);
+    return names;
+}
+
+QTreeWidget* libraryTree(ComponentLibrary* library)
+{
+    auto* tree = library->findChild<QTreeWidget*>();
+    REQUIRE(tree != nullptr);
+    return tree;
+}
+
+} // namespace
+
+// Exposes the protected drag-and-drop handlers so the tests can send events
+// directly instead of driving a real drag gesture.
+namespace gfx_drop_test
+{
+class DropView : public CircuitView
+{
+public:
+    using CircuitView::CircuitView;
+    using CircuitView::dragEnterEvent;
+    using CircuitView::dropEvent;
+};
+} // namespace gfx_drop_test
+
+TEST_CASE("ComponentLibrary lists and refreshes subcircuits")
+{
+    guiApp();
+
+    ComponentLibrary library([](BasicComponents) { return QIcon(); });
+    QTreeWidget* tree = libraryTree(&library);
+
+    // The Circuits folder is always there but hidden while the library is
+    // empty.
+    QTreeWidgetItem* circuits = findFolder(tree, QStringLiteral("Circuits"));
+    REQUIRE(circuits != nullptr);
+    CHECK(circuits->isHidden());
+    CHECK(childNames(circuits).isEmpty());
+
+    library.setSubcircuits({QStringLiteral("Inv"), QStringLiteral("Buf")});
+    CHECK_FALSE(circuits->isHidden());
+    CHECK(childNames(circuits) ==
+          QStringList {QStringLiteral("Inv"), QStringLiteral("Buf")});
+
+    // A refresh replaces the whole list.
+    library.setSubcircuits({QStringLiteral("Only")});
+    CHECK(childNames(circuits) == QStringList {QStringLiteral("Only")});
+
+    // Clearing empties the folder again.
+    library.setSubcircuits({});
+    CHECK(childNames(circuits).isEmpty());
+    CHECK(circuits->isHidden());
+
+    // The component folders are untouched.
+    QTreeWidgetItem* io = findFolder(tree, QStringLiteral("Input/Output"));
+    QTreeWidgetItem* gates = findFolder(tree, QStringLiteral("Gates"));
+    REQUIRE(io != nullptr);
+    REQUIRE(gates != nullptr);
+    CHECK(io->childCount() == 2);
+    CHECK(gates->childCount() == 10);
+    CHECK_FALSE(io->isHidden());
+    CHECK_FALSE(gates->isHidden());
+
+    // The filter applies to subcircuit entries too.
+    library.setSubcircuits({QStringLiteral("Inv"), QStringLiteral("Buf")});
+    auto* filter = library.findChild<QLineEdit*>();
+    REQUIRE(filter != nullptr);
+    filter->setText(QStringLiteral("inv"));
+    CHECK_FALSE(circuits->isHidden());
+    REQUIRE(circuits->childCount() == 2);
+    CHECK_FALSE(circuits->child(0)->isHidden()); // Inv matches
+    CHECK(circuits->child(1)->isHidden());       // Buf does not
+    CHECK(io->isHidden());
+    CHECK(gates->isHidden());
+}
+
+TEST_CASE("Activating a subcircuit entry requests placement")
+{
+    guiApp();
+
+    ComponentLibrary library([](BasicComponents) { return QIcon(); });
+    library.setSubcircuits({QStringLiteral("Inv")});
+    QTreeWidget* tree = libraryTree(&library);
+    QTreeWidgetItem* circuits = findFolder(tree, QStringLiteral("Circuits"));
+    REQUIRE(circuits != nullptr);
+    QTreeWidgetItem* inv = circuits->child(0);
+    REQUIRE(inv != nullptr);
+    REQUIRE(inv->text(0) == QStringLiteral("Inv"));
+
+    QString requested;
+    QObject::connect(&library, &ComponentLibrary::subcircuitPlaceRequested,
+                     [&requested](const QString& name) { requested = name; });
+
+    SECTION("Enter on the entry places it")
+    {
+        tree->setCurrentItem(inv);
+        QTest::keyClick(tree, Qt::Key_Return);
+        CHECK(requested == QStringLiteral("Inv"));
+    }
+
+    SECTION("Double-clicking the entry places it")
+    {
+        library.resize(300, 400);
+        library.show();
+        guiApp().processEvents();
+        tree->scrollToItem(inv, QAbstractItemView::PositionAtCenter);
+        guiApp().processEvents();
+        const QPoint center = tree->visualItemRect(inv).center();
+        QTest::mouseClick(tree->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          center);
+        guiApp().processEvents();
+        QTest::mouseDClick(tree->viewport(), Qt::LeftButton, Qt::NoModifier,
+                           center);
+        guiApp().processEvents();
+        CHECK(requested == QStringLiteral("Inv"));
+
+        // QTest's synthetic clicks leave the application's global
+        // mouse-button state dirty (LeftButton); a release restores
+        // NoButton so later tests see clean input state.
+        QTest::mouseRelease(tree->viewport(), Qt::LeftButton, Qt::NoModifier,
+                            center);
+        guiApp().processEvents();
+        CHECK(QGuiApplication::mouseButtons() == Qt::NoButton);
+    }
+}
+
+TEST_CASE("Dropping a subcircuit on the view announces name and position")
+{
+    guiApp();
+
+    CircuitScene scene("subcircuit-drop");
+    gfx_drop_test::DropView view {&scene};
+    view.resize(800, 600);
+    // Scroll away so viewport and scene coordinates differ.
+    view.centerOn(QPointF(300, 300));
+
+    QMimeData sub_mime;
+    sub_mime.setData(ComponentLibrary::SUBCIRCUIT_MIME_TYPE, "Inv");
+
+    QDragEnterEvent enter(QPoint(120, 90), Qt::CopyAction, &sub_mime,
+                          Qt::LeftButton, Qt::NoModifier);
+    view.dragEnterEvent(&enter);
+    CHECK(enter.isAccepted());
+
+    QString dropped_name;
+    QPointF dropped_pos;
+    QObject::connect(
+        &view, &CircuitView::subcircuitDropped,
+        [&dropped_name, &dropped_pos](const QString& name, const QPointF& pos) {
+            dropped_name = name;
+            dropped_pos = pos;
+        });
+
+    const QPointF at(120, 90);
+    QDropEvent drop(at, Qt::CopyAction, &sub_mime, Qt::LeftButton,
+                    Qt::NoModifier);
+    view.dropEvent(&drop);
+
+    CHECK(dropped_name == QStringLiteral("Inv"));
+    CHECK(dropped_pos == view.mapToScene(at.toPoint()));
+    CHECK(dropped_pos != at); // mapped from viewport to scene coordinates
+
+    // Component drags keep working as before.
+    QMimeData comp_mime;
+    comp_mime.setData(
+        ComponentLibrary::MIME_TYPE,
+        QByteArray::number(static_cast<int>(BasicComponents::AND)));
+    BasicComponents dropped_kind = BasicComponents::LED;
+    QObject::connect(&view, &CircuitView::componentDropped,
+                     [&dropped_kind](BasicComponents kind, const QPointF&) {
+                         dropped_kind = kind;
+                     });
+    QDropEvent comp_drop(at, Qt::CopyAction, &comp_mime, Qt::LeftButton,
+                         Qt::NoModifier);
+    view.dropEvent(&comp_drop);
+    CHECK(dropped_kind == BasicComponents::AND);
 }

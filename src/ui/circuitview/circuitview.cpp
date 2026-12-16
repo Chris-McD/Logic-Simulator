@@ -451,19 +451,21 @@ void CircuitView::mouseReleaseEvent(QMouseEvent* e)
 }
 
 /*****************************************************************************
- * @brief Drag enter handler: accepts a component dragged from the library
+ * @brief Drag enter handler: accepts a component or subcircuit dragged from
+ *        the library
  * @param[in] e The drag enter event
  *****************************************************************************/
 void CircuitView::dragEnterEvent(QDragEnterEvent* e)
 {
-    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE))
+    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE) ||
+        e->mimeData()->hasFormat(ComponentLibrary::SUBCIRCUIT_MIME_TYPE))
         e->acceptProposedAction();
     else
         QGraphicsView::dragEnterEvent(e);
 }
 
 /*****************************************************************************
- * @brief Drag move handler: keeps accepting a library component anywhere
+ * @brief Drag move handler: keeps accepting a library drag anywhere
  * @param[in] e The drag move event
  * @details
  * Handled here rather than passed to the scene, which has no drop targets
@@ -472,25 +474,36 @@ void CircuitView::dragEnterEvent(QDragEnterEvent* e)
 void CircuitView::dragMoveEvent(QDragMoveEvent* e)
 {
     emit cursorMoved(mapToScene(e->position().toPoint()));
-    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE))
+    if (e->mimeData()->hasFormat(ComponentLibrary::MIME_TYPE) ||
+        e->mimeData()->hasFormat(ComponentLibrary::SUBCIRCUIT_MIME_TYPE))
         e->acceptProposedAction();
     else
         QGraphicsView::dragMoveEvent(e);
 }
 
 /*****************************************************************************
- * @brief Drop handler: announces where a library component was dropped
+ * @brief Drop handler: announces where a library component or subcircuit
+ *        was dropped
  * @param[in] e The drop event
  *****************************************************************************/
 void CircuitView::dropEvent(QDropEvent* e)
 {
     BasicComponents kind;
-    if (!ComponentLibrary::decodeKind(
+    if (ComponentLibrary::decodeKind(
             e->mimeData()->data(ComponentLibrary::MIME_TYPE), &kind))
     {
-        QGraphicsView::dropEvent(e);
+        e->acceptProposedAction();
+        emit componentDropped(kind, mapToScene(e->position().toPoint()));
         return;
     }
-    e->acceptProposedAction();
-    emit componentDropped(kind, mapToScene(e->position().toPoint()));
+    if (e->mimeData()->hasFormat(ComponentLibrary::SUBCIRCUIT_MIME_TYPE))
+    {
+        e->acceptProposedAction();
+        emit subcircuitDropped(
+            ComponentLibrary::decodeSubcircuitName(
+                e->mimeData()->data(ComponentLibrary::SUBCIRCUIT_MIME_TYPE)),
+            mapToScene(e->position().toPoint()));
+        return;
+    }
+    QGraphicsView::dropEvent(e);
 }
