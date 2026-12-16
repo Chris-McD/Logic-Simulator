@@ -5,6 +5,7 @@
 #include <QGraphicsPathItem>
 #include <QGraphicsScene>
 #include <QGuiApplication>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMimeData>
@@ -1384,6 +1385,19 @@ SubcircuitDef and2Def()
                  {{0, 0, false, true}, {0, 0, true, true}}};
     return def;
 }
+
+// A definition whose level holds an in-level switch feeding an in-level LED:
+// toggling the switch inside a drill-down level must flip its state and
+// drive the LEVEL scene's scheduler (QA EXTRA observation).
+SubcircuitDef switchLedDef()
+{
+    SubcircuitDef def;
+    def.name = "SWLED";
+    def.components = {{BasicComponents::SWITCH, "S", 0, 0},
+                      {BasicComponents::LED, "L", 200, 0}};
+    def.wires = {{{0, 0, false, true}, {1, 0, false, false}}};
+    return def;
+}
 } // namespace
 
 TEST_CASE("instance subcircuit edit applies and undoes in one step")
@@ -2330,4 +2344,149 @@ TEST_CASE("undo/redo enablement follows the active scene's stack")
     CHECK(view->navDepth() == 0);
     CHECK(undo_act->isEnabled()); // the root's add is still undoable
     CHECK_FALSE(redo_act->isEnabled());
+}
+
+TEST_CASE("in-level switch click toggles and drives the level scheduler")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    QtComponent* sw = findGate(*level, BasicComponents::SWITCH);
+    QtComponent* led = findGate(*level, BasicComponents::LED);
+    REQUIRE(sw != nullptr);
+    REQUIRE(led != nullptr);
+    // Both start low: the switch drives its net OFF, the LED reads it.
+    CHECK(sw->get_state() == State::OFF);
+    CHECK(led->get_state() == State::OFF);
+    const int root_before = root->undoStack()->count();
+
+    // Click the painted body (local x 10..50) through the view: exactly the
+    // gesture QA tried inside a level.
+    clickView(view, QPointF(45, 20));
+
+    // The toggle itself works at any depth: the state flips on the LEVEL's
+    // switch and the LEVEL's scheduler drives the LEVEL's LED. QA's "no
+    // toggle" observation was therefore feedback-only: the status bar and
+    // the properties panel stayed bound to the root scene.
+    CHECK(sw->get_state() == State::ON);
+    CHECK(led->get_state() == State::ON);
+    CHECK(level->undoStack()->canUndo()); // recorded on the LEVEL's stack
+    CHECK(root->undoStack()->count() == root_before); // the root is untouched
+}
+
+TEST_CASE("status bar follows the active scene's simulation status")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    QLabel* sim_label =
+        win.findChild<QLabel*>(QStringLiteral("simStatusLabel"));
+    REQUIRE(sim_label != nullptr);
+    CHECK(sim_label->text().contains(QStringLiteral("Stable")));
+
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+
+    // Add the instance while AutoRun is still on, so the root stays settled;
+    // then turn AutoRun off, which the level inherits, so an in-level toggle
+    // leaves the LEVEL pending instead of simulating at once.
+    auto* instance = new QtCircuit(switchLedDef());
+    root->addComponent(instance, QPointF(0, 0));
+    CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
+
+    QAction* auto_run_act = actionWithText(win, QStringLiteral("&AutoRun"));
+    REQUIRE(auto_run_act != nullptr);
+    auto_run_act->trigger(); // routes to the active scene: the root
+    CHECK_FALSE(root->autoRun());
+
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+    CHECK_FALSE(level->autoRun()); // inherited from the root
+
+    QtComponent* sw = findGate(*level, BasicComponents::SWITCH);
+    REQUIRE(sw != nullptr);
+    clickView(view, QPointF(45, 20));
+    CHECK(level->simStatus() == CircuitScene::SimStatus::PENDING);
+    // The status bar must show the LEVEL's pending state, not the root's.
+    CHECK(sim_label->text().contains(QStringLiteral("pending")));
+
+    QTest::keyClick(view->viewport(), Qt::Key_Escape); // pop back to root
+    CHECK(view->navDepth() == 0);
+    CHECK(root->simStatus() == CircuitScene::SimStatus::SETTLED);
+    CHECK_FALSE(sim_label->text().contains(QStringLiteral("pending")));
+    CHECK(sim_label->text().contains(QStringLiteral("Stable")));
+}
+
+TEST_CASE("properties panel follows the active scene's selection")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    auto* panel = win.findChild<PropertiesPanel*>();
+    REQUIRE(panel != nullptr);
+    QLineEdit* label_edit = panel->findChild<QLineEdit*>();
+    REQUIRE(label_edit != nullptr);
+
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    // Select the in-level gate: the panel must show IT, not stale root info.
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+    gate->setSelected(true);
+    guiApp().processEvents(); // the panel's refresh is queued
+    CHECK(label_edit->text() == QStringLiteral("G"));
+    CHECK(root->selectedItems().isEmpty()); // the root's selection is untouched
+}
+
+TEST_CASE("Properties from inside a level selects and shows in the level")
+{
+    guiApp();
+    MainWindow win;
+    auto* view = win.findChild<CircuitView*>();
+    REQUIRE(view != nullptr);
+    auto* panel = win.findChild<PropertiesPanel*>();
+    REQUIRE(panel != nullptr);
+    QLineEdit* label_edit = panel->findChild<QLineEdit*>();
+    REQUIRE(label_edit != nullptr);
+
+    CircuitScene* root = view->currentScene();
+    REQUIRE(root != nullptr);
+    auto* instance = new QtCircuit(and2Def());
+    root->addComponent(instance, QPointF(0, 0));
+    view->pushInstance(instance);
+    CircuitScene* level = view->currentScene();
+    REQUIRE(level != nullptr);
+
+    QtComponent* gate = findGate(*level, BasicComponents::AND);
+    REQUIRE(gate != nullptr);
+
+    // The context menu's Properties action emits this on the component under
+    // the cursor (popups stay closed in tests — see gfx_context_test).
+    Q_EMIT view->propertiesRequested(gate);
+
+    // The selection and the panel must act in the LEVEL, not the root.
+    CHECK(gate->isSelected());
+    CHECK(level->selectedItems().size() == 1);
+    CHECK(root->selectedItems().isEmpty());
+    CHECK(label_edit->text() == QStringLiteral("G")); // shown without waiting
 }

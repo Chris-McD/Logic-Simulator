@@ -753,7 +753,10 @@ void MainWindow::showProperties(QtComponent* c)
 {
     if (!c)
         return;
-    circuitscene_->clearSelection();
+    // The component comes from the ACTIVE scene's context menu: clear that
+    // scene's selection, not the (possibly hidden) root's.
+    if (CircuitScene* scene = activeScene())
+        scene->clearSelection();
     c->setSelected(true);
     properties_dock_->show();
     properties_dock_->raise();
@@ -768,9 +771,10 @@ void MainWindow::showProperties(QtComponent* c)
 void MainWindow::createStatusBar()
 {
     sim_status_label_ = new QLabel;
+    sim_status_label_->setObjectName(QStringLiteral("simStatusLabel"));
     statusBar()->addPermanentWidget(sim_status_label_);
-    connect(circuitscene_, &CircuitScene::simulationChanged, this,
-            &MainWindow::updateSimStatus);
+    // The simulationChanged subscription lives in rebindSceneActions(), so
+    // it follows the active scene on every drill-down change.
     updateSimStatus();
 }
 
@@ -779,8 +783,11 @@ void MainWindow::createStatusBar()
  *****************************************************************************/
 void MainWindow::updateSimStatus()
 {
+    // The ACTIVE scene's status: drilling into a level shows that level's
+    // simulation, not the hidden root's.
+    const CircuitScene* scene = activeScene();
     QString state;
-    switch (circuitscene_->simStatus())
+    switch (scene->simStatus())
     {
     case CircuitScene::SimStatus::SETTLED: state = tr("Stable"); break;
     case CircuitScene::SimStatus::PENDING:
@@ -792,8 +799,8 @@ void MainWindow::updateSimStatus()
     }
     sim_status_label_->setText(
         tr("%1  |  Time %2  |  %3")
-            .arg(circuitscene_->autoRun() ? tr("AutoRun") : tr("Manual"))
-            .arg(circuitscene_->time())
+            .arg(scene->autoRun() ? tr("AutoRun") : tr("Manual"))
+            .arg(scene->time())
             .arg(state));
 }
 
@@ -841,18 +848,20 @@ void MainWindow::updateClipboardActions()
 }
 
 /*****************************************************************************
- * @brief MainWindow rebindSceneActions rebinds edit enablement to the
- *        active scene
+ * @brief MainWindow rebindSceneActions rebinds edit enablement, the status
+ *        bar and the properties panel to the active scene
  * @details
  * Undo/redo enablement follows the active scene's stack, the clipboard
- * enablement its selection, and the AutoRun check its state — all after a
- * drill-down push or pop swapped the scene.
+ * enablement its selection, the status bar its simulation status, and the
+ * properties panel its selection — all after a drill-down push or pop
+ * swapped the scene.
  *****************************************************************************/
 void MainWindow::rebindSceneActions()
 {
     QObject::disconnect(scene_sel_conn_);
     QObject::disconnect(undo_conn_);
     QObject::disconnect(redo_conn_);
+    QObject::disconnect(sim_conn_);
 
     CircuitScene* scene = activeScene();
     if (!scene)
@@ -864,6 +873,8 @@ void MainWindow::rebindSceneActions()
                          undo_act_, &QAction::setEnabled);
     redo_conn_ = connect(scene->undoStack(), &QUndoStack::canRedoChanged,
                          redo_act_, &QAction::setEnabled);
+    sim_conn_ = connect(scene, &CircuitScene::simulationChanged, this,
+                        &MainWindow::updateSimStatus);
     // The signals only fire on CHANGE, so rebind alone would leave the old
     // scene's enablement on the actions: apply the new stack's state now.
     undo_act_->setEnabled(scene->undoStack()->canUndo());
@@ -871,6 +882,13 @@ void MainWindow::rebindSceneActions()
 
     auto_run_act_->setChecked(scene->autoRun());
     updateClipboardActions();
+    // The status bar and the properties panel do not exist yet on the first
+    // rebind (inside createActions); both bind to the root scene at
+    // construction, so only a real drill-down change needs this.
+    if (sim_status_label_)
+        updateSimStatus();
+    if (properties_panel_)
+        properties_panel_->setScene(scene);
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.

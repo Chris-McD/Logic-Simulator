@@ -314,11 +314,13 @@ private:
     QAction* leave_session_act_ = nullptr;
     QAction* net_debug_act_ = nullptr;
 
-    // Edit-enablement sources, rebound to the active scene on every
-    // drill-down change (rebindSceneActions).
+    // Sources rebound to the active scene on every drill-down change
+    // (rebindSceneActions): the edit enablement, the selection and the
+    // simulation status the status bar shows.
     QMetaObject::Connection scene_sel_conn_;
     QMetaObject::Connection undo_conn_;
     QMetaObject::Connection redo_conn_;
+    QMetaObject::Connection sim_conn_;
 
     CircuitSyncClient* sync_client_ = nullptr;
     CircuitSyncServerThread* sync_server_ = nullptr; // only while hosting
