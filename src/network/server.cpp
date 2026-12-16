@@ -78,8 +78,11 @@ void CircuitSyncServer::onCollaboratorJoined()
     const quint16 user = last_user_id_;
     user_ids_.insert(collaborator, user);
 
-    // Bring the new collaborator up to date with the shared circuit
-    if (has_circuit_)
+    // Bring the new collaborator up to date with the shared circuit and the
+    // library ordered so far. The circuit may be empty while the library is
+    // not (a guest can join before the host shares), and the library still
+    // belongs in the snapshot
+    if (has_circuit_ || !library_.isEmpty())
     {
         collaborator->sendBinaryMessage(
             proto::encode({proto::MsgType::OPS, 0, snapshot()}));
@@ -412,16 +415,39 @@ bool CircuitSyncServer::apply(const Op& op)
         return true;
     }
 
-    // The server keeps no library of its own: library ops are relayed as
-    // they are, so every client sees them in the server's order
+    // Library ops are relayed as they are, so every client sees them in the
+    // server's order; the server tracks them too, so a joiner's snapshot
+    // carries the library (doc/networking.md, "Subcircuit library sync")
     case OpType::LIBRARY_SET:
+    {
         // A definition that does not parse would be ignored by every
         // client, so it must not be ordered
-        return subcircuitFromBytes(op.def).has_value();
+        const std::optional<SubcircuitDef> def = subcircuitFromBytes(op.def);
+        if (!def)
+            return false;
+        library_[QString::fromStdString(def->name)] = *def;
+        return true;
+    }
 
     case OpType::LIBRARY_RENAME:
+    {
+        // Mirror the rename onto the tracked entry, as every peer does: the
+        // definition follows the new name. An unknown name is peer-local
+        // state the server never saw
+        const QString from = op.label;
+        const QString to = op.new_name;
+        if (library_.contains(from))
+        {
+            SubcircuitDef def = library_.take(from);
+            def.name = to.toStdString();
+            library_.insert(to, def);
+        }
+        return true;
+    }
+
     case OpType::LIBRARY_DELETE:
         // Names are free-form strings; there is nothing to check against
+        library_.remove(op.label);
         return true;
     }
     return false;
@@ -430,7 +456,7 @@ bool CircuitSyncServer::apply(const Op& op)
 QList<Op> CircuitSyncServer::snapshot() const
 {
     QList<Op> ops;
-    ops.reserve(1 + order_.size() + wires_.size());
+    ops.reserve(1 + order_.size() + wires_.size() + library_.size());
     ops.append(Op {}); // Reset
 
     for (quint64 id : order_)
@@ -445,6 +471,18 @@ QList<Op> CircuitSyncServer::snapshot() const
         wire.out = {it.value().first, it.value().second};
         wire.in = {it.key().first, it.key().second};
         ops.append(wire);
+    }
+
+    // The library entries ordered so far, as upserts after the circuit ops:
+    // the joiner adopts them like any LibrarySet. The snapshot's Reset only
+    // clears the scene, so the upserts survive it
+    for (auto it = library_.cbegin(); it != library_.cend(); ++it)
+    {
+        Op lib;
+        lib.type = OpType::LIBRARY_SET;
+        lib.label = it.key();
+        lib.def = subcircuitToBytes(it.value());
+        ops.append(lib);
     }
     return ops;
 }

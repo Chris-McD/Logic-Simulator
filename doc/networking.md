@@ -480,10 +480,12 @@ protects the same name from an earlier-ordered remote one.
 `CircuitSync` applies them through its `SubcircuitLibrary`: every
 mutation goes through the library API, which fires `on_change`, so the
 Circuits dock refills through the existing refresh path. A `CircuitSync`
-without a library ignores them. The server keeps no library of its own:
-it checks that a `LibrarySet`'s definition parses and relays all three
-unchanged. They are **not** part of the snapshot — a late joiner adopts
-library entries from the instances it receives, as before.
+without a library ignores them. The server keeps no library of its own
+to simulate with, but it tracks every ordered mutation in relay order —
+a `LibrarySet` upserts the definition it checked parses, a
+`LibraryRename` moves the tracked entry under the new name (the
+definition follows), a `LibraryDelete` forgets it — and relays all three
+unchanged.
 
 Who sends them: the code that initiates a library mutation, after the
 local mutation succeeded. The dock's rename and delete handlers in
@@ -495,6 +497,27 @@ entry. `MainWindow` hands `CircuitSync` the view's library, so remote
 ops land in the same entries the dock shows. Adding the ops bumped
 `K_VERSION` (section 10, step 8): an old peer would drop the whole
 batch, not just the unknown ops.
+
+### Replay on join and the session-start push
+
+The join snapshot ends with the tracked entries as `LibrarySet` ops,
+after the circuit ops, so a late joiner adopts the library the same way
+it adopts the circuit. The snapshot's `Reset` only clears the scene, so
+the upserts survive it, and an upsert never removes unknown names:
+peer-local entries are left alone. The replay reaches the joiner only,
+so existing peers see no churn.
+
+Library work predating a session is invisible to the server — the op
+queue drops while a client is not in a session — so the host pushes its
+whole library (every `definitions()` entry as a `LibrarySet`) right
+after its own session starts. Ordering converges either way: a push
+ordered before a join is in that joiner's snapshot; one ordered after
+is relayed live to the joiner, now registered.
+
+No new message type is involved: the snapshot stays a list of ops
+carrying existing op types, so the wire format does not change and
+`K_VERSION` stays (section 10, step 8 bumps it only for format
+changes).
 
 ### Divergence policy
 

@@ -1266,7 +1266,8 @@ void MainWindow::confirmLeaveSession()
 
 /*****************************************************************************
  * @brief MainWindow onSessionJoined updates the UI; the host also shares its
- *        circuit so collaborators who join start from it
+ *        circuit and pushes its library, so collaborators who join start from
+ *        both
  *****************************************************************************/
 void MainWindow::onSessionJoined()
 {
@@ -1274,6 +1275,12 @@ void MainWindow::onSessionJoined()
     {
         updateSessionUi(tr("Hosting at %1").arg(session_address_));
         circuit_sync_->shareCircuit();
+        // Library work predating the session never reached the server (the
+        // op queue drops while not in a session), so push the whole library
+        // now: from here on the server tracks the entries and hands them to
+        // joiners in their snapshot
+        for (const SubcircuitDef& def : circuitview_->library().definitions())
+            circuit_sync_->sendLibrarySet(def);
     }
     else
     {

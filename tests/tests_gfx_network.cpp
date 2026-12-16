@@ -451,6 +451,59 @@ TEST_CASE("network: library set, rename and delete reach collaborators")
     CHECK(guest.library.contains("Delta"));
 }
 
+TEST_CASE("network: a joiner receives the library entries held at join time")
+{
+    guiApp();
+    const quint16 port = freePort();
+    auto server = std::make_unique<CircuitSyncServerThread>(port);
+    REQUIRE(server->isListening());
+
+    Peer host;
+    REQUIRE(host.join(port));
+    Inbox host_in(host.client);
+
+    // Entries created through the hooked path. The host shares no circuit,
+    // so once the server has ordered them, only the join snapshot can carry
+    // them to a guest
+    SubcircuitDef alpha = inverterDef();
+    alpha.name = "Alpha";
+    SubcircuitDef beta = inverterDef();
+    beta.name = "Beta";
+    beta.components[0].kind = BasicComponents::BUFFER;
+    host.library.set(alpha);
+    host.sync.sendLibrarySet(alpha);
+    host.library.set(beta);
+    host.sync.sendLibrarySet(beta);
+
+    // The server acks every ordered batch to its author: with the ack in,
+    // both entries are ordered, so the guest below can only learn them from
+    // the snapshot it is sent on joining
+    REQUIRE(waitFor([&] { return bool(host_in.last(proto::MsgType::ACK)); }));
+
+    Peer guest;
+    // Set before the join: the snapshot's library ops are applied on the way
+    // to WELCOME, so a hook installed later would miss the replay
+    int refills = 0;
+    guest.library.on_change = [&] { ++refills; };
+    REQUIRE(guest.join(port));
+    REQUIRE(waitFor([&] {
+        return guest.library.contains("Alpha") &&
+               guest.library.contains("Beta");
+    }));
+    CHECK(guest.library.get("Alpha")->components[0].kind ==
+          BasicComponents::NOT);
+    CHECK(guest.library.get("Beta")->components[0].kind ==
+          BasicComponents::BUFFER);
+    CHECK(refills == 2); // the dock refill fires for every entry
+
+    // The replay reaches the joiner only: the existing peer hears nothing
+    bool host_got_ops = false;
+    for (const proto::Message& m : host_in.all)
+        if (m.type == proto::MsgType::OPS)
+            host_got_ops = true;
+    CHECK_FALSE(host_got_ops);
+}
+
 TEST_CASE("network: a remote instance edit applies over a diverged one")
 {
     guiApp();
@@ -545,7 +598,8 @@ TEST_CASE("network: dock rename and delete sync from the real handlers")
     auto* host_view = host.findChild<CircuitView*>();
     REQUIRE(host_view != nullptr);
     // Local setup only: adding to the library is not one of the hooked
-    // mutations, so the guest must learn the entry another way
+    // mutations, but the host's session-start push carries the entry to the
+    // session, and from there to every joiner
     REQUIRE(host_view->library().add(inverterDef()));
     CircuitScene* host_scene = host_view->currentScene();
     REQUIRE(host_scene != nullptr);
@@ -558,34 +612,43 @@ TEST_CASE("network: dock rename and delete sync from the real handlers")
     REQUIRE(waitFor([&] { return host_client->inSession(); }));
 
     MainWindow guest;
-    REQUIRE(guest.beginSession(CollabDialog::SessionRole::JOIN,
-                               QStringLiteral("localhost"), port));
     auto* guest_view = guest.findChild<CircuitView*>();
     REQUIRE(guest_view != nullptr);
 
-    // beginSession() returns before the async handshake completes, and the
-    // server relays library ops only to clients it has registered — the
-    // circuit-only join snapshot carries no library and nothing is replayed
-    // to late joiners. WELCOME carries the user id and follows registration,
-    // so a non-zero userId means the guest is registered (the Peer::join
-    // idiom): wait for it before the host's edit fires.
+    // Every library mutation on the guest fires on_change, which is what
+    // refills the Circuits dock. Installed before the join: the snapshot's
+    // library entries are applied on the way to WELCOME, so a hook set
+    // later would miss the replay
+    int refills = 0;
+    guest_view->library().on_change = [&] { ++refills; };
+
+    REQUIRE(guest.beginSession(CollabDialog::SessionRole::JOIN,
+                               QStringLiteral("localhost"), port));
+
+    // beginSession() returns before the async handshake completes. The join
+    // snapshot — Reset, the circuit and the replayed library entries — goes
+    // out on registration, and WELCOME carrying the user id follows it, so a
+    // non-zero userId (the Peer::join idiom) means the snapshot has been
+    // applied: wait for it before the host's edit fires.
     auto* guest_sync = guest.findChild<CircuitSync*>();
     REQUIRE(guest_sync != nullptr);
     REQUIRE(waitFor([&] { return guest_sync->userId() != 0; }));
 
-    // Every library mutation on the guest fires on_change, which is what
-    // refills the Circuits dock
-    int refills = 0;
-    guest_view->library().on_change = [&] { ++refills; };
+    // The replay delivered the pre-session "Inv" at join
+    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv"); }));
+    CHECK(refills == 1);
 
-    // A definition edit is the one synced path that puts an entry into a
-    // collaborator without an instance: run it fan-out-less so the guest
-    // learns "Inv" before the rename
+    // A definition edit reaches the guest as a LibrarySet: it replaces the
+    // replayed entry in place
     SubcircuitDef edited = inverterDef();
     edited.components[0].kind = BasicComponents::BUFFER;
     host_scene->applyDefinitionEdit("Inv", edited, host_view->library());
-    REQUIRE(waitFor([&] { return guest_view->library().contains("Inv"); }));
-    CHECK(refills == 1);
+    REQUIRE(waitFor([&] {
+        const SubcircuitDef* inv = guest_view->library().get("Inv");
+        return inv != nullptr &&
+               inv->components[0].kind == BasicComponents::BUFFER;
+    }));
+    CHECK(refills == 2);
 
     // Rename through the dock handler: the guest follows and the old name
     // is gone there too
@@ -595,13 +658,13 @@ TEST_CASE("network: dock rename and delete sync from the real handlers")
                                          QStringLiteral("Inv2"));
     REQUIRE(waitFor([&] { return guest_view->library().contains("Inv2"); }));
     CHECK_FALSE(guest_view->library().contains("Inv"));
-    CHECK(refills == 2);
+    CHECK(refills == 3);
 
     // Delete through the dock handler: the guest forgets it
     host_dock->subcircuitDeleteRequested(QStringLiteral("Inv2"));
     REQUIRE(waitFor([&] { return !guest_view->library().contains("Inv2"); }));
     CHECK(guest_view->library().definitions().empty());
-    CHECK(refills == 3);
+    CHECK(refills == 4);
 }
 
 TEST_CASE("network: a peer rename leaves no duplicate beside a local instance")
@@ -630,6 +693,8 @@ TEST_CASE("network: a peer rename leaves no duplicate beside a local instance")
                                QStringLiteral("localhost"), port));
     auto* guest_view = guest.findChild<CircuitView*>();
     REQUIRE(guest_view != nullptr);
+    // The entry arrives through the join snapshot's replay; the adoption
+    // that follows is a no-op on the known name
     REQUIRE(waitFor([&] { return guest_view->library().contains("Inv"); }));
     CHECK(guest_view->library().definitions().size() == 1);
 
@@ -693,7 +758,8 @@ TEST_CASE("network: the fan-out command syncs a definition edit end to end")
     CircuitScene* guest_scene = guest_view->currentScene();
     REQUIRE(guest_scene != nullptr);
 
-    // The guest adopts the shared instance, and with it the definition
+    // The guest adopts the shared instance; the library entry itself comes
+    // with the join snapshot's replay
     QtCircuit* copy = nullptr;
     REQUIRE(waitFor([&] {
         copy = nullptr;
