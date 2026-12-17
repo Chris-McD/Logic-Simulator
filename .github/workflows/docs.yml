@@ -1,0 +1,75 @@
+# Regenerates the Doxygen documentation on every push to main, commits the
+# result back to main and deploys doc/html to GitHub Pages. Pull requests
+# only build the docs and upload them as an artifact for review.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install doxygen
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen
+
+      - name: Generate documentation
+        shell: bash
+        run: doxygen Doxyfile
+
+      # PR path: build and upload only; never commit or deploy.
+      - name: Upload documentation (PR)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v5
+        with:
+          name: doxygen-html
+          path: doc/html
+
+      # Push path: commit regenerated output, then deploy to GitHub Pages.
+      # Pushes made with the workflow's own GITHUB_TOKEN do not re-trigger
+      # workflows; [skip ci] is belt-and-suspenders.
+      - name: Commit regenerated docs
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git add doc/
+          if git diff --cached --quiet; then
+            echo 'Documentation unchanged; skipping commit.'
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'docs: regenerate Doxygen output [skip ci]'
+            git push origin HEAD:main
+          fi
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: doc/html
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name == 'push'
+        id: deployment
+        uses: actions/deploy-pages@v5

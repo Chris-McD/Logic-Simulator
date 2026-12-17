@@ -35,6 +35,7 @@ requires every linked static library to match its ABI guards, so
 Linux/macOS all three targets are sanitized in Debug.
 
 CI builds and runs the tests in Debug and the release binaries in Release.
+Docs in `doc/` regenerate on push to main and deploy to GitHub Pages.
 
 ## Coding style
 
