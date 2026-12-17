@@ -1,0 +1,37 @@
+\doxysection{Thread\+Pool Class Reference}
+\hypertarget{classThreadPool}{}\label{classThreadPool}\index{ThreadPool@{ThreadPool}}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classThreadPool_aec5909f07028fa094d681f7f207909ba}\label{classThreadPool_aec5909f07028fa094d681f7f207909ba} 
+using {\bfseries Job} = std\+::function$<$void(std\+::size\+\_\+t)$>$
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classThreadPool_a8599e0297c56093243704b00640cab85}\label{classThreadPool_a8599e0297c56093243704b00640cab85} 
+{\bfseries Thread\+Pool} (unsigned threads)
+\item 
+\Hypertarget{classThreadPool_a8af7ebd9779dcab6e0a48f80e8962d08}\label{classThreadPool_a8af7ebd9779dcab6e0a48f80e8962d08} 
+{\bfseries Thread\+Pool} (const \mbox{\hyperlink{classThreadPool}{Thread\+Pool}} \&)=delete
+\item 
+\Hypertarget{classThreadPool_afec5f97d2b512da75aa10897ef12a2a8}\label{classThreadPool_afec5f97d2b512da75aa10897ef12a2a8} 
+\mbox{\hyperlink{classThreadPool}{Thread\+Pool}} \& {\bfseries operator=} (const \mbox{\hyperlink{classThreadPool}{Thread\+Pool}} \&)=delete
+\item 
+\Hypertarget{classThreadPool_a44faa700206e13771cd0138df6feafdd}\label{classThreadPool_a44faa700206e13771cd0138df6feafdd} 
+unsigned {\bfseries size} () const
+\item 
+\Hypertarget{classThreadPool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}\label{classThreadPool_aa2e41c2c8a9ba8745ca6529cfbb08e5c} 
+bool {\bfseries run} (std\+::size\+\_\+t chunks, const Job \&job)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classThreadPool_aa57cce2d3040bba84318b00da37453e6}\label{classThreadPool_aa57cce2d3040bba84318b00da37453e6} 
+static \mbox{\hyperlink{classThreadPool}{Thread\+Pool}} \& {\bfseries shared} ()
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/core/thread-\/pool.\+h\end{DoxyCompactItemize}

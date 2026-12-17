@@ -1,6 +1,6 @@
 \doxysection{Circuit\+View Class Reference}
 \hypertarget{classCircuitView}{}\label{classCircuitView}\index{CircuitView@{CircuitView}}
-Inheritance diagram for Circuit\+View:\begin{figure}[H]
+Inheritance diagram for Circuit\+View\+:\begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[height=2.000000cm]{classCircuitView}
@@ -20,18 +20,81 @@ void {\bfseries reset\+Zoom} ()
 \item 
 \Hypertarget{classCircuitView_a294760e40666bde40fead06d5ae20486}\label{classCircuitView_a294760e40666bde40fead06d5ae20486} 
 void {\bfseries fit\+Circuit} ()
+\item 
+\Hypertarget{classCircuitView_af2cc12fa75f6e34e2627a7d5f50d38ff}\label{classCircuitView_af2cc12fa75f6e34e2627a7d5f50d38ff} 
+void {\bfseries set\+Remote\+Cursor} (quint16 user, const QPointF \&scene\+\_\+pos, const QColor \&color)
+\item 
+\Hypertarget{classCircuitView_a15abe191c472823bbe553f055cf82e36}\label{classCircuitView_a15abe191c472823bbe553f055cf82e36} 
+void {\bfseries remove\+Remote\+Cursor} (quint16 user)
+\item 
+\Hypertarget{classCircuitView_a7d1032f0f0195baf5ef2d1250800c815}\label{classCircuitView_a7d1032f0f0195baf5ef2d1250800c815} 
+void {\bfseries clear\+Remote\+Cursors} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitView_ad5d5c750cf8f5976eb195f6d222a2bfb}\label{classCircuitView_ad5d5c750cf8f5976eb195f6d222a2bfb} 
+void {\bfseries subcircuit\+Added} (const QString \&name)
+\item 
+\Hypertarget{classCircuitView_a8823d4a2e28d0e5dfd7f0c42436e2656}\label{classCircuitView_a8823d4a2e28d0e5dfd7f0c42436e2656} 
+void {\bfseries scene\+Changed} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene)
+\item 
+\Hypertarget{classCircuitView_a7ba50b480fdf15b361857b913366cc8b}\label{classCircuitView_a7ba50b480fdf15b361857b913366cc8b} 
+void {\bfseries cursor\+Moved} (const QPointF \&scene\+\_\+pos)
+\item 
+\Hypertarget{classCircuitView_a7c3d9f675f82366c3319603ee46def8d}\label{classCircuitView_a7c3d9f675f82366c3319603ee46def8d} 
+void {\bfseries cursor\+Left} ()
+\item 
+\Hypertarget{classCircuitView_ac70828416bf7b9b36933f4365d5c0874}\label{classCircuitView_ac70828416bf7b9b36933f4365d5c0874} 
+void {\bfseries properties\+Requested} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitView_accf2828062974f9c5c14f755e5c7f6eb}\label{classCircuitView_accf2828062974f9c5c14f755e5c7f6eb} 
+void {\bfseries component\+Dropped} (Basic\+Components kind, const QPointF \&scene\+\_\+pos)
+\item 
+\Hypertarget{classCircuitView_a09aafe7d9c1acef3f4b581d3ccf291ba}\label{classCircuitView_a09aafe7d9c1acef3f4b581d3ccf291ba} 
+void {\bfseries subcircuit\+Dropped} (const QString \&name, const QPointF \&scene\+\_\+pos)
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classCircuitView_a8fb3418f6148e62b6d3d9dd280d47682}\label{classCircuitView_a8fb3418f6148e62b6d3d9dd280d47682} 
-{\bfseries Circuit\+View} (QGraphics\+Scene \texorpdfstring{$\ast$}{*}scene, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\Hypertarget{classCircuitView_af3c9cb83e3081f5a094a1ecbe92320ff}\label{classCircuitView_af3c9cb83e3081f5a094a1ecbe92320ff} 
+{\bfseries Circuit\+View} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\Hypertarget{classCircuitView_ae6416e09101030f576170a4d22330deb}\label{classCircuitView_ae6416e09101030f576170a4d22330deb} 
+\mbox{\hyperlink{classSubcircuitLibrary}{Subcircuit\+Library}} \& {\bfseries library} () const
+\item 
+\Hypertarget{classCircuitView_a08dec7c1d65571cc76d7d669a949633d}\label{classCircuitView_a08dec7c1d65571cc76d7d669a949633d} 
+void {\bfseries create\+Subcircuit\+From\+Selection} (const QString \&name)
+\item 
+\Hypertarget{classCircuitView_a7ac3c4fd6cd8368f655057ad16e11d7b}\label{classCircuitView_a7ac3c4fd6cd8368f655057ad16e11d7b} 
+void {\bfseries rename\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}comp, const QString \&text)
+\item 
+\Hypertarget{classCircuitView_ab679604563621af36070a194cde9ef0c}\label{classCircuitView_ab679604563621af36070a194cde9ef0c} 
+\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*} {\bfseries current\+Scene} () const
+\item 
+\Hypertarget{classCircuitView_a550f2af98774e40821f1d78f5c25f45a}\label{classCircuitView_a550f2af98774e40821f1d78f5c25f45a} 
+int {\bfseries nav\+Depth} () const
+\item 
+\Hypertarget{classCircuitView_aa2274db5f70b7daf200b9d4f2f1d152b}\label{classCircuitView_aa2274db5f70b7daf200b9d4f2f1d152b} 
+void {\bfseries push\+Instance} (\mbox{\hyperlink{classQtCircuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}instance)
+\item 
+\Hypertarget{classCircuitView_a83f5979f3e82bd1e953d0a39fada8342}\label{classCircuitView_a83f5979f3e82bd1e953d0a39fada8342} 
+void {\bfseries push\+Definition} (const std\+::string \&name)
+\item 
+\Hypertarget{classCircuitView_a5749b049b9d105f274da99e1762a9170}\label{classCircuitView_a5749b049b9d105f274da99e1762a9170} 
+void {\bfseries pop\+One\+Level} ()
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Protected Member Functions}
 \begin{DoxyCompactItemize}
 \item 
+\Hypertarget{classCircuitView_a5dd9e3318ea5a017a54fbaf50180973a}\label{classCircuitView_a5dd9e3318ea5a017a54fbaf50180973a} 
+std\+::unique\+\_\+ptr$<$ QMenu $>$ {\bfseries build\+Context\+Menu} (QGraphics\+Item \texorpdfstring{$\ast$}{*}item)
+\item 
 \Hypertarget{classCircuitView_a0ff9d59d61ee9d5fae1e59749a448556}\label{classCircuitView_a0ff9d59d61ee9d5fae1e59749a448556} 
 void {\bfseries wheel\+Event} (QWheel\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_af86929a7e4d4d5b8416fc02c0b8649ce}\label{classCircuitView_af86929a7e4d4d5b8416fc02c0b8649ce} 
+void {\bfseries context\+Menu\+Event} (QContext\+Menu\+Event \texorpdfstring{$\ast$}{*}event) override
 \item 
 \Hypertarget{classCircuitView_ad2649ec65a744496b3767c2ed23fa6ae}\label{classCircuitView_ad2649ec65a744496b3767c2ed23fa6ae} 
 void {\bfseries mouse\+Press\+Event} (QMouse\+Event \texorpdfstring{$\ast$}{*}e) override
@@ -41,10 +104,37 @@ void {\bfseries mouse\+Move\+Event} (QMouse\+Event \texorpdfstring{$\ast$}{*}e) 
 \item 
 \Hypertarget{classCircuitView_aec28c70997f2db1799e6a3aab0a66448}\label{classCircuitView_aec28c70997f2db1799e6a3aab0a66448} 
 void {\bfseries mouse\+Release\+Event} (QMouse\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_afeaf3222604e92821c78162b99842a0d}\label{classCircuitView_afeaf3222604e92821c78162b99842a0d} 
+void {\bfseries drag\+Enter\+Event} (QDrag\+Enter\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_add5692e4aa0acdbcd36fa65f83e42b38}\label{classCircuitView_add5692e4aa0acdbcd36fa65f83e42b38} 
+void {\bfseries drag\+Move\+Event} (QDrag\+Move\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_a7b1097dcbc5be122505afd6512004042}\label{classCircuitView_a7b1097dcbc5be122505afd6512004042} 
+void {\bfseries drop\+Event} (QDrop\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_a6be90cc3a79b2927cd6ecb8240b63033}\label{classCircuitView_a6be90cc3a79b2927cd6ecb8240b63033} 
+void {\bfseries draw\+Foreground} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&rect) override
+\item 
+\Hypertarget{classCircuitView_ab13b80b6729f560df745ebacade7d4be}\label{classCircuitView_ab13b80b6729f560df745ebacade7d4be} 
+bool {\bfseries viewport\+Event} (QEvent \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_acd35ebf51a001c1e6476a0c17df75f59}\label{classCircuitView_acd35ebf51a001c1e6476a0c17df75f59} 
+void {\bfseries key\+Press\+Event} (QKey\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_aff2d6be9395b207f8c8041f383c0e297}\label{classCircuitView_aff2d6be9395b207f8c8041f383c0e297} 
+void {\bfseries show\+Event} (QShow\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_aaff21cb5c22163eb6d94d02c9916a28a}\label{classCircuitView_aaff21cb5c22163eb6d94d02c9916a28a} 
+void {\bfseries resize\+Event} (QResize\+Event \texorpdfstring{$\ast$}{*}e) override
+\item 
+\Hypertarget{classCircuitView_ac2e0cfeec92967bea5a5f38e41ff55fd}\label{classCircuitView_ac2e0cfeec92967bea5a5f38e41ff55fd} 
+void {\bfseries scroll\+Contents\+By} (int dx, int dy) override
 \end{DoxyCompactItemize}
 
 
-The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
 \item 
-src/\+app/\+circuitview/circuitview.\+h\item 
-src/\+app/\+circuitview/circuitview.\+cpp\end{DoxyCompactItemize}
+src/ui/circuitview/circuitview.\+h\item 
+src/ui/circuitview/circuitview.\+cpp\end{DoxyCompactItemize}

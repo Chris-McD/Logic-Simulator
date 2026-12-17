@@ -1,644 +1,717 @@
 \doxysection{subcircuit.\+h}
 \hypertarget{subcircuit_8h_source}{}\label{subcircuit_8h_source}\index{src/core/subcircuit.h@{src/core/subcircuit.h}}
-\doxymbox{\hyperlink{subcircuit_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ subcircuit.h}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/25}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00005}00005\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00007}00007\ \textcolor{comment}{\ *\ Plain-\/data\ subcircuit\ definitions,\ extraction\ and\ instantiation.\ This}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00008}00008\ \textcolor{comment}{\ *\ header\ is\ header-\/only\ and\ Qt\ free:\ a\ definition\ is\ a\ value\ that\ can\ be}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00009}00009\ \textcolor{comment}{\ *\ cloned\ into\ any\ number\ of\ independent\ live\ circuits.\ Every\ call\ to}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00010}00010\ \textcolor{comment}{\ *\ instantiate()\ creates\ fresh\ nets\ and\ gates,\ so\ no\ two\ instances\ share}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00011}00011\ \textcolor{comment}{\ *\ simulation\ state.\ Named\ member\ functions\ replace\ the\ old\ free-\/function}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00012}00012\ \textcolor{comment}{\ *\ and\ lambda-\/based\ implementation;\ legacy\ spellings\ remain\ as\ wrappers.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00013}00013\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00014}00014\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00015}00015\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00016}00016\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <algorithm>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <map>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ <set>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ <string>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <utility>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuit_8h}{core/circuit.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00025}00025\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00026}00026\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00027}00027\ \textcolor{comment}{\ *\ @brief\ A\ stored\ definition\ value\ that\ is\ also\ its\ own\ const\ accessor}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00028}00028\ \textcolor{comment}{\ *\ @details\ Existing\ consumers\ read\ and\ write\ definition\ fields\ directly}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00029}00029\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ (def.name,\ def.inputs);\ the\ Subcircuit\ API\ exposes\ the\ same\ values}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00030}00030\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ as\ name(),\ inputs()\ and\ so\ on.\ Deriving\ from\ the\ stored\ type\ keeps}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00031}00031\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ both\ spellings\ valid\ with\ a\ single\ copy\ of\ the\ data.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00032}00032\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00033}\doxymbox{\hyperlink{class_value_field}{00033}}\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_value_field}{ValueField}}\ :\ \textcolor{keyword}{public}\ T}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00034}00034\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00035}00035\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00036}00036\ \ \ \ \ \textcolor{keyword}{using\ }T::T;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00037}00037\ \ \ \ \ \textcolor{keyword}{using\ }T::operator=;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00038}00038\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ the\ stored\ value}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00042}\doxymbox{\hyperlink{class_value_field_a6725e4cec053f478dfa0e43da4b377ee}{00042}}\ \ \ \ \ \textcolor{keyword}{const}\ T\&\ \doxymbox{\hyperlink{class_value_field_a6725e4cec053f478dfa0e43da4b377ee}{operator()}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00043}00043\ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00044}00044\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00045}00045\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00046}00046\ \textcolor{comment}{\ *\ @brief\ A\ subcircuit\ definition\ and\ all\ operations\ on\ it}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00047}00047\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00048}00048\ \textcolor{comment}{\ *\ Holds\ only\ values:\ ports,\ internal\ gate\ descriptions\ and\ their\ wires.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00049}00049\ \textcolor{comment}{\ *\ extract()\ builds\ one\ from\ a\ selection,\ instantiate()\ builds\ a\ fresh\ live}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00050}00050\ \textcolor{comment}{\ *\ circuit\ from\ it,\ and\ clone()\ copies\ it\ without\ sharing\ storage.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00051}00051\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00052}\doxymbox{\hyperlink{class_subcircuit}{00052}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_subcircuit}{Subcircuit}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00053}00053\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00054}00054\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ selected\ component\ and\ its\ position\ in\ the\ drawn\ circuit}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00058}\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{00058}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00059}00059\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00060}\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_aede38b477ab899602329c972f501e97b}{00060}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_aede38b477ab899602329c972f501e97b}{component}}\ =\ \textcolor{keyword}{nullptr};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00061}\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_a597960ed6d71a1c170de2591816e7e7a}{00061}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_a597960ed6d71a1c170de2591816e7e7a}{x}}\ =\ 0,\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_adfff83a00109e707c315d3591386d2ad}{y}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00062}00062\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00063}00063\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ port\ of\ a\ subcircuit\ definition}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00067}\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{00067}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00068}00068\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00069}\doxymbox{\hyperlink{struct_subcircuit_1_1_pin_af8776deffd3b1b1fc5fe3a4786504f1b}{00069}}\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin_af8776deffd3b1b1fc5fe3a4786504f1b}{label}};\ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00070}\doxymbox{\hyperlink{struct_subcircuit_1_1_pin_a3aed0dc3cf5c8f4cc70034cf2beec9dd}{00070}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin_a3aed0dc3cf5c8f4cc70034cf2beec9dd}{x}}\ =\ 0,\ \doxymbox{\hyperlink{struct_subcircuit_1_1_pin_a5075118ef8d34f4af6698a5b1304d225}{y}}\ =\ 20;\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00071}00071\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00072}00072\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ internal\ gate\ of\ a\ subcircuit\ definition}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00076}\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{00076}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{ComponentDef}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00077}00077\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00078}\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_ab89cf0bf0f2b2a6821d487a58c0b9182}{00078}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_ab89cf0bf0f2b2a6821d487a58c0b9182}{kind}}\ =\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00079}\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5f99d0619d168e37dcf35f003c489d0a}{00079}}\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5f99d0619d168e37dcf35f003c489d0a}{label}};\ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00080}\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5fb557e22ed8926aff5686240bb6f749}{00080}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5fb557e22ed8926aff5686240bb6f749}{x}}\ =\ 0,\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a6354ba0b7bf4727ef6791ad811fc50a6}{y}}\ =\ 0;\ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00081}\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a8123fc6482329fc8163cfb4523be55d0}{00081}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a8123fc6482329fc8163cfb4523be55d0}{state}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00082}00082\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00083}00083\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ end\ of\ a\ wire\ inside\ a\ definition}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *\ If\ isSubPin\ is\ false,\ component\ indexes\ components\ and\ pin\ is\ an\ index}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ *\ into\ that\ gate's\ inputs()\ or\ outputs(),\ chosen\ by\ isOutput.\ If\ isSubPin}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ \ *\ is\ true,\ component\ indexes\ inputs\ (isOutput\ false)\ or\ outputs\ (isOutput}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ true)\ and\ pin\ is\ unused.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00092}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{00092}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00093}00093\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00094}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{00094}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ =\ -\/1;\ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00095}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{00095}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00096}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{00096}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ =\ \textcolor{keyword}{false};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00097}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{00097}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\ =\ \textcolor{keyword}{false};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00098}00098\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00099}00099\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00100}00100\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ connection\ between\ a\ driver\ endpoint\ and\ a\ load\ endpoint}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00103}\doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{00103}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00104}00104\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00105}\doxymbox{\hyperlink{struct_subcircuit_1_1_wire_aa3c77a85846bdd4a348d699d0e3893a9}{00105}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire_aa3c77a85846bdd4a348d699d0e3893a9}{from}},\ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire_ac7a42e77b56cfe4532c24796fa984e8d}{to}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00106}00106\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00107}00107\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ wire\ that\ crossed\ the\ selection\ boundary}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ \ *\ @details\ outside\ is\ the\ component\ left\ in\ the\ parent\ circuit,}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ *\ outsidePin\ its\ pin\ on\ that\ net,\ and\ subPinIndex/side\ identify\ the\ new}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ *\ port\ to\ attach.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00114}\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire}{00114}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire}{BoundaryWire}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00115}00115\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00116}\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a437b2741b0c0ad9d970b8d448c12cded}{00116}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a437b2741b0c0ad9d970b8d448c12cded}{outside}}\ =\ \textcolor{keyword}{nullptr};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00117}\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a7f8854ce475b4848df78272aa3ad871a}{00117}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a7f8854ce475b4848df78272aa3ad871a}{outsidePin}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00118}\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a56fa1a426d264356b0f988983cfde0bc}{00118}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a56fa1a426d264356b0f988983cfde0bc}{subPinIndex}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00119}\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a3e8e4568d275d584a780b05b33ec85fb}{00119}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a3e8e4568d275d584a780b05b33ec85fb}{isOutput}}\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00120}00120\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00121}00121\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00122}00122\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00123}00123\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Result\ of\ extracting\ a\ definition\ from\ a\ selection}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00124}00124\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00125}00125\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00126}00126\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00127}\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{00127}}\ \ \ \ \ \doxymbox{\hyperlink{class_value_field}{ValueField<std::string>}}\ \doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00128}\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{00128}}\ \ \ \ \ \doxymbox{\hyperlink{class_value_field}{ValueField<std::vector<Pin>}}>\ \doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}},\ \doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00129}\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{00129}}\ \ \ \ \ \doxymbox{\hyperlink{class_value_field}{ValueField<std::vector<ComponentDef>}}>\ \doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00130}\doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{00130}}\ \ \ \ \ \doxymbox{\hyperlink{class_value_field}{ValueField<std::vector<Wire>}}>\ \doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00131}00131\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Extracts\ a\ definition\ and\ its\ boundary\ wires\ from\ a\ selection}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00134}00134\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ selected\ Components\ with\ their\ drawn\ positions}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00135}00135\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ Name\ of\ the\ new\ definition}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00136}00136\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ definition\ plus\ the\ wires\ crossing\ its\ boundary}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00138}00138\ \textcolor{comment}{\ \ \ \ \ *\ Selected\ switches\ become\ input\ pins\ and\ selected\ LEDs\ become\ output}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00139}00139\ \textcolor{comment}{\ \ \ \ \ *\ pins,\ each\ sorted\ ascending\ by\ (y,\ then\ x)\ with\ ties\ kept\ in\ creation}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00140}00140\ \textcolor{comment}{\ \ \ \ \ *\ order.\ Other\ selected\ components\ become\ internal\ gates.\ Nets\ touching}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00141}00141\ \textcolor{comment}{\ \ \ \ \ *\ the\ selection\ turn\ into\ Wires;\ nets\ that\ also\ touch\ unselected}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00142}00142\ \textcolor{comment}{\ \ \ \ \ *\ components\ produce\ BoundaryWires\ so\ the\ caller\ can\ reconnect\ them.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00143}00143\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00144}00144\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}}\ \doxymbox{\hyperlink{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}{extract}}(\textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00145}00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00146}00146\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00147}00147\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00148}00148\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ a\ fresh\ instance\ of\ this\ definition\ inside\ target}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00149}00149\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ inNets\ Nets\ supplied\ as\ the\ input\ ports}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00150}00150\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ outNets\ Nets\ supplied\ as\ the\ output\ ports}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00151}00151\ \textcolor{comment}{\ \ \ \ \ *\ @param[in,out]\ target\ Circuit\ that\ owns\ the\ new\ nets\ and\ gates}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00152}00152\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00153}00153\ \textcolor{comment}{\ \ \ \ \ *\ Wire\ ends\ that\ share\ a\ net\ are\ grouped\ together.\ Each\ group\ becomes\ one}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00154}00154\ \textcolor{comment}{\ \ \ \ \ *\ port\ net\ when\ it\ touches\ a\ port,\ otherwise\ a\ fresh\ internal\ net\ made}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00155}00155\ \textcolor{comment}{\ \ \ \ \ *\ with\ target.add\_net().\ Gates\ are\ then\ created\ with\ target.add(),\ so}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00156}00156\ \textcolor{comment}{\ \ \ \ \ *\ every\ instance\ owns\ its\ own\ nets\ and\ gates.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00157}00157\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00158}00158\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}{instantiate}}(std::vector<Component*>\ in\_nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00159}00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,\ \doxymbox{\hyperlink{class_circuit}{Circuit}}\&\ target)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00160}00160\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Deep-\/copies\ this\ definition}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ \ *\ @return\ An\ independent\ definition\ sharing\ no\ storage\ with\ this\ one}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00164}00164\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00165}\doxymbox{\hyperlink{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53}{00165}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_subcircuit}{Subcircuit}}\ \doxymbox{\hyperlink{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53}{clone}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00166}00166\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00167}00167\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00168}00168\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Comparable\ identity\ of\ an\ endpoint,\ for\ grouping\ wire\ ends}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00169}00169\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00170}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{00170}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{EndpointKey}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00171}00171\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00172}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{00172}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{isSubPin}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00173}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{00173}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{component}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00174}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{00174}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{pin}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00175}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a8e5824b70106f7079d42878f8971e9de}{00175}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a8e5824b70106f7079d42878f8971e9de}{isOutput}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00176}00176\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00177}\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ac53bfc9f561f662a02b230e687e834ac}{00177}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ac53bfc9f561f662a02b230e687e834ac}{operator<}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{EndpointKey}}\&\ o)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00178}00178\ \textcolor{keyword}{\ \ \ \ \ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00179}00179\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{isSubPin}}\ !=\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{isSubPin}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00180}00180\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{isSubPin}}\ <\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a9e32eb44edbb6616aca697151b82925f}{isSubPin}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00181}00181\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{component}}\ !=\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{component}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00182}00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{component}}\ <\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_ad3a7c511d836a07a9a9bc5db5291f8fa}{component}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00183}00183\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{pin}}\ !=\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{pin}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00184}00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{pin}}\ <\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_abec5363041b10bb8099231403f5097ef}{pin}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00185}00185\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a8e5824b70106f7079d42878f8971e9de}{isOutput}}\ <\ o.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key_a8e5824b70106f7079d42878f8971e9de}{isOutput}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00186}00186\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00187}00187\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00188}00188\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00189}00189\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00190}00190\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disjoint\ sets\ used\ to\ merge\ wire\ ends\ into\ one\ net}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00191}00191\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00192}\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{00192}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{UnionFind}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00193}00193\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00194}\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{00194}}\ \ \ \ \ \ \ \ \ std::vector<int>\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00195}00195\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00196}\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_aed6352c9057ff8c2d5614472c6b455ba}{00196}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_aed6352c9057ff8c2d5614472c6b455ba}{add}}()}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00197}00197\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00198}00198\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}.push\_back(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}.size()));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00199}00199\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}.size())\ -\/\ 1;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00200}00200\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00201}\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a7e1294cc99c93dceb73135e691cdad0f}{00201}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a7e1294cc99c93dceb73135e691cdad0f}{find}}(\textcolor{keywordtype}{int}\ x)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00202}00202\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00203}00203\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[x]\ !=\ x)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00204}00204\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00205}00205\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[x]\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[x]];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00206}00206\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[x];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00208}00208\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ x;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00209}00209\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00210}\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_ab57fbe557e4691e5e1d743fe04438214}{00210}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_ab57fbe557e4691e5e1d743fe04438214}{unite}}(\textcolor{keywordtype}{int}\ a,\ \textcolor{keywordtype}{int}\ b)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00211}00211\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00212}00212\ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a7e1294cc99c93dceb73135e691cdad0f}{find}}(a);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00213}00213\ \ \ \ \ \ \ \ \ \ \ \ \ b\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a7e1294cc99c93dceb73135e691cdad0f}{find}}(b);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00214}00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ !=\ b)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00215}00215\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a292efa83fb726410659e182d885898d3}{parent}}[b]\ =\ a;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00216}00216\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00217}00217\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00218}00218\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00219}00219\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00220}00220\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Interns\ wire\ ends\ and\ groups\ those\ joined\ by\ wires}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00221}00221\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00222}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder}{00222}}\ \ \ \ \ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder}{NodeBuilder}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00223}00223\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00224}00224\ \ \ \ \ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00225}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}{00225}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}{intern}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00226}00226\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00227}00227\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{EndpointKey}}\ key\ =\ \doxymbox{\hyperlink{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}{keyOf}}(e);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00228}00228\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{p\_index\_}}.find(key);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00229}00229\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{p\_index\_}}.end())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00230}00230\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it-\/>second;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00231}00231\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{p\_sets\_}}.\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_aed6352c9057ff8c2d5614472c6b455ba}{add}}();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00232}00232\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{p\_index\_}}.emplace(key,\ i);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00233}00233\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{p\_nodes\_}}.push\_back(e);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00234}00234\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00235}00235\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00236}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf}{00236}}\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf}{join}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ from,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ to)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00237}00237\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00238}00238\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{p\_sets\_}}.\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_ab57fbe557e4691e5e1d743fe04438214}{unite}}(\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}{intern}}(from),\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_ac1feefb624480c0fe078ccf0257dff9e}{intern}}(to));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00239}00239\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00240}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba}{00240}}\ \ \ \ \ \ \ \ \ std::map<int,\ std::vector<Endpoint>>\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba}{groups}}()}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00241}00241\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00242}00242\ \ \ \ \ \ \ \ \ \ \ \ \ std::map<int,\ std::vector<Endpoint>>\ result;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00243}00243\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{p\_nodes\_}}.size());\ ++i)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00244}00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result[\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{p\_sets\_}}.\doxymbox{\hyperlink{struct_subcircuit_1_1_union_find_a7e1294cc99c93dceb73135e691cdad0f}{find}}(i)].push\_back(\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{p\_nodes\_}}[i]);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00245}00245\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00246}00246\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00247}00247\ \ \ \ \ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00248}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{00248}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_union_find}{UnionFind}}\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_afabcffbb3b586e27da82ace340aded46}{p\_sets\_}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00249}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{00249}}\ \ \ \ \ \ \ \ \ std::vector<Endpoint>\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a0cf5d2ea77c3c6494cb57eade5ff4351}{p\_nodes\_}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00250}\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{00250}}\ \ \ \ \ \ \ \ \ std::map<EndpointKey,\ int>\ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a30b6dc6029d820433d065e93d16e7d36}{p\_index\_}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00251}00251\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00252}00252\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00253}00253\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{byPosition}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ a,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00254}00254\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ b);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00255}00255\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pinOf}}(\textcolor{keyword}{const}\ std::vector<Component*>\&\ pins,\ \doxymbox{\hyperlink{class_component}{Component}}*\ net);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00256}00256\ \ \ \ \ \textcolor{keyword}{static}\ std::pair<int,\ int>\ \doxymbox{\hyperlink{class_subcircuit_a9dafce441b37626f45bafd4661792da4}{pinCounts}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00257}00257\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{EndpointKey}}\ \doxymbox{\hyperlink{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}{keyOf}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00258}00258\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{endpointFor}}(\doxymbox{\hyperlink{class_component}{Component}}*\ c,\ \doxymbox{\hyperlink{class_net}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00259}00259\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ in\_index,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00260}00260\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ out\_index,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00261}00261\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ comp\_index);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00262}00262\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{collectNet}}(\doxymbox{\hyperlink{class_component}{Component}}*\ p,\ std::vector<Net*>\&\ nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00263}00263\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::set<Net*>\&\ seen);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00264}00264\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{captureBoundary}}(\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}}\&\ result,\ \doxymbox{\hyperlink{class_component}{Component}}*\ outside,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00265}00265\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,\ \textcolor{keywordtype}{bool}\ output\_side,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00266}00266\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ sub\_pin\_index);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00267}00267\ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00268}00268\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00269}00269\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00270}00270\ \textcolor{comment}{\ *\ @brief\ Name\ used\ by\ consumers\ for\ the\ definition\ type}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00271}00271\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00272}\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{00272}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ =\ \doxymbox{\hyperlink{class_subcircuit}{Subcircuit}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00273}00273\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00274}00274\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00275}00275\ \textcolor{comment}{\ *\ @brief\ Result\ of\ extracting\ a\ definition\ from\ a\ selection}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00276}00276\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00277}\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{00277}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Subcircuit::Extraction}}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00278}00278\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00279}\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_a56fe64e3ec0272fd57362b2736dcce92}{00279}}\ \ \ \ \ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_a56fe64e3ec0272fd57362b2736dcce92}{def}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00280}\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_aa6b1450509bfcc2a25ec20bd8963b518}{00280}}\ \ \ \ \ \doxymbox{\hyperlink{class_value_field}{ValueField<std::vector<BoundaryWire>}}>\ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_aa6b1450509bfcc2a25ec20bd8963b518}{boundary}};\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00281}00281\ \};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00282}00282\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00283}00283\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00284}00284\ \textcolor{comment}{\ *\ @brief\ Orders\ selected\ pins\ ascending\ by\ y,\ then\ x}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00285}00285\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00286}\doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{00286}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{Subcircuit::byPosition}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ a,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00287}00287\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ b)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00288}00288\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00289}00289\ \ \ \ \ \textcolor{keywordflow}{if}\ (a.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_adfff83a00109e707c315d3591386d2ad}{y}}\ !=\ b.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_adfff83a00109e707c315d3591386d2ad}{y}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00290}00290\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_adfff83a00109e707c315d3591386d2ad}{y}}\ <\ b.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_adfff83a00109e707c315d3591386d2ad}{y}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00291}00291\ \ \ \ \ \textcolor{keywordflow}{return}\ a.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_a597960ed6d71a1c170de2591816e7e7a}{x}}\ <\ b.\doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component_a597960ed6d71a1c170de2591816e7e7a}{x}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00292}00292\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00293}00293\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00294}00294\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00295}00295\ \textcolor{comment}{\ *\ @brief\ Finds\ where\ a\ net\ attaches\ in\ a\ component's\ pin\ vector}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00296}00296\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00297}\doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{00297}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{Subcircuit::pinOf}}(\textcolor{keyword}{const}\ std::vector<Component*>\&\ pins,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00298}00298\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ net)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00299}00299\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00300}00300\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(pins.size());\ ++i)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00301}00301\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pins[i]\ ==\ net)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00302}00302\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00303}00303\ \ \ \ \ \textcolor{keywordflow}{return}\ 0;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00304}00304\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00305}00305\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00306}00306\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00307}00307\ \textcolor{comment}{\ *\ @brief\ Default\ input/output\ pin\ counts\ for\ a\ gate\ kind}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00308}00308\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00309}\doxymbox{\hyperlink{class_subcircuit_a9dafce441b37626f45bafd4661792da4}{00309}}\ \textcolor{keyword}{inline}\ std::pair<int,\ int>\ \doxymbox{\hyperlink{class_subcircuit_a9dafce441b37626f45bafd4661792da4}{Subcircuit::pinCounts}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00310}00310\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00311}00311\ \ \ \ \ \textcolor{keywordflow}{switch}\ (kind)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00312}00312\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00313}00313\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda13bda489ecb3849339be0c7292945d91}{BasicComponents::QTCIRCUIT}}:\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{0,\ 0\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00314}00314\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{1,\ 0\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00315}00315\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{0,\ 1\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00316}00316\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda10df3d67626099df882920ba6552f16d}{BasicComponents::NOT}}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00317}00317\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{1,\ 1\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00318}00318\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda48c04b55017c790aa15e1c41d4f792a0}{BasicComponents::CONTROLLED\_BUFFER}}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00319}00319\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda2777e24556a01cd40e276b2a36c18a50}{BasicComponents::CONTROLLED\_INVERTER}}:}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00320}00320\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{2,\ 1\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00321}00321\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00322}00322\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00323}00323\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00324}00324\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00325}00325\ \textcolor{comment}{\ *\ @brief\ Builds\ the\ comparable\ identity\ of\ a\ wire\ end}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00326}00326\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00327}\doxymbox{\hyperlink{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}{00327}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{Subcircuit::EndpointKey}}\ \doxymbox{\hyperlink{class_subcircuit_adccb9253bd1595447ded32de8ef524e2}{Subcircuit::keyOf}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00328}00328\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00329}00329\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_key}{EndpointKey}}\ \{e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}},\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}},\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ ?\ 0\ :\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}},}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00330}00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00331}00331\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00332}00332\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00333}00333\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00334}00334\ \textcolor{comment}{\ *\ @brief\ Finds\ the\ definition\ endpoint\ attached\ to\ a\ component\ pin}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00335}00335\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00336}\doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{00336}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Subcircuit::Endpoint}}\ \doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{Subcircuit::endpointFor}}(}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00337}00337\ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ c,\ \doxymbox{\hyperlink{class_net}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00338}00338\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ in\_index,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00339}00339\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ out\_index,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00340}00340\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ comp\_index)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00341}00341\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00342}00342\ \ \ \ \ \textcolor{keywordflow}{if}\ (driver)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00343}00343\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00344}00344\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ in\_index.find(c);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00345}00345\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ in\_index.end())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00346}00346\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \{it-\/>second,\ 0,\ \textcolor{keyword}{true},\ \textcolor{keyword}{false}\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00347}00347\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ jt\ =\ comp\_index.find(c);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00348}00348\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (jt\ !=\ comp\_index.end())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00349}00349\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \{jt-\/>second,\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pinOf}}(c-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}(),\ net),\ \textcolor{keyword}{false},\ \textcolor{keyword}{true}\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00350}00350\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00351}00351\ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00352}00352\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00353}00353\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ out\_index.find(c);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00354}00354\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ out\_index.end())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00355}00355\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \{it-\/>second,\ 0,\ \textcolor{keyword}{true},\ \textcolor{keyword}{true}\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00356}00356\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ jt\ =\ comp\_index.find(c);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00357}00357\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (jt\ !=\ comp\_index.end())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00358}00358\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \{jt-\/>second,\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pinOf}}(c-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}(),\ net),\ \textcolor{keyword}{false},\ \textcolor{keyword}{false}\};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00359}00359\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00360}00360\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ \{\};\ \textcolor{comment}{//\ belongs\ to\ an\ unselected\ component}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00361}00361\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00362}00362\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00363}00363\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00364}00364\ \textcolor{comment}{\ *\ @brief\ Adds\ a\ net\ discovered\ on\ a\ selected\ component\ pin}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00365}00365\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00366}\doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{00366}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{Subcircuit::collectNet}}(\doxymbox{\hyperlink{class_component}{Component}}*\ p,\ std::vector<Net*>\&\ nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00367}00367\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::set<Net*>\&\ seen)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00368}00368\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00369}00369\ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ n\ =\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(p);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00370}00370\ \ \ \ \ \textcolor{keywordflow}{if}\ (n\ \&\&\ seen.insert(n).second)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00371}00371\ \ \ \ \ \ \ \ \ nets.push\_back(n);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00372}00372\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00373}00373\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00374}00374\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00375}00375\ \textcolor{comment}{\ *\ @brief\ Records\ a\ wire\ crossing\ the\ selection\ boundary}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00376}00376\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00377}\doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{00377}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{Subcircuit::captureBoundary}}(\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}}\&\ result,\ \doxymbox{\hyperlink{class_component}{Component}}*\ outside,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00378}00378\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,\ \textcolor{keywordtype}{bool}\ output\_side,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00379}00379\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ sub\_pin\_index)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00380}00380\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00381}00381\ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire}{BoundaryWire}}\ bw;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00382}00382\ \ \ \ \ bw.\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a437b2741b0c0ad9d970b8d448c12cded}{outside}}\ =\ outside;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00383}00383\ \ \ \ \ bw.\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a7f8854ce475b4848df78272aa3ad871a}{outsidePin}}\ =}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00384}00384\ \ \ \ \ \ \ \ \ driver\ ?\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pinOf}}(outside-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}(),\ net)\ :\ \doxymbox{\hyperlink{class_subcircuit_acba6bba6d58505b1b217f9d590dcd050}{pinOf}}(outside-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}(),\ net);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00385}00385\ \ \ \ \ bw.\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a56fa1a426d264356b0f988983cfde0bc}{subPinIndex}}\ =\ sub\_pin\_index;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00386}00386\ \ \ \ \ bw.\doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire_a3e8e4568d275d584a780b05b33ec85fb}{isOutput}}\ =\ output\_side;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00387}00387\ \ \ \ \ result.\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_aa6b1450509bfcc2a25ec20bd8963b518}{boundary}}.push\_back(bw);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00388}00388\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00389}00389\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00390}00390\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00391}00391\ \textcolor{comment}{\ *\ @brief\ Extracts\ a\ definition\ from\ a\ selection}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00392}00392\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00393}\doxymbox{\hyperlink{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}{00393}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Subcircuit::Extraction}}\ \doxymbox{\hyperlink{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}{Subcircuit::extract}}(}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00394}00394\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,\ std::string\ \doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00395}00395\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00396}00396\ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Extraction}}\ result;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00397}00397\ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit}{Subcircuit}}\&\ def\ =\ result.\doxymbox{\hyperlink{struct_subcircuit_1_1_extraction_a56fe64e3ec0272fd57362b2736dcce92}{def}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00398}00398\ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}}\ =\ std::move(\doxymbox{\hyperlink{class_subcircuit_a003bd997d602212759e3328518f264c7}{name}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00399}00399\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00400}00400\ \ \ \ \ \textcolor{comment}{//\ Gather\ pins\ in\ creation\ order,\ then\ sort\ them\ (stably)\ by\ (y,\ x).}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00401}00401\ \ \ \ \ std::vector<SelectedComponent>\ in\_cands,\ out\_cands;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00402}00402\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ sc\ :\ selected)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00403}00403\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00404}00404\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_basic_component}{BasicComponent}}*\textcolor{keyword}{>}(sc.component);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00405}00405\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!bc)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00406}00406\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00407}00407\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bc-\/>kind()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00408}00408\ \ \ \ \ \ \ \ \ \ \ \ \ in\_cands.push\_back(sc);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00409}00409\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (bc-\/>kind()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00410}00410\ \ \ \ \ \ \ \ \ \ \ \ \ out\_cands.push\_back(sc);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00411}00411\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00412}00412\ \ \ \ \ std::stable\_sort(in\_cands.begin(),\ in\_cands.end(),\ \doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{byPosition}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00413}00413\ \ \ \ \ std::stable\_sort(out\_cands.begin(),\ out\_cands.end(),\ \doxymbox{\hyperlink{class_subcircuit_a03fec5ae49d53a4822c4a9528edf3f3f}{byPosition}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00414}00414\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00415}00415\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ c\ :\ in\_cands)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00416}00416\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00417}00417\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_basic_component}{BasicComponent}}*\textcolor{keyword}{>}(c.component);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00418}00418\ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_ab4cf9ba05177101dc567951546e8abf8}{inputs}}.push\_back(\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}\ \{bc-\/>label(),\ c.x,\ c.y\});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00419}00419\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00420}00420\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ c\ :\ out\_cands)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00421}00421\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00422}00422\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_basic_component}{BasicComponent}}*\textcolor{keyword}{>}(c.component);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00423}00423\ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.push\_back(\doxymbox{\hyperlink{struct_subcircuit_1_1_pin}{Pin}}\ \{bc-\/>label(),\ c.x,\ c.y\});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00424}00424\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00425}00425\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00426}00426\ \ \ \ \ std::map<Component*,\ int>\ in\_index,\ out\_index,\ comp\_index;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00427}00427\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(in\_cands.size());\ ++i)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00428}00428\ \ \ \ \ \ \ \ \ in\_index[in\_cands[i].component]\ =\ i;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00429}00429\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(out\_cands.size());\ ++i)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00430}00430\ \ \ \ \ \ \ \ \ out\_index[out\_cands[i].component]\ =\ i;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00431}00431\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00432}00432\ \ \ \ \ std::map<Component*,\ bool>\ is\_selected;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00433}00433\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ sc\ :\ selected)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00434}00434\ \ \ \ \ \ \ \ \ is\_selected[sc.component]\ =\ \textcolor{keyword}{true};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00435}00435\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00436}00436\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ sc\ :\ selected)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00437}00437\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00438}00438\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}\doxymbox{\hyperlink{class_basic_component}{BasicComponent}}*\textcolor{keyword}{>}(sc.component);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00439}00439\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!bc\ ||\ bc-\/>kind()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{BasicComponents::SWITCH}}\ ||}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00440}00440\ \ \ \ \ \ \ \ \ \ \ \ \ bc-\/>kind()\ ==\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda53e0dbc06e48e3d381ac224fa8bae3df}{BasicComponents::LED}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00441}00441\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00442}00442\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{ComponentDef}}\ sub;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00443}00443\ \ \ \ \ \ \ \ \ sub.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_ab89cf0bf0f2b2a6821d487a58c0b9182}{kind}}\ =\ bc-\/>kind();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00444}00444\ \ \ \ \ \ \ \ \ sub.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5f99d0619d168e37dcf35f003c489d0a}{label}}\ =\ bc-\/>label();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00445}00445\ \ \ \ \ \ \ \ \ sub.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5fb557e22ed8926aff5686240bb6f749}{x}}\ =\ sc.x;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00446}00446\ \ \ \ \ \ \ \ \ sub.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a6354ba0b7bf4727ef6791ad811fc50a6}{y}}\ =\ sc.y;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00447}00447\ \ \ \ \ \ \ \ \ sub.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a8123fc6482329fc8163cfb4523be55d0}{state}}\ =\ bc-\/>state();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00448}00448\ \ \ \ \ \ \ \ \ comp\_index[bc]\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00449}00449\ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.push\_back(sub);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00450}00450\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00451}00451\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00452}00452\ \ \ \ \ \textcolor{comment}{//\ Nets\ are\ discovered\ from\ the\ pins\ of\ the\ selected\ components.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00453}00453\ \ \ \ \ std::vector<Net*>\ nets;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00454}00454\ \ \ \ \ std::set<Net*>\ seen\_net;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00455}00455\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{SelectedComponent}}\&\ sc\ :\ selected)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00456}00456\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00457}00457\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!sc.component)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00458}00458\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00459}00459\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ p\ :\ sc.component-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00460}00460\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{collectNet}}(p,\ nets,\ seen\_net);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00461}00461\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ p\ :\ sc.component-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00462}00462\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_a467447b6c659c8fb97b90b58a01441a8}{collectNet}}(p,\ nets,\ seen\_net);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00463}00463\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00464}00464\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00465}00465\ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_net}{Net}}*\ n\ :\ nets)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00466}00466\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00467}00467\ \ \ \ \ \ \ \ \ std::vector<Endpoint>\ drivers,\ loads;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00468}00468\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ d\ :\ n-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00469}00469\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00470}00470\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ e\ =}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00471}00471\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{endpointFor}}(d,\ n,\ \textcolor{keyword}{true},\ in\_index,\ out\_index,\ comp\_index);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00472}00472\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00473}00473\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ drivers.push\_back(e);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00474}00474\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00475}00475\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ l\ :\ n-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00476}00476\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00477}00477\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\ e\ =}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00478}00478\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_a5409abe6a88f532dcacd68b7b019c396}{endpointFor}}(l,\ n,\ \textcolor{keyword}{false},\ in\_index,\ out\_index,\ comp\_index);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00479}00479\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00480}00480\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ loads.push\_back(e);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00481}00481\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00482}00482\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ d\ :\ drivers)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00483}00483\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ l\ :\ loads)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00484}00484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ def.\doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}}.push\_back(\doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}}\ \{d,\ l\});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00485}00485\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00486}00486\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ in\_sub\ =\ -\/1,\ out\_sub\ =\ -\/1;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00487}00487\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e\ :\ drivers)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00488}00488\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ \&\&\ !e.isOutput)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00489}00489\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ in\_sub\ =\ e.component;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00490}00490\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e\ :\ loads)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00491}00491\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ \&\&\ e.isOutput)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00492}00492\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ =\ e.component;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00493}00493\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00494}00494\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ d\ :\ n-\/>\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00495}00495\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!is\_selected.count(d))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00496}00496\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00497}00497\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00498}00498\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{captureBoundary}}(result,\ d,\ n,\ \textcolor{keyword}{true},\ \textcolor{keyword}{false},\ in\_sub);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00499}00499\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00500}00500\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{captureBoundary}}(result,\ d,\ n,\ \textcolor{keyword}{true},\ \textcolor{keyword}{true},\ out\_sub);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00501}00501\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00502}00502\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ l\ :\ n-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}())}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00503}00503\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!is\_selected.count(l))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00504}00504\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00505}00505\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00506}00506\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{captureBoundary}}(result,\ l,\ n,\ \textcolor{keyword}{false},\ \textcolor{keyword}{false},\ in\_sub);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00507}00507\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00508}00508\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_ad527eee0e4c93e1b8578c56722eda12c}{captureBoundary}}(result,\ l,\ n,\ \textcolor{keyword}{false},\ \textcolor{keyword}{true},\ out\_sub);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00509}00509\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00510}00510\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00511}00511\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00512}00512\ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00513}00513\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00514}00514\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00515}00515\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00516}00516\ \textcolor{comment}{\ *\ @brief\ Builds\ a\ fresh\ instance\ of\ this\ definition\ inside\ target}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00517}00517\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00518}\doxymbox{\hyperlink{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}{00518}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}{Subcircuit::instantiate}}(std::vector<Component*>\ in\_nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00519}00519\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00520}00520\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_circuit}{Circuit}}\&\ target)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00521}00521\ \textcolor{keyword}{}\{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00522}00522\ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_subcircuit}{Subcircuit}}\ def\ =\ \doxymbox{\hyperlink{class_subcircuit_a2ba07587b975b03d42829a06be9c9d53}{clone}}();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00523}00523\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00524}00524\ \ \ \ \ \doxymbox{\hyperlink{class_subcircuit_1_1_node_builder}{NodeBuilder}}\ nodes;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00525}00525\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_wire}{Wire}}\&\ w\ :\ def.\doxymbox{\hyperlink{class_subcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00526}00526\ \ \ \ \ \ \ \ \ nodes.\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a35e3593f4181e5b269642898a779eecf}{join}}(w.\doxymbox{\hyperlink{struct_subcircuit_1_1_wire_aa3c77a85846bdd4a348d699d0e3893a9}{from}},\ w.\doxymbox{\hyperlink{struct_subcircuit_1_1_wire_ac7a42e77b56cfe4532c24796fa984e8d}{to}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00527}00527\ \ \ \ \ \textcolor{keyword}{const}\ std::map<int,\ std::vector<Endpoint>>\ groups\ =\ nodes.\doxymbox{\hyperlink{class_subcircuit_1_1_node_builder_a196a349de7841a01acb27496544b60ba}{groups}}();}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00528}00528\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00529}00529\ \ \ \ \ std::vector<int>\ n\_in(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()),\ n\_out(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00530}00530\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00531}00531\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00532}00532\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ counts\ =\ \doxymbox{\hyperlink{class_subcircuit_a9dafce441b37626f45bafd4661792da4}{pinCounts}}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j].kind);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00533}00533\ \ \ \ \ \ \ \ \ n\_in[j]\ =\ counts.first;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00534}00534\ \ \ \ \ \ \ \ \ n\_out[j]\ =\ counts.second;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00535}00535\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00536}00536\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ group\ :\ groups)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00537}00537\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e\ :\ group.second)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00538}00538\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00539}00539\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ ||\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ <\ 0\ ||}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00540}00540\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ >=\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00541}00541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00542}00542\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00543}00543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ n\_out[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}]\ =\ std::max(n\_out[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}],\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ +\ 1);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00544}00544\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00545}00545\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ n\_in[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}]\ =\ std::max(n\_in[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}],\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ +\ 1);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00546}00546\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00547}00547\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00548}00548\ \ \ \ \ \textcolor{comment}{//\ A\ serial\ keeps\ internal\ net\ labels\ unique\ across\ calls\ on\ one\ target.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00549}00549\ \ \ \ \ \textcolor{keyword}{static}\ std::size\_t\ serial\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00550}00550\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ prefix\ =\ \textcolor{stringliteral}{"{}sub"{}}\ +\ std::to\_string(serial++)\ +\ \textcolor{stringliteral}{"{}\_"{}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00551}00551\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00552}00552\ \ \ \ \ std::vector<std::vector<Component*>>\ ins(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00553}00553\ \ \ \ \ std::vector<std::vector<Component*>>\ outs(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00554}00554\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00555}00555\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00556}00556\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ n\_in[j];\ ++k)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00557}00557\ \ \ \ \ \ \ \ \ \ \ \ \ ins[j].push\_back(target.\doxymbox{\hyperlink{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12}{add\_net}}(prefix\ +\ \textcolor{stringliteral}{"{}c"{}}\ +\ std::to\_string(j)\ +}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00558}00558\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}i"{}}\ +\ std::to\_string(k)));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00559}00559\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ n\_out[j];\ ++k)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00560}00560\ \ \ \ \ \ \ \ \ \ \ \ \ outs[j].push\_back(target.\doxymbox{\hyperlink{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12}{add\_net}}(prefix\ +\ \textcolor{stringliteral}{"{}c"{}}\ +\ std::to\_string(j)\ +}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00561}00561\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}o"{}}\ +\ std::to\_string(k)));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00562}00562\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00563}00563\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00564}00564\ \ \ \ \ \textcolor{keywordtype}{int}\ anonymous\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00565}00565\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ group\ :\ groups)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00566}00566\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00567}00567\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Endpoint>\&\ ends\ =\ group.second;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00568}00568\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ in\_sub\ =\ -\/1,\ out\_sub\ =\ -\/1;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00569}00569\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e\ :\ ends)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00570}00570\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00571}00571\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00572}00572\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00573}00573\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}})}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00574}00574\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ =\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00575}00575\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00576}00576\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ in\_sub\ =\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00577}00577\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00578}00578\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00579}00579\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ net\ =\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00580}00580\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0\ \&\&\ in\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(in\_nets.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00581}00581\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ in\_nets[in\_sub];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00582}00582\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0\ \&\&\ out\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(out\_nets.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00583}00583\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ out\_nets[out\_sub];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00584}00584\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00585}00585\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ target.\doxymbox{\hyperlink{class_circuit_a8f183dfc9a77d89fa2ecd2eb3395ce12}{add\_net}}(prefix\ +\ \textcolor{stringliteral}{"{}n"{}}\ +\ std::to\_string(anonymous++));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00586}00586\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00587}00587\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ A\ port-\/to-\/port\ wire\ becomes\ a\ buffer\ between\ the\ two\ port\ nets.}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00588}00588\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0\ \&\&\ in\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(in\_nets.size())\ \&\&}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00589}00589\ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ >=\ 0\ \&\&\ out\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(out\_nets.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00590}00590\ \ \ \ \ \ \ \ \ \ \ \ \ target.\doxymbox{\hyperlink{class_circuit_ab87487e50834350d6be8bc171d2eb7df}{add}}(\{in\_nets[in\_sub]\},\ \{out\_nets[out\_sub]\},}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00591}00591\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ prefix\ +\ \textcolor{stringliteral}{"{}pass"{}}\ +\ std::to\_string(anonymous++),}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00592}00592\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda17de626bcae5109bb2f7a66dfc4a8a1d}{BasicComponents::BUFFER}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00593}00593\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00594}00594\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint}{Endpoint}}\&\ e\ :\ ends)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00595}00595\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00596}00596\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ ||\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ <\ 0\ ||}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00597}00597\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ >=\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00598}00598\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00599}00599\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\&\ port\_nets\ =\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\ ?\ outs[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}]\ :\ ins[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00600}00600\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ >=\ 0\ \&\&\ e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(port\_nets.size()))}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00601}00601\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_nets[e.\doxymbox{\hyperlink{struct_subcircuit_1_1_endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}]\ =\ net;}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00602}00602\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00603}00603\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00604}00604\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00605}00605\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00606}00606\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00607}00607\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{ComponentDef}}\&\ s\ =\ def.\doxymbox{\hyperlink{class_subcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j];}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00608}00608\ \ \ \ \ \ \ \ \ target.\doxymbox{\hyperlink{class_circuit_ab87487e50834350d6be8bc171d2eb7df}{add}}(ins[j],\ outs[j],\ s.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a5f99d0619d168e37dcf35f003c489d0a}{label}},\ s.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_ab89cf0bf0f2b2a6821d487a58c0b9182}{kind}},\ s.\doxymbox{\hyperlink{struct_subcircuit_1_1_component_def_a8123fc6482329fc8163cfb4523be55d0}{state}});}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00609}00609\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00610}00610\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00611}00611\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00612}00612\ \textcolor{comment}{/*==========================================================================*}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00613}00613\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ CONVENIENCE\ NAMES\ AND\ WRAPPERS\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00614}00614\ \textcolor{comment}{\ *==========================================================================*/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00615}00615\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00616}\doxymbox{\hyperlink{subcircuit_8h_a02c745b73860170e5b83fb1c4418a13d}{00616}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{subcircuit_8h_a02c745b73860170e5b83fb1c4418a13d}{SelectedComponent}}\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_selected_component}{Subcircuit::SelectedComponent}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00617}\doxymbox{\hyperlink{subcircuit_8h_a7035513cac35992cba2d0f4bc74c349d}{00617}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{subcircuit_8h_a7035513cac35992cba2d0f4bc74c349d}{SubComponent}}\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_component_def}{Subcircuit::ComponentDef}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00618}\doxymbox{\hyperlink{subcircuit_8h_ac66eb9a7738a46768a5a8366fb4ef314}{00618}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{subcircuit_8h_ac66eb9a7738a46768a5a8366fb4ef314}{BoundaryWire}}\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_boundary_wire}{Subcircuit::BoundaryWire}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00619}\doxymbox{\hyperlink{subcircuit_8h_af8aa17517c4680e274f52f08d68adf07}{00619}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{subcircuit_8h_af8aa17517c4680e274f52f08d68adf07}{Extraction}}\ =\ \doxymbox{\hyperlink{struct_subcircuit_1_1_extraction}{Subcircuit::Extraction}};}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00620}00620\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00621}00621\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00622}00622\ \textcolor{comment}{\ *\ @brief\ Extracts\ a\ definition\ (compatibility\ wrapper)}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00623}00623\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00624}\doxymbox{\hyperlink{subcircuit_8h_a54b6b9cea0186d0519d617acc5dbeaaa}{00624}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{subcircuit_8h_af8aa17517c4680e274f52f08d68adf07}{Extraction}}\ \doxymbox{\hyperlink{subcircuit_8h_a54b6b9cea0186d0519d617acc5dbeaaa}{extract\_definition}}(}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00625}00625\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,\ std::string\ name)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00626}00626\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00627}00627\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_subcircuit_aa99fda166fe3f7a562a5f76723448b80}{Subcircuit::extract}}(selected,\ std::move(name));}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00628}00628\ \}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00629}00629\ }
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00630}00630\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00631}00631\ \textcolor{comment}{\ *\ @brief\ Instantiates\ a\ definition\ (compatibility\ wrapper)}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00632}00632\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00633}\doxymbox{\hyperlink{subcircuit_8h_a7746b5c3574cc17bfb4438072a3f040e}{00633}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{subcircuit_8h_a7746b5c3574cc17bfb4438072a3f040e}{instantiate}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{subcircuit_8h_a2562227bf286af9d084f80fa032323b3}{SubcircuitDef}}\&\ definition,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00634}00634\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ in\_nets,}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00635}00635\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,\ \doxymbox{\hyperlink{class_circuit}{Circuit}}\&\ target)}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00636}00636\ \{}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00637}00637\ \ \ \ \ definition.\doxymbox{\hyperlink{class_subcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}{instantiate}}(std::move(in\_nets),\ std::move(out\_nets),\ target);}
-\DoxyCodeLine{\Hypertarget{subcircuit_8h_source_l00638}00638\ \}}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ subcircuit.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/25}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ Plain-\/data\ subcircuit\ definitions,\ extraction\ and\ instantiation.\ This}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ header\ is\ header-\/only\ and\ Qt\ free:\ a\ definition\ is\ a\ value\ that\ can\ be}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ cloned\ into\ any\ number\ of\ independent\ live\ circuits.\ Every\ call\ to}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ instantiate()\ creates\ fresh\ nets\ and\ gates,\ so\ no\ two\ instances\ share}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ simulation\ state.\ Named\ member\ functions\ replace\ the\ old\ free-\/function}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ and\ lambda-\/based\ implementation;\ legacy\ spellings\ remain\ as\ wrappers.}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <set>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ "{}core/circuit.h"{}}}
+\DoxyCodeLine{00026\ }
+\DoxyCodeLine{00027\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ *\ @brief\ A\ stored\ definition\ value\ that\ is\ also\ its\ own\ const\ accessor}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ @details\ Existing\ consumers\ read\ and\ write\ definition\ fields\ directly}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ (def.name,\ def.inputs);\ the\ Subcircuit\ API\ exposes\ the\ same\ values}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ as\ name(),\ inputs()\ and\ so\ on.\ Deriving\ from\ the\ stored\ type\ keeps}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ both\ spellings\ valid\ with\ a\ single\ copy\ of\ the\ data.}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00034\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classValueField}{ValueField}}\ :\ \textcolor{keyword}{public}\ T}
+\DoxyCodeLine{00035\ \{}
+\DoxyCodeLine{00036\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keyword}{using\ }T::T;}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keyword}{using\ }T::operator=;}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ the\ stored\ value}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{const}\ T\&\ operator()()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};\ \}}
+\DoxyCodeLine{00044\ \};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ *\ @brief\ A\ subcircuit\ definition\ and\ all\ operations\ on\ it}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ *\ Holds\ only\ values:\ ports,\ internal\ gate\ descriptions\ and\ their\ wires.}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ *\ extract()\ builds\ one\ from\ a\ selection,\ instantiate()\ builds\ a\ fresh\ live}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ *\ circuit\ from\ it,\ and\ clone()\ copies\ it\ without\ sharing\ storage.}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00053\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classSubcircuit}{Subcircuit}}}
+\DoxyCodeLine{00054\ \{}
+\DoxyCodeLine{00055\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ selected\ component\ and\ its\ position\ in\ the\ drawn\ circuit}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}}
+\DoxyCodeLine{00060\ \ \ \ \ \{}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_aede38b477ab899602329c972f501e97b}{component}}\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x\ =\ 0,\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_adfff83a00109e707c315d3591386d2ad}{y}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00063\ \ \ \ \ \};}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ port\ of\ a\ subcircuit\ definition}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}}}
+\DoxyCodeLine{00069\ \ \ \ \ \{}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ std::string\ \mbox{\hyperlink{structSubcircuit_1_1Pin_af8776deffd3b1b1fc5fe3a4786504f1b}{label}};\ \ \ \ }
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x\ =\ 0,\ \mbox{\hyperlink{structSubcircuit_1_1Pin_a5075118ef8d34f4af6698a5b1304d225}{y}}\ =\ 20;\ }
+\DoxyCodeLine{00072\ \ \ \ \ \};}
+\DoxyCodeLine{00073\ }
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ internal\ gate\ of\ a\ subcircuit\ definition}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{ComponentDef}}}
+\DoxyCodeLine{00078\ \ \ \ \ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ BasicComponents\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef_ab89cf0bf0f2b2a6821d487a58c0b9182}{kind}}\ =\ BasicComponents::BUFFER;\ }
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ std::string\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef_a5f99d0619d168e37dcf35f003c489d0a}{label}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ x\ =\ 0,\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef_a6354ba0b7bf4727ef6791ad811fc50a6}{y}}\ =\ 0;\ \ \ \ \ \ }
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ State\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef_a8123fc6482329fc8163cfb4523be55d0}{state}}\ =\ State::OFF;\ }
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef_a63456727f987f618129f5c066c4b4638}{nested}}\ =\ -\/1;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ \};}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ end\ of\ a\ wire\ inside\ a\ definition}}
+\DoxyCodeLine{00088\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00089\ \textcolor{comment}{\ \ \ \ \ *\ If\ isSubPin\ is\ false,\ component\ indexes\ components\ and\ pin\ is\ an\ index}}
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ \ *\ into\ that\ gate's\ inputs()\ or\ outputs(),\ chosen\ by\ isOutput.\ If\ isSubPin}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ is\ true,\ component\ indexes\ inputs\ (isOutput\ false)\ or\ outputs\ (isOutput}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ true)\ and\ pin\ is\ unused.}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}}
+\DoxyCodeLine{00095\ \ \ \ \ \{}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint_a9e7c47d3a118e993244b802b206b61b6}{component}}\ =\ -\/1;\ \ \ \ }
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint_a4379f2a478c5371d218b58832fa1a75f}{pin}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint_ab69b0b68449ceff31e19ba4baca3ee61}{isSubPin}}\ =\ \textcolor{keyword}{false};\ }
+\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint_a7d48aedaf58fdd35848602e8260e9162}{isOutput}}\ =\ \textcolor{keyword}{false};\ }
+\DoxyCodeLine{00100\ \ \ \ \ \};}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ connection\ between\ a\ driver\ endpoint\ and\ a\ load\ endpoint}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1Wire}{Wire}}}
+\DoxyCodeLine{00106\ \ \ \ \ \{}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ from,\ to;}
+\DoxyCodeLine{00108\ \ \ \ \ \};}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ wire\ that\ crossed\ the\ selection\ boundary}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ *\ @details\ outside\ is\ the\ component\ left\ in\ the\ parent\ circuit,}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ *\ outsidePin\ its\ pin\ on\ that\ net,\ and\ subPinIndex/side\ identify\ the\ new}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ \ \ \ \ *\ port\ to\ attach.}}
+\DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00116\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1BoundaryWire}{BoundaryWire}}}
+\DoxyCodeLine{00117\ \ \ \ \ \{}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a437b2741b0c0ad9d970b8d448c12cded}{outside}}\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a7f8854ce475b4848df78272aa3ad871a}{outsidePin}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a56fa1a426d264356b0f988983cfde0bc}{subPinIndex}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a3e8e4568d275d584a780b05b33ec85fb}{isOutput}}\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00122\ \ \ \ \ \};}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00124\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Result\ of\ extracting\ a\ definition\ from\ a\ selection}}
+\DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}};}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::string>}}\ \mbox{\hyperlink{classSubcircuit_a003bd997d602212759e3328518f264c7}{name}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::vector<Pin>}}>\ inputs,\ \mbox{\hyperlink{classSubcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}};\ }
+\DoxyCodeLine{00131\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::vector<ComponentDef>}}>\ \mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}};\ }
+\DoxyCodeLine{00132\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::vector<Wire>}}>\ \mbox{\hyperlink{classSubcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}};\ }
+\DoxyCodeLine{00133\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::vector<Subcircuit>}}>\ \mbox{\hyperlink{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}{nested}};\ }
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Looks\ up\ the\ definition\ embedded\ behind\ a\ selected\ component}}
+\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ definition\ to\ embed,\ or\ nullptr\ to\ keep\ the\ component\ a}}
+\DoxyCodeLine{00138\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ plain\ gate}}
+\DoxyCodeLine{00139\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keyword}{using\ }NestedProvider\ =\ std::function<\textcolor{keyword}{const}\ \mbox{\hyperlink{classSubcircuit}{Subcircuit}}*(\mbox{\hyperlink{classBasicComponent}{BasicComponent}}*)>;}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00143\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Extracts\ a\ definition\ and\ its\ boundary\ wires\ from\ a\ selection}}
+\DoxyCodeLine{00144\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ selected\ Components\ with\ their\ drawn\ positions}}
+\DoxyCodeLine{00145\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ Name\ of\ the\ new\ definition}}
+\DoxyCodeLine{00146\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ nested\_provider\ Optional\ lookup\ of\ embedded\ definitions;}}
+\DoxyCodeLine{00147\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ \ when\ it\ returns\ a\ definition\ for\ a\ selected\ component,\ that}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ \ \ component\ becomes\ an\ embedded\ instance\ instead\ of\ a\ stub}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ definition\ plus\ the\ wires\ crossing\ its\ boundary}}
+\DoxyCodeLine{00150\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00151\ \textcolor{comment}{\ \ \ \ \ *\ Selected\ switches\ become\ input\ pins\ and\ selected\ LEDs\ become\ output}}
+\DoxyCodeLine{00152\ \textcolor{comment}{\ \ \ \ \ *\ pins,\ each\ sorted\ ascending\ by\ (y,\ then\ x)\ with\ ties\ kept\ in\ creation}}
+\DoxyCodeLine{00153\ \textcolor{comment}{\ \ \ \ \ *\ order.\ Other\ selected\ components\ become\ internal\ gates.\ Nets\ touching}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ \ \ \ \ *\ the\ selection\ turn\ into\ Wires;\ nets\ that\ also\ touch\ unselected}}
+\DoxyCodeLine{00155\ \textcolor{comment}{\ \ \ \ \ *\ components\ produce\ BoundaryWires\ so\ the\ caller\ can\ reconnect\ them.}}
+\DoxyCodeLine{00156\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}}\ extract(\textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ \mbox{\hyperlink{classSubcircuit_a003bd997d602212759e3328518f264c7}{name}},}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ NestedProvider\&\ nested\_provider\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ a\ fresh\ instance\ of\ this\ definition\ inside\ target}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ inNets\ Nets\ supplied\ as\ the\ input\ ports}}
+\DoxyCodeLine{00164\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ outNets\ Nets\ supplied\ as\ the\ output\ ports}}
+\DoxyCodeLine{00165\ \textcolor{comment}{\ \ \ \ \ *\ @param[in,out]\ target\ Circuit\ that\ owns\ the\ new\ nets\ and\ gates}}
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ *\ Wire\ ends\ that\ share\ a\ net\ are\ grouped\ together.\ Each\ group\ becomes\ one}}
+\DoxyCodeLine{00168\ \textcolor{comment}{\ \ \ \ \ *\ port\ net\ when\ it\ touches\ a\ port,\ otherwise\ a\ fresh\ internal\ net\ made}}
+\DoxyCodeLine{00169\ \textcolor{comment}{\ \ \ \ \ *\ with\ target.add\_net().\ Gates\ are\ then\ created\ with\ target.add(),\ so}}
+\DoxyCodeLine{00170\ \textcolor{comment}{\ \ \ \ \ *\ every\ instance\ owns\ its\ own\ nets\ and\ gates.}}
+\DoxyCodeLine{00171\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00172\ \ \ \ \ \textcolor{keywordtype}{void}\ instantiate(std::vector<Component*>\ in\_nets,}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,\ \mbox{\hyperlink{classCircuit}{Circuit}}\&\ target)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00176\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Deep-\/copies\ this\ definition}}
+\DoxyCodeLine{00177\ \textcolor{comment}{\ \ \ \ \ *\ @return\ An\ independent\ definition\ sharing\ no\ storage\ with\ this\ one}}
+\DoxyCodeLine{00178\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00179\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{classSubcircuit}{Subcircuit}}\ clone()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};\ \}}
+\DoxyCodeLine{00180\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00181\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00182\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Deepest\ nesting\ chain\ instantiate()\ accepts}}
+\DoxyCodeLine{00183\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ K\_MAX\_NESTING\_DEPTH\ =\ 32;}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00186\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00187\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ a\ fresh\ instance\ at\ a\ given\ nesting\ depth}}
+\DoxyCodeLine{00188\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Same\ as\ the\ public\ instantiate(),\ plus\ a\ depth\ counter:}}
+\DoxyCodeLine{00189\ \textcolor{comment}{\ \ \ \ \ *\ embedded\ definitions\ are\ instantiated\ recursively\ into\ the\ same}}
+\DoxyCodeLine{00190\ \textcolor{comment}{\ \ \ \ \ *\ target,\ and\ a\ chain\ deeper\ than\ K\_MAX\_NESTING\_DEPTH\ is\ rejected.}}
+\DoxyCodeLine{00191\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keywordtype}{void}\ instantiate(std::vector<Component*>\ in\_nets,}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,\ \mbox{\hyperlink{classCircuit}{Circuit}}\&\ target,}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ depth)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00197\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Comparable\ identity\ of\ an\ endpoint,\ for\ grouping\ wire\ ends}}
+\DoxyCodeLine{00198\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keyword}{struct\ }EndpointKey}
+\DoxyCodeLine{00200\ \ \ \ \ \{}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ isSubPin;}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ component;}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pin;}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ isOutput;}
+\DoxyCodeLine{00205\ }
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ operator<(\textcolor{keyword}{const}\ EndpointKey\&\ o)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00207\ \textcolor{keyword}{\ \ \ \ \ \ \ \ }\{}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (isSubPin\ !=\ o.isSubPin)}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ isSubPin\ <\ o.isSubPin;}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (component\ !=\ o.component)}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ component\ <\ o.component;}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pin\ !=\ o.pin)}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ pin\ <\ o.pin;}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ isOutput\ <\ o.isOutput;}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00216\ \ \ \ \ \};}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00218\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00219\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Disjoint\ sets\ used\ to\ merge\ wire\ ends\ into\ one\ net}}
+\DoxyCodeLine{00220\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keyword}{struct\ }UnionFind}
+\DoxyCodeLine{00222\ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ std::vector<int>\ parent;}
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ add()}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ parent.push\_back(\textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(parent.size()));}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(parent.size())\ -\/\ 1;}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ find(\textcolor{keywordtype}{int}\ x)}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (parent[x]\ !=\ x)}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ parent[x]\ =\ parent[parent[x]];}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ x\ =\ parent[x];}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ x;}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ unite(\textcolor{keywordtype}{int}\ a,\ \textcolor{keywordtype}{int}\ b)}
+\DoxyCodeLine{00240\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \ \ \ \ \ \ a\ =\ find(a);}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \ \ \ \ b\ =\ find(b);}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ !=\ b)}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ parent[b]\ =\ a;}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00246\ \ \ \ \ \};}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00249\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Interns\ wire\ ends\ and\ groups\ those\ joined\ by\ wires}}
+\DoxyCodeLine{00250\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00251\ \ \ \ \ \textcolor{keyword}{class\ }NodeBuilder}
+\DoxyCodeLine{00252\ \ \ \ \ \{}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ intern(\textcolor{keyword}{const}\ Endpoint\&\ e)}
+\DoxyCodeLine{00255\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ EndpointKey\ key\ =\ keyOf(e);}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ p\_index\_.find(key);}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ p\_index\_.end())}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it-\/>second;}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ i\ =\ p\_sets\_.add();}
+\DoxyCodeLine{00261\ \ \ \ \ \ \ \ \ \ \ \ \ p\_index\_.emplace(key,\ i);}
+\DoxyCodeLine{00262\ \ \ \ \ \ \ \ \ \ \ \ \ p\_nodes\_.push\_back(e);}
+\DoxyCodeLine{00263\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{00264\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00265\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ join(\textcolor{keyword}{const}\ Endpoint\&\ from,\ \textcolor{keyword}{const}\ Endpoint\&\ to)}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \ \ \ \ p\_sets\_.unite(intern(from),\ intern(to));}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ std::map<int,\ std::vector<Endpoint>>\ groups()}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ std::map<int,\ std::vector<Endpoint>>\ result;}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(p\_nodes\_.size());\ ++i)}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result[p\_sets\_.find(i)].push\_back(p\_nodes\_[i]);}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00276\ \ \ \ \ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ UnionFind\ p\_sets\_;}
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ std::vector<Endpoint>\ p\_nodes\_;}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ std::map<EndpointKey,\ int>\ p\_index\_;}
+\DoxyCodeLine{00280\ \ \ \ \ \};}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ byPosition(\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ a,}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ b);}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ pinOf(\textcolor{keyword}{const}\ std::vector<Component*>\&\ pins,\ Component*\ net);}
+\DoxyCodeLine{00285\ \ \ \ \ \textcolor{keyword}{static}\ std::pair<int,\ int>\ pinCounts(BasicComponents\ kind);}
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{keyword}{static}\ EndpointKey\ keyOf(\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e);}
+\DoxyCodeLine{00287\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ endpointFor(Component*\ c,\ Net*\ net,\ \textcolor{keywordtype}{bool}\ driver,}
+\DoxyCodeLine{00288\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ in\_index,}
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ out\_index,}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ comp\_index);}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ collectNet(Component*\ p,\ std::vector<Net*>\&\ nets,}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::set<Net*>\&\ seen);}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ captureBoundary(\mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}}\&\ result,\ Component*\ outside,}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Net*\ net,\ \textcolor{keywordtype}{bool}\ driver,\ \textcolor{keywordtype}{bool}\ output\_side,}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ sub\_pin\_index);}
+\DoxyCodeLine{00296\ \};}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00299\ \textcolor{comment}{\ *\ @brief\ Name\ used\ by\ consumers\ for\ the\ definition\ type}}
+\DoxyCodeLine{00300\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00301\ \textcolor{keyword}{using\ }SubcircuitDef\ =\ \mbox{\hyperlink{classSubcircuit}{Subcircuit}};}
+\DoxyCodeLine{00302\ }
+\DoxyCodeLine{00303\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00304\ \textcolor{comment}{\ *\ @brief\ Result\ of\ extracting\ a\ definition\ from\ a\ selection}}
+\DoxyCodeLine{00305\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00306\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structSubcircuit_1_1Extraction}{Subcircuit::Extraction}}}
+\DoxyCodeLine{00307\ \{}
+\DoxyCodeLine{00308\ \ \ \ \ SubcircuitDef\ \mbox{\hyperlink{structSubcircuit_1_1Extraction_a56fe64e3ec0272fd57362b2736dcce92}{def}};\ }
+\DoxyCodeLine{00309\ \ \ \ \ \mbox{\hyperlink{classValueField}{ValueField<std::vector<BoundaryWire>}}>\ \mbox{\hyperlink{structSubcircuit_1_1Extraction_aa6b1450509bfcc2a25ec20bd8963b518}{boundary}};\ }
+\DoxyCodeLine{00310\ \};}
+\DoxyCodeLine{00311\ }
+\DoxyCodeLine{00312\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00313\ \textcolor{comment}{\ *\ @brief\ Orders\ selected\ pins\ ascending\ by\ y,\ then\ x}}
+\DoxyCodeLine{00314\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00315\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ Subcircuit::byPosition(\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ a,}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ b)}
+\DoxyCodeLine{00317\ \{}
+\DoxyCodeLine{00318\ \ \ \ \ \textcolor{keywordflow}{if}\ (a.\mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_adfff83a00109e707c315d3591386d2ad}{y}}\ !=\ b.\mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_adfff83a00109e707c315d3591386d2ad}{y}})}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a.\mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_adfff83a00109e707c315d3591386d2ad}{y}}\ <\ b.\mbox{\hyperlink{structSubcircuit_1_1SelectedComponent_adfff83a00109e707c315d3591386d2ad}{y}};}
+\DoxyCodeLine{00320\ \ \ \ \ \textcolor{keywordflow}{return}\ a.x\ <\ b.x;}
+\DoxyCodeLine{00321\ \}}
+\DoxyCodeLine{00322\ }
+\DoxyCodeLine{00323\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00324\ \textcolor{comment}{\ *\ @brief\ Finds\ where\ a\ net\ attaches\ in\ a\ component's\ pin\ vector}}
+\DoxyCodeLine{00325\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00326\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{int}\ Subcircuit::pinOf(\textcolor{keyword}{const}\ std::vector<Component*>\&\ pins,}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ net)}
+\DoxyCodeLine{00328\ \{}
+\DoxyCodeLine{00329\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(pins.size());\ ++i)}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pins[i]\ ==\ net)}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{00332\ \ \ \ \ \textcolor{keywordflow}{return}\ 0;}
+\DoxyCodeLine{00333\ \}}
+\DoxyCodeLine{00334\ }
+\DoxyCodeLine{00335\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00336\ \textcolor{comment}{\ *\ @brief\ Default\ input/output\ pin\ counts\ for\ a\ gate\ kind}}
+\DoxyCodeLine{00337\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00338\ \textcolor{keyword}{inline}\ std::pair<int,\ int>\ Subcircuit::pinCounts(BasicComponents\ kind)}
+\DoxyCodeLine{00339\ \{}
+\DoxyCodeLine{00340\ \ \ \ \ \textcolor{keywordflow}{switch}\ (kind)}
+\DoxyCodeLine{00341\ \ \ \ \ \{}
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::QTCIRCUIT:\ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{0,\ 0\};}
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::LED:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{1,\ 0\};}
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::SWITCH:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{0,\ 1\};}
+\DoxyCodeLine{00345\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::NOT:}
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::BUFFER:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{1,\ 1\};}
+\DoxyCodeLine{00347\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_BUFFER:}
+\DoxyCodeLine{00348\ \ \ \ \ \textcolor{keywordflow}{case}\ BasicComponents::CONTROLLED\_INVERTER:}
+\DoxyCodeLine{00349\ \ \ \ \ \textcolor{keywordflow}{default}:\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{2,\ 1\};}
+\DoxyCodeLine{00350\ \ \ \ \ \}}
+\DoxyCodeLine{00351\ \}}
+\DoxyCodeLine{00352\ }
+\DoxyCodeLine{00353\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00354\ \textcolor{comment}{\ *\ @brief\ Builds\ the\ comparable\ identity\ of\ a\ wire\ end}}
+\DoxyCodeLine{00355\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00356\ \textcolor{keyword}{inline}\ Subcircuit::EndpointKey\ Subcircuit::keyOf(\textcolor{keyword}{const}\ Endpoint\&\ e)}
+\DoxyCodeLine{00357\ \{}
+\DoxyCodeLine{00358\ \ \ \ \ \textcolor{keywordflow}{return}\ EndpointKey\ \{e.isSubPin,\ e.component,\ e.isSubPin\ ?\ 0\ :\ e.pin,}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.isOutput\};}
+\DoxyCodeLine{00360\ \}}
+\DoxyCodeLine{00361\ }
+\DoxyCodeLine{00362\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00363\ \textcolor{comment}{\ *\ @brief\ Finds\ the\ definition\ endpoint\ attached\ to\ a\ component\ pin}}
+\DoxyCodeLine{00364\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00365\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Subcircuit::Endpoint}}\ Subcircuit::endpointFor(}
+\DoxyCodeLine{00366\ \ \ \ \ \mbox{\hyperlink{classComponent}{Component}}*\ c,\ \mbox{\hyperlink{classNet}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,}
+\DoxyCodeLine{00367\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ in\_index,}
+\DoxyCodeLine{00368\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ out\_index,}
+\DoxyCodeLine{00369\ \ \ \ \ \textcolor{keyword}{const}\ std::map<Component*,\ int>\&\ comp\_index)}
+\DoxyCodeLine{00370\ \{}
+\DoxyCodeLine{00371\ \ \ \ \ \textcolor{keywordflow}{if}\ (driver)}
+\DoxyCodeLine{00372\ \ \ \ \ \{}
+\DoxyCodeLine{00373\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ in\_index.find(c);}
+\DoxyCodeLine{00374\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ in\_index.end())}
+\DoxyCodeLine{00375\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ \{it-\/>second,\ 0,\ \textcolor{keyword}{true},\ \textcolor{keyword}{false}\};}
+\DoxyCodeLine{00376\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ jt\ =\ comp\_index.find(c);}
+\DoxyCodeLine{00377\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (jt\ !=\ comp\_index.end())}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ \{jt-\/>second,\ pinOf(c-\/>outputs(),\ net),\ \textcolor{keyword}{false},\ \textcolor{keyword}{true}\};}
+\DoxyCodeLine{00379\ \ \ \ \ \}}
+\DoxyCodeLine{00380\ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00381\ \ \ \ \ \{}
+\DoxyCodeLine{00382\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ out\_index.find(c);}
+\DoxyCodeLine{00383\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ out\_index.end())}
+\DoxyCodeLine{00384\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ \{it-\/>second,\ 0,\ \textcolor{keyword}{true},\ \textcolor{keyword}{true}\};}
+\DoxyCodeLine{00385\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ jt\ =\ comp\_index.find(c);}
+\DoxyCodeLine{00386\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (jt\ !=\ comp\_index.end())}
+\DoxyCodeLine{00387\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ \{jt-\/>second,\ pinOf(c-\/>inputs(),\ net),\ \textcolor{keyword}{false},\ \textcolor{keyword}{false}\};}
+\DoxyCodeLine{00388\ \ \ \ \ \}}
+\DoxyCodeLine{00389\ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ \{\};\ \textcolor{comment}{//\ belongs\ to\ an\ unselected\ component}}
+\DoxyCodeLine{00390\ \}}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00392\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00393\ \textcolor{comment}{\ *\ @brief\ Adds\ a\ net\ discovered\ on\ a\ selected\ component\ pin}}
+\DoxyCodeLine{00394\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00395\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Subcircuit::collectNet(\mbox{\hyperlink{classComponent}{Component}}*\ p,\ std::vector<Net*>\&\ nets,}
+\DoxyCodeLine{00396\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::set<Net*>\&\ seen)}
+\DoxyCodeLine{00397\ \{}
+\DoxyCodeLine{00398\ \ \ \ \ Net*\ n\ =\ \textcolor{keyword}{dynamic\_cast<}Net*\textcolor{keyword}{>}(p);}
+\DoxyCodeLine{00399\ \ \ \ \ \textcolor{keywordflow}{if}\ (n\ \&\&\ seen.insert(n).second)}
+\DoxyCodeLine{00400\ \ \ \ \ \ \ \ \ nets.push\_back(n);}
+\DoxyCodeLine{00401\ \}}
+\DoxyCodeLine{00402\ }
+\DoxyCodeLine{00403\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00404\ \textcolor{comment}{\ *\ @brief\ Records\ a\ wire\ crossing\ the\ selection\ boundary}}
+\DoxyCodeLine{00405\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00406\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Subcircuit::captureBoundary(Extraction\&\ result,\ \mbox{\hyperlink{classComponent}{Component}}*\ outside,}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet}{Net}}*\ net,\ \textcolor{keywordtype}{bool}\ driver,\ \textcolor{keywordtype}{bool}\ output\_side,}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ sub\_pin\_index)}
+\DoxyCodeLine{00409\ \{}
+\DoxyCodeLine{00410\ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire}{BoundaryWire}}\ bw;}
+\DoxyCodeLine{00411\ \ \ \ \ bw.\mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a437b2741b0c0ad9d970b8d448c12cded}{outside}}\ =\ outside;}
+\DoxyCodeLine{00412\ \ \ \ \ bw.\mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a7f8854ce475b4848df78272aa3ad871a}{outsidePin}}\ =}
+\DoxyCodeLine{00413\ \ \ \ \ \ \ \ \ driver\ ?\ pinOf(outside-\/>outputs(),\ net)\ :\ pinOf(outside-\/>inputs(),\ net);}
+\DoxyCodeLine{00414\ \ \ \ \ bw.\mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a56fa1a426d264356b0f988983cfde0bc}{subPinIndex}}\ =\ sub\_pin\_index;}
+\DoxyCodeLine{00415\ \ \ \ \ bw.\mbox{\hyperlink{structSubcircuit_1_1BoundaryWire_a3e8e4568d275d584a780b05b33ec85fb}{isOutput}}\ =\ output\_side;}
+\DoxyCodeLine{00416\ \ \ \ \ result.\mbox{\hyperlink{structSubcircuit_1_1Extraction_aa6b1450509bfcc2a25ec20bd8963b518}{boundary}}.push\_back(bw);}
+\DoxyCodeLine{00417\ \}}
+\DoxyCodeLine{00418\ }
+\DoxyCodeLine{00419\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00420\ \textcolor{comment}{\ *\ @brief\ Extracts\ a\ definition\ from\ a\ selection}}
+\DoxyCodeLine{00421\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00422\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Subcircuit::Extraction}}\ Subcircuit::extract(}
+\DoxyCodeLine{00423\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,\ std::string\ name,}
+\DoxyCodeLine{00424\ \ \ \ \ \textcolor{keyword}{const}\ Subcircuit::NestedProvider\&\ nested\_provider)}
+\DoxyCodeLine{00425\ \{}
+\DoxyCodeLine{00426\ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}}\ result;}
+\DoxyCodeLine{00427\ \ \ \ \ Subcircuit\&\ def\ =\ result.\mbox{\hyperlink{structSubcircuit_1_1Extraction_a56fe64e3ec0272fd57362b2736dcce92}{def}};}
+\DoxyCodeLine{00428\ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_a003bd997d602212759e3328518f264c7}{name}}\ =\ std::move(\mbox{\hyperlink{classSubcircuit_a003bd997d602212759e3328518f264c7}{name}});}
+\DoxyCodeLine{00429\ }
+\DoxyCodeLine{00430\ \ \ \ \ \textcolor{comment}{//\ Gather\ pins\ in\ creation\ order,\ then\ sort\ them\ (stably)\ by\ (y,\ x).}}
+\DoxyCodeLine{00431\ \ \ \ \ std::vector<SelectedComponent>\ in\_cands,\ out\_cands;}
+\DoxyCodeLine{00432\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ sc\ :\ selected)}
+\DoxyCodeLine{00433\ \ \ \ \ \{}
+\DoxyCodeLine{00434\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}BasicComponent*\textcolor{keyword}{>}(sc.component);}
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!bc)}
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00437\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (bc-\/>kind()\ ==\ BasicComponents::SWITCH)}
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \ \ \ \ in\_cands.push\_back(sc);}
+\DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (bc-\/>kind()\ ==\ BasicComponents::LED)}
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \ \ \ \ out\_cands.push\_back(sc);}
+\DoxyCodeLine{00441\ \ \ \ \ \}}
+\DoxyCodeLine{00442\ \ \ \ \ std::stable\_sort(in\_cands.begin(),\ in\_cands.end(),\ byPosition);}
+\DoxyCodeLine{00443\ \ \ \ \ std::stable\_sort(out\_cands.begin(),\ out\_cands.end(),\ byPosition);}
+\DoxyCodeLine{00444\ }
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ c\ :\ in\_cands)}
+\DoxyCodeLine{00446\ \ \ \ \ \{}
+\DoxyCodeLine{00447\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}BasicComponent*\textcolor{keyword}{>}(c.component);}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \ \ def.inputs.push\_back(\mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}}\ \{bc-\/>label(),\ c.x,\ c.y\});}
+\DoxyCodeLine{00449\ \ \ \ \ \}}
+\DoxyCodeLine{00450\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ c\ :\ out\_cands)}
+\DoxyCodeLine{00451\ \ \ \ \ \{}
+\DoxyCodeLine{00452\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}BasicComponent*\textcolor{keyword}{>}(c.component);}
+\DoxyCodeLine{00453\ \ \ \ \ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.push\_back(\mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}}\ \{bc-\/>label(),\ c.x,\ c.y\});}
+\DoxyCodeLine{00454\ \ \ \ \ \}}
+\DoxyCodeLine{00455\ }
+\DoxyCodeLine{00456\ \ \ \ \ std::map<Component*,\ int>\ in\_index,\ out\_index,\ comp\_index;}
+\DoxyCodeLine{00457\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(in\_cands.size());\ ++i)}
+\DoxyCodeLine{00458\ \ \ \ \ \ \ \ \ in\_index[in\_cands[i].component]\ =\ i;}
+\DoxyCodeLine{00459\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ static\_cast<int>(out\_cands.size());\ ++i)}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ out\_index[out\_cands[i].component]\ =\ i;}
+\DoxyCodeLine{00461\ }
+\DoxyCodeLine{00462\ \ \ \ \ std::map<Component*,\ bool>\ is\_selected;}
+\DoxyCodeLine{00463\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ sc\ :\ selected)}
+\DoxyCodeLine{00464\ \ \ \ \ \ \ \ \ is\_selected[sc.component]\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00465\ }
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ sc\ :\ selected)}
+\DoxyCodeLine{00467\ \ \ \ \ \{}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}*\ bc\ =\ \textcolor{keyword}{dynamic\_cast<}BasicComponent*\textcolor{keyword}{>}(sc.component);}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!bc\ ||\ bc-\/>kind()\ ==\ BasicComponents::SWITCH\ ||}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \ \ \ \ bc-\/>kind()\ ==\ BasicComponents::LED)}
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{ComponentDef}}\ sub;}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ sub.\mbox{\hyperlink{structSubcircuit_1_1ComponentDef_ab89cf0bf0f2b2a6821d487a58c0b9182}{kind}}\ =\ bc-\/>kind();}
+\DoxyCodeLine{00474\ \ \ \ \ \ \ \ \ sub.label\ =\ bc-\/>label();}
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ sub.x\ =\ sc.x;}
+\DoxyCodeLine{00476\ \ \ \ \ \ \ \ \ sub.y\ =\ sc.y;}
+\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ sub.state\ =\ bc-\/>state();}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (nested\_provider)}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Subcircuit*\ embedded\ =\ nested\_provider(bc);}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (embedded)}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ sub.nested\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\mbox{\hyperlink{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}{nested}}.size());}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}{nested}}.push\_back(*embedded);}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00486\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00487\ \ \ \ \ \ \ \ \ comp\_index[bc]\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
+\DoxyCodeLine{00488\ \ \ \ \ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.push\_back(sub);}
+\DoxyCodeLine{00489\ \ \ \ \ \}}
+\DoxyCodeLine{00490\ }
+\DoxyCodeLine{00491\ \ \ \ \ \textcolor{comment}{//\ Nets\ are\ discovered\ from\ the\ pins\ of\ the\ selected\ components.}}
+\DoxyCodeLine{00492\ \ \ \ \ std::vector<Net*>\ nets;}
+\DoxyCodeLine{00493\ \ \ \ \ std::set<Net*>\ seen\_net;}
+\DoxyCodeLine{00494\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{SelectedComponent}}\&\ sc\ :\ selected)}
+\DoxyCodeLine{00495\ \ \ \ \ \{}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!sc.component)}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ p\ :\ sc.component-\/>inputs())}
+\DoxyCodeLine{00499\ \ \ \ \ \ \ \ \ \ \ \ \ collectNet(p,\ nets,\ seen\_net);}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ p\ :\ sc.component-\/>outputs())}
+\DoxyCodeLine{00501\ \ \ \ \ \ \ \ \ \ \ \ \ collectNet(p,\ nets,\ seen\_net);}
+\DoxyCodeLine{00502\ \ \ \ \ \}}
+\DoxyCodeLine{00503\ }
+\DoxyCodeLine{00504\ \ \ \ \ \textcolor{keywordflow}{for}\ (Net*\ n\ :\ nets)}
+\DoxyCodeLine{00505\ \ \ \ \ \{}
+\DoxyCodeLine{00506\ \ \ \ \ \ \ \ \ std::vector<Endpoint>\ drivers,\ loads;}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ d\ :\ n-\/>inputs())}
+\DoxyCodeLine{00508\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00509\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ e\ =}
+\DoxyCodeLine{00510\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ endpointFor(d,\ n,\ \textcolor{keyword}{true},\ in\_index,\ out\_index,\ comp\_index);}
+\DoxyCodeLine{00511\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.component\ >=\ 0)}
+\DoxyCodeLine{00512\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ drivers.push\_back(e);}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00514\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ l\ :\ n-\/>outputs())}
+\DoxyCodeLine{00515\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00516\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\ e\ =}
+\DoxyCodeLine{00517\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ endpointFor(l,\ n,\ \textcolor{keyword}{false},\ in\_index,\ out\_index,\ comp\_index);}
+\DoxyCodeLine{00518\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.component\ >=\ 0)}
+\DoxyCodeLine{00519\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ loads.push\_back(e);}
+\DoxyCodeLine{00520\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00521\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ d\ :\ drivers)}
+\DoxyCodeLine{00522\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ l\ :\ loads)}
+\DoxyCodeLine{00523\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}}.push\_back(\mbox{\hyperlink{structSubcircuit_1_1Wire}{Wire}}\ \{d,\ l\});}
+\DoxyCodeLine{00524\ }
+\DoxyCodeLine{00525\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ in\_sub\ =\ -\/1,\ out\_sub\ =\ -\/1;}
+\DoxyCodeLine{00526\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e\ :\ drivers)}
+\DoxyCodeLine{00527\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ \&\&\ !e.isOutput)}
+\DoxyCodeLine{00528\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ in\_sub\ =\ e.component;}
+\DoxyCodeLine{00529\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e\ :\ loads)}
+\DoxyCodeLine{00530\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ \&\&\ e.isOutput)}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ =\ e.component;}
+\DoxyCodeLine{00532\ }
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ d\ :\ n-\/>inputs())}
+\DoxyCodeLine{00534\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!is\_selected.count(d))}
+\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0)}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ captureBoundary(result,\ d,\ n,\ \textcolor{keyword}{true},\ \textcolor{keyword}{false},\ in\_sub);}
+\DoxyCodeLine{00538\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0)}
+\DoxyCodeLine{00539\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ captureBoundary(result,\ d,\ n,\ \textcolor{keyword}{true},\ \textcolor{keyword}{true},\ out\_sub);}
+\DoxyCodeLine{00540\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00541\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (Component*\ l\ :\ n-\/>outputs())}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!is\_selected.count(l))}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0)}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ captureBoundary(result,\ l,\ n,\ \textcolor{keyword}{false},\ \textcolor{keyword}{false},\ in\_sub);}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0)}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ captureBoundary(result,\ l,\ n,\ \textcolor{keyword}{false},\ \textcolor{keyword}{true},\ out\_sub);}
+\DoxyCodeLine{00548\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00549\ \ \ \ \ \}}
+\DoxyCodeLine{00550\ }
+\DoxyCodeLine{00551\ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00552\ \}}
+\DoxyCodeLine{00553\ }
+\DoxyCodeLine{00554\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00555\ \textcolor{comment}{\ *\ @brief\ Builds\ a\ fresh\ instance\ of\ this\ definition\ inside\ target}}
+\DoxyCodeLine{00556\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00557\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Subcircuit::instantiate(std::vector<Component*>\ in\_nets,}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,}
+\DoxyCodeLine{00559\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCircuit}{Circuit}}\&\ target)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00560\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00561\ \ \ \ \ instantiate(std::move(in\_nets),\ std::move(out\_nets),\ target,\ 0);}
+\DoxyCodeLine{00562\ \}}
+\DoxyCodeLine{00563\ }
+\DoxyCodeLine{00564\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00565\ \textcolor{comment}{\ *\ @brief\ Builds\ a\ fresh\ instance\ at\ a\ given\ nesting\ depth}}
+\DoxyCodeLine{00566\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00567\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ Subcircuit::instantiate(std::vector<Component*>\ in\_nets,}
+\DoxyCodeLine{00568\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,}
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCircuit}{Circuit}}\&\ target,\ \textcolor{keywordtype}{int}\ depth)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00570\ \textcolor{keyword}{}\{}
+\DoxyCodeLine{00571\ \ \ \ \ \textcolor{keywordflow}{if}\ (depth\ >\ K\_MAX\_NESTING\_DEPTH)}
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ InvalidArgumentError();}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00574\ \ \ \ \ \textcolor{keyword}{const}\ Subcircuit\ def\ =\ clone();}
+\DoxyCodeLine{00575\ }
+\DoxyCodeLine{00576\ \ \ \ \ NodeBuilder\ nodes;}
+\DoxyCodeLine{00577\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Wire}{Wire}}\&\ w\ :\ def.\mbox{\hyperlink{classSubcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}{wires}})}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ nodes.join(w.from,\ w.to);}
+\DoxyCodeLine{00579\ \ \ \ \ \textcolor{keyword}{const}\ std::map<int,\ std::vector<Endpoint>>\ groups\ =\ nodes.groups();}
+\DoxyCodeLine{00580\ }
+\DoxyCodeLine{00581\ \ \ \ \ std::vector<int>\ n\_in(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()),\ n\_out(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
+\DoxyCodeLine{00582\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
+\DoxyCodeLine{00583\ \ \ \ \ \{}
+\DoxyCodeLine{00584\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j].nested\ >=\ 0)}
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ An\ embedded\ instance\ has\ exactly\ the\ ports\ of\ its\ definition.}}
+\DoxyCodeLine{00587\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Subcircuit\&\ embedded\ =\ def.\mbox{\hyperlink{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}{nested}}[def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j].nested];}
+\DoxyCodeLine{00588\ \ \ \ \ \ \ \ \ \ \ \ \ n\_in[j]\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(embedded.inputs.size());}
+\DoxyCodeLine{00589\ \ \ \ \ \ \ \ \ \ \ \ \ n\_out[j]\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(embedded.\mbox{\hyperlink{classSubcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}{outputs}}.size());}
+\DoxyCodeLine{00590\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00591\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00592\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ counts\ =\ pinCounts(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j].kind);}
+\DoxyCodeLine{00594\ \ \ \ \ \ \ \ \ \ \ \ \ n\_in[j]\ =\ counts.first;}
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \ \ \ \ \ \ n\_out[j]\ =\ counts.second;}
+\DoxyCodeLine{00596\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00597\ \ \ \ \ \}}
+\DoxyCodeLine{00598\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ group\ :\ groups)}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e\ :\ group.second)}
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ ||\ e.component\ <\ 0\ ||}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.component\ >=\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()))}
+\DoxyCodeLine{00603\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00604\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[e.component].nested\ >=\ 0)}
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};\ \textcolor{comment}{//\ embedded\ ports\ are\ fixed\ by\ the\ definition}}
+\DoxyCodeLine{00606\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isOutput)}
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ n\_out[e.component]\ =\ std::max(n\_out[e.component],\ e.pin\ +\ 1);}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ n\_in[e.component]\ =\ std::max(n\_in[e.component],\ e.pin\ +\ 1);}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00611\ }
+\DoxyCodeLine{00612\ \ \ \ \ \textcolor{comment}{//\ A\ serial\ keeps\ internal\ net\ labels\ unique\ across\ calls\ on\ one\ target.}}
+\DoxyCodeLine{00613\ \ \ \ \ \textcolor{keyword}{static}\ std::size\_t\ serial\ =\ 0;}
+\DoxyCodeLine{00614\ \ \ \ \ \textcolor{keyword}{const}\ std::string\ prefix\ =\ \textcolor{stringliteral}{"{}sub"{}}\ +\ std::to\_string(serial++)\ +\ \textcolor{stringliteral}{"{}\_"{}};}
+\DoxyCodeLine{00615\ }
+\DoxyCodeLine{00616\ \ \ \ \ std::vector<std::vector<Component*>>\ ins(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
+\DoxyCodeLine{00617\ \ \ \ \ std::vector<std::vector<Component*>>\ outs(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());}
+\DoxyCodeLine{00618\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
+\DoxyCodeLine{00619\ \ \ \ \ \{}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ n\_in[j];\ ++k)}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \ \ \ \ ins[j].push\_back(target.add\_net(prefix\ +\ \textcolor{stringliteral}{"{}c"{}}\ +\ std::to\_string(j)\ +}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}i"{}}\ +\ std::to\_string(k)));}
+\DoxyCodeLine{00623\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ k\ =\ 0;\ k\ <\ n\_out[j];\ ++k)}
+\DoxyCodeLine{00624\ \ \ \ \ \ \ \ \ \ \ \ \ outs[j].push\_back(target.add\_net(prefix\ +\ \textcolor{stringliteral}{"{}c"{}}\ +\ std::to\_string(j)\ +}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}o"{}}\ +\ std::to\_string(k)));}
+\DoxyCodeLine{00626\ \ \ \ \ \}}
+\DoxyCodeLine{00627\ }
+\DoxyCodeLine{00628\ \ \ \ \ \textcolor{keywordtype}{int}\ anonymous\ =\ 0;}
+\DoxyCodeLine{00629\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ group\ :\ groups)}
+\DoxyCodeLine{00630\ \ \ \ \ \{}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<Endpoint>\&\ ends\ =\ group.second;}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ in\_sub\ =\ -\/1,\ out\_sub\ =\ -\/1;}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e\ :\ ends)}
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!e.isSubPin)}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isOutput)}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ =\ e.component;}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ in\_sub\ =\ e.component;}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00642\ }
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ Component*\ net\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0\ \&\&\ in\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(in\_nets.size()))}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ in\_nets[in\_sub];}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (out\_sub\ >=\ 0\ \&\&\ out\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(out\_nets.size()))}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ out\_nets[out\_sub];}
+\DoxyCodeLine{00648\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \ \ \ \ net\ =\ target.add\_net(prefix\ +\ \textcolor{stringliteral}{"{}n"{}}\ +\ std::to\_string(anonymous++));}
+\DoxyCodeLine{00650\ }
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ A\ port-\/to-\/port\ wire\ becomes\ a\ buffer\ between\ the\ two\ port\ nets.}}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (in\_sub\ >=\ 0\ \&\&\ in\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(in\_nets.size())\ \&\&}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ out\_sub\ >=\ 0\ \&\&\ out\_sub\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(out\_nets.size()))}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ target.add(\{in\_nets[in\_sub]\},\ \{out\_nets[out\_sub]\},}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ prefix\ +\ \textcolor{stringliteral}{"{}pass"{}}\ +\ std::to\_string(anonymous++),}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ BasicComponents::BUFFER);}
+\DoxyCodeLine{00657\ }
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}\&\ e\ :\ ends)}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.isSubPin\ ||\ e.component\ <\ 0\ ||}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.component\ >=\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size()))}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00663\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\&\ port\_nets\ =\ e.isOutput\ ?\ outs[e.component]\ :\ ins[e.component];}
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (e.pin\ >=\ 0\ \&\&\ e.pin\ <\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(port\_nets.size()))}
+\DoxyCodeLine{00665\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_nets[e.pin]\ =\ net;}
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00667\ \ \ \ \ \}}
+\DoxyCodeLine{00668\ }
+\DoxyCodeLine{00669\ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ j\ =\ 0;\ j\ <\ static\_cast<int>(def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}.size());\ ++j)}
+\DoxyCodeLine{00670\ \ \ \ \ \{}
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{ComponentDef}}\&\ s\ =\ def.\mbox{\hyperlink{classSubcircuit_ad5295d95f7c76d558419be38fec65519}{components}}[j];}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s.nested\ >=\ 0)}
+\DoxyCodeLine{00673\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00674\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ The\ embedded\ instance's\ ports\ are\ the\ nets\ the\ group\ loop\ just}}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ bound;\ its\ definition\ is\ instantiated\ into\ the\ same\ target.}}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \ \ \ \ def.\mbox{\hyperlink{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}{nested}}[s.nested].instantiate(ins[j],\ outs[j],\ target,}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ depth\ +\ 1);}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ target.add(ins[j],\ outs[j],\ s.label,\ s.kind,\ s.state);}
+\DoxyCodeLine{00681\ \ \ \ \ \}}
+\DoxyCodeLine{00682\ \}}
+\DoxyCodeLine{00683\ }
+\DoxyCodeLine{00684\ \textcolor{comment}{/*==========================================================================*}}
+\DoxyCodeLine{00685\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ CONVENIENCE\ NAMES\ AND\ WRAPPERS\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ *}}
+\DoxyCodeLine{00686\ \textcolor{comment}{\ *==========================================================================*/}}
+\DoxyCodeLine{00687\ }
+\DoxyCodeLine{00688\ \textcolor{keyword}{using\ }SelectedComponent\ =\ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{Subcircuit::SelectedComponent}};}
+\DoxyCodeLine{00689\ \textcolor{keyword}{using\ }SubComponent\ =\ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{Subcircuit::ComponentDef}};}
+\DoxyCodeLine{00690\ \textcolor{keyword}{using\ }BoundaryWire\ =\ \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire}{Subcircuit::BoundaryWire}};}
+\DoxyCodeLine{00691\ \textcolor{keyword}{using\ }Extraction\ =\ \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Subcircuit::Extraction}};}
+\DoxyCodeLine{00692\ }
+\DoxyCodeLine{00693\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00694\ \textcolor{comment}{\ *\ @brief\ Extracts\ a\ definition\ (compatibility\ wrapper)}}
+\DoxyCodeLine{00695\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00696\ \textcolor{keyword}{inline}\ Extraction\ extract\_definition(}
+\DoxyCodeLine{00697\ \ \ \ \ \textcolor{keyword}{const}\ std::vector<SelectedComponent>\&\ selected,\ std::string\ name,}
+\DoxyCodeLine{00698\ \ \ \ \ \textcolor{keyword}{const}\ Subcircuit::NestedProvider\&\ nested\_provider\ =\ \textcolor{keyword}{nullptr})}
+\DoxyCodeLine{00699\ \{}
+\DoxyCodeLine{00700\ \ \ \ \ \textcolor{keywordflow}{return}\ Subcircuit::extract(selected,\ std::move(name),\ nested\_provider);}
+\DoxyCodeLine{00701\ \}}
+\DoxyCodeLine{00702\ }
+\DoxyCodeLine{00703\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00704\ \textcolor{comment}{\ *\ @brief\ Instantiates\ a\ definition\ (compatibility\ wrapper)}}
+\DoxyCodeLine{00705\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00706\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{void}\ instantiate(\textcolor{keyword}{const}\ SubcircuitDef\&\ definition,}
+\DoxyCodeLine{00707\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ in\_nets,}
+\DoxyCodeLine{00708\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\_nets,\ \mbox{\hyperlink{classCircuit}{Circuit}}\&\ target)}
+\DoxyCodeLine{00709\ \{}
+\DoxyCodeLine{00710\ \ \ \ \ definition.instantiate(std::move(in\_nets),\ std::move(out\_nets),\ target);}
+\DoxyCodeLine{00711\ \}}
 
 \end{DoxyCode}

@@ -1,0 +1,263 @@
+\doxysection{Qt\+Port Class Reference}
+\hypertarget{classQtPort}{}\label{classQtPort}\index{QtPort@{QtPort}}
+Inheritance diagram for Qt\+Port\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=4.000000cm]{classQtPort}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtPort_a9f18bcf051c417b98121db4135833561}\label{classQtPort_a9f18bcf051c417b98121db4135833561} 
+enum \{ {\bfseries Type} = User\+Type + 5
+ \}
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Types inherited from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtComponent_a9c410625aedb153e84e73d3abcbf3bf5}\label{classQtComponent_a9c410625aedb153e84e73d3abcbf3bf5} 
+enum \{ {\bfseries Type} = User\+Type + 2
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classQtPort_a6f05d9189416c99fa536a2cfa212e6c6}\label{classQtPort_a6f05d9189416c99fa536a2cfa212e6c6} 
+{\bfseries Qt\+Port} (Qt\+Pin\+::\+Direction dir, const std\+::string \&label="{}"{})
+\item 
+\Hypertarget{classQtPort_a6f1da10b6809d146fa2578209a99411f}\label{classQtPort_a6f1da10b6809d146fa2578209a99411f} 
+int {\bfseries type} () const override
+\item 
+\Hypertarget{classQtPort_abca81cb1c20dd2fda497e95ba1384d76}\label{classQtPort_abca81cb1c20dd2fda497e95ba1384d76} 
+Qt\+Pin\+::\+Direction {\bfseries direction} () const
+\item 
+int \mbox{\hyperlink{classQtPort_ab638df0409ef213a6e8c7ccecc753ac0}{min\+Inputs}} () const override
+\item 
+int \mbox{\hyperlink{classQtPort_a78ad997af599e73d99a8e7d52ab4cade}{max\+Inputs}} () const override
+\item 
+\Hypertarget{classQtPort_a884d9153aa3d16232557e04f15c3d15a}\label{classQtPort_a884d9153aa3d16232557e04f15c3d15a} 
+void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}option, QWidget \texorpdfstring{$\ast$}{*}widget) override
+\item 
+\Hypertarget{classQtPort_a8abd1f7ac19a9c1f494d2e9635ae2aac}\label{classQtPort_a8abd1f7ac19a9c1f494d2e9635ae2aac} 
+QRectF {\bfseries bounding\+Rect} () const override
+\item 
+void \mbox{\hyperlink{classQtPort_a6974732458b1fe86f3fd96cf7ad616b7}{queue\+All}} (\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s) override
+\item 
+void \mbox{\hyperlink{classQtPort_a08bc923841b2f0572e885aa97b7c6cef}{evaluate}} () override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+int {\bfseries type} () const override
+\item 
+void {\bfseries set\+Label} (const QString \&label)
+\item 
+quint64 {\bfseries net\+Id} () const
+\item 
+void {\bfseries set\+Net\+Id} (quint64 id)
+\item 
+QList$<$ \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries pins} () const
+\item 
+const QList$<$ \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries input\+Pins} () const
+\item 
+const QList$<$ \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries output\+Pins} () const
+\item 
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries input\+Pin} (int i) const
+\item 
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries output\+Pin} (int i) const
+\item 
+QString {\bfseries type\+Name} () const
+\item 
+void {\bfseries set\+Input\+Count} (int n)
+\item 
+bool {\bfseries can\+Negate\+Inputs} () const
+\item 
+bool {\bfseries is\+Input\+Negated} (int i) const
+\item 
+void {\bfseries set\+Input\+Negated} (int i, bool negated)
+\item 
+Facing {\bfseries facing} () const
+\item 
+void {\bfseries set\+Facing} (Facing f)
+\item 
+virtual void {\bfseries attach\+Scheduler} (\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s)
+\item 
+void \mbox{\hyperlink{classQtComponent_a7bb309ed622674f5c1cb0b93504bee5c}{set}} (State s) override
+\item 
+\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries net\+Of} (const \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}pin) const
+\item 
+void {\bfseries input\+Wires\+Changed} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}pin)
+\item 
+void {\bfseries sync\+Pins} ()
+\item 
+void {\bfseries set\+Remote\+Lock} (const QColor \&color)
+\item 
+bool {\bfseries is\+Remotely\+Locked} () const
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classBasicComponent}{Basic\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Basic\+Component} (Basic\+Components kind, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std\+::string label="{}"{}, State state=State\+::\+OFF)
+\item 
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries set\+\_\+delay} (std\+::uint64\+\_\+t delay, Delay\+Model model=Delay\+Model\+::\+INERTIAL)
+\item 
+std\+::uint64\+\_\+t {\bfseries delay} () const
+\item 
+Delay\+Model {\bfseries delay\+\_\+model} () const
+\item 
+Basic\+Components {\bfseries kind} () const
+\item 
+void {\bfseries set\+\_\+input\+\_\+negated} (std\+::size\+\_\+t i, bool negated)
+\item 
+bool {\bfseries input\+\_\+negated} (std\+::size\+\_\+t i) const
+\item 
+void \mbox{\hyperlink{classBasicComponent_acef58325c6f22e724401673b94c67a55}{reset}} () override
+\item 
+void \mbox{\hyperlink{classBasicComponent_a2d9b9eb399674c4a2c8f2c150e648b4b}{evaluate\+\_\+delay}} (std\+::uint64\+\_\+t tag) override
+\end{DoxyCompactItemize}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Component} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std\+::string label="{}"{}, State state=State\+::U)
+\item 
+{\bfseries Component} (const \mbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+\mbox{\hyperlink{classComponent}{Component}} \& {\bfseries operator=} (const \mbox{\hyperlink{classComponent}{Component}} \&)=delete
+\item 
+const std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+\item 
+const std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+\item 
+const std\+::string \& {\bfseries label} () const
+\item 
+State {\bfseries state} () const
+\item 
+State {\bfseries get\+\_\+state} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Protected Member Functions inherited from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+{\bfseries Qt\+Component} (Basic\+Components kind, const std\+::string \&label="{}"{})
+\item 
+{\bfseries Qt\+Component} (Basic\+Components kind, std\+::size\+\_\+t output\+\_\+count, const std\+::string \&label="{}"{})
+\item 
+{\bfseries Qt\+Component} (\mbox{\hyperlink{classCircuit}{Circuit}} \texorpdfstring{$\ast$}{*}sub)
+\item 
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries add\+Input} (const QPointF \&pos)
+\item 
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries add\+Output} (const QPointF \&pos)
+\item 
+QVariant {\bfseries item\+Change} (Graphics\+Item\+Change change, const QVariant \&value) override
+\item 
+virtual QPointF {\bfseries rotation\+Center} () const
+\item 
+void {\bfseries draw\+Lead} (QPainter \texorpdfstring{$\ast$}{*}p, const QPointF \&a, const QPointF \&b, State v) const
+\item 
+void {\bfseries draw\+Selection} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+QRectF {\bfseries label\+Rect} (const QPointF \&center) const
+\item 
+QRectF {\bfseries label\+Rect\+Above} (const QRectF \&body) const
+\item 
+void {\bfseries draw\+Label} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r) const
+\item 
+void {\bfseries draw\+Upright\+Text} (QPainter \texorpdfstring{$\ast$}{*}p, const QRectF \&r, int flags, const QString \&text) const
+\item 
+void {\bfseries update\+Wires} ()
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+void {\bfseries set\+\_\+state} (State s)
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Protected Member Functions inherited from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static QFont {\bfseries label\+Font} ()
+\end{DoxyCompactItemize}
+\doxysubsection*{Static Protected Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+static State {\bfseries logical\+\_\+not} (State a)
+\item 
+static State {\bfseries logical\+\_\+and} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+or} (State a, State b)
+\item 
+static State {\bfseries logical\+\_\+xor} (State a, State b)
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}}
+\begin{DoxyCompactItemize}
+\item 
+QList$<$ \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries in\+\_\+pins\+\_\+}
+\item 
+QList$<$ \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries out\+\_\+pins\+\_\+}
+\end{DoxyCompactItemize}
+\doxysubsection*{Protected Attributes inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\+\_\+}
+\begin{DoxyCompactList}\small\item\em input components/nets of this component \end{DoxyCompactList}\item 
+std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\+\_\+}
+\begin{DoxyCompactList}\small\item\em output components/nets of this component \end{DoxyCompactList}\item 
+std\+::string {\bfseries label\+\_\+}
+\begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
+State {\bfseries state\+\_\+}
+\begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\+\_\+} = nullptr
+\begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
+std\+::atomic$<$ sim\+\_\+time\+\_\+t $>$ \mbox{\hyperlink{classComponent_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\+\_\+}} \{-\/1\}
+\end{DoxyCompactItemize}
+
+
+\label{doc-func-members}
+\Hypertarget{classQtPort_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classQtPort_a08bc923841b2f0572e885aa97b7c6cef}\index{QtPort@{QtPort}!evaluate@{evaluate}}
+\index{evaluate@{evaluate}!QtPort@{QtPort}}
+\doxysubsubsection{\texorpdfstring{evaluate()}{evaluate()}}
+{\footnotesize\ttfamily \label{classQtPort_a08bc923841b2f0572e885aa97b7c6cef} 
+void Qt\+Port\+::evaluate (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}.
+
+\Hypertarget{classQtPort_a78ad997af599e73d99a8e7d52ab4cade}\index{QtPort@{QtPort}!maxInputs@{maxInputs}}
+\index{maxInputs@{maxInputs}!QtPort@{QtPort}}
+\doxysubsubsection{\texorpdfstring{maxInputs()}{maxInputs()}}
+{\footnotesize\ttfamily \label{classQtPort_a78ad997af599e73d99a8e7d52ab4cade} 
+int Qt\+Port\+::max\+Inputs (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}.
+
+\Hypertarget{classQtPort_ab638df0409ef213a6e8c7ccecc753ac0}\index{QtPort@{QtPort}!minInputs@{minInputs}}
+\index{minInputs@{minInputs}!QtPort@{QtPort}}
+\doxysubsubsection{\texorpdfstring{minInputs()}{minInputs()}}
+{\footnotesize\ttfamily \label{classQtPort_ab638df0409ef213a6e8c7ccecc753ac0} 
+int Qt\+Port\+::min\+Inputs (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [nodiscard]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}.
+
+\Hypertarget{classQtPort_a6974732458b1fe86f3fd96cf7ad616b7}\index{QtPort@{QtPort}!queueAll@{queueAll}}
+\index{queueAll@{queueAll}!QtPort@{QtPort}}
+\doxysubsubsection{\texorpdfstring{queueAll()}{queueAll()}}
+{\footnotesize\ttfamily \label{classQtPort_a6974732458b1fe86f3fd96cf7ad616b7} 
+void Qt\+Port\+::queue\+All (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}}]{s}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Reimplemented from \mbox{\hyperlink{classQtComponent}{Qt\+Component}}.
+
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/ui/qtwrappers/qtport/qtport.\+h\item 
+src/ui/qtwrappers/qtport/qtport.\+cpp\end{DoxyCompactItemize}

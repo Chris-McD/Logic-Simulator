@@ -1,51 +1,62 @@
 \doxysection{qtled.\+h}
 \hypertarget{qtled_8h_source}{}\label{qtled_8h_source}\index{src/ui/qtwrappers/qtled/qtled.h@{src/ui/qtwrappers/qtled/qtled.h}}
-\doxymbox{\hyperlink{qtled_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtled.h}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtLed\ class\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00009}00009\ \textcolor{comment}{\ *\ A\ Qt\ component\ that\ draws\ an\ LED\ output,\ showing\ the\ current\ state\ of\ its}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00010}00010\ \textcolor{comment}{\ *\ input\ net\ and\ turning\ on/off\ with\ the\ signal.}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00014}00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcomponent_8h}{ui/qtwrappers/qtcomponent.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00015}00015\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtpin_8h}{ui/qtwrappers/qtpin/qtpin.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00016}00016\ }
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00017}00017\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00018}00018\ \textcolor{comment}{\ *\ @brief\ QtLed\ Class.\ A\ Qt\ component\ that\ renders\ an\ LED\ output.}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00019}00019\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00020}00020\ \textcolor{comment}{\ *\ Subclasses\ QtComponent\ with\ the\ LED\ kind,\ so\ it\ is\ a\ component\ in\ the}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00021}00021\ \textcolor{comment}{\ *\ simulation\ and\ a\ drawable\ Qt\ item.\ The\ paint()\ draws\ the\ input\ lead\ and}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00022}00022\ \textcolor{comment}{\ *\ the\ LED\ body\ coloured\ by\ the\ input\ state,\ plus\ a\ label.}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00023}00023\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00024}\doxymbox{\hyperlink{class_qt_led}{00024}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{QtLed}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00025}00025\ \{}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00026}00026\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00027}00027\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00028}00028\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtLed\ constructor,\ initializes\ the\ component\ with\ the\ label}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00029}00029\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Label\ for\ the\ LED}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00030}00030\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00031}00031\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_qt_led_aa93773239c2358a2924a445d35b76394}{QtLed}}(\textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}});}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00032}00032\ }
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00033}\doxymbox{\hyperlink{class_qt_led_aa9f0c375cd974f207b0b219dfbb967f6}{00033}}\ \ \ \ \ [[nodiscard]]\ QRectF\ \doxymbox{\hyperlink{class_qt_led_aa9f0c375cd974f207b0b219dfbb967f6}{boundingRect}}()\textcolor{keyword}{\ const\ override}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00034}00034\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00035}00035\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \{-\/8,\ -\/22,\ 76,\ 70\};}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00036}00036\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00037}00037\ }
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtLed\ paint,\ draws\ the\ LED\ with\ its\ input\ state}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ opt\ QStyleOptionGraphicsItem}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00042}00042\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ QWidget}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00044}00044\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_led_a80735580f6c2b855d824bd8ee510c950}{paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtled_8h_source_l00045}00045\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ qtled.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ QtLed\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ A\ Qt\ component\ that\ draws\ an\ LED\ output,\ showing\ the\ current\ state\ of\ its}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ input\ net\ and\ turning\ on/off\ with\ the\ signal.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/qtcomponent.h"{}}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/qtpin/qtpin.h"{}}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ @brief\ QtLed\ Class.\ A\ Qt\ component\ that\ renders\ an\ LED\ output.}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ Subclasses\ QtComponent\ with\ the\ LED\ kind,\ so\ it\ is\ a\ component\ in\ the}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ simulation\ and\ a\ drawable\ Qt\ item.\ The\ paint()\ draws\ the\ input\ lead\ and}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ the\ LED\ body\ coloured\ by\ the\ input\ state,\ plus\ a\ label.}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }QtLed\ :\ \textcolor{keyword}{public}\ QtComponent}
+\DoxyCodeLine{00025\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtLed\ constructor,\ initializes\ the\ component\ with\ the\ label}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Label\ for\ the\ LED}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keyword}{explicit}\ QtLed(\textcolor{keyword}{const}\ std::string\&\ label);}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \ \ \ \ [[nodiscard]]\ QRectF\ boundingRect()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00034\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ The\ hit\ rect\ plus\ the\ label\ band\ above\ the\ LED,\ which\ grows}}
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ with\ the\ label\ (the\ old\ fixed\ rect\ clipped\ long\ labels).}}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QRectF\ label\ =\ labelRect(QPointF(40,\ -\/12));}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ label.isEmpty()\ ?\ hitRect()\ :\ hitRect().united(label);}
+\DoxyCodeLine{00039\ \ \ \ \ \}}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ [[nodiscard]]\ QPointF\ rotationCenter()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00042\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00043\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ hitRect().center();}
+\DoxyCodeLine{00044\ \ \ \ \ \}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtLed\ paint,\ draws\ the\ LED\ with\ its\ input\ state}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ opt\ QStyleOptionGraphicsItem}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ QWidget}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00052\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00053\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00054\ \ \ \ \ \textcolor{comment}{//\ Body,\ selection\ and\ label\ band:\ the\ area\ paint()\ draws\ inside.}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keyword}{static}\ QRectF\ hitRect()\ \{\ \textcolor{keywordflow}{return}\ \{-\/8,\ -\/22,\ 76,\ 70\};\ \}}
+\DoxyCodeLine{00056\ \};}
 
 \end{DoxyCode}

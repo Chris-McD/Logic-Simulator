@@ -1,0 +1,34 @@
+\doxysection{Apply\+Subcircuit\+Edit Class Reference}
+\hypertarget{classApplySubcircuitEdit}{}\label{classApplySubcircuitEdit}\index{ApplySubcircuitEdit@{ApplySubcircuitEdit}}
+Inheritance diagram for Apply\+Subcircuit\+Edit\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classApplySubcircuitEdit}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structApplySubcircuitEdit_1_1Target}{Target}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classApplySubcircuitEdit_a846d08ab01d62c58ee2284c2d6e751d3}\label{classApplySubcircuitEdit_a846d08ab01d62c58ee2284c2d6e751d3} 
+{\bfseries Apply\+Subcircuit\+Edit} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, quint64 instance\+\_\+id, Subcircuit\+Def old\+\_\+def, bool old\+\_\+diverged, Subcircuit\+Def new\+\_\+def)
+\item 
+\Hypertarget{classApplySubcircuitEdit_a22bacd872eb97b11609c799f7ec7c6ce}\label{classApplySubcircuitEdit_a22bacd872eb97b11609c799f7ec7c6ce} 
+{\bfseries Apply\+Subcircuit\+Edit} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \mbox{\hyperlink{classSubcircuitLibrary}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library, std\+::string lib\+\_\+name, Subcircuit\+Def old\+\_\+lib\+\_\+def, bool old\+\_\+lib\+\_\+def\+\_\+existed, const QList$<$ \mbox{\hyperlink{structApplySubcircuitEdit_1_1Target}{Target}} $>$ \&targets, Subcircuit\+Def new\+\_\+def, \mbox{\hyperlink{classCircuitSync}{Circuit\+Sync}} \texorpdfstring{$\ast$}{*}sync=nullptr)
+\item 
+\Hypertarget{classApplySubcircuitEdit_a6e5c95a27b241e54ca7687e8bb6b4179}\label{classApplySubcircuitEdit_a6e5c95a27b241e54ca7687e8bb6b4179} 
+void {\bfseries undo} () override
+\item 
+\Hypertarget{classApplySubcircuitEdit_a8c45456b56fcc009ac4ba9971d835694}\label{classApplySubcircuitEdit_a8c45456b56fcc009ac4ba9971d835694} 
+void {\bfseries redo} () override
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/ui/circuitscene/undocommands.\+h\item 
+src/ui/circuitscene/undocommands.\+cpp\end{DoxyCompactItemize}

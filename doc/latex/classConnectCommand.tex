@@ -1,0 +1,47 @@
+\doxysection{Connect\+Command Class Reference}
+\hypertarget{classConnectCommand}{}\label{classConnectCommand}\index{ConnectCommand@{ConnectCommand}}
+Inheritance diagram for Connect\+Command\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classConnectCommand}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classConnectCommand_a41f4dd03306864a8f7aa74bfb391bf11}{Connect\+Command}} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}replaced\+\_\+out)
+\item 
+\Hypertarget{classConnectCommand_a4c487a7070f3c687acab00d57241ffff}\label{classConnectCommand_a4c487a7070f3c687acab00d57241ffff} 
+void {\bfseries undo} () override
+\item 
+\Hypertarget{classConnectCommand_a2634123a92f01dbc2083b5031ddb3d20}\label{classConnectCommand_a2634123a92f01dbc2083b5031ddb3d20} 
+void {\bfseries redo} () override
+\end{DoxyCompactItemize}
+
+
+\label{doc-constructors}
+\Hypertarget{classConnectCommand_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classConnectCommand_a41f4dd03306864a8f7aa74bfb391bf11}\index{ConnectCommand@{ConnectCommand}!ConnectCommand@{ConnectCommand}}
+\index{ConnectCommand@{ConnectCommand}!ConnectCommand@{ConnectCommand}}
+\doxysubsubsection{\texorpdfstring{ConnectCommand()}{ConnectCommand()}}
+{\footnotesize\ttfamily \label{classConnectCommand_a41f4dd03306864a8f7aa74bfb391bf11} 
+Connect\+Command\+::\+Connect\+Command (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}}]{scene}{, }\item[{\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{out}{, }\item[{\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{in}{, }\item[{\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}}]{replaced\+\_\+out}{}\end{DoxyParamCaption})}
+
+
+\begin{DoxyParams}{Parameters}
+{\em scene} & Scene the wire is made in \\
+\hline
+{\em out} & Output pin the wire starts at \\
+\hline
+{\em in} & Input pin the wire drives \\
+\hline
+{\em replaced\+\_\+out} & Output pin that used to drive {\ttfamily in}, or nullptr \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/ui/circuitscene/undocommands.\+h\item 
+src/ui/circuitscene/undocommands.\+cpp\end{DoxyCompactItemize}

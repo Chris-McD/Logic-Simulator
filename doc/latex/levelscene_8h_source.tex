@@ -1,0 +1,50 @@
+\doxysection{levelscene.\+h}
+\hypertarget{levelscene_8h_source}{}\label{levelscene_8h_source}\index{src/ui/subcircuit/levelscene.h@{src/ui/subcircuit/levelscene.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ levelscene.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/16}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Declares\ the\ drill-\/down\ level\ machinery:\ builds\ a\ CircuitScene\ from\ a}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ SubcircuitDef\ and\ extracts\ a\ SubcircuitDef\ back\ from\ such\ a\ scene.}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ The\ level\ scene\ simulates\ itself;\ input\ ports\ stay\ passive\ until}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ something\ drives\ them.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ "{}core/subcircuit.h"{}}}
+\DoxyCodeLine{00018\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuitScene}{CircuitScene}};}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ @brief\ Builds\ a\ level\ scene\ from\ a\ definition}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ @param[in]\ def\ Definition\ to\ convert}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ @return\ The\ new\ scene,\ owned\ by\ the\ caller}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *\ Every\ port\ becomes\ a\ QtPort\ item\ at\ its\ Pin\ position\ with\ its\ label;}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *\ every\ component\ becomes\ a\ gate\ item,\ or\ a\ QtCircuit\ item\ cloning}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ *\ nested[k]\ when\ nested\ >=\ 0;\ every\ wire\ becomes\ a\ QtWire\ between\ the}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ endpoint\ pins\ (sub\_pin\ endpoints\ land\ on\ the\ port\ pins).}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00031\ std::unique\_ptr<CircuitScene>\ buildLevelScene(\textcolor{keyword}{const}\ SubcircuitDef\&\ def);}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ @brief\ Extracts\ a\ definition\ from\ a\ level\ scene}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ @param[in]\ scene\ Scene\ built\ by\ buildLevelScene(),\ or\ edited\ in\ it}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *\ @return\ The\ definition\ the\ scene\ now\ holds}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ Port\ items\ become\ inputs/outputs\ (label\ +\ position);\ gates\ become}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ components;\ QtCircuit\ items\ become\ nested-\/table\ entries;\ wires\ become}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ endpoints\ (port\ ends\ encode\ as\ sub\_pin).\ Ports\ sort\ by\ (y,\ x),\ gates}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ by\ their\ net\ id,\ wires\ in\ canonical\ endpoint\ order,\ so\ a\ scene\ the}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *\ builder\ produced\ extracts\ back\ to\ an\ equal\ definition.}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00044\ SubcircuitDef\ extractLevelScene(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}\&\ scene);}
+
+\end{DoxyCode}

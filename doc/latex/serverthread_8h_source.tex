@@ -1,75 +1,75 @@
 \doxysection{serverthread.\+h}
 \hypertarget{serverthread_8h_source}{}\label{serverthread_8h_source}\index{src/network/serverthread.h@{src/network/serverthread.h}}
-\doxymbox{\hyperlink{serverthread_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00001}00001\ \textcolor{comment}{/******************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ serverthread.h}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/07}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Runs\ a\ CircuitSyncServer\ (server.h)\ on\ a\ thread\ of\ its\ own.\ The\ host's}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00009}00009\ \textcolor{comment}{\ *\ window\ is\ also\ a\ collaborator,\ and\ its\ GUI\ can\ be\ busy\ for\ a\ while}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00010}00010\ \textcolor{comment}{\ *\ (pasting\ a\ large\ circuit,\ simulating,\ a\ modal\ dialog).\ With\ the\ server\ on}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00011}00011\ \textcolor{comment}{\ *\ the\ GUI\ thread,\ everyone\ else's\ edits,\ acks\ and\ cursors\ would\ wait\ for}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00012}00012\ \textcolor{comment}{\ *\ that\ to\ finish;\ on\ its\ own\ thread\ they\ are\ relayed\ at\ once.}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00013}00013\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00014}00014\ \textcolor{comment}{\ *\ The\ server\ is\ created,\ used\ and\ destroyed\ entirely\ on\ its\ thread,\ so\ its}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00015}00015\ \textcolor{comment}{\ *\ sockets\ never\ cross\ threads.\ This\ object\ lives\ on\ the\ thread\ that\ made}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00016}00016\ \textcolor{comment}{\ *\ it\ (the\ GUI\ thread)\ and\ only\ hands\ out\ values\ that\ are\ safe\ to\ read\ there.}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00017}00017\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00018}00018\ \textcolor{comment}{\ *\ *****************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00019}00019\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00020}00020\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00021}00021\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <QObject>}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <QString>}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <QThread>}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00025}00025\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00026}00026\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_server}{CircuitSyncServer}};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00027}00027\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00028}\doxymbox{\hyperlink{class_circuit_sync_server_thread}{00028}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}\ :\ \textcolor{keyword}{public}\ QObject}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00029}00029\ \{}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00030}00030\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00031}00031\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00032}00032\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00033}00033\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Starts\ the\ thread\ and\ a\ server\ listening\ on\ @p\ port\ in\ it}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00034}00034\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ to\ listen\ on}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00035}00035\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Qt\ parent}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00036}00036\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Returns\ once\ the\ server\ has\ tried\ to\ listen,\ so\ isListening()}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ and\ errorString()\ are\ already\ final.}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00039}00039\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}(quint16\ port,\ QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00040}00040\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00042}00042\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Stops\ the\ server\ (disconnecting\ everyone)\ and\ joins\ the\ thread}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00044}00044\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{\string~CircuitSyncServerThread}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00045}00045\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00046}\doxymbox{\hyperlink{class_circuit_sync_server_thread_a1a6ab18e0ab5be123ba8f40b29d43c9f}{00046}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a1a6ab18e0ab5be123ba8f40b29d43c9f}{CircuitSyncServerThread}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00047}\doxymbox{\hyperlink{class_circuit_sync_server_thread_af9fa6831aa85fc6f46fb632dfa235bf7}{00047}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}\&\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_af9fa6831aa85fc6f46fb632dfa235bf7}{operator=}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aa818b2db4600daa0fb680baced9024b1}{CircuitSyncServerThread}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00048}00048\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ true\ if\ the\ server\ started,\ false\ if\ e.g.\ the\ port\ was\ taken}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00052}\doxymbox{\hyperlink{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73}{00052}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_acd9603d4b6d047cf50b7f441c804be73}{isListening}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148}{listening\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00053}00053\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Why\ the\ server\ failed\ to\ start}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00057}\doxymbox{\hyperlink{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d}{00057}}\ \ \ \ \ [[nodiscard]]\ QString\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a392b7a7b13d050965cb45a4d66b5fe2d}{errorString}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026}{error\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00058}00058\ }
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ connected\ sockets,\ including\ the\ host's\ own\ connection}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00062}00062\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a1e9e103007c772f09138473c3229fea9}{connectionCount}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00063}00063\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00064}\doxymbox{\hyperlink{class_circuit_sync_server_thread_a915ac1331f44a20198c3fe759bec6624}{00064}}\ \ \ \ \ QThread\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a915ac1331f44a20198c3fe759bec6624}{thread\_}};}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00065}\doxymbox{\hyperlink{class_circuit_sync_server_thread_ad82ee22454b6c661f7b3218f9a57303b}{00065}}\ \ \ \ \ QObject*\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_ad82ee22454b6c661f7b3218f9a57303b}{anchor\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ lives\ on\ thread\_,\ runs\ our\ calls}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00066}\doxymbox{\hyperlink{class_circuit_sync_server_thread_ab12bc24750ea3d62735f5ada05b8264e}{00066}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server}{CircuitSyncServer}}*\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_ab12bc24750ea3d62735f5ada05b8264e}{server\_}}\ =\ \textcolor{keyword}{nullptr};\ \ \textcolor{comment}{//\ lives\ on\ thread\_}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00067}\doxymbox{\hyperlink{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148}{00067}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_aed233dba90c5608cc22a49509b35f148}{listening\_}}\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ written\ before\ the\ ctor\ returns}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00068}\doxymbox{\hyperlink{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026}{00068}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{class_circuit_sync_server_thread_a625f280536867efbba146305d1ca5026}{error\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ likewise}}
-\DoxyCodeLine{\Hypertarget{serverthread_8h_source_l00069}00069\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/******************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ serverthread.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/07}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Runs\ a\ CircuitSyncServer\ (server.h)\ on\ a\ thread\ of\ its\ own.\ The\ host's}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ window\ is\ also\ a\ collaborator,\ and\ its\ GUI\ can\ be\ busy\ for\ a\ while}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ (pasting\ a\ large\ circuit,\ simulating,\ a\ modal\ dialog).\ With\ the\ server\ on}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ the\ GUI\ thread,\ everyone\ else's\ edits,\ acks\ and\ cursors\ would\ wait\ for}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ that\ to\ finish;\ on\ its\ own\ thread\ they\ are\ relayed\ at\ once.}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ The\ server\ is\ created,\ used\ and\ destroyed\ entirely\ on\ its\ thread,\ so\ its}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ sockets\ never\ cross\ threads.\ This\ object\ lives\ on\ the\ thread\ that\ made}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ it\ (the\ GUI\ thread)\ and\ only\ hands\ out\ values\ that\ are\ safe\ to\ read\ there.}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ *****************************/}}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <QObject>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <QThread>}}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuitSyncServer}{CircuitSyncServer}};}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{class\ }CircuitSyncServerThread\ :\ \textcolor{keyword}{public}\ QObject}
+\DoxyCodeLine{00029\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00031\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Starts\ the\ thread\ and\ a\ server\ listening\ on\ @p\ port\ in\ it}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ to\ listen\ on}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Qt\ parent}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Returns\ once\ the\ server\ has\ tried\ to\ listen,\ so\ isListening()}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ and\ errorString()\ are\ already\ final.}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitSyncServerThread(quint16\ port,\ QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Stops\ the\ server\ (disconnecting\ everyone)\ and\ joins\ the\ thread}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00044\ \ \ \ \ \string~CircuitSyncServerThread()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ CircuitSyncServerThread(\textcolor{keyword}{const}\ CircuitSyncServerThread\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00047\ \ \ \ \ CircuitSyncServerThread\&\ operator=(\textcolor{keyword}{const}\ CircuitSyncServerThread\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ true\ if\ the\ server\ started,\ false\ if\ e.g.\ the\ port\ was\ taken}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00052\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ isListening()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ listening\_;\ \}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Why\ the\ server\ failed\ to\ start}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00057\ \ \ \ \ [[nodiscard]]\ QString\ errorString()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ error\_;\ \}}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ connected\ sockets,\ including\ the\ host's\ own\ connection}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00062\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ connectionCount()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00063\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00064\ \ \ \ \ QThread\ thread\_;}
+\DoxyCodeLine{00065\ \ \ \ \ QObject*\ anchor\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ lives\ on\ thread\_,\ runs\ our\ calls}}
+\DoxyCodeLine{00066\ \ \ \ \ \mbox{\hyperlink{classCircuitSyncServer}{CircuitSyncServer}}*\ server\_\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ lives\ on\ thread\_}}
+\DoxyCodeLine{00067\ \ \ \ \ \textcolor{keywordtype}{bool}\ listening\_\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ written\ before\ the\ ctor\ returns}}
+\DoxyCodeLine{00068\ \ \ \ \ QString\ error\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ likewise}}
+\DoxyCodeLine{00069\ \};}
 
 \end{DoxyCode}

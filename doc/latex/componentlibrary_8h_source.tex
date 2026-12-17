@@ -1,90 +1,168 @@
 \doxysection{componentlibrary.\+h}
 \hypertarget{componentlibrary_8h_source}{}\label{componentlibrary_8h_source}\index{src/ui/mainwindow/componentlibrary/componentlibrary.h@{src/ui/mainwindow/componentlibrary/componentlibrary.h}}
-\doxymbox{\hyperlink{componentlibrary_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ componentlibrary.h}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/19}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00005}00005\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00006}00006\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00007}00007\ \textcolor{comment}{\ *\ Defines\ the\ ComponentLibrary\ class\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00008}00008\ \textcolor{comment}{\ *\ A\ Logisim-\/style\ tree\ of\ every\ component\ that\ can\ be\ placed,\ grouped\ in}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00009}00009\ \textcolor{comment}{\ *\ folders\ (Input/Output,\ Gates).\ Double-\/click\ or\ Enter\ places\ a\ component}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00010}00010\ \textcolor{comment}{\ *\ in\ the\ middle\ of\ the\ view;\ dragging\ one\ onto\ the\ canvas\ places\ it\ where}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00011}00011\ \textcolor{comment}{\ *\ it\ is\ dropped.}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00013}00013\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00014}00014\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00015}00015\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QIcon>}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <QWidget>}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <functional>}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00020}00020\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00021}00021\ QT\_BEGIN\_NAMESPACE}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00022}00022\ \textcolor{keyword}{class\ }QLineEdit;}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00023}00023\ \textcolor{keyword}{class\ }QTreeWidget;}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00024}00024\ \textcolor{keyword}{class\ }QTreeWidgetItem;}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00025}00025\ QT\_END\_NAMESPACE}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00026}00026\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00027}00027\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00028}00028\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ Class.\ Tree\ of\ placeable\ components.}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00029}00029\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00030}00030\ \textcolor{comment}{\ *\ Put\ it\ in\ a\ QDockWidget.\ The\ library\ does\ not\ create\ components:\ it}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00031}00031\ \textcolor{comment}{\ *\ emits\ placeRequested()\ for\ double-\/click/Enter,\ and\ a\ drag\ carries\ the}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00032}00032\ \textcolor{comment}{\ *\ kind\ as\ ComponentLibrary::MimeType\ for\ CircuitView\ to\ drop.\ MainWindow}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00033}00033\ \textcolor{comment}{\ *\ makes\ the\ component\ in\ both\ cases,\ so\ naming\ (A,\ B,\ ...\ /\ Q0,\ Q1,\ ...)}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00034}00034\ \textcolor{comment}{\ *\ stays\ in\ one\ place.}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00035}00035\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00036}\doxymbox{\hyperlink{class_component_library}{00036}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{ComponentLibrary}}\ :\ \textcolor{keyword}{public}\ QWidget}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00037}00037\ \{}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00038}00038\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00039}00039\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00042}\doxymbox{\hyperlink{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}{00042}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \doxymbox{\hyperlink{class_component_library_a0c11b7236fb434989c843d36bb72ca1b}{MIME\_TYPE}}\ =\ \textcolor{stringliteral}{"{}application/x-\/logicsim-\/component"{}};}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00043}00043\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00045}\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{00045}}\ \ \ \ \ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ =\ std::function<QIcon(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}})>;}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00046}00046\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00047}00047\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00048}00048\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ ComponentLibrary\ constructor,\ builds\ the\ folders}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ makeIcon\ Returns\ the\ icon\ for\ a\ kind}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Parent\ widget}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00052}00052\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_component_library_ada1ecb6503036d742da8e00d884156da}{ComponentLibrary}}(\doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ make\_icon,\ QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00053}00053\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Reads\ the\ kind\ out\ of\ a\ drag's\ MIME\ data}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ data\ The\ MIME\ data's\ bytes\ for\ MimeType}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @param[out]\ kind\ The\ kind,\ if\ valid}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ the\ data\ is\ not\ a\ known\ kind}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00060}00060\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_component_library_ab7ce115d3462c2228c917b32fb06eed5}{decodeKind}}(\textcolor{keyword}{const}\ QByteArray\&\ data,\ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}*\ kind);}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00061}00061\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00062}00062\ signals:}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ double-\/clicked\ a\ component\ or\ pressed\ Enter\ on\ it}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00066}\doxymbox{\hyperlink{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}{00066}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_library_adcb2a1d6b698ccec3763e61a5b522f0b}{placeRequested}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind);}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00067}00067\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00069}00069\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ folder\ (expanded)\ to\ the\ tree}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00071}00071\ \ \ \ \ QTreeWidgetItem*\ \doxymbox{\hyperlink{class_component_library_a7ca89099c6f95a76e2b6a872936cdfdb}{addFolder}}(\textcolor{keyword}{const}\ QString\&\ name);}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00072}00072\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ component\ to\ a\ folder}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00076}00076\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_library_a217002e46823360fb4e9e4b7785c2e8e}{addComponent}}(QTreeWidgetItem*\ folder,\ \textcolor{keyword}{const}\ QString\&\ name,}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00077}00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ kind,\ \textcolor{keyword}{const}\ QString\&\ tip);}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00078}00078\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Hides\ components\ (and\ empty\ folders)\ not\ matching\ the\ filter}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00082}00082\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_library_a52421b11ce04088398dce1adb1abc8c1}{applyFilter}}(\textcolor{keyword}{const}\ QString\&\ text);}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00083}00083\ }
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00084}\doxymbox{\hyperlink{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}{00084}}\ \ \ \ \ \doxymbox{\hyperlink{class_component_library_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ \doxymbox{\hyperlink{class_component_library_a217e0d10d6adb697462ea6d9db8cd991}{make\_icon\_}};}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00085}\doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{00085}}\ \ \ \ \ QLineEdit*\ \doxymbox{\hyperlink{class_component_library_a5f237f9272cfc6dd2ebb21e8fa10c3c9}{filter\_}};}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00086}\doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{00086}}\ \ \ \ \ QTreeWidget*\ \doxymbox{\hyperlink{class_component_library_a4c6cf3c16c7a584fc4d1f5a88c8c1e18}{tree\_}};}
-\DoxyCodeLine{\Hypertarget{componentlibrary_8h_source_l00087}00087\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ componentlibrary.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/19}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ Defines\ the\ ComponentLibrary\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ A\ Logisim-\/style\ tree\ of\ every\ component\ that\ can\ be\ placed,\ grouped\ in}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ folders\ (Input/Output,\ Gates,\ Circuits).\ Double-\/click\ or\ Enter\ places\ a}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ component\ in\ the\ middle\ of\ the\ view;\ dragging\ one\ onto\ the\ canvas\ places}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ it\ where\ it\ is\ dropped.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <QIcon>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <QWidget>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ QT\_BEGIN\_NAMESPACE}
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }QLineEdit;}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }QMenu;}
+\DoxyCodeLine{00025\ \textcolor{keyword}{class\ }QTreeWidget;}
+\DoxyCodeLine{00026\ \textcolor{keyword}{class\ }QTreeWidgetItem;}
+\DoxyCodeLine{00027\ QT\_END\_NAMESPACE}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *\ @brief\ ComponentLibrary\ Class.\ Tree\ of\ placeable\ components.}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ Put\ it\ in\ a\ QDockWidget.\ The\ library\ does\ not\ create\ components:\ it}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ *\ emits\ placeRequested()\ for\ double-\/click/Enter,\ and\ a\ drag\ carries\ the}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ kind\ as\ ComponentLibrary::MIME\_TYPE\ for\ CircuitView\ to\ drop.\ MainWindow}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ makes\ the\ component\ in\ both\ cases,\ so\ naming\ (A,\ B,\ ...\ /\ Q0,\ Q1,\ ...)}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *\ stays\ in\ one\ place.\ The\ Circuits\ folder\ lists\ the\ project's\ subcircuits}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ *\ (setSubcircuits());\ activating\ one\ emits\ subcircuitPlaceRequested()\ and}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ dragging\ one\ carries\ its\ name\ as\ ComponentLibrary::SUBCIRCUIT\_MIME\_TYPE.}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ Right-\/clicking\ a\ Circuits\ entry\ offers\ Rename,\ Delete\ and\ Edit\ definition,}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ announced\ by\ subcircuitRenameRequested(),\ subcircuitDeleteRequested()\ and}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ subcircuitEditDefRequested().}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00043\ \textcolor{keyword}{class\ }ComponentLibrary\ :\ \textcolor{keyword}{public}\ QWidget}
+\DoxyCodeLine{00044\ \{}
+\DoxyCodeLine{00045\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00046\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \mbox{\hyperlink{classComponentLibrary_a0c11b7236fb434989c843d36bb72ca1b}{MIME\_TYPE}}\ =\ \textcolor{stringliteral}{"{}application/x-\/logicsim-\/component"{}};}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ \mbox{\hyperlink{classComponentLibrary_abd5e8d859c7d52a86672344b99e74e92}{SUBCIRCUIT\_MIME\_TYPE}}\ =}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}application/x-\/logicsim-\/subcircuit"{}};}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ =\ std::function<QIcon(BasicComponents)>;}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ ComponentLibrary\ constructor,\ builds\ the\ folders}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ makeIcon\ Returns\ the\ icon\ for\ a\ kind}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Parent\ widget}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keyword}{explicit}\ ComponentLibrary(\mbox{\hyperlink{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ make\_icon,\ QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Replaces\ the\ listed\ subcircuits\ with\ @p\ names}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ names\ The\ subcircuit\ names\ to\ list,\ in\ order}}
+\DoxyCodeLine{00069\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Refills\ the\ Circuits\ folder\ of\ the\ tree.\ Called\ whenever\ the}}
+\DoxyCodeLine{00070\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ project's\ subcircuit\ library\ changes\ (created,\ loaded,}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ \ adopted,\ or\ cleared);\ an\ empty\ list\ empties\ the\ folder.}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{void}\ setSubcircuits(\textcolor{keyword}{const}\ QStringList\&\ names);}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Reads\ the\ kind\ out\ of\ a\ drag's\ MIME\ data}}
+\DoxyCodeLine{00077\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ data\ The\ MIME\ data's\ bytes\ for\ MimeType}}
+\DoxyCodeLine{00078\ \textcolor{comment}{\ \ \ \ \ *\ @param[out]\ kind\ The\ kind,\ if\ valid}}
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ the\ data\ is\ not\ a\ known\ kind}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{bool}\ decodeKind(\textcolor{keyword}{const}\ QByteArray\&\ data,\ BasicComponents*\ kind);}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Reads\ a\ subcircuit's\ name\ out\ of\ a\ drag's\ MIME\ data}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ data\ The\ MIME\ data's\ bytes\ for\ SUBCIRCUIT\_MIME\_TYPE}}
+\DoxyCodeLine{00086\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ decoded\ name\ (UTF-\/8)}}
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00088\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{static}\ QString\ decodeSubcircuitName(\textcolor{keyword}{const}\ QByteArray\&\ data);}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ signals:}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ double-\/clicked\ a\ component\ or\ pressed\ Enter\ on\ it}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00094\ \ \ \ \ \textcolor{keywordtype}{void}\ placeRequested(BasicComponents\ kind);}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ double-\/clicked\ a\ subcircuit\ or\ pressed\ Enter\ on\ it}}
+\DoxyCodeLine{00098\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ The\ subcircuit's\ name}}
+\DoxyCodeLine{00099\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordtype}{void}\ subcircuitPlaceRequested(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ renamed\ a\ subcircuit\ through\ the\ entry's\ context\ menu}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ from\ The\ entry's\ previous\ name}}
+\DoxyCodeLine{00105\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ to\ The\ name\ typed\ into\ the\ rename\ prompt}}
+\DoxyCodeLine{00106\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{void}\ subcircuitRenameRequested(\textcolor{keyword}{const}\ QString\&\ from,\ \textcolor{keyword}{const}\ QString\&\ to);}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ confirmed\ deleting\ a\ subcircuit\ through\ the\ entry's}}
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ context\ menu}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ The\ subcircuit's\ name}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{void}\ subcircuitDeleteRequested(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ user\ chose\ Edit\ definition\ on\ a\ subcircuit\ entry}}
+\DoxyCodeLine{00118\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ The\ subcircuit's\ name}}
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordtype}{void}\ subcircuitEditDefRequested(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00121\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00123\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ context\ menu\ for\ a\ tree\ entry}}
+\DoxyCodeLine{00124\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ item\ The\ entry\ the\ user\ right-\/clicked}}
+\DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Menu\ with\ Rename\ /\ Delete\ /\ Edit\ definition\ for\ a\ subcircuit}}
+\DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ entry,\ nullptr\ for\ anything\ else}}
+\DoxyCodeLine{00127\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00128\ \ \ \ \ std::unique\_ptr<QMenu>\ buildItemMenu(QTreeWidgetItem*\ item);}
+\DoxyCodeLine{00129\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ folder\ (expanded)\ to\ the\ tree}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00133\ \ \ \ \ QTreeWidgetItem*\ addFolder(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ component\ to\ a\ folder}}
+\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordtype}{void}\ addComponent(QTreeWidgetItem*\ folder,\ \textcolor{keyword}{const}\ QString\&\ name,}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ BasicComponents\ kind,\ \textcolor{keyword}{const}\ QString\&\ tip);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ subcircuit\ entry\ to\ the\ Circuits\ folder}}
+\DoxyCodeLine{00143\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00144\ \ \ \ \ \textcolor{keywordtype}{void}\ addSubcircuit(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00146\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00147\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Prompts\ for\ a\ new\ name,\ then\ announces\ the\ rename\ request}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ The\ subcircuit's\ current\ name}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keywordtype}{void}\ renameFromMenu(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00153\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Confirms\ the\ deletion,\ then\ announces\ the\ delete\ request}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ name\ The\ subcircuit's\ name}}
+\DoxyCodeLine{00155\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordtype}{void}\ deleteFromMenu(\textcolor{keyword}{const}\ QString\&\ name);}
+\DoxyCodeLine{00157\ }
+\DoxyCodeLine{00158\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00159\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Hides\ components\ (and\ empty\ folders)\ not\ matching\ the\ filter}}
+\DoxyCodeLine{00160\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordtype}{void}\ applyFilter(\textcolor{keyword}{const}\ QString\&\ text);}
+\DoxyCodeLine{00162\ }
+\DoxyCodeLine{00163\ \ \ \ \ \mbox{\hyperlink{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6}{IconMaker}}\ make\_icon\_;}
+\DoxyCodeLine{00164\ \ \ \ \ QLineEdit*\ filter\_;}
+\DoxyCodeLine{00165\ \ \ \ \ QTreeWidget*\ tree\_;}
+\DoxyCodeLine{00166\ \ \ \ \ QTreeWidgetItem*\ circuits\_folder\_\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00167\ \};}
 
 \end{DoxyCode}

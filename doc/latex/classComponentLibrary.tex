@@ -1,0 +1,92 @@
+\doxysection{Component\+Library Class Reference}
+\hypertarget{classComponentLibrary}{}\label{classComponentLibrary}\index{ComponentLibrary@{ComponentLibrary}}
+Inheritance diagram for Component\+Library\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classComponentLibrary}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6}\label{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6} 
+using {\bfseries Icon\+Maker} = std\+::function$<$QIcon(Basic\+Components)$>$
+\begin{DoxyCompactList}\small\item\em Makes the icon shown for a kind. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classComponentLibrary_adcb2a1d6b698ccec3763e61a5b522f0b}\label{classComponentLibrary_adcb2a1d6b698ccec3763e61a5b522f0b} 
+void {\bfseries place\+Requested} (Basic\+Components kind)
+\item 
+\Hypertarget{classComponentLibrary_a882cfb3c6004243815715eb1e4873e0a}\label{classComponentLibrary_a882cfb3c6004243815715eb1e4873e0a} 
+void {\bfseries subcircuit\+Place\+Requested} (const QString \&name)
+\item 
+\Hypertarget{classComponentLibrary_a460b6875abacd78798c862ec4af39ab4}\label{classComponentLibrary_a460b6875abacd78798c862ec4af39ab4} 
+void {\bfseries subcircuit\+Rename\+Requested} (const QString \&from, const QString \&to)
+\item 
+\Hypertarget{classComponentLibrary_a101703a9f820fd2f6e59be50c189364c}\label{classComponentLibrary_a101703a9f820fd2f6e59be50c189364c} 
+void {\bfseries subcircuit\+Delete\+Requested} (const QString \&name)
+\item 
+\Hypertarget{classComponentLibrary_addc50a7dfee08954545ef0b9953ce90b}\label{classComponentLibrary_addc50a7dfee08954545ef0b9953ce90b} 
+void {\bfseries subcircuit\+Edit\+Def\+Requested} (const QString \&name)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classComponentLibrary_ada1ecb6503036d742da8e00d884156da}\label{classComponentLibrary_ada1ecb6503036d742da8e00d884156da} 
+{\bfseries Component\+Library} (\mbox{\hyperlink{classComponentLibrary_ad9ec939cb064cf6586f341510cdca2d6}{Icon\+Maker}} make\+\_\+icon, QWidget \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\Hypertarget{classComponentLibrary_a30f778522d0ff298d0839ee42524fc77}\label{classComponentLibrary_a30f778522d0ff298d0839ee42524fc77} 
+void {\bfseries set\+Subcircuits} (const QString\+List \&names)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classComponentLibrary_ab7ce115d3462c2228c917b32fb06eed5}\label{classComponentLibrary_ab7ce115d3462c2228c917b32fb06eed5} 
+static bool {\bfseries decode\+Kind} (const QByte\+Array \&data, Basic\+Components \texorpdfstring{$\ast$}{*}kind)
+\item 
+\Hypertarget{classComponentLibrary_a572f33a2e58077a39f6cd313aa7d6159}\label{classComponentLibrary_a572f33a2e58077a39f6cd313aa7d6159} 
+static QString {\bfseries decode\+Subcircuit\+Name} (const QByte\+Array \&data)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+static constexpr const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classComponentLibrary_a0c11b7236fb434989c843d36bb72ca1b}{MIME\+\_\+\+TYPE}} = "{}application/x-\/logicsim-\/component"{}
+\item 
+static constexpr const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classComponentLibrary_abd5e8d859c7d52a86672344b99e74e92}{SUBCIRCUIT\+\_\+\+MIME\+\_\+\+TYPE}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classComponentLibrary_aa68400bd302caf60564fe5fb8be1603c}\label{classComponentLibrary_aa68400bd302caf60564fe5fb8be1603c} 
+std\+::unique\+\_\+ptr$<$ QMenu $>$ {\bfseries build\+Item\+Menu} (QTree\+Widget\+Item \texorpdfstring{$\ast$}{*}item)
+\end{DoxyCompactItemize}
+
+
+\label{doc-variable-members}
+\Hypertarget{classComponentLibrary_doc-variable-members}
+\doxysubsection{Member Data Documentation}
+\Hypertarget{classComponentLibrary_a0c11b7236fb434989c843d36bb72ca1b}\index{ComponentLibrary@{ComponentLibrary}!MIME\_TYPE@{MIME\_TYPE}}
+\index{MIME\_TYPE@{MIME\_TYPE}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{MIME\_TYPE}{MIME\_TYPE}}
+{\footnotesize\ttfamily \label{classComponentLibrary_a0c11b7236fb434989c843d36bb72ca1b} 
+const char\texorpdfstring{$\ast$}{*} Component\+Library\+::\+MIME\+\_\+\+TYPE = "{}application/x-\/logicsim-\/component"{}\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}}
+
+MIME type of a component dragged from the library; data is the Basic\+Components value as a decimal string \Hypertarget{classComponentLibrary_abd5e8d859c7d52a86672344b99e74e92}\index{ComponentLibrary@{ComponentLibrary}!SUBCIRCUIT\_MIME\_TYPE@{SUBCIRCUIT\_MIME\_TYPE}}
+\index{SUBCIRCUIT\_MIME\_TYPE@{SUBCIRCUIT\_MIME\_TYPE}!ComponentLibrary@{ComponentLibrary}}
+\doxysubsubsection{\texorpdfstring{SUBCIRCUIT\_MIME\_TYPE}{SUBCIRCUIT\_MIME\_TYPE}}
+{\footnotesize\ttfamily \label{classComponentLibrary_abd5e8d859c7d52a86672344b99e74e92} 
+const char\texorpdfstring{$\ast$}{*} Component\+Library\+::\+SUBCIRCUIT\+\_\+\+MIME\+\_\+\+TYPE\hspace{0.3cm}{\ttfamily [static]}, {\ttfamily [constexpr]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}application/x-\/logicsim-\/subcircuit"{}}}
+
+\end{DoxyCode}
+MIME type of a subcircuit dragged from the library; data is the subcircuit\textquotesingle{}s name as UTF-\/8 
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/ui/mainwindow/componentlibrary/componentlibrary.\+h\item 
+src/ui/mainwindow/componentlibrary/componentlibrary.\+cpp\end{DoxyCompactItemize}

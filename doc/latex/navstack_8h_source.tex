@@ -1,0 +1,106 @@
+\doxysection{navstack.\+h}
+\hypertarget{navstack_8h_source}{}\label{navstack_8h_source}\index{src/ui/circuitview/navstack.h@{src/ui/circuitview/navstack.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ navstack.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/16}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Declares\ the\ drill-\/down\ navigation\ stack:\ one\ NavLevel\ per\ open\ level}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ (its\ scene,\ the\ working\ definition,\ the\ drill\ mode\ and\ the\ source\ the}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ level\ was\ opened\ from),\ owned\ by\ a\ NavStack\ above\ the\ root\ scene.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ "{}core/subcircuit.h"{}}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuitScene}{CircuitScene}};}
+\DoxyCodeLine{00022\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classQtCircuit}{QtCircuit}};}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ @brief\ Which\ side\ of\ a\ definition\ a\ level\ was\ opened\ from}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00027\ \textcolor{keyword}{enum\ class}\ NavMode\ \{}
+\DoxyCodeLine{00028\ \ \ \ \ INSTANCE,\ \ \ }
+\DoxyCodeLine{00029\ \ \ \ \ DEFINITION,\ }
+\DoxyCodeLine{00030\ \};}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ *\ @brief\ One\ open\ drill-\/down\ level}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ Holds\ the\ level\ scene\ built\ from\ the\ definition,\ a\ working\ copy\ of\ that}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *\ definition,\ the\ mode\ the\ level\ was\ opened\ in\ and\ the\ source\ it\ came\ from:}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ *\ the\ instance\ drilled\ into\ (Instance\ mode)\ or\ the\ library\ definition\ name}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ (Definition\ mode).\ The\ parent\ is\ the\ level\ the\ drill\ was\ started\ from;}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ nullptr\ means\ the\ root\ scene.}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00041\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structNavLevel}{NavLevel}}}
+\DoxyCodeLine{00042\ \{}
+\DoxyCodeLine{00043\ \ \ \ \ std::unique\_ptr<CircuitScene>\ \mbox{\hyperlink{structNavLevel_a29eda06cc7d8f00fddf499b6d307fe54}{scene}};\ }
+\DoxyCodeLine{00044\ \ \ \ \ SubcircuitDef\ \mbox{\hyperlink{structNavLevel_aafaba6f8bd669f2fe0002ee0b25c042f}{def}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00045\ \ \ \ \ NavMode\ mode\ =\ NavMode::INSTANCE;}
+\DoxyCodeLine{00046\ \ \ \ \ \mbox{\hyperlink{classQtCircuit}{QtCircuit}}*\ \mbox{\hyperlink{structNavLevel_a1f80faf4550c6c6192b5b6d3640f8e9d}{source}}\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00047\ \ \ \ \ std::string\ \mbox{\hyperlink{structNavLevel_ae564ba2712503611856a0f5538cea469}{lib\_name}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00048\ \ \ \ \ \mbox{\hyperlink{structNavLevel}{NavLevel}}*\ \mbox{\hyperlink{structNavLevel_af44c911ba1971d691bbe23c1bdc3df5e}{parent}}\ =\ \textcolor{keyword}{nullptr};\ \ }
+\DoxyCodeLine{00049\ \};}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00051\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ *\ @brief\ The\ stack\ of\ open\ levels\ above\ the\ root\ scene}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ *\ Owning\ container\ of\ the\ NavLevels:\ push\ appends,\ truncate\ destroys\ every}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ *\ level\ above\ an\ index\ (deepest\ first).\ The\ root\ scene\ is\ not\ part\ of\ the}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ *\ stack;\ the\ view\ keeps\ it\ separately\ and\ shows\ it\ again\ at\ depth\ 0.}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00058\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classNavStack}{NavStack}}}
+\DoxyCodeLine{00059\ \{}
+\DoxyCodeLine{00060\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ open\ levels}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00064\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ depth()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ int(levels\_.size());\ \}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ True\ when\ no\ level\ is\ open\ (the\ root\ scene\ shows)}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00069\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ empty()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ levels\_.empty();\ \}}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ top\ level,\ or\ nullptr\ at\ root}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00074\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{structNavLevel}{NavLevel}}*\ top()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00075\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ empty()\ ?\ nullptr\ :\ levels\_.back().get();}
+\DoxyCodeLine{00077\ \ \ \ \ \}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ level\ at\ index\ i\ (0\ =\ first\ level\ above\ the\ root)}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00082\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{structNavLevel}{NavLevel}}*\ at(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00083\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ levels\_[std::size\_t(i)].get();}
+\DoxyCodeLine{00085\ \ \ \ \ \}}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00088\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Appends\ a\ level,\ taking\ ownership\ of\ it}}
+\DoxyCodeLine{00089\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ level\ Level\ to\ append}}
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00091\ \ \ \ \ \textcolor{keywordtype}{void}\ push(std::unique\_ptr<NavLevel>\ level);}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Destroys\ every\ level\ above\ index\ keep,\ deepest\ first}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ keep\ Index\ of\ the\ deepest\ level\ to\ keep;\ -\/1\ keeps\ none}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keywordtype}{void}\ truncate(\textcolor{keywordtype}{int}\ keep);}
+\DoxyCodeLine{00098\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00099\ \ \ \ \ std::vector<std::unique\_ptr<NavLevel>>\ levels\_;}
+\DoxyCodeLine{00100\ \};}
+
+\end{DoxyCode}

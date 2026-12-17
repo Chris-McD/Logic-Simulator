@@ -1,242 +1,242 @@
 \doxysection{net.\+h}
 \hypertarget{net_8h_source}{}\label{net_8h_source}\index{src/core/net.h@{src/core/net.h}}
-\doxymbox{\hyperlink{net_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00001}00001\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ net.h}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis,\ C.\ McDonald}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ Net\ class\ of\ the\ simulator.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00009}00009\ \textcolor{comment}{\ *\ A\ Net\ is\ the\ wire\ that\ connects\ components\ together.\ Drivers\ write\ a}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00010}00010\ \textcolor{comment}{\ *\ value\ onto\ it\ and\ loads\ read\ the\ value\ back.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00012}00012\ \textcolor{comment}{\ *\ Every\ driver\ owns\ a\ slot\ on\ the\ net\ that\ remembers\ the\ last\ value\ it}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00013}00013\ \textcolor{comment}{\ *\ drove.\ A\ driver\ only\ has\ to\ drive\ again\ when\ its\ value\ changes,\ so\ a}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00014}00014\ \textcolor{comment}{\ *\ gate\ whose\ inputs\ did\ not\ change\ does\ not\ need\ to\ be\ evaluated\ at\ all.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00015}00015\ \textcolor{comment}{\ *\ Driving\ a\ new\ value\ marks\ the\ net\ dirty;\ commit()\ resolves\ all\ of\ the}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00016}00016\ \textcolor{comment}{\ *\ slots\ into\ one\ value\ and\ reports\ whether\ the\ net\ changed.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00017}00017\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00018}00018\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00019}00019\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00020}00020\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ <algorithm>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <atomic>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <string>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00025}00025\ \textcolor{preprocessor}{\#include\ <utility>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00026}00026\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00027}00027\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{component_8h}{core/component.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00028}00028\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00029}00029\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00030}00030\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00031}00031\ \textcolor{comment}{\ *\ @brief\ Net\ Class.\ Inherits\ from\ Component\ class.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00032}00032\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00033}00033\ \textcolor{comment}{\ *\ Stores\ the\ latched\ state\ of\ the\ wire\ plus\ one\ slot\ per\ driver.\ The}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00034}00034\ \textcolor{comment}{\ *\ inputs\ of\ a\ net\ are\ its\ drivers\ and\ the\ outputs\ of\ a\ net\ are\ its\ loads.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00035}00035\ \textcolor{comment}{\ *\ A\ net\ does\ no\ work\ in\ evaluate();\ the\ scheduler\ commits\ it\ directly.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00036}00036\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00037}\doxymbox{\hyperlink{class_net}{00037}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00038}00038\ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00039}00039\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Net\ constructor,\ initialized\ with...}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00042}00042\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Drivers\ which\ this\ net\ has}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Loads\ which\ this\ net\ has}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00047}\doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{00047}}\ \ \ \ \ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}(std::vector<Component*>\ in,\ std::vector<Component*>\ out,}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00048}00048\ \ \ \ \ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}},\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00049}00049\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}(std::move(in),\ std::move(out),\ std::move(\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}),\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}),}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00050}00050\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}(\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.size(),\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}::Z)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00051}00051\ \ \ \ \ \{\}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00052}00052\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Net\ constructor\ for\ an\ unconnected\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ net,\ defaults\ to\ State::U}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00058}\doxymbox{\hyperlink{class_net_a3eeb0e5ce0ced214dc6de9587f61fb2d}{00058}}\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_net_a3eeb0e5ce0ced214dc6de9587f61fb2d}{Net}}(std::string\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}},\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00059}00059\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}(\{\},\ \{\},\ std::move(\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}),\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00060}00060\ \ \ \ \ \{\}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00061}00061\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00062}\doxymbox{\hyperlink{class_net_adc0479e09a077c7af7e6c230439c3cab}{00062}}\ \ \ \ \ \doxymbox{\hyperlink{class_net_adc0479e09a077c7af7e6c230439c3cab}{Net}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00063}\doxymbox{\hyperlink{class_net_a47dc0eed38ea299c3249915a6ebc6939}{00063}}\ \ \ \ \ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}\&\ \doxymbox{\hyperlink{class_net_a47dc0eed38ea299c3249915a6ebc6939}{operator=}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_net_ad0df7fa41e333b8d1878c9a431bf0b4c}{Net}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00064}00064\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Does\ nothing,\ net\ holds\ only\ a\ value}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00068}\doxymbox{\hyperlink{class_net_ad301354aea38fcd669501bd2a81c6972}{00068}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_ad301354aea38fcd669501bd2a81c6972}{evaluate}}()\textcolor{keyword}{\ override\ }\{\}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00069}00069\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ state,\ forgetting\ its\ drivers\ value}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ to\ override\ with}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ Owning\ circuit\ marks\ as\ dirty\ so\ the\ conflict\ becomes\ resolved}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00076}\doxymbox{\hyperlink{class_net_a71fdd230a671c85f5adc68a88d998522}{00076}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_a71fdd230a671c85f5adc68a88d998522}{set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})\textcolor{keyword}{\ override}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00077}00077\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00078}00078\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00079}00079\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\&\ s\ :\ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00080}00080\ \ \ \ \ \ \ \ \ \ \ \ \ s\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00081}00081\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00082}00082\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00083}00083\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00084}00084\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ this\ net\ to\ its\ starting\ state}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00088}\doxymbox{\hyperlink{class_net_acf9953de33c788c12b21691010b96a01}{00088}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_acf9953de33c788c12b21691010b96a01}{reset}}()\textcolor{keyword}{\ override\ }\{\ \doxymbox{\hyperlink{class_net_a71fdd230a671c85f5adc68a88d998522}{set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}});\ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00089}00089\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Drive\ the\ value\ through\ the\ net\ into\ the\ component}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Slot\ index\ returned\ by\ add\_driver()}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *\ Safe\ to\ call\ from\ several\ threads\ at\ once\ as\ long\ as\ each\ uses\ its}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *\ own\ slot,\ which\ is\ how\ the\ Scheduler\ evaluates\ a\ pass\ in\ parallel.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00096}00096\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ driver\ is\ putting\ on\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00097}00097\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ net\ was\ made\ dirty\ after\ call,\ lets\ caller}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ know\ to\ add\ this\ to\ event\ queue\ for\ commit}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00099}00099\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00100}\doxymbox{\hyperlink{class_net_a05a07c55a38872ffc55ab73f6deb943a}{00100}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_net_a05a07c55a38872ffc55ab73f6deb943a}{drive}}(std::size\_t\ i,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00101}00101\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00102}00102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}[i]\ ==\ s)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00103}00103\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00104}00104\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}[i]\ =\ s;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00105}00105\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_net_a63419c24c8bac32646c8bf76593ed4d8}{mark\_dirty}}();}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00106}00106\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00107}00107\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Flags\ net\ to\ be\ resolved\ at\ next\ commit}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ \ *\ @return\ True\ if\ net\ was\ already\ clean}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ *\ Thread\ safe:\ when\ several\ drivers\ dirty\ the\ net\ at\ once,\ exactly\ one}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ *\ of\ them\ is\ told\ it\ was\ clean,\ so\ the\ net\ is\ queued\ only\ once.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00115}\doxymbox{\hyperlink{class_net_a63419c24c8bac32646c8bf76593ed4d8}{00115}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_net_a63419c24c8bac32646c8bf76593ed4d8}{mark\_dirty}}()}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00116}00116\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00117}00117\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cheap\ read\ first:\ most\ calls\ find\ the\ net\ already\ dirty}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00118}00118\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.load(std::memory\_order\_relaxed))}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00119}00119\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00120}00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.exchange(\textcolor{keyword}{true},\ std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00121}00121\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00122}00122\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00123}00123\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00124}00124\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Cleans\ dirty\ status\ without\ resolving}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00125}00125\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00126}\doxymbox{\hyperlink{class_net_ad7836a8e2600c00889f2b66d70cd7fb3}{00126}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_ad7836a8e2600c00889f2b66d70cd7fb3}{clean}}()\ \{\ \doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);\ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00127}00127\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00128}00128\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00129}00129\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resolves\ all\ drivers\ in\ slot\ into\ one\ value}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00130}00130\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ the\ state\ of\ the\ net\ changed}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00131}00131\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *\ If\ a\ net\ is\ clean,\ no\ work\ is\ done.\ Dirty\ flag\ is\ then\ recomputed}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00134}00134\ \textcolor{comment}{\ \ \ \ \ *\ for\ new\ work\ being\ done.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00135}00135\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00136}\doxymbox{\hyperlink{class_net_ade045df1588af73fee248a74dad9d720}{00136}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_net_ade045df1588af73fee248a74dad9d720}{commit}}()}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00137}00137\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00138}00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.load(std::memory\_order\_relaxed))}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00139}00139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00140}00140\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00141}00141\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00142}00142\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ r\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00143}00143\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ on\ =\ \textcolor{keyword}{false},\ off\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00144}00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s\ :\ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00145}00145\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00146}00146\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00147}00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ on\ =\ \textcolor{keyword}{true};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00148}00148\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00149}00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ off\ =\ \textcolor{keyword}{true};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00150}00150\ \ \ \ \ \ \ \ \ \ \ \ \ r\ =\ \doxymbox{\hyperlink{class_net_a9039820338306c77307bd64ffb494f41}{merge}}(r,\ s);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00151}00151\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00152}00152\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ on\ \&\&\ off;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00153}00153\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00154}00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ ==\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00155}00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00156}00156\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ r;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00157}00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00158}00158\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00159}00159\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Checks\ for\ a\ driver\ conflict}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ two\ or\ more\ drivers\ disagreed\ on\ the\ last\ pass}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00164}\doxymbox{\hyperlink{class_net_a71d8a548f7438e17b05a315e2aefdd23}{00164}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_net_a71d8a548f7438e17b05a315e2aefdd23}{conflict}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00165}00165\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00166}00166\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00167}00167\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ driver\ to\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00168}00168\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Component\ that\ drives\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00169}00169\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Index\ of\ slot\ which\ driver\ must\ 'pass'\ to\ drive}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00170}00170\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00171}\doxymbox{\hyperlink{class_net_adb04a2923de9845b4e5d8d7aa783e779}{00171}}\ \ \ \ \ std::size\_t\ \doxymbox{\hyperlink{class_net_adb04a2923de9845b4e5d8d7aa783e779}{add\_driver}}(\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00172}00172\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00173}00173\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00174}00174\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}.push\_back(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}});}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00175}00175\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}.size()\ -\/\ 1;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00176}00176\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00177}00177\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00178}00178\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00179}00179\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ load\ to\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00180}00180\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Component\ that\ reads\ this\ net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00181}00181\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00182}00182\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00183}00183\ \textcolor{comment}{\ \ \ \ \ *\ Adds\ to\ the\ output\ vector\ of\ the\ net.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00184}00184\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00185}\doxymbox{\hyperlink{class_net_a8ba975669584912af627bbadaef74ec6}{00185}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_a8ba975669584912af627bbadaef74ec6}{add\_load}}(\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c)\ \{\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.push\_back(c);\ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00186}00186\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00187}\doxymbox{\hyperlink{class_net_a8529cf6c22572ed2b007a6cc2d950aee}{00187}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_net_a8529cf6c22572ed2b007a6cc2d950aee}{remove\_load}}(\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}*\ c)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00188}00188\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00189}00189\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ std::find(\doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.begin(),\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.end(),\ c);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00190}00190\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.end())}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.erase(it);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00192}00192\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00193}00193\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00194}00194\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00195}00195\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resolves\ two\ driver\ values\ into\ one}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00196}00196\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ state}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00197}00197\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ state}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00198}00198\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ merged\ state}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00199}00199\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00200}00200\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00201}00201\ \textcolor{comment}{\ \ \ \ \ *\ Resolution\ table\ for\ more\ than\ one\ driver\ on\ a\ net.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00202}00202\ \textcolor{comment}{\ \ \ \ \ *\ \ \ Z\ yields\ to\ everything\ else.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00203}00203\ \textcolor{comment}{\ \ \ \ \ *\ \ \ U\ poisons\ the\ result.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00204}00204\ \textcolor{comment}{\ \ \ \ \ *\ \ \ ON\ against\ OFF\ is\ a\ short\ circuit,\ reported\ as\ U\ with\ the}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00205}00205\ \textcolor{comment}{\ \ \ \ \ *\ \ \ conflict\ flag\ set\ by\ drive().}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00206}00206\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00207}\doxymbox{\hyperlink{class_net_a9039820338306c77307bd64ffb494f41}{00207}}\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_net_a9039820338306c77307bd64ffb494f41}{merge}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ a,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ b)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00208}00208\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00209}00209\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00210}00210\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ b;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00211}00211\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00212}00212\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00213}00213\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}}\ ||\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}})}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00214}00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00215}00215\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ b)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00216}00216\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a;}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00217}00217\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00218}00218\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00219}00219\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00220}\doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{00220}}\ \ \ \ \ std::vector<State>\ \doxymbox{\hyperlink{class_net_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}};\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00221}\doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{00221}}\ \ \ \ \ std::atomic<bool>\ \doxymbox{\hyperlink{class_net_a17e75bf3597439202bb49c76b889907b}{dirty\_}}\ \{\textcolor{keyword}{false}\};\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00222}\doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{00222}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_net_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ \textcolor{keyword}{false};\ \ \ \ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00223}00223\ \};}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00224}00224\ }
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00225}00225\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00226}00226\ \textcolor{comment}{\ *\ @brief\ Casts\ a\ Component\ pointer\ to\ a\ Net\ pointer}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00227}00227\ \textcolor{comment}{\ *\ @param[in]\ c\ Component\ that\ is\ known\ to\ be\ a\ Net}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00228}00228\ \textcolor{comment}{\ *\ @return\ The\ same\ pointer\ as\ a\ Net\ pointer}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00229}00229\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00230}00230\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00231}00231\ \textcolor{comment}{\ *\ Uses\ static\_cast\ with\ no\ runtime\ check,\ so\ c\ must\ really\ be\ a\ Net.}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00232}00232\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00233}\doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{00233}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{class_net}{Net}}*\ \doxymbox{\hyperlink{net_8h_adac36e7cea1b47c391911f89561391dd}{as\_net}}(\doxymbox{\hyperlink{class_component}{Component}}*\ c)}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00234}00234\ \{}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00235}00235\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\doxymbox{\hyperlink{class_net}{Net}}*\textcolor{keyword}{>}(c);}
-\DoxyCodeLine{\Hypertarget{net_8h_source_l00236}00236\ \}}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ net.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis,\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ Net\ class\ of\ the\ simulator.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ A\ Net\ is\ the\ wire\ that\ connects\ components\ together.\ Drivers\ write\ a}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ value\ onto\ it\ and\ loads\ read\ the\ value\ back.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ Every\ driver\ owns\ a\ slot\ on\ the\ net\ that\ remembers\ the\ last\ value\ it}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ drove.\ A\ driver\ only\ has\ to\ drive\ again\ when\ its\ value\ changes,\ so\ a}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ gate\ whose\ inputs\ did\ not\ change\ does\ not\ need\ to\ be\ evaluated\ at\ all.}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ Driving\ a\ new\ value\ marks\ the\ net\ dirty;\ commit()\ resolves\ all\ of\ the}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ slots\ into\ one\ value\ and\ reports\ whether\ the\ net\ changed.}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00020\ }
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <atomic>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}core/component.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *\ @brief\ Net\ Class.\ Inherits\ from\ Component\ class.}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ *\ Stores\ the\ latched\ state\ of\ the\ wire\ plus\ one\ slot\ per\ driver.\ The}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ inputs\ of\ a\ net\ are\ its\ drivers\ and\ the\ outputs\ of\ a\ net\ are\ its\ loads.}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ A\ net\ does\ no\ work\ in\ evaluate();\ the\ scheduler\ commits\ it\ directly.}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }Net\ :\ \textcolor{keyword}{public}\ Component}
+\DoxyCodeLine{00038\ \{}
+\DoxyCodeLine{00039\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Net\ constructor,\ initialized\ with...}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Drivers\ which\ this\ net\ has}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Loads\ which\ this\ net\ has}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ net}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ net}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00047\ \ \ \ \ Net(std::vector<Component*>\ in,\ std::vector<Component*>\ out,}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ std::string\ label,\ State\ state)}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ :\ Component(std::move(in),\ std::move(out),\ std::move(label),\ state),}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}(\mbox{\hyperlink{classComponent_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.size(),\ State::Z)}
+\DoxyCodeLine{00051\ \ \ \ \ \{\}}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Net\ constructor\ for\ an\ unconnected\ net}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ net}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ net,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keyword}{explicit}\ Net(std::string\ label,\ State\ state\ =\ State::U)}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ :\ Net(\{\},\ \{\},\ std::move(label),\ state)}
+\DoxyCodeLine{00060\ \ \ \ \ \{\}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \ \ \ \ Net(\textcolor{keyword}{const}\ Net\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00063\ \ \ \ \ Net\&\ operator=(\textcolor{keyword}{const}\ Net\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Does\ nothing,\ net\ holds\ only\ a\ value}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\textcolor{keyword}{\ override\ }\{\}}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ state,\ forgetting\ its\ drivers\ value}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ to\ override\ with}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *\ Owning\ circuit\ marks\ as\ dirty\ so\ the\ conflict\ becomes\ resolved}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00076\ \ \ \ \ \textcolor{keywordtype}{void}\ set(State\ state)\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00077\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ state;}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (State\&\ s\ :\ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}})}
+\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ s\ =\ State::Z;}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);}
+\DoxyCodeLine{00083\ \ \ \ \ \}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00086\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ this\ net\ to\ its\ starting\ state}}
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{void}\ reset()\textcolor{keyword}{\ override\ }\{\ set(State::U);\ \}}
+\DoxyCodeLine{00089\ }
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Drive\ the\ value\ through\ the\ net\ into\ the\ component}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Slot\ index\ returned\ by\ add\_driver()}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ Safe\ to\ call\ from\ several\ threads\ at\ once\ as\ long\ as\ each\ uses\ its}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ own\ slot,\ which\ is\ how\ the\ Scheduler\ evaluates\ a\ pass\ in\ parallel.}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ driver\ is\ putting\ on\ net}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ net\ was\ made\ dirty\ after\ call,\ lets\ caller}}
+\DoxyCodeLine{00098\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ know\ to\ add\ this\ to\ event\ queue\ for\ commit}}
+\DoxyCodeLine{00099\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keywordtype}{bool}\ drive(std::size\_t\ i,\ State\ s)}
+\DoxyCodeLine{00101\ \ \ \ \ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}[i]\ ==\ s)}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}[i]\ =\ s;}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ mark\_dirty();}
+\DoxyCodeLine{00106\ \ \ \ \ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00109\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Flags\ net\ to\ be\ resolved\ at\ next\ commit}}
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ \ *\ @return\ True\ if\ net\ was\ already\ clean}}
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ *\ Thread\ safe:\ when\ several\ drivers\ dirty\ the\ net\ at\ once,\ exactly\ one}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ *\ of\ them\ is\ told\ it\ was\ clean,\ so\ the\ net\ is\ queued\ only\ once.}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00115\ \ \ \ \ \textcolor{keywordtype}{bool}\ mark\_dirty()}
+\DoxyCodeLine{00116\ \ \ \ \ \{}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ cheap\ read\ first:\ most\ calls\ find\ the\ net\ already\ dirty}}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.load(std::memory\_order\_relaxed))}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.exchange(\textcolor{keyword}{true},\ std::memory\_order\_relaxed);}
+\DoxyCodeLine{00121\ \ \ \ \ \}}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00124\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Cleans\ dirty\ status\ without\ resolving}}
+\DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keywordtype}{void}\ clean()\ \{\ \mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);\ \}}
+\DoxyCodeLine{00127\ }
+\DoxyCodeLine{00128\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00129\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resolves\ all\ drivers\ in\ slot\ into\ one\ value}}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ the\ state\ of\ the\ net\ changed}}
+\DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ If\ a\ net\ is\ clean,\ no\ work\ is\ done.\ Dirty\ flag\ is\ then\ recomputed}}
+\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *\ for\ new\ work\ being\ done.}}
+\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{keywordtype}{bool}\ commit()}
+\DoxyCodeLine{00137\ \ \ \ \ \{}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.load(std::memory\_order\_relaxed))}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}.store(\textcolor{keyword}{false},\ std::memory\_order\_relaxed);}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ State\ r\ =\ State::Z;}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ on\ =\ \textcolor{keyword}{false},\ off\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (State\ s\ :\ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}})}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ State::ON)}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ on\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (s\ ==\ State::OFF)}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ off\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ r\ =\ merge(r,\ s);}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ on\ \&\&\ off;}
+\DoxyCodeLine{00153\ }
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (r\ ==\ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}})}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ r;}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00158\ \ \ \ \ \}}
+\DoxyCodeLine{00159\ }
+\DoxyCodeLine{00160\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Checks\ for\ a\ driver\ conflict}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ two\ or\ more\ drivers\ disagreed\ on\ the\ last\ pass}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00164\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ conflict()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classNet_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}};\ \}}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ driver\ to\ this\ net}}
+\DoxyCodeLine{00168\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Component\ that\ drives\ this\ net}}
+\DoxyCodeLine{00169\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Index\ of\ slot\ which\ driver\ must\ 'pass'\ to\ drive}}
+\DoxyCodeLine{00170\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00171\ \ \ \ \ std::size\_t\ add\_driver(Component*\ c)}
+\DoxyCodeLine{00172\ \ \ \ \ \{}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}.push\_back(c);}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}.push\_back(State::Z);}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}}.size()\ -\/\ 1;}
+\DoxyCodeLine{00176\ \ \ \ \ \}}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00179\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ load\ to\ this\ net}}
+\DoxyCodeLine{00180\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ c\ Component\ that\ reads\ this\ net}}
+\DoxyCodeLine{00181\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00182\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00183\ \textcolor{comment}{\ \ \ \ \ *\ Adds\ to\ the\ output\ vector\ of\ the\ net.}}
+\DoxyCodeLine{00184\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keywordtype}{void}\ add\_load(Component*\ c)\ \{\ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.push\_back(c);\ \}}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keywordtype}{void}\ remove\_load(Component*\ c)}
+\DoxyCodeLine{00188\ \ \ \ \ \{}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ std::find(\mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.begin(),\ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.end(),\ c);}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.end())}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}.erase(it);}
+\DoxyCodeLine{00192\ \ \ \ \ \}}
+\DoxyCodeLine{00193\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00194\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00195\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resolves\ two\ driver\ values\ into\ one}}
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ state}}
+\DoxyCodeLine{00197\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ state}}
+\DoxyCodeLine{00198\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ merged\ state}}
+\DoxyCodeLine{00199\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00200\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00201\ \textcolor{comment}{\ \ \ \ \ *\ Resolution\ table\ for\ more\ than\ one\ driver\ on\ a\ net.}}
+\DoxyCodeLine{00202\ \textcolor{comment}{\ \ \ \ \ *\ \ \ Z\ yields\ to\ everything\ else.}}
+\DoxyCodeLine{00203\ \textcolor{comment}{\ \ \ \ \ *\ \ \ U\ poisons\ the\ result.}}
+\DoxyCodeLine{00204\ \textcolor{comment}{\ \ \ \ \ *\ \ \ ON\ against\ OFF\ is\ a\ short\ circuit,\ reported\ as\ U\ with\ the}}
+\DoxyCodeLine{00205\ \textcolor{comment}{\ \ \ \ \ *\ \ \ conflict\ flag\ set\ by\ drive().}}
+\DoxyCodeLine{00206\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{keyword}{static}\ State\ merge(State\ a,\ State\ b)}
+\DoxyCodeLine{00208\ \ \ \ \ \{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::Z)}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ b;}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (b\ ==\ State::Z)}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a;}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::U\ ||\ b\ ==\ State::U)}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ b)}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a;}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00218\ \ \ \ \ \}}
+\DoxyCodeLine{00219\ }
+\DoxyCodeLine{00220\ \ \ \ \ std::vector<State>\ \mbox{\hyperlink{classNet_ae2e10f5c9f1182b0f12531f0dba21ae7}{slots\_}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00221\ \ \ \ \ std::atomic<bool>\ \mbox{\hyperlink{classNet_a17e75bf3597439202bb49c76b889907b}{dirty\_}}\ \{\textcolor{keyword}{false}\};\ }
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classNet_a8add6544a83ad979da7e9f876f318aa1}{conflict\_}}\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00223\ \};}
+\DoxyCodeLine{00224\ }
+\DoxyCodeLine{00225\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00226\ \textcolor{comment}{\ *\ @brief\ Casts\ a\ Component\ pointer\ to\ a\ Net\ pointer}}
+\DoxyCodeLine{00227\ \textcolor{comment}{\ *\ @param[in]\ c\ Component\ that\ is\ known\ to\ be\ a\ Net}}
+\DoxyCodeLine{00228\ \textcolor{comment}{\ *\ @return\ The\ same\ pointer\ as\ a\ Net\ pointer}}
+\DoxyCodeLine{00229\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00230\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00231\ \textcolor{comment}{\ *\ Uses\ static\_cast\ with\ no\ runtime\ check,\ so\ c\ must\ really\ be\ a\ Net.}}
+\DoxyCodeLine{00232\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00233\ \textcolor{keyword}{inline}\ \mbox{\hyperlink{classNet}{Net}}*\ as\_net(\mbox{\hyperlink{classComponent}{Component}}*\ c)}
+\DoxyCodeLine{00234\ \{}
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\mbox{\hyperlink{classNet}{Net}}*\textcolor{keyword}{>}(c);}
+\DoxyCodeLine{00236\ \}}
 
 \end{DoxyCode}

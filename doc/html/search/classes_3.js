@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['disconnectcommand_0',['DisconnectCommand',['../class_disconnect_command.html',1,'']]],
-  ['dragcommand_1',['DragCommand',['../class_drag_command.html',1,'']]]
+  ['disconnectcommand_0',['DisconnectCommand',['../classDisconnectCommand.html',1,'']]],
+  ['dragcommand_1',['DragCommand',['../classDragCommand.html',1,'']]]
 ];

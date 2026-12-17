@@ -1,102 +1,271 @@
 \doxysection{Circuit\+Scene Class Reference}
 \hypertarget{classCircuitScene}{}\label{classCircuitScene}\index{CircuitScene@{CircuitScene}}
-Inheritance diagram for Circuit\+Scene:\begin{figure}[H]
+Inheritance diagram for Circuit\+Scene\+:\begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[height=3.000000cm]{classCircuitScene}
 \end{center}
 \end{figure}
-\doxysubsubsection*{Public Slots}
+\doxysubsubsection*{Public Types}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classCircuitScene_ac73a97093475fac4a41acf1af673497a}\label{classCircuitScene_ac73a97093475fac4a41acf1af673497a} 
-void {\bfseries simulate} ()
+enum class \mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} \{ \mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}{SETTLED}}
+, \mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2}{PENDING}}
+, \mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f}{UNSTABLE}}
+ \}
+\item 
+\Hypertarget{classCircuitScene_a5d5894a508c519df3eb47f2934319d7e}\label{classCircuitScene_a5d5894a508c519df3eb47f2934319d7e} 
+using {\bfseries Wire\+Key} = QPair$<$quint64, int$>$
+\begin{DoxyCompactList}\small\item\em A wire, named by the input pin it drives\+: (component id, pin index). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitScene_a0d66483e7f024cc3eb2300983bd6260a}\label{classCircuitScene_a0d66483e7f024cc3eb2300983bd6260a} 
+void {\bfseries component\+Added} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_ac4f37080a6fbea012b5d1d0f2b4df28d}\label{classCircuitScene_ac4f37080a6fbea012b5d1d0f2b4df28d} 
+void {\bfseries component\+Removed} (quint64 id)
+\item 
+\Hypertarget{classCircuitScene_afd70b97357b3b4ac69bac7b16dd25bb0}\label{classCircuitScene_afd70b97357b3b4ac69bac7b16dd25bb0} 
+void {\bfseries wire\+Connected} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+\Hypertarget{classCircuitScene_a6dbd1bb2eb236a9631b28d067e533fd5}\label{classCircuitScene_a6dbd1bb2eb236a9631b28d067e533fd5} 
+void {\bfseries wire\+Disconnected} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+\Hypertarget{classCircuitScene_a6fe3973b13610b2d51a99fc79eb7674a}\label{classCircuitScene_a6fe3973b13610b2d51a99fc79eb7674a} 
+void {\bfseries component\+Moved} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_a5f4d218219ecf9cb7779a27279ecdd19}\label{classCircuitScene_a5f4d218219ecf9cb7779a27279ecdd19} 
+void {\bfseries label\+Changed} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_a8e6a4c655ef8e6e53a859524e205f574}\label{classCircuitScene_a8e6a4c655ef8e6e53a859524e205f574} 
+void {\bfseries facing\+Changed} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_ac8b782d8c16203d5bd1c0b7658e14425}\label{classCircuitScene_ac8b782d8c16203d5bd1c0b7658e14425} 
+void {\bfseries inputs\+Changed} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_a481e96e915a1b038d16322311e86733f}\label{classCircuitScene_a481e96e915a1b038d16322311e86733f} 
+void {\bfseries definition\+Changed} (\mbox{\hyperlink{classQtCircuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_a4a9496b1b740d17e73be34350b4207a7}\label{classCircuitScene_a4a9496b1b740d17e73be34350b4207a7} 
+void {\bfseries switch\+Changed} (\mbox{\hyperlink{classQtSwitch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw)
+\item 
+\Hypertarget{classCircuitScene_a6d7114cd4265224483a8c3edc06cd461}\label{classCircuitScene_a6d7114cd4265224483a8c3edc06cd461} 
+void {\bfseries circuit\+Reset} ()
+\item 
+\Hypertarget{classCircuitScene_a417ed32f447677702d0f0c0109897c58}\label{classCircuitScene_a417ed32f447677702d0f0c0109897c58} 
+void {\bfseries component\+Changed} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_a2f7a7db759e47a94918fdb4f4f6ef420}\label{classCircuitScene_a2f7a7db759e47a94918fdb4f4f6ef420} 
+void {\bfseries simulation\+Changed} ()
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
 \Hypertarget{classCircuitScene_a02f12d8608efa9efef30daadbed4c2b1}\label{classCircuitScene_a02f12d8608efa9efef30daadbed4c2b1} 
-{\bfseries Circuit\+Scene} (std::\+string label, QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+{\bfseries Circuit\+Scene} (std\+::string label, QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\Hypertarget{classCircuitScene_ac3a50bb340907f6ea81291d468ba14b1}\label{classCircuitScene_ac3a50bb340907f6ea81291d468ba14b1} 
+QUndo\+Stack \texorpdfstring{$\ast$}{*} {\bfseries undo\+Stack} ()
 \item 
 \Hypertarget{classCircuitScene_ab61267cd4f0f9a30f71748029b54f5ef}\label{classCircuitScene_ab61267cd4f0f9a30f71748029b54f5ef} 
-void {\bfseries add\+Component} (\doxymbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&pos)
+void {\bfseries add\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&pos)
 \item 
-\Hypertarget{classCircuitScene_aaf5b3e0b2c8f8f0019326566a548070e}\label{classCircuitScene_aaf5b3e0b2c8f8f0019326566a548070e} 
-bool {\bfseries connect\+Components} (\doxymbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}a, \doxymbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}b)
+\Hypertarget{classCircuitScene_ad6dce19b2592ee6b54e3554c7440af06}\label{classCircuitScene_ad6dce19b2592ee6b54e3554c7440af06} 
+bool {\bfseries connect\+Pins} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}a, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}b)
 \item 
 \Hypertarget{classCircuitScene_af249b6531983fc251922f91ed78f9cbf}\label{classCircuitScene_af249b6531983fc251922f91ed78f9cbf} 
 void {\bfseries delete\+Selected} ()
 \item 
+\Hypertarget{classCircuitScene_a265b3072cb2c8d03babe58205b71b490}\label{classCircuitScene_a265b3072cb2c8d03babe58205b71b490} 
+std\+::optional$<$ Subcircuit\+Def $>$ {\bfseries create\+Subcircuit} (const std\+::string \&name)
+\item 
+\Hypertarget{classCircuitScene_a385bd1c366f27edde7adc737d500b5da}\label{classCircuitScene_a385bd1c366f27edde7adc737d500b5da} 
+void {\bfseries apply\+Instance\+Edit} (\mbox{\hyperlink{classQtCircuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}instance, const Subcircuit\+Def \&def)
+\item 
+\Hypertarget{classCircuitScene_ab4ed4ab576c550020ccdad2add4aaf97}\label{classCircuitScene_ab4ed4ab576c550020ccdad2add4aaf97} 
+void {\bfseries apply\+Definition\+Edit} (const std\+::string \&name, const Subcircuit\+Def \&def, \mbox{\hyperlink{classSubcircuitLibrary}{Subcircuit\+Library}} \&library)
+\item 
+\Hypertarget{classCircuitScene_ad441675c57f9fb907ba12b81a0a2d607}\label{classCircuitScene_ad441675c57f9fb907ba12b81a0a2d607} 
+void {\bfseries set\+Sync} (\mbox{\hyperlink{classCircuitSync}{Circuit\+Sync}} \texorpdfstring{$\ast$}{*}sync)
+\item 
 \Hypertarget{classCircuitScene_a4e08a1ca778f9f0c0fa3ad7d42577522}\label{classCircuitScene_a4e08a1ca778f9f0c0fa3ad7d42577522} 
 void {\bfseries clear\+Circuit} ()
+\item 
+\Hypertarget{classCircuitScene_a2b1502e70ab0695f0c0ddf7cdb50e18c}\label{classCircuitScene_a2b1502e70ab0695f0c0ddf7cdb50e18c} 
+bool {\bfseries copy\+Selection} ()
+\item 
+\Hypertarget{classCircuitScene_ac33b0fe760ca4009031bc1ed29385cc1}\label{classCircuitScene_ac33b0fe760ca4009031bc1ed29385cc1} 
+void {\bfseries cut\+Selection} ()
+\item 
+\Hypertarget{classCircuitScene_a9bfee2d1005356b518975f457b47a61c}\label{classCircuitScene_a9bfee2d1005356b518975f457b47a61c} 
+void {\bfseries paste} ()
+\item 
+\Hypertarget{classCircuitScene_a226df14a720749b71f3c42b38b523936}\label{classCircuitScene_a226df14a720749b71f3c42b38b523936} 
+void {\bfseries toggle\+Switch} (\mbox{\hyperlink{classQtSwitch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw)
+\item 
+\Hypertarget{classCircuitScene_a8583088fcf5126df236723086dee9d89}\label{classCircuitScene_a8583088fcf5126df236723086dee9d89} 
+void {\bfseries rename\+Label} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QString \&text)
+\item 
+\Hypertarget{classCircuitScene_a10577ca953c3b4f5ecc553c40dfe01ff}\label{classCircuitScene_a10577ca953c3b4f5ecc553c40dfe01ff} 
+void {\bfseries drag\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, QPointF before)
+\item 
+\Hypertarget{classCircuitScene_aa8de7e7dcd822c07c783624233a09a5a}\label{classCircuitScene_aa8de7e7dcd822c07c783624233a09a5a} 
+void {\bfseries set\+Facing} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, Facing f)
+\item 
+\Hypertarget{classCircuitScene_a0041a578d1dccbde46ef276ed9f59608}\label{classCircuitScene_a0041a578d1dccbde46ef276ed9f59608} 
+void {\bfseries set\+Input\+Count} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int n)
+\item 
+\Hypertarget{classCircuitScene_ada9b6a203ee947b44bc030f8b0bb652d}\label{classCircuitScene_ada9b6a203ee947b44bc030f8b0bb652d} 
+void {\bfseries set\+Input\+Negated} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int index, bool negated)
+\item 
+\Hypertarget{classCircuitScene_a24d9e3071ea2ec025427c70500eb86d9}\label{classCircuitScene_a24d9e3071ea2ec025427c70500eb86d9} 
+void {\bfseries reset\+Circuit} ()
+\item 
+\Hypertarget{classCircuitScene_a35d933219b218555761e6ed212ae864e}\label{classCircuitScene_a35d933219b218555761e6ed212ae864e} 
+QList$<$ \mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries components} () const
+\item 
+\Hypertarget{classCircuitScene_a05518304e13e4738b73e8d850ad64e1e}\label{classCircuitScene_a05518304e13e4738b73e8d850ad64e1e} 
+void {\bfseries select\+All\+Items} ()
+\item 
+\Hypertarget{classCircuitScene_ae4fbae71a6145d08a6655b587695f7c2}\label{classCircuitScene_ae4fbae71a6145d08a6655b587695f7c2} 
+bool {\bfseries auto\+Run} () const
+\item 
+\Hypertarget{classCircuitScene_aa0fa05ddefe709905cf1c37a6ec30107}\label{classCircuitScene_aa0fa05ddefe709905cf1c37a6ec30107} 
+void {\bfseries set\+Auto\+Run} (bool on)
+\item 
+\Hypertarget{classCircuitScene_a4fb1a823498dc087722465ef42c77d6f}\label{classCircuitScene_a4fb1a823498dc087722465ef42c77d6f} 
+\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries component\+By\+Id} (quint64 id) const
+\item 
+\Hypertarget{classCircuitScene_a01864097078537438b9444cdf2821920}\label{classCircuitScene_a01864097078537438b9444cdf2821920} 
+void {\bfseries set\+Remote\+Selection} (quint16 user, const QColor \&color, const QList$<$ quint64 $>$ \&comps, const QList$<$ \mbox{\hyperlink{classCircuitScene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} $>$ \&wires)
+\item 
+\Hypertarget{classCircuitScene_ab6f47d9659c7540d10994c21e7bc2e43}\label{classCircuitScene_ab6f47d9659c7540d10994c21e7bc2e43} 
+void {\bfseries clear\+Remote\+Selections} ()
+\item 
+\Hypertarget{classCircuitScene_ae283529ce6f93c45cf63b5ab4ac1eeb2}\label{classCircuitScene_ae283529ce6f93c45cf63b5ab4ac1eeb2} 
+\mbox{\hyperlink{classQtWire}{Qt\+Wire}} \texorpdfstring{$\ast$}{*} {\bfseries wire\+At} (const \mbox{\hyperlink{classCircuitScene_a5d5894a508c519df3eb47f2934319d7e}{Wire\+Key}} \&key) const
+\item 
+\Hypertarget{classCircuitScene_aa870385a67924c8f19817bd4eabaa844}\label{classCircuitScene_aa870385a67924c8f19817bd4eabaa844} 
+bool {\bfseries simulate} ()
+\item 
+\Hypertarget{classCircuitScene_a0d9e3372a799f3228a191a553fac60cc}\label{classCircuitScene_a0d9e3372a799f3228a191a553fac60cc} 
+bool {\bfseries step\+Simulation} ()
+\item 
+\Hypertarget{classCircuitScene_af728c99ad5fecb406b401124dd65f469}\label{classCircuitScene_af728c99ad5fecb406b401124dd65f469} 
+void {\bfseries reset\+Simulation} ()
+\item 
+\Hypertarget{classCircuitScene_a5ac141796d27113c9639ef04144283ec}\label{classCircuitScene_a5ac141796d27113c9639ef04144283ec} 
+\mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767}{Sim\+Status}} {\bfseries sim\+Status} () const
+\item 
+\Hypertarget{classCircuitScene_a0f0fbc75f603d658b11a557009a09a25}\label{classCircuitScene_a0f0fbc75f603d658b11a557009a09a25} 
+void {\bfseries do\+Add\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&pos)
+\item 
+\Hypertarget{classCircuitScene_a07741d11916eb34584b187bbecad92c4}\label{classCircuitScene_a07741d11916eb34584b187bbecad92c4} 
+QList$<$ \mbox{\hyperlink{structWireEnds}{Wire\+Ends}} $>$ {\bfseries do\+Remove\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c)
+\item 
+\Hypertarget{classCircuitScene_ae96d3f717dd20467b6174a4be2236540}\label{classCircuitScene_ae96d3f717dd20467b6174a4be2236540} 
+void {\bfseries do\+Connect} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+\Hypertarget{classCircuitScene_aeb38e470c62f5880b7da41171d51c7a4}\label{classCircuitScene_aeb38e470c62f5880b7da41171d51c7a4} 
+void {\bfseries do\+Disconnect} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}out, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}in)
+\item 
+\Hypertarget{classCircuitScene_a84d69f9ea0092da0b8ad466c64b5c284}\label{classCircuitScene_a84d69f9ea0092da0b8ad466c64b5c284} 
+void {\bfseries do\+Toggle\+Switch} (\mbox{\hyperlink{classQtSwitch}{Qt\+Switch}} \texorpdfstring{$\ast$}{*}sw, State on)
+\item 
+\Hypertarget{classCircuitScene_a5bae5ad8ee100ffd9f5e9369b33bfd5d}\label{classCircuitScene_a5bae5ad8ee100ffd9f5e9369b33bfd5d} 
+void {\bfseries do\+Set\+Label} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QString \&text)
+\item 
+\Hypertarget{classCircuitScene_a4caac2afc282c5a903930dab46c9c015}\label{classCircuitScene_a4caac2afc282c5a903930dab46c9c015} 
+void {\bfseries do\+Drag\+Component} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, const QPointF \&point)
+\item 
+\Hypertarget{classCircuitScene_a2b4938b39e88972ed320e46c40b36113}\label{classCircuitScene_a2b4938b39e88972ed320e46c40b36113} 
+void {\bfseries do\+Set\+Facing} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, Facing f)
+\item 
+\Hypertarget{classCircuitScene_a260c98e8a65dc73b961d9ce390c17c5d}\label{classCircuitScene_a260c98e8a65dc73b961d9ce390c17c5d} 
+QList$<$ \mbox{\hyperlink{structWireEnds}{Wire\+Ends}} $>$ {\bfseries do\+Set\+Input\+Count} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int n)
+\item 
+\Hypertarget{classCircuitScene_ac4ccd78535ff845f08e74cb3b98786cd}\label{classCircuitScene_ac4ccd78535ff845f08e74cb3b98786cd} 
+void {\bfseries do\+Set\+Input\+Negated} (\mbox{\hyperlink{classQtComponent}{Qt\+Component}} \texorpdfstring{$\ast$}{*}c, int index, bool negated)
+\item 
+\Hypertarget{classCircuitScene_a27bee2ed66abbcde8763da9590a33547}\label{classCircuitScene_a27bee2ed66abbcde8763da9590a33547} 
+bool {\bfseries do\+Set\+Definition} (\mbox{\hyperlink{classQtCircuit}{Qt\+Circuit}} \texorpdfstring{$\ast$}{*}c, const Subcircuit\+Def \&def)
 \end{DoxyCompactItemize}
-\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classCircuit}{Circuit}}}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classCircuit}{Circuit}}}
 \begin{DoxyCompactItemize}
 \item 
-{\bfseries Circuit} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, State state=State::\+U)
+{\bfseries Circuit} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std\+::string label, State state=State\+::U)
 \item 
-{\bfseries Circuit} (std::\+string label, State state=State::\+U)
+void {\bfseries attach\+Scheduler} (\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*}s)
 \item 
-\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+net} (const std::\+string \&label)
+{\bfseries Circuit} (std\+::string label, State state=State\+::U)
 \item 
-\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries net} (const std::\+string \&label) const
+\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+net} (const std\+::string \&label)
 \item 
-{\footnotesize template$<$typename T$>$ }\\T \texorpdfstring{$\ast$}{*} {\bfseries add} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, State state=State::\+U)
+\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries net} (const std\+::string \&label) const
 \item 
-\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label, Basic\+Components id, State state=State::\+U)
+{\footnotesize template$<$typename T$>$ }\\T \texorpdfstring{$\ast$}{*} {\bfseries add} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std\+::string label, State state=State\+::U)
 \item 
-\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+input} (const std::\+string \&label, State state=State::\+U)
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std\+::string label, Basic\+Components id, State state=State\+::U)
 \item 
-\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries input} (const std::\+string \&label) const
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+input} (const std\+::string \&label, State state=State\+::U)
 \item 
-\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+output} (const std::\+string \&label, State state=State::\+U)
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries input} (const std\+::string \&label) const
 \item 
-\doxymbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries output} (const std::\+string \&label) const
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+output} (const std\+::string \&label, State state=State\+::U)
 \item 
-\doxymbox{\hyperlink{classCircuit}{Circuit}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+circuit} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std::\+string label)
+\mbox{\hyperlink{classBasicComponent}{Basic\+Component}} \texorpdfstring{$\ast$}{*} {\bfseries output} (const std\+::string \&label) const
+\item 
+\mbox{\hyperlink{classCircuit}{Circuit}} \texorpdfstring{$\ast$}{*} {\bfseries add\+\_\+circuit} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out, std\+::string label)
 \item 
 bool {\bfseries step} ()
 \item 
 bool {\bfseries settle} (int max\+\_\+passes=100)
 \item 
-void \doxymbox{\hyperlink{classCircuit_a2fe17fe50ebc03335a5f71f1943f7714}{evaluate}} () override
+void \mbox{\hyperlink{classCircuit_a2fe17fe50ebc03335a5f71f1943f7714}{evaluate}} () override
 \item 
-void \doxymbox{\hyperlink{classCircuit_ad7e1401ac89f53c4ad7725bef824178b}{set}} (State state) override
+void \mbox{\hyperlink{classCircuit_ad7e1401ac89f53c4ad7725bef824178b}{set}} (State state) override
 \item 
-void \doxymbox{\hyperlink{classCircuit_a18a1bdd82e388c3e14348472ddc45d65}{reset}} () override
+void \mbox{\hyperlink{classCircuit_a18a1bdd82e388c3e14348472ddc45d65}{reset}} () override
 \item 
-time\+\_\+t {\bfseries time} () const
+void {\bfseries set\+\_\+parallel} (bool enabled, std\+::size\+\_\+t min\+\_\+batch=Scheduler\+::\+K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH)
 \item 
-std::\+uint64\+\_\+t {\bfseries evaluations} () const
+sim\+\_\+time\+\_\+t {\bfseries time} () const
 \item 
-std::\+size\+\_\+t {\bfseries leaf\+\_\+count} () const
+std\+::uint64\+\_\+t {\bfseries evaluations} () const
 \item 
-\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+in} (std::\+size\+\_\+t i) const
+std\+::size\+\_\+t {\bfseries leaf\+\_\+count} () const
 \item 
-\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+out} (std::\+size\+\_\+t i) const
+\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+in} (std\+::size\+\_\+t i) const
+\item 
+\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*} {\bfseries port\+\_\+out} (std\+::size\+\_\+t i) const
 \end{DoxyCompactItemize}
-\doxysubsection*{Public Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\doxysubsection*{Public Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
 \begin{DoxyCompactItemize}
 \item 
-{\bfseries Component} (std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std::\+string label="{}"{}, State state=State::\+U)
+{\bfseries Component} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in=\{\}, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out=\{\}, std\+::string label="{}"{}, State state=State\+::U)
 \item 
-{\bfseries Component} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+{\bfseries Component} (const \mbox{\hyperlink{classComponent}{Component}} \&)=delete
 \item 
-\doxymbox{\hyperlink{classComponent}{Component}} \& {\bfseries operator=} (const \doxymbox{\hyperlink{classComponent}{Component}} \&)=delete
+\mbox{\hyperlink{classComponent}{Component}} \& {\bfseries operator=} (const \mbox{\hyperlink{classComponent}{Component}} \&)=delete
 \item 
-virtual void {\bfseries evaluate\+\_\+delay} (std::\+uint64\+\_\+t tag)
+virtual void {\bfseries evaluate\+\_\+delay} (std\+::uint64\+\_\+t tag)
 \item 
-const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
+const std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries inputs} () const
 \item 
-const std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
+const std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ \& {\bfseries outputs} () const
 \item 
-const std::\+string \& {\bfseries label} () const
+const std\+::string \& {\bfseries label} () const
 \item 
 State {\bfseries state} () const
 \item 
 State {\bfseries get\+\_\+state} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
 \item 
-void {\bfseries set\+\_\+state} (State s)
+\Hypertarget{classCircuitScene_a29bb37c8b3ff77337b21c4be9c384e8a}\label{classCircuitScene_a29bb37c8b3ff77337b21c4be9c384e8a} 
+static bool {\bfseries can\+Paste} ()
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Protected Member Functions}
 \begin{DoxyCompactItemize}
@@ -113,8 +282,13 @@ void {\bfseries mouse\+Move\+Event} (QGraphics\+Scene\+Mouse\+Event \texorpdfstr
 \Hypertarget{classCircuitScene_a19fdc26878dceb6a1477b726a3f505d6}\label{classCircuitScene_a19fdc26878dceb6a1477b726a3f505d6} 
 void {\bfseries mouse\+Release\+Event} (QGraphics\+Scene\+Mouse\+Event \texorpdfstring{$\ast$}{*}e) override
 \end{DoxyCompactItemize}
+\doxysubsection*{Protected Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
+\begin{DoxyCompactItemize}
+\item 
+void {\bfseries set\+\_\+state} (State s)
+\end{DoxyCompactItemize}
 \doxysubsubsection*{Additional Inherited Members}
-\doxysubsection*{Static Protected Member Functions inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\doxysubsection*{Static Protected Member Functions inherited from \mbox{\hyperlink{classComponent}{Component}}}
 \begin{DoxyCompactItemize}
 \item 
 static State {\bfseries logical\+\_\+not} (State a)
@@ -125,24 +299,49 @@ static State {\bfseries logical\+\_\+or} (State a, State b)
 \item 
 static State {\bfseries logical\+\_\+xor} (State a, State b)
 \end{DoxyCompactItemize}
-\doxysubsection*{Protected Attributes inherited from \doxymbox{\hyperlink{classComponent}{Component}}}
+\doxysubsection*{Protected Attributes inherited from \mbox{\hyperlink{classComponent}{Component}}}
 \begin{DoxyCompactItemize}
 \item 
-std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\_}
-\begin{DoxyCompactList}\small\item\em inputs of this component \end{DoxyCompactList}\item 
-std::\+vector$<$ \doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\_}
-\begin{DoxyCompactList}\small\item\em outputs of this component \end{DoxyCompactList}\item 
-std::\+string {\bfseries label\_}
+std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+inputs\+\_\+}
+\begin{DoxyCompactList}\small\item\em input components/nets of this component \end{DoxyCompactList}\item 
+std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ {\bfseries p\+\_\+outputs\+\_\+}
+\begin{DoxyCompactList}\small\item\em output components/nets of this component \end{DoxyCompactList}\item 
+std\+::string {\bfseries label\+\_\+}
 \begin{DoxyCompactList}\small\item\em name of this component \end{DoxyCompactList}\item 
-State {\bfseries state\_}
+State {\bfseries state\+\_\+}
 \begin{DoxyCompactList}\small\item\em current state of this component \end{DoxyCompactList}\item 
-\doxymbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\_} = nullptr
+\mbox{\hyperlink{classScheduler}{Scheduler}} \texorpdfstring{$\ast$}{*} {\bfseries p\+\_\+scheduler\+\_\+} = nullptr
 \begin{DoxyCompactList}\small\item\em circuits scheduler \end{DoxyCompactList}\item 
-time\+\_\+t {\bfseries evaluation\+\_\+marker\_} = -\/1
-\begin{DoxyCompactList}\small\item\em position in queue \end{DoxyCompactList}\end{DoxyCompactItemize}
+std\+::atomic$<$ sim\+\_\+time\+\_\+t $>$ \mbox{\hyperlink{classComponent_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\+\_\+marker\+\_\+}} \{-\/1\}
+\end{DoxyCompactItemize}
 
 
-The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+\label{doc-enum-members}
+\Hypertarget{classCircuitScene_doc-enum-members}
+\doxysubsection{Member Enumeration Documentation}
+\Hypertarget{classCircuitScene_aacdcd52077272e96f44dfff230f19767}\index{CircuitScene@{CircuitScene}!SimStatus@{SimStatus}}
+\index{SimStatus@{SimStatus}!CircuitScene@{CircuitScene}}
+\doxysubsubsection{\texorpdfstring{SimStatus}{SimStatus}}
+{\footnotesize\ttfamily \label{classCircuitScene_aacdcd52077272e96f44dfff230f19767} 
+enum class \mbox{\hyperlink{classCircuitScene_aacdcd52077272e96f44dfff230f19767}{Circuit\+Scene\+::\+Sim\+Status}}\hspace{0.3cm}{\ttfamily [strong]}}
+
+\begin{DoxyEnumFields}[2]{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SETTLED@{SETTLED}!CircuitScene@{CircuitScene}}\index{CircuitScene@{CircuitScene}!SETTLED@{SETTLED}}}\Hypertarget{classCircuitScene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd}\label{classCircuitScene_aacdcd52077272e96f44dfff230f19767a47022477f8027a5c85993672b6d49cbd} 
+SETTLED&nothing changing, nothing waiting \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{PENDING@{PENDING}!CircuitScene@{CircuitScene}}\index{CircuitScene@{CircuitScene}!PENDING@{PENDING}}}\Hypertarget{classCircuitScene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2}\label{classCircuitScene_aacdcd52077272e96f44dfff230f19767ac69f06e1a9b016d133907b4e5f5864d2} 
+PENDING&work queued\+: step or run to see it propagate \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{UNSTABLE@{UNSTABLE}!CircuitScene@{CircuitScene}}\index{CircuitScene@{CircuitScene}!UNSTABLE@{UNSTABLE}}}\Hypertarget{classCircuitScene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f}\label{classCircuitScene_aacdcd52077272e96f44dfff230f19767ad3582680e9ce6bdf2e9791926bd99d5f} 
+UNSTABLE&settle() hit its pass limit (oscillation?) \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
 \item 
-src/\+app/\+circuitscene/circuitscene.\+h\item 
-src/\+app/\+circuitscene/circuitscene.\+cpp\end{DoxyCompactItemize}
+src/ui/circuitscene/circuitscene.\+h\item 
+src/ui/circuitscene/circuitscene.\+cpp\end{DoxyCompactItemize}

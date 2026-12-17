@@ -1,318 +1,362 @@
 \doxysection{qtcomponent.\+h}
 \hypertarget{qtcomponent_8h_source}{}\label{qtcomponent_8h_source}\index{src/ui/qtwrappers/qtcomponent.h@{src/ui/qtwrappers/qtcomponent.h}}
-\doxymbox{\hyperlink{qtcomponent_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtcomponent.h}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtComponent\ class\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Combines\ a\ QGraphicsItem\ with\ the\ simulator's\ BasicComponent\ so\ a\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00010}00010\ \textcolor{comment}{\ *\ can\ be\ drawn\ and\ dragged\ in\ the\ scene\ while\ still\ participating\ in\ the}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00011}00011\ \textcolor{comment}{\ *\ simulation.\ Each\ kind\ of\ component\ gets\ its\ input/output\ pins\ and\ nets,}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00012}00012\ \textcolor{comment}{\ *\ and\ the\ class\ owns\ the\ simulation\ hooks\ the\ scene\ uses.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00013}00013\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00014}00014\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00015}00015\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00016}00016\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00017}00017\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <QGraphicsItem>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <QGraphicsSceneMouseEvent>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ <QPainter>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ <QPainterPathStroker>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <QStyleOptionGraphicsItem>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <memory>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00025}00025\ \textcolor{preprocessor}{\#include\ <string>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00026}00026\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00027}00027\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{basic-component_8h}{core/basic-\/component.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00028}00028\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{net_8h}{core/net.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00029}00029\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00030}00030\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{facing_8h}{facing.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00031}00031\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{theme_8h}{ui/theme.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00032}00032\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00033}00033\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_wire}{QtWire}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00034}00034\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00035}00035\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_pin}{QtPin}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00036}00036\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00037}00037\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00038}00038\ \textcolor{comment}{\ *\ @brief\ QtComponent\ Class.\ A\ QGraphicsItem\ that\ is\ also\ a\ simulator}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00039}00039\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ component.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00040}00040\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00041}00041\ \textcolor{comment}{\ *\ Merges\ the\ drawing\ side\ of\ the\ GUI\ with\ the\ simulator\ side,\ so\ a\ gate}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00042}00042\ \textcolor{comment}{\ *\ placed\ in\ the\ scene\ keeps\ its\ simulator\ behavior\ (inputs,\ outputs,\ nets,}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00043}00043\ \textcolor{comment}{\ *\ scheduler)\ while\ being\ drawn,\ selected,\ and\ draggable\ as\ a\ Qt\ item.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00044}00044\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00045}00045\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00046}\doxymbox{\hyperlink{class_qt_component}{00046}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}\ :\ \textcolor{keyword}{public}\ QGraphicsItem,\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_basic_component_ac11010c5da183e5ba908fa26a4748910}{BasicComponent}}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00047}00047\ \{}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00048}00048\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00049}00049\ \ \ \ \ \textcolor{comment}{//\ Needed\ by\ qgraphicsitem\_cast<QtComponent\ *>.\ Without\ its\ own\ value\ the}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00050}00050\ \ \ \ \ \textcolor{comment}{//\ cast\ matches\ EVERY\ item\ (pins\ and\ wires\ too).}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00051}\doxymbox{\hyperlink{class_qt_component_a9c410625aedb153e84e73d3abcbf3bf5af9281cd3618a2ed63ce557b319feb08a}{00051}}\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ \doxymbox{\hyperlink{class_qt_component_a9c410625aedb153e84e73d3abcbf3bf5af9281cd3618a2ed63ce557b319feb08a}{Type}}\ =\ UserType\ +\ 2\ \};\ \textcolor{comment}{//\ NOLINT(readability-\/identifier-\/naming)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00052}00052\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ destructor,\ cleans\ up\ wires\ and\ the\ shared\ net}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00055}00055\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ \ *\ Deletes\ the\ wires\ attached\ to\ the\ pins\ (copying\ first,\ since\ the}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ pins\ are\ already\ being\ torn\ down)\ and\ releases\ the\ shared\ floating\ net.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00059}00059\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{\string~QtComponent}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00060}00060\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00061}\doxymbox{\hyperlink{class_qt_component_a6367248843546566091c4a7687e9d7d3}{00061}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_component_a6367248843546566091c4a7687e9d7d3}{type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_a9c410625aedb153e84e73d3abcbf3bf5af9281cd3618a2ed63ce557b319feb08a}{Type}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00062}00062\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00063}00063\ \ \ \ \ \textcolor{comment}{//\ Changes\ the\ component's\ label\ (drawn\ as\ the\ label).}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Changes\ the\ component's\ label\ (drawn\ as\ the\ label)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ New\ label}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00068}00068\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_af296d9b3eada3180661f0d63e06ea138}{setLabel}}(\textcolor{keyword}{const}\ QString\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}});}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00069}00069\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Id\ that\ names\ this\ component\ on\ every\ collaborator's\ machine.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ 0\ until\ the\ scene\ assigns\ one;\ kept\ across\ undo/redo.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00074}\doxymbox{\hyperlink{class_qt_component_a6e296fe611c3cc544e82ab0a3f9e0ee6}{00074}}\ \ \ \ \ [[nodiscard]]\ quint64\ \doxymbox{\hyperlink{class_qt_component_a6e296fe611c3cc544e82ab0a3f9e0ee6}{netId}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_adc811becad0f732b1cadf4771a5e1c35}{net\_id\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00075}\doxymbox{\hyperlink{class_qt_component_a7682a36c821e893678ff961065264438}{00075}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a7682a36c821e893678ff961065264438}{setNetId}}(quint64\ \textcolor{keywordtype}{id})\ \{\ \doxymbox{\hyperlink{class_qt_component_adc811becad0f732b1cadf4771a5e1c35}{net\_id\_}}\ =\ id;\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00076}00076\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00077}\doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{00077}}\ \ \ \ \ [[nodiscard]]\ QList<QtPin*>\ \doxymbox{\hyperlink{class_qt_component_a647aeb23f92cb6455ca17884fca133fe}{pins}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}\ +\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00078}\doxymbox{\hyperlink{class_qt_component_a98713c1b56f0e08f1495124fac8183ab}{00078}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ QList<QtPin*>\&\ \doxymbox{\hyperlink{class_qt_component_a98713c1b56f0e08f1495124fac8183ab}{inputPins}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00079}\doxymbox{\hyperlink{class_qt_component_a8ed62de6f668eab8ca0389b05359cbd4}{00079}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ QList<QtPin*>\&\ \doxymbox{\hyperlink{class_qt_component_a8ed62de6f668eab8ca0389b05359cbd4}{outputPins}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00080}\doxymbox{\hyperlink{class_qt_component_a680be0b40407937069229ec2740b0b4d}{00080}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_a680be0b40407937069229ec2740b0b4d}{inputPin}}(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00081}00081\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00082}00082\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}}.value(i);\ \textcolor{comment}{//\ nullptr\ if\ out\ of\ range}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00083}00083\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00084}\doxymbox{\hyperlink{class_qt_component_a44181d97464e2152d419b8755dd7098f}{00084}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_a44181d97464e2152d419b8755dd7098f}{outputPin}}(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}}.value(i);\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00085}00085\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Display\ name\ of\ this\ component's\ kind\ ("{}AND"{},\ "{}Switch"{},\ ...)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00089}00089\ \ \ \ \ [[nodiscard]]\ QString\ \doxymbox{\hyperlink{class_qt_component_a092b1c3bbbfec4de05f5aa4d5863985b}{typeName}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00090}00090\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Fewest\ /\ most\ inputs\ this\ kind\ can\ have}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *\ Equal\ for\ kinds\ with\ a\ fixed\ count\ (NOT,\ LED,\ controlled\ buffers);}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *\ both\ 0\ for\ a\ switch.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00096}00096\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00097}00097\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_component_a99b8272afb49da3fc886b44501a606a4}{minInputs}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00098}00098\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_qt_component_a105e34bfabb7d51ca607486245be500e}{maxInputs}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00099}00099\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00100}00100\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Changes\ how\ many\ input\ pins\ this\ component\ has}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ n\ New\ count,\ clamped\ to\ minInputs()..maxInputs()}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00103}00103\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ \ *\ Call\ only\ through\ CircuitScene\ (it\ deletes\ the\ wires\ on\ removed}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00105}00105\ \textcolor{comment}{\ \ \ \ \ *\ inputs\ first).\ Removed\ pins\ are\ hidden\ and\ parked,\ never\ deleted,}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00106}00106\ \textcolor{comment}{\ \ \ \ \ *\ because\ undo\ commands\ keep\ QtPin\ pointers;\ growing\ reuses\ them,\ so}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00107}00107\ \textcolor{comment}{\ \ \ \ \ *\ undo\ gets\ back\ the\ same\ pin\ objects.\ Pins\ are\ spread\ 20\ apart,}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00108}00108\ \textcolor{comment}{\ \ \ \ \ *\ centred\ on\ y\ =\ 20.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00109}00109\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00110}00110\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ab552a32d982d6f8472db1ef9ff6ccbed}{setInputCount}}(\textcolor{keywordtype}{int}\ n);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00111}00111\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ inputs\ of\ this\ kind\ can\ be\ negated\ (not\ a\ switch\ or\ LED)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00114}00114\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00115}00115\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_component_a5640c991006be672be1fd11689ed77d3}{canNegateInputs}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00116}00116\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ input\ i\ is\ inverted\ before\ the\ gate\ sees\ it}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00120}\doxymbox{\hyperlink{class_qt_component_ae218da6ef35ac196100942ec0df6abf8}{00120}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_component_ae218da6ef35ac196100942ec0df6abf8}{isInputNegated}}(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00121}00121\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00122}00122\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_basic_component_a509b7b71a2f59882869247550b82bea6}{input\_negated}}(std::size\_t(i));}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00123}00123\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00124}00124\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00125}00125\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00126}00126\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Inverts\ (or\ stops\ inverting)\ input\ i.\ The\ caller\ queues\ an}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00127}00127\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ evaluation;\ CircuitScene::doSetInputNegated\ does.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00128}00128\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00129}00129\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a2ccaf859235bb0668ff8fa398161ded5}{setInputNegated}}(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{bool}\ negated);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00130}00130\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00131}00131\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Which\ way\ this\ component's\ outputs\ point}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00134}\doxymbox{\hyperlink{class_qt_component_a8f843d0de5d877a2459f2ad6e5aae426}{00134}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ \doxymbox{\hyperlink{class_qt_component_a8f843d0de5d877a2459f2ad6e5aae426}{facing}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_afe5f5fc184fd1c92fa180d399175f37c}{facing\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00135}00135\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00136}00136\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Turns\ the\ component\ about\ its\ centre\ and\ re-\/routes\ its\ wires}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00138}00138\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ f\ New\ facing}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00139}00139\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00140}00140\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a86d341a0a36a134fb8972081102ee2a1}{setFacing}}(\doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ f);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00141}00141\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00142}00142\ \ \ \ \ \textcolor{comment}{/*\ Simulator\ hooks\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00143}00143\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00144}00144\ \ \ \ \ \textcolor{comment}{//\ Joins\ the\ scheduler\ of\ the\ circuit\ this\ component\ was\ placed\ in.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00145}00145\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00146}00146\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Joins\ the\ scheduler\ of\ the\ circuit\ this\ component\ was\ placed\ in}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00147}00147\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ scheduler\ to\ join}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00148}00148\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00149}\doxymbox{\hyperlink{class_qt_component_a9ad47e16be3da4c5224beffd83fabb75}{00149}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a9ad47e16be3da4c5224beffd83fabb75}{attachScheduler}}(\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ s)\ \{\ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ s;\ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00150}00150\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00151}00151\ \ \ \ \ \textcolor{comment}{//\ Queues\ this\ component\ and\ its\ output\ nets\ so\ the\ next\ pass\ recomputes}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00152}00152\ \ \ \ \ \textcolor{comment}{//\ them.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00153}00153\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00154}00154\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Queues\ this\ component\ and\ its\ output\ nets\ so\ the\ next\ pass}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00155}00155\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ recomputes\ them}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00156}00156\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ scheduler\ to\ queue\ with}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00157}00157\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00158}00158\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_abdaa1e169adbc92cec39b88053c5127f}{queueAll}}(\doxymbox{\hyperlink{class_scheduler}{Scheduler}}*\ s);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00159}00159\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ state\ (input\ switches)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ state\ to\ force}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00164}00164\ \textcolor{comment}{\ \ \ \ \ *\ Calls\ BasicComponent::set()\ to\ drive\ and\ commit\ the\ output\ nets,\ or}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00165}00165\ \textcolor{comment}{\ \ \ \ \ *\ just\ sets\ the\ state\ if\ no\ scheduler\ is\ attached\ yet.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00166}00166\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00167}00167\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a7bb309ed622674f5c1cb0b93504bee5c}{set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00168}00168\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00169}00169\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00170}00170\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent::evaluate().\ May\ run\ on\ a\ simulation\ worker}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00171}00171\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ thread,\ so\ it\ never\ touches\ the\ scene\ (see\ refreshPins())}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00172}00172\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00173}00173\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ac58a3f936beb3c59a4f1d567a6fea651}{evaluate}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00174}00174\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00175}00175\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00176}00176\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ net\ currently\ seen\ by\ a\ pin\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00177}00177\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pin\ The\ pin\ to\ look\ up}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00178}00178\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ net\ this\ pin\ reads\ or\ drives}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00179}00179\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00180}00180\ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ \doxymbox{\hyperlink{class_qt_component_a11bfda0de04742394f48c532b574aea5}{netOf}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00181}00181\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00182}00182\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00183}00183\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Called\ by\ QtPin\ when\ a\ wire\ is\ added/removed\ from\ an\ input\ pin}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00184}00184\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pin\ The\ input\ pin\ whose\ wire\ changed}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00185}00185\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00186}00186\ \textcolor{comment}{\ \ \ \ \ *\ Re-\/points\ the\ simulator\ input\ at\ the\ right\ net\ (first\ wire's\ source}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00187}00187\ \textcolor{comment}{\ \ \ \ \ *\ net,\ or\ the\ shared\ floating\ net)\ so\ the\ component\ sees\ the\ wire's}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00188}00188\ \textcolor{comment}{\ \ \ \ \ *\ net.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00189}00189\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00190}00190\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_af59665315273109e1c40e0ed59cbe8fe}{inputWiresChanged}}(\doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ pin);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00191}00191\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00192}00192\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00193}00193\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Copies\ the\ committed\ net\ values\ onto\ the\ pins\ so\ leads/wires}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00194}00194\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ recolour}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00195}00195\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00196}00196\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a8cca473aab35bb38ccb4a3ee5b149e6a}{syncPins}}();}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00197}00197\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00198}00198\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00199}00199\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Marks\ the\ component\ as\ selected\ by\ another\ collaborator}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00200}00200\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ color\ Their\ color,\ or\ an\ invalid\ QColor\ to\ unlock}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00201}00201\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00202}00202\ \textcolor{comment}{\ \ \ \ \ *\ A\ locked\ component\ is\ drawn\ with\ a\ dashed\ outline\ in\ that\ color\ and}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00203}00203\ \textcolor{comment}{\ \ \ \ \ *\ can't\ be\ selected\ or\ dragged\ here.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00204}00204\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00205}00205\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a031f0e4b59c4dbb487da568fc18a0180}{setRemoteLock}}(\textcolor{keyword}{const}\ QColor\&\ color);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00206}\doxymbox{\hyperlink{class_qt_component_a7aa394e22ec1c4cd61cecc686a2b729f}{00206}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_qt_component_a7aa394e22ec1c4cd61cecc686a2b729f}{isRemotelyLocked}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00207}00207\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00208}00208\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}}.isValid();}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00209}00209\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00210}00210\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00211}00211\ \ \ \ \ \textcolor{comment}{//\ Make\ sure,\ in\ all\ descendants,\ this\ is\ called}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00212}00212\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00213}00213\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ constructor,\ initializes\ the\ component\ and\ pins}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00214}00214\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is\ (not,\ and,\ or,\ etc)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00215}00215\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00216}00216\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00217}00217\ \textcolor{comment}{\ \ \ \ \ *\ Builds\ the\ output\ nets\ before\ the\ BasicComponent\ constructor\ runs,}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00218}00218\ \textcolor{comment}{\ \ \ \ \ *\ then\ adds\ the\ input/output\ pins\ for\ the\ kind.\ Registers\ as\ a\ driver}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00219}00219\ \textcolor{comment}{\ \ \ \ \ *\ of\ the\ output\ nets\ and\ as\ a\ load\ of\ the\ shared\ floating\ net.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00220}00220\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00221}00221\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ =\ \textcolor{stringliteral}{"{}"{}});}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00222}00222\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00223}00223\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00224}00224\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ constructor\ with\ an\ explicit\ output-\/net\ count}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00225}00225\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00226}00226\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ outputCount\ How\ many\ output\ nets/pins\ to\ build\ (QTCIRCUIT}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00227}00227\ \textcolor{comment}{\ \ \ \ \ *\ only)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00228}00228\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00229}00229\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00230}00230\ \textcolor{comment}{\ \ \ \ \ *\ Ordinary\ gates\ have\ a\ fixed\ number\ of\ outputs.\ QtCircuit\ uses\ this}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00231}00231\ \textcolor{comment}{\ \ \ \ \ *\ constructor\ to\ build\ one\ net\ (and,\ via\ addOutput,\ one\ pin)\ per\ declared}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00232}00232\ \textcolor{comment}{\ \ \ \ \ *\ subcircuit\ output.\ No\ default\ pins\ are\ created\ for\ QTCIRCUIT.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00233}00233\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00234}00234\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ std::size\_t\ output\_count,}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00235}00235\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ =\ \textcolor{stringliteral}{"{}"{}});}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00236}00236\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00237}00237\ \ \ \ \ \textcolor{comment}{//\ for\ circuits\ only}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00238}00238\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}(\doxymbox{\hyperlink{class_circuit}{Circuit}}*\ sub);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00239}00239\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00240}00240\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00241}00241\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ input\ pin\ at\ the\ given\ position}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00242}00242\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pos\ Position\ of\ the\ pin}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00243}00243\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ pin}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00244}00244\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00245}00245\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_a646720ad09a2e36f75247b57433366b0}{addInput}}(\textcolor{keyword}{const}\ QPointF\&\ pos);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00246}00246\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00247}00247\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00248}00248\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ output\ pin\ at\ the\ given\ position}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00249}00249\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pos\ Position\ of\ the\ pin}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00250}00250\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ pin}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00251}00251\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00252}00252\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_qt_component_aadb8297f5ac00d132559b0fba278fed4}{addOutput}}(\textcolor{keyword}{const}\ QPointF\&\ pos);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00253}00253\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00254}00254\ \ \ \ \ QVariant\ \doxymbox{\hyperlink{class_qt_component_add7e80e7da4aeb5407562a57608da05e}{itemChange}}(GraphicsItemChange\ change,}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00255}00255\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QVariant\&\ value)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00256}00256\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00257}00257\ \ \ \ \ \textcolor{comment}{//\ Shared\ drawing\ helpers}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00258}00258\ \ \ \ \ \textcolor{comment}{/*}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00259}00259\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ the\ line\ between\ the\ component\ and\ Qtpin.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00260}00260\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00261}00261\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ Point\ A}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00262}00262\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Point\ B}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00263}00263\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ v\ The\ state-\/-\/affects\ the\ color\ of\ the\ lead.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00264}00264\ \textcolor{comment}{\ \ \ \ \ */}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00265}00265\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_add352e5907182e7d4a3756db7954c52a}{drawLead}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QPointF\&\ a,\ \textcolor{keyword}{const}\ QPointF\&\ b,}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00266}00266\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ v)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00267}00267\ \ \ \ \ \textcolor{comment}{/*}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00268}00268\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ the\ selection\ box\ around\ the\ component.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00269}00269\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00270}00270\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ r\ The\ box\ to\ draw}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00271}00271\ \textcolor{comment}{\ \ \ \ \ */}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00272}00272\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a7a23af8f1accc412f1de2bda5be9a934}{drawSelection}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00273}00273\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a226b86261316847932f2a31d1dc89234}{drawLabel}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00274}00274\ \ \ \ \ \textcolor{comment}{/*}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00275}00275\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ text\ in\ r\ that\ stays\ upright\ whatever\ the\ facing.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00276}00276\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00277}00277\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ r\ Box\ in\ item\ coordinates,\ as\ if\ facing\ East}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00278}00278\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ flags\ Qt::Alignment\ flags}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00279}00279\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ text\ Text\ to\ draw}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00280}00280\ \textcolor{comment}{\ \ \ \ \ */}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00281}00281\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_ada13e17b4bbbf4e32867094c4ff97019}{drawUprightText}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r,\ \textcolor{keywordtype}{int}\ flags,}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00282}00282\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ text)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00283}00283\ \ \ \ \ \textcolor{comment}{/*}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00284}00284\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Re-\/routes\ every\ wire\ on\ this\ component's\ pins.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00285}00285\ \textcolor{comment}{\ \ \ \ \ */}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00286}00286\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_component_a9e67b1709f3cf56213d0fc737bcfd2ed}{updateWires}}();}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00287}00287\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00288}\doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{00288}}\ \ \ \ \ QList<QtPin*>\ \doxymbox{\hyperlink{class_qt_component_a42f27510e2109c831546246e98ace77a}{in\_pins\_}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00289}\doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{00289}}\ \ \ \ \ QList<QtPin*>\ \doxymbox{\hyperlink{class_qt_component_af22d85176914baf02cac91b4dfd4f6b0}{out\_pins\_}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00290}00290\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00291}00291\ \ \ \ \ \textcolor{comment}{//\ Nets\ are\ built\ BEFORE\ BasicComponent's\ constructor\ runs\ because\ it}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00292}00292\ \ \ \ \ \textcolor{comment}{//\ registers\ this\ component\ as\ a\ driver\ of\ them\ there,\ and\ the\ slot\ index}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00293}00293\ \ \ \ \ \textcolor{comment}{//\ it\ keeps\ (out\_slots\_)\ is\ private\ and\ can't\ be\ added\ to\ afterwards.}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00294}00294\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00295}00295\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ output\ nets\ for\ a\ component\ of\ the\ given\ kind}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00296}00296\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00297}00297\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00298}00298\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ output\ nets\ (one\ per\ output\ pin,\ or\ none\ for\ LED)}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00299}00299\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00300}00300\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<Component*>\ \doxymbox{\hyperlink{class_qt_component_a43ed69fb3c7ca1199f448f3ea6f8bc14}{makeOutputNets}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00301}00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}},}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00302}00302\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ count\ =\ 1);}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00303}00303\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00304}00304\ \ \ \ \ std::vector<std::unique\_ptr<Net>>}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00305}\doxymbox{\hyperlink{class_qt_component_af0cd32a0af54e0bf9dee0b8d67e8d709}{00305}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_component_af0cd32a0af54e0bf9dee0b8d67e8d709}{out\_nets\_}};\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ one\ per\ output\ pin,\ driven\ by\ this\ component}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00306}\doxymbox{\hyperlink{class_qt_component_ae6c4d1a7032a04ee3e838d8d78a58f77}{00306}}\ \ \ \ \ \doxymbox{\hyperlink{class_net}{Net}}*\ \doxymbox{\hyperlink{class_qt_component_ae6c4d1a7032a04ee3e838d8d78a58f77}{floating\_}}\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ shared\ net\ all\ unwired\ input\ pins\ point\ at}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00307}00307\ }
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00308}\doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{00308}}\ \ \ \ \ QColor\ \doxymbox{\hyperlink{class_qt_component_adb777eb523668c6e0586b605f442e9a8}{lock\_color\_}};\ \textcolor{comment}{//\ valid\ while\ another\ collaborator\ has\ it\ selected}}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00309}\doxymbox{\hyperlink{class_qt_component_adc811becad0f732b1cadf4771a5e1c35}{00309}}\ \ \ \ \ quint64\ \doxymbox{\hyperlink{class_qt_component_adc811becad0f732b1cadf4771a5e1c35}{net\_id\_}}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00310}\doxymbox{\hyperlink{class_qt_component_af5ffd7ff68efa566064425335c6d753e}{00310}}\ \ \ \ \ QList<QtPin*>\ \doxymbox{\hyperlink{class_qt_component_af5ffd7ff68efa566064425335c6d753e}{parked\_in\_pins\_}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00311}\doxymbox{\hyperlink{class_qt_component_afe5f5fc184fd1c92fa180d399175f37c}{00311}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ \doxymbox{\hyperlink{class_qt_component_afe5f5fc184fd1c92fa180d399175f37c}{facing\_}}\ =\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049a45ac78bf3d4882ac520f4e7fb08d55c5}{Facing::EAST}};}
-\DoxyCodeLine{\Hypertarget{qtcomponent_8h_source_l00312}00312\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ qtcomponent.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ QtComponent\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Combines\ a\ QGraphicsItem\ with\ the\ simulator's\ BasicComponent\ so\ a\ component}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ can\ be\ drawn\ and\ dragged\ in\ the\ scene\ while\ still\ participating\ in\ the}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ simulation.\ Each\ kind\ of\ component\ gets\ its\ input/output\ pins\ and\ nets,}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ and\ the\ class\ owns\ the\ simulation\ hooks\ the\ scene\ uses.}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <QGraphicsItem>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <QGraphicsSceneMouseEvent>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <QPainter>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <QPainterPathStroker>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <QStyleOptionGraphicsItem>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}core/basic-\/component.h"{}}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}core/net.h"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/facing.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}ui/theme.h"{}}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classQtWire}{QtWire}};}
+\DoxyCodeLine{00034\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuitScene}{CircuitScene}};}
+\DoxyCodeLine{00035\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classQtPin}{QtPin}};}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ *\ @brief\ QtComponent\ Class.\ A\ QGraphicsItem\ that\ is\ also\ a\ simulator}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ component.}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ Merges\ the\ drawing\ side\ of\ the\ GUI\ with\ the\ simulator\ side,\ so\ a\ gate}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *\ placed\ in\ the\ scene\ keeps\ its\ simulator\ behavior\ (inputs,\ outputs,\ nets,}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ *\ scheduler)\ while\ being\ drawn,\ selected,\ and\ draggable\ as\ a\ Qt\ item.}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00046\ \textcolor{keyword}{class\ }QtComponent\ :\ \textcolor{keyword}{public}\ QGraphicsItem,\ \textcolor{keyword}{public}\ BasicComponent}
+\DoxyCodeLine{00047\ \{}
+\DoxyCodeLine{00048\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{comment}{//\ Needed\ by\ qgraphicsitem\_cast<QtComponent\ *>.\ Without\ its\ own\ value\ the}}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{comment}{//\ cast\ matches\ EVERY\ item\ (pins\ and\ wires\ too).}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 2\ \};\ \textcolor{comment}{//\ NOLINT(readability-\/identifier-\/naming)}}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ destructor,\ cleans\ up\ wires\ and\ the\ shared\ net}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ \ *\ Deletes\ the\ wires\ attached\ to\ the\ pins\ (copying\ first,\ since\ the}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *\ pins\ are\ already\ being\ torn\ down)\ and\ releases\ the\ shared\ floating\ net.}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00059\ \ \ \ \ \string~QtComponent()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{comment}{//\ Changes\ the\ component's\ label\ (drawn\ as\ the\ label).}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Changes\ the\ component's\ label\ (drawn\ as\ the\ label)}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ New\ label}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keywordtype}{void}\ setLabel(\textcolor{keyword}{const}\ QString\&\ label);}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00070\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Id\ that\ names\ this\ component\ on\ every\ collaborator's\ machine.}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ 0\ until\ the\ scene\ assigns\ one;\ kept\ across\ undo/redo.}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00074\ \ \ \ \ [[nodiscard]]\ quint64\ netId()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ net\_id\_;\ \}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ setNetId(quint64\ \textcolor{keywordtype}{id})\ \{\ net\_id\_\ =\ id;\ \}}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ [[nodiscard]]\ QList<QtPin*>\ pins()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ in\_pins\_\ +\ out\_pins\_;\ \}}
+\DoxyCodeLine{00078\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ QList<QtPin*>\&\ inputPins()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ in\_pins\_;\ \}}
+\DoxyCodeLine{00079\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ QList<QtPin*>\&\ outputPins()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ out\_pins\_;\ \}}
+\DoxyCodeLine{00080\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ inputPin(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00081\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ in\_pins\_.value(i);\ \textcolor{comment}{//\ nullptr\ if\ out\ of\ range}}
+\DoxyCodeLine{00083\ \ \ \ \ \}}
+\DoxyCodeLine{00084\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ outputPin(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ out\_pins\_.value(i);\ \}}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00086\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Display\ name\ of\ this\ component's\ kind\ ("{}AND"{},\ "{}Switch"{},\ ...)}}
+\DoxyCodeLine{00088\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00089\ \ \ \ \ [[nodiscard]]\ QString\ typeName()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Fewest\ /\ most\ inputs\ this\ kind\ can\ have}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ Equal\ for\ kinds\ with\ a\ fixed\ count\ (NOT,\ LED,\ controlled\ buffers);}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ both\ 0\ for\ a\ switch.\ Virtual\ so\ a\ kind\ can\ pin\ its\ count\ (QtPort}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *\ fixes\ it\ per\ direction);\ no\ other\ subclass\ overrides\ them.}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00098\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{int}\ minInputs()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00099\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{int}\ maxInputs()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Changes\ how\ many\ input\ pins\ this\ component\ has}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ n\ New\ count,\ clamped\ to\ minInputs()..maxInputs()}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00105\ \textcolor{comment}{\ \ \ \ \ *\ Call\ only\ through\ CircuitScene\ (it\ deletes\ the\ wires\ on\ removed}}
+\DoxyCodeLine{00106\ \textcolor{comment}{\ \ \ \ \ *\ inputs\ first).\ Removed\ pins\ are\ hidden\ and\ parked,\ never\ deleted,}}
+\DoxyCodeLine{00107\ \textcolor{comment}{\ \ \ \ \ *\ because\ undo\ commands\ keep\ QtPin\ pointers;\ growing\ reuses\ them,\ so}}
+\DoxyCodeLine{00108\ \textcolor{comment}{\ \ \ \ \ *\ undo\ gets\ back\ the\ same\ pin\ objects.\ Pins\ are\ spread\ 20\ apart,}}
+\DoxyCodeLine{00109\ \textcolor{comment}{\ \ \ \ \ *\ centred\ on\ y\ =\ 20.}}
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{void}\ setInputCount(\textcolor{keywordtype}{int}\ n);}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ inputs\ of\ this\ kind\ can\ be\ negated\ (not\ a\ switch\ or\ LED)}}
+\DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00116\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ canNegateInputs()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00117\ }
+\DoxyCodeLine{00118\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Whether\ input\ i\ is\ inverted\ before\ the\ gate\ sees\ it}}
+\DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00121\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ isInputNegated(\textcolor{keywordtype}{int}\ i)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00122\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ input\_negated(std::size\_t(i));}
+\DoxyCodeLine{00124\ \ \ \ \ \}}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00127\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Inverts\ (or\ stops\ inverting)\ input\ i.\ The\ caller\ queues\ an}}
+\DoxyCodeLine{00128\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ evaluation;\ CircuitScene::doSetInputNegated\ does.}}
+\DoxyCodeLine{00129\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00130\ \ \ \ \ \textcolor{keywordtype}{void}\ setInputNegated(\textcolor{keywordtype}{int}\ i,\ \textcolor{keywordtype}{bool}\ negated);}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Which\ way\ this\ component's\ outputs\ point}}
+\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00135\ \ \ \ \ [[nodiscard]]\ Facing\ facing()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ facing\_;\ \}}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00138\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Turns\ the\ component\ about\ its\ centre\ and\ re-\/routes\ its\ wires}}
+\DoxyCodeLine{00139\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ f\ New\ facing}}
+\DoxyCodeLine{00140\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{keywordtype}{void}\ setFacing(Facing\ f);}
+\DoxyCodeLine{00142\ }
+\DoxyCodeLine{00143\ \ \ \ \ \textcolor{comment}{/*\ Simulator\ hooks\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{comment}{//\ Joins\ the\ scheduler\ of\ the\ circuit\ this\ component\ was\ placed\ in.}}
+\DoxyCodeLine{00146\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00147\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Joins\ the\ scheduler\ of\ the\ circuit\ this\ component\ was\ placed\ in}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ scheduler\ to\ join}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ attachScheduler(Scheduler*\ s)\ \{\ \mbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ s;\ \}}
+\DoxyCodeLine{00151\ }
+\DoxyCodeLine{00152\ \ \ \ \ \textcolor{comment}{//\ Queues\ this\ component\ and\ its\ output\ nets\ so\ the\ next\ pass\ recomputes}}
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{comment}{//\ them.}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00155\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Queues\ this\ component\ and\ its\ output\ nets\ so\ the\ next\ pass}}
+\DoxyCodeLine{00156\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ recomputes\ them}}
+\DoxyCodeLine{00157\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ scheduler\ to\ queue\ with}}
+\DoxyCodeLine{00158\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ queueAll(Scheduler*\ s);}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ state\ (input\ switches)}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ s\ The\ state\ to\ force}}
+\DoxyCodeLine{00164\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00165\ \textcolor{comment}{\ \ \ \ \ *\ Calls\ BasicComponent::set()\ to\ drive\ and\ commit\ the\ output\ nets,\ or}}
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ \ *\ just\ sets\ the\ state\ if\ no\ scheduler\ is\ attached\ yet.}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordtype}{void}\ set(State\ s)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00170\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00171\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ BasicComponent::evaluate().\ May\ run\ on\ a\ simulation\ worker}}
+\DoxyCodeLine{00172\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ thread,\ so\ it\ never\ touches\ the\ scene\ (see\ refreshPins())}}
+\DoxyCodeLine{00173\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00175\ }
+\DoxyCodeLine{00176\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00177\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ net\ currently\ seen\ by\ a\ pin\ of\ this\ component}}
+\DoxyCodeLine{00178\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pin\ The\ pin\ to\ look\ up}}
+\DoxyCodeLine{00179\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ net\ this\ pin\ reads\ or\ drives}}
+\DoxyCodeLine{00180\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00181\ \ \ \ \ \mbox{\hyperlink{classNet}{Net}}*\ netOf(\textcolor{keyword}{const}\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ pin)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00184\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Called\ by\ QtPin\ when\ a\ wire\ is\ added/removed\ from\ an\ input\ pin}}
+\DoxyCodeLine{00185\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pin\ The\ input\ pin\ whose\ wire\ changed}}
+\DoxyCodeLine{00186\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00187\ \textcolor{comment}{\ \ \ \ \ *\ Re-\/points\ the\ simulator\ input\ at\ the\ right\ net\ (first\ wire's\ source}}
+\DoxyCodeLine{00188\ \textcolor{comment}{\ \ \ \ \ *\ net,\ or\ the\ shared\ floating\ net)\ so\ the\ component\ sees\ the\ wire's}}
+\DoxyCodeLine{00189\ \textcolor{comment}{\ \ \ \ \ *\ net.}}
+\DoxyCodeLine{00190\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordtype}{void}\ inputWiresChanged(\mbox{\hyperlink{classQtPin}{QtPin}}*\ pin);}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00194\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Copies\ the\ committed\ net\ values\ onto\ the\ pins\ so\ leads/wires}}
+\DoxyCodeLine{00195\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ recolour}}
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{keywordtype}{void}\ syncPins();}
+\DoxyCodeLine{00198\ }
+\DoxyCodeLine{00199\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00200\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Marks\ the\ component\ as\ selected\ by\ another\ collaborator}}
+\DoxyCodeLine{00201\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ color\ Their\ color,\ or\ an\ invalid\ QColor\ to\ unlock}}
+\DoxyCodeLine{00202\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00203\ \textcolor{comment}{\ \ \ \ \ *\ A\ locked\ component\ is\ drawn\ with\ a\ dashed\ outline\ in\ that\ color\ and}}
+\DoxyCodeLine{00204\ \textcolor{comment}{\ \ \ \ \ *\ can't\ be\ selected\ or\ dragged\ here.}}
+\DoxyCodeLine{00205\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keywordtype}{void}\ setRemoteLock(\textcolor{keyword}{const}\ QColor\&\ color);}
+\DoxyCodeLine{00207\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ isRemotelyLocked()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00208\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ lock\_color\_.isValid();}
+\DoxyCodeLine{00210\ \ \ \ \ \}}
+\DoxyCodeLine{00211\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00212\ \ \ \ \ \textcolor{comment}{//\ Make\ sure,\ in\ all\ descendants,\ this\ is\ called}}
+\DoxyCodeLine{00213\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00214\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ constructor,\ initializes\ the\ component\ and\ pins}}
+\DoxyCodeLine{00215\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is\ (not,\ and,\ or,\ etc)}}
+\DoxyCodeLine{00216\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
+\DoxyCodeLine{00217\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00218\ \textcolor{comment}{\ \ \ \ \ *\ Builds\ the\ output\ nets\ before\ the\ BasicComponent\ constructor\ runs,}}
+\DoxyCodeLine{00219\ \textcolor{comment}{\ \ \ \ \ *\ then\ adds\ the\ input/output\ pins\ for\ the\ kind.\ Registers\ as\ a\ driver}}
+\DoxyCodeLine{00220\ \textcolor{comment}{\ \ \ \ \ *\ of\ the\ output\ nets\ and\ as\ a\ load\ of\ the\ shared\ floating\ net.}}
+\DoxyCodeLine{00221\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keyword}{explicit}\ QtComponent(BasicComponents\ kind,\ \textcolor{keyword}{const}\ std::string\&\ label\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00223\ }
+\DoxyCodeLine{00224\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00225\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ QtComponent\ constructor\ with\ an\ explicit\ output-\/net\ count}}
+\DoxyCodeLine{00226\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is}}
+\DoxyCodeLine{00227\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ outputCount\ How\ many\ output\ nets/pins\ to\ build\ (QTCIRCUIT}}
+\DoxyCodeLine{00228\ \textcolor{comment}{\ \ \ \ \ *\ only)}}
+\DoxyCodeLine{00229\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
+\DoxyCodeLine{00230\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00231\ \textcolor{comment}{\ \ \ \ \ *\ Ordinary\ gates\ have\ a\ fixed\ number\ of\ outputs.\ QtCircuit\ uses\ this}}
+\DoxyCodeLine{00232\ \textcolor{comment}{\ \ \ \ \ *\ constructor\ to\ build\ one\ net\ (and,\ via\ addOutput,\ one\ pin)\ per\ declared}}
+\DoxyCodeLine{00233\ \textcolor{comment}{\ \ \ \ \ *\ subcircuit\ output.\ No\ default\ pins\ are\ created\ for\ QTCIRCUIT.}}
+\DoxyCodeLine{00234\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keyword}{explicit}\ QtComponent(BasicComponents\ kind,\ std::size\_t\ output\_count,}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ label\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00237\ }
+\DoxyCodeLine{00238\ \ \ \ \ \textcolor{comment}{//\ for\ circuits\ only}}
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{keyword}{explicit}\ QtComponent(Circuit*\ sub);}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00242\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ input\ pin\ at\ the\ given\ position}}
+\DoxyCodeLine{00243\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pos\ Position\ of\ the\ pin}}
+\DoxyCodeLine{00244\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ pin}}
+\DoxyCodeLine{00245\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00246\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ addInput(\textcolor{keyword}{const}\ QPointF\&\ pos);}
+\DoxyCodeLine{00247\ }
+\DoxyCodeLine{00248\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00249\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ output\ pin\ at\ the\ given\ position}}
+\DoxyCodeLine{00250\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ pos\ Position\ of\ the\ pin}}
+\DoxyCodeLine{00251\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Pointer\ to\ the\ new\ pin}}
+\DoxyCodeLine{00252\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00253\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ addOutput(\textcolor{keyword}{const}\ QPointF\&\ pos);}
+\DoxyCodeLine{00254\ }
+\DoxyCodeLine{00255\ \ \ \ \ QVariant\ itemChange(GraphicsItemChange\ change,}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QVariant\&\ value)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00257\ }
+\DoxyCodeLine{00258\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00259\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ point\ the\ component\ turns\ about\ when\ its\ facing\ changes}}
+\DoxyCodeLine{00260\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00261\ \textcolor{comment}{\ \ \ \ \ *\ The\ centre\ of\ the\ component's\ body/hit\ rect,\ not\ of\ the\ label-\/}}
+\DoxyCodeLine{00262\ \textcolor{comment}{\ \ \ \ \ *\ expanded\ boundingRect(),\ so\ a\ long\ label\ never\ moves\ the\ pivot.}}
+\DoxyCodeLine{00263\ \textcolor{comment}{\ \ \ \ \ *\ Defaults\ to\ boundingRect()'s\ centre\ for\ kinds\ whose\ rect\ does\ not}}
+\DoxyCodeLine{00264\ \textcolor{comment}{\ \ \ \ \ *\ grow\ with\ the\ label.}}
+\DoxyCodeLine{00265\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00266\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{virtual}\ QPointF\ rotationCenter()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00267\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ boundingRect().center();}
+\DoxyCodeLine{00269\ \ \ \ \ \}}
+\DoxyCodeLine{00270\ }
+\DoxyCodeLine{00271\ \ \ \ \ \textcolor{comment}{//\ Shared\ drawing\ helpers}}
+\DoxyCodeLine{00272\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00273\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ the\ line\ between\ the\ component\ and\ Qtpin.}}
+\DoxyCodeLine{00274\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{00275\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ Point\ A}}
+\DoxyCodeLine{00276\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Point\ B}}
+\DoxyCodeLine{00277\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ v\ The\ state-\/-\/affects\ the\ color\ of\ the\ lead.}}
+\DoxyCodeLine{00278\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLead(QPainter*\ p,\ \textcolor{keyword}{const}\ QPointF\&\ a,\ \textcolor{keyword}{const}\ QPointF\&\ b,}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ v)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00281\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00282\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ the\ selection\ box\ around\ the\ component.}}
+\DoxyCodeLine{00283\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{00284\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ r\ The\ box\ to\ draw}}
+\DoxyCodeLine{00285\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{keywordtype}{void}\ drawSelection(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00287\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00288\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ font\ drawLabel()\ paints\ component\ labels\ with}}
+\DoxyCodeLine{00289\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00290\ \textcolor{comment}{\ \ \ \ \ *\ 9pt\ bold.\ labelRect()\ measures\ the\ label\ with\ this\ font,\ so\ the}}
+\DoxyCodeLine{00291\ \textcolor{comment}{\ \ \ \ \ *\ item\ geometry\ and\ the\ painted\ text\ always\ agree.}}
+\DoxyCodeLine{00292\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{static}\ QFont\ labelFont();}
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00295\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Rect\ covering\ the\ whole\ label\ text}}
+\DoxyCodeLine{00296\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ center\ The\ point\ the\ label\ is\ centred\ on,\ in\ item}}
+\DoxyCodeLine{00297\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ coordinates\ (the\ subclass's\ existing\ label\ anchor)}}
+\DoxyCodeLine{00298\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Label\ rect\ sized\ from\ the\ label\ font\ metrics,\ or\ an\ empty}}
+\DoxyCodeLine{00299\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ rect\ when\ the\ label\ is\ empty}}
+\DoxyCodeLine{00300\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00301\ \ \ \ \ [[nodiscard]]\ QRectF\ labelRect(\textcolor{keyword}{const}\ QPointF\&\ center)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00303\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Rect\ covering\ the\ whole\ label\ text,\ seated\ above\ a\ body}}
+\DoxyCodeLine{00304\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ body\ The\ body\ rect\ the\ label\ sits\ above,\ in\ item}}
+\DoxyCodeLine{00305\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ coordinates}}
+\DoxyCodeLine{00306\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Label\ rect\ with\ its\ bottom\ edge\ at\ body.top()\ and\ its}}
+\DoxyCodeLine{00307\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ horizontal\ centre\ at\ body.center().x(),\ sized\ from\ the\ label}}
+\DoxyCodeLine{00308\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ font\ metrics,\ or\ an\ empty\ rect\ when\ the\ label\ is\ empty}}
+\DoxyCodeLine{00309\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00310\ \ \ \ \ [[nodiscard]]\ QRectF\ labelRectAbove(\textcolor{keyword}{const}\ QRectF\&\ body)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00311\ \ \ \ \ \textcolor{keywordtype}{void}\ drawLabel(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00313\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Draws\ text\ in\ r\ that\ stays\ upright\ whatever\ the\ facing.}}
+\DoxyCodeLine{00314\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ p\ Painter}}
+\DoxyCodeLine{00315\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ r\ Box\ in\ item\ coordinates,\ as\ if\ facing\ East}}
+\DoxyCodeLine{00316\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ flags\ Qt::Alignment\ flags}}
+\DoxyCodeLine{00317\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ text\ Text\ to\ draw}}
+\DoxyCodeLine{00318\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00319\ \ \ \ \ \textcolor{keywordtype}{void}\ drawUprightText(QPainter*\ p,\ \textcolor{keyword}{const}\ QRectF\&\ r,\ \textcolor{keywordtype}{int}\ flags,}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ text)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00321\ \ \ \ \ \textcolor{comment}{/*}}
+\DoxyCodeLine{00322\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Re-\/routes\ every\ wire\ on\ this\ component's\ pins.}}
+\DoxyCodeLine{00323\ \textcolor{comment}{\ \ \ \ \ */}}
+\DoxyCodeLine{00324\ \ \ \ \ \textcolor{keywordtype}{void}\ updateWires();}
+\DoxyCodeLine{00325\ }
+\DoxyCodeLine{00326\ \ \ \ \ QList<QtPin*>\ in\_pins\_;}
+\DoxyCodeLine{00327\ \ \ \ \ QList<QtPin*>\ out\_pins\_;}
+\DoxyCodeLine{00328\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00329\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00330\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ label\ text\ extent:\ font-\/metric\ width\ plus\ padding,\ and\ the}}
+\DoxyCodeLine{00331\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ font\ height}}
+\DoxyCodeLine{00332\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00333\ \ \ \ \ [[nodiscard]]\ QSizeF\ labelSize()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00334\ }
+\DoxyCodeLine{00335\ \ \ \ \ \textcolor{comment}{//\ Nets\ are\ built\ BEFORE\ BasicComponent's\ constructor\ runs\ because\ it}}
+\DoxyCodeLine{00336\ \ \ \ \ \textcolor{comment}{//\ registers\ this\ component\ as\ a\ driver\ of\ them\ there,\ and\ the\ slot\ index}}
+\DoxyCodeLine{00337\ \ \ \ \ \textcolor{comment}{//\ it\ keeps\ (out\_slots\_)\ is\ private\ and\ can't\ be\ added\ to\ afterwards.}}
+\DoxyCodeLine{00338\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00339\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Builds\ the\ output\ nets\ for\ a\ component\ of\ the\ given\ kind}}
+\DoxyCodeLine{00340\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ kind\ Which\ basic\ component\ this\ is}}
+\DoxyCodeLine{00341\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component}}
+\DoxyCodeLine{00342\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ output\ nets\ (one\ per\ output\ pin,\ or\ none\ for\ LED)}}
+\DoxyCodeLine{00343\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<Component*>\ makeOutputNets(BasicComponents\ kind,}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\&\ label,}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ count\ =\ 1);}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00348\ \ \ \ \ std::vector<std::unique\_ptr<Net>>}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ out\_nets\_;\ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ one\ per\ output\ pin,\ driven\ by\ this\ component}}
+\DoxyCodeLine{00350\ \ \ \ \ \mbox{\hyperlink{classNet}{Net}}*\ floating\_\ =\ \textcolor{keyword}{nullptr};\ \textcolor{comment}{//\ shared\ net\ all\ unwired\ input\ pins\ point\ at}}
+\DoxyCodeLine{00351\ }
+\DoxyCodeLine{00352\ \ \ \ \ QColor\ lock\_color\_;\ \textcolor{comment}{//\ valid\ while\ another\ collaborator\ has\ it\ selected}}
+\DoxyCodeLine{00353\ \ \ \ \ quint64\ net\_id\_\ =\ 0;}
+\DoxyCodeLine{00354\ \ \ \ \ QList<QtPin*>\ parked\_in\_pins\_;}
+\DoxyCodeLine{00355\ \ \ \ \ Facing\ facing\_\ =\ Facing::EAST;}
+\DoxyCodeLine{00356\ \};}
 
 \end{DoxyCode}

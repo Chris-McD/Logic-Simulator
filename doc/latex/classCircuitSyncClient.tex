@@ -1,0 +1,53 @@
+\doxysection{Circuit\+Sync\+Client Class Reference}
+\hypertarget{classCircuitSyncClient}{}\label{classCircuitSyncClient}\index{CircuitSyncClient@{CircuitSyncClient}}
+Inheritance diagram for Circuit\+Sync\+Client\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classCircuitSyncClient}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSyncClient_af98e5cebe8e967d4a29010da5ec6fef6}\label{classCircuitSyncClient_af98e5cebe8e967d4a29010da5ec6fef6} 
+void {\bfseries session\+Joined} ()
+\item 
+\Hypertarget{classCircuitSyncClient_a59fb0719869cbf38cf5305544c60b0b7}\label{classCircuitSyncClient_a59fb0719869cbf38cf5305544c60b0b7} 
+void {\bfseries session\+Left} ()
+\item 
+\Hypertarget{classCircuitSyncClient_a2b6a4b121cb6b7aac726051a120b76f2}\label{classCircuitSyncClient_a2b6a4b121cb6b7aac726051a120b76f2} 
+void {\bfseries session\+Error} (const QString \&message)
+\item 
+\Hypertarget{classCircuitSyncClient_acdb02d8813046a4d44fd860fdfac2743}\label{classCircuitSyncClient_acdb02d8813046a4d44fd860fdfac2743} 
+void {\bfseries message\+Received} (const QByte\+Array \&message)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSyncClient_a3c33f16d9a6baca6f9d89651523d6c1a}\label{classCircuitSyncClient_a3c33f16d9a6baca6f9d89651523d6c1a} 
+{\bfseries Circuit\+Sync\+Client} (QObject \texorpdfstring{$\ast$}{*}parent=nullptr)
+\item 
+\Hypertarget{classCircuitSyncClient_a2116aa021b2931e465fef0292e2bc523}\label{classCircuitSyncClient_a2116aa021b2931e465fef0292e2bc523} 
+{\bfseries Circuit\+Sync\+Client} (const \mbox{\hyperlink{classCircuitSyncClient}{Circuit\+Sync\+Client}} \&)=delete
+\item 
+\Hypertarget{classCircuitSyncClient_aa3d6da3c5841cf11ab93675458bb1d1f}\label{classCircuitSyncClient_aa3d6da3c5841cf11ab93675458bb1d1f} 
+\mbox{\hyperlink{classCircuitSyncClient}{Circuit\+Sync\+Client}} \& {\bfseries operator=} (const \mbox{\hyperlink{classCircuitSyncClient}{Circuit\+Sync\+Client}} \&)=delete
+\item 
+\Hypertarget{classCircuitSyncClient_a0a9f3688815d8c653bd33e4063da2cd8}\label{classCircuitSyncClient_a0a9f3688815d8c653bd33e4063da2cd8} 
+void {\bfseries join\+Session} (const QString \&host, quint16 port)
+\item 
+\Hypertarget{classCircuitSyncClient_adc97ae2554a769bb426fbcc84a80f23c}\label{classCircuitSyncClient_adc97ae2554a769bb426fbcc84a80f23c} 
+void {\bfseries leave\+Session} ()
+\item 
+\Hypertarget{classCircuitSyncClient_ae633976170ec6448e982dae4c9881d5a}\label{classCircuitSyncClient_ae633976170ec6448e982dae4c9881d5a} 
+bool {\bfseries in\+Session} () const
+\item 
+\Hypertarget{classCircuitSyncClient_a8e6a4b7ff2e40c597f4477b8d9114d7b}\label{classCircuitSyncClient_a8e6a4b7ff2e40c597f4477b8d9114d7b} 
+void {\bfseries send\+Message} (const QByte\+Array \&message)
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/network/client.\+h\item 
+src/network/client.\+cpp\end{DoxyCompactItemize}

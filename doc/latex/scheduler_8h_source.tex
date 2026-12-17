@@ -1,382 +1,387 @@
 \doxysection{scheduler.\+h}
 \hypertarget{scheduler_8h_source}{}\label{scheduler_8h_source}\index{src/core/scheduler.h@{src/core/scheduler.h}}
-\doxymbox{\hyperlink{scheduler_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00001}00001\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ scheduler.h}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ Scheduler\ class\ of\ the\ simulator.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00009}00009\ \textcolor{comment}{\ *\ One\ Scheduler\ is\ shared\ by\ a\ whole\ circuit.\ It\ ensures\ that}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00010}00010\ \textcolor{comment}{\ *\ only\ components\ which\ have\ changed\ are\ ran.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00012}00012\ \textcolor{comment}{\ *\ One\ pass\ is\ completed\ at\ time\ t\ as\ follows:}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00013}00013\ \textcolor{comment}{\ *\ \ \ 1.\ evaluate\ every\ component\ queued\ for\ t\ (an\ input\ of\ it\ changed}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00014}00014\ \textcolor{comment}{\ *\ \ \ \ \ \ at\ the\ end\ of\ t-\/1,\ or\ it\ was\ reset\ or\ newly\ added)}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00015}00015\ \textcolor{comment}{\ *\ \ \ 2.\ fire\ every\ delayed\ output\ that\ comes\ due\ at\ t}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00016}00016\ \textcolor{comment}{\ *\ \ \ 3.\ commit\ every\ net\ that\ was\ driven\ with\ a\ new\ value,\ and\ queue\ the}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00017}00017\ \textcolor{comment}{\ *\ \ \ \ \ \ loads\ of\ every\ net\ whose\ value\ changed\ for\ t+1}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00018}00018\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00019}00019\ \textcolor{comment}{\ *\ Multithreading:}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00020}00020\ \textcolor{comment}{\ *\ Steps\ 1\ and\ 3\ run\ on\ several\ cores\ (see\ thread-\/pool.h)\ once\ a\ pass\ has}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00021}00021\ \textcolor{comment}{\ *\ at\ least\ parallel\_min\_batch()\ items.\ This\ is\ safe\ because\ within\ step\ 1}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00022}00022\ \textcolor{comment}{\ *\ a\ component\ only\ reads\ committed\ net\ values\ and\ writes\ its\ own\ driver}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00023}00023\ \textcolor{comment}{\ *\ slots,\ and\ within\ step\ 3\ a\ net\ only\ reads\ and\ writes\ itself.\ Each\ chunk}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00024}00024\ \textcolor{comment}{\ *\ of\ work\ queues\ what\ it\ produces\ into\ its\ own\ Local\ buffers,\ which\ are}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00025}00025\ \textcolor{comment}{\ *\ merged\ after\ the\ chunks\ finish.\ Net\ values\ after\ every\ pass\ are\ exactly}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00026}00026\ \textcolor{comment}{\ *\ the\ same\ as\ a\ serial\ run;\ only\ the\ order\ of\ items\ inside\ the\ queues\ may}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00027}00027\ \textcolor{comment}{\ *\ differ,\ which\ no\ result\ depends\ on.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00028}00028\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00029}00029\ \textcolor{comment}{\ *\ Everything\ outside\ step()\ (set(),\ clear(),\ commit\_now(),\ ...)\ must\ be}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00030}00030\ \textcolor{comment}{\ *\ called\ from\ one\ thread\ at\ a\ time,\ as\ before.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00031}00031\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00032}00032\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00033}00033\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00034}00034\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00035}00035\ \textcolor{preprocessor}{\#include\ <algorithm>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00036}00036\ \textcolor{preprocessor}{\#include\ <atomic>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00037}00037\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00038}00038\ \textcolor{preprocessor}{\#include\ <cstdint>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00039}00039\ \textcolor{preprocessor}{\#include\ <map>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00040}00040\ \textcolor{preprocessor}{\#include\ <utility>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00041}00041\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00042}00042\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{component_8h}{core/component.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00043}00043\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{net_8h}{core/net.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00044}00044\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{thread-pool_8h}{core/thread-\/pool.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00045}00045\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00046}00046\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00047}00047\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00048}00048\ \textcolor{comment}{\ *\ @brief\ Scheduler\ Class.\ Pass\ based\ event\ scheduler.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00049}00049\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00050}00050\ \textcolor{comment}{\ *\ Holds\ the\ components\ to\ evaluate\ next\ pass,\ a\ timing\ wheel\ of\ delayed}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00051}00051\ \textcolor{comment}{\ *\ outputs\ keyed\ by\ the\ pass\ they\ come\ due,\ and\ the\ nets\ to\ commit.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00052}00052\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00053}\doxymbox{\hyperlink{class_scheduler}{00053}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_scheduler}{Scheduler}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00054}00054\ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00055}00055\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Smallest\ pass\ (components\ to\ evaluate\ or\ nets\ to\ commit)\ that}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ is\ split\ across\ threads\ by\ default}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *\ Below\ this,\ waking\ the\ pool\ costs\ more\ than\ the\ work\ it\ would\ share.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00062}\doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{00062}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ std::size\_t\ \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\_PARALLEL\_MIN\_BATCH}}\ =\ 2048;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00063}00063\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Turns\ multithreaded\ passes\ on\ or\ off}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ enabled\ false\ runs\ every\ pass\ on\ the\ calling\ thread}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ min\_batch\ Smallest\ pass\ that\ is\ split\ across\ threads}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00069}\doxymbox{\hyperlink{class_scheduler_a7da1fdfb3e6196441021e77b420819be}{00069}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a7da1fdfb3e6196441021e77b420819be}{set\_parallel}}(\textcolor{keywordtype}{bool}\ enabled,}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00070}00070\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ min\_batch\ =\ \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\_PARALLEL\_MIN\_BATCH}})}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00071}00071\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00072}00072\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{parallel\_}}\ =\ enabled;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00073}00073\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{min\_batch\_}}\ =\ min\_batch\ ?\ min\_batch\ :\ 1;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00074}00074\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00075}00075\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00076}\doxymbox{\hyperlink{class_scheduler_afe5f2ac598e4558f11c94937f794777a}{00076}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_scheduler_afe5f2ac598e4558f11c94937f794777a}{parallel}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{parallel\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00077}\doxymbox{\hyperlink{class_scheduler_a6bcfcfd012062bc7c8aae6bafd677982}{00077}}\ \ \ \ \ [[nodiscard]]\ std::size\_t\ \doxymbox{\hyperlink{class_scheduler_a6bcfcfd012062bc7c8aae6bafd677982}{parallel\_min\_batch}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{min\_batch\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00078}00078\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Current\ simulation\ time}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00082}\doxymbox{\hyperlink{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2}{00082}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\ \doxymbox{\hyperlink{class_scheduler_a93d72e533f0f0de646a3a0916febe9b2}{now}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00083}00083\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00085}00085\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Total\ number\ of\ component\ evaluations\ used\ for\ testing}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00086}00086\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00087}\doxymbox{\hyperlink{class_scheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853}{00087}}\ \ \ \ \ [[nodiscard]]\ std::uint64\_t\ \doxymbox{\hyperlink{class_scheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853}{evaluations}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}{evaluations\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00088}00088\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ component\ to\ the\ evaluation\ queue\ for\ next\ pass}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ into\ queue}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ If\ a\ component\ has\ already\ been\ added,\ it\ is\ skipped\ during\ the\ pass}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00095}\doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{00095}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\_eval}}(\doxymbox{\hyperlink{class_component}{Component}}*\ c)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00096}00096\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00097}00097\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Get\ current\ time\ +\ 1}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00098}00098\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\ target\ =\ \doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}}\ +\ 1;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00099}00099\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00100}00100\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ component\ is\ already\ in\ queue,\ return\ if\ yes.\ The}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00101}00101\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ exchange\ makes\ sure\ only\ one\ thread\ queues\ it\ during\ a\ parallel}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00102}00102\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ commit.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00103}00103\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c-\/>\doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}.load(std::memory\_order\_relaxed)\ ==\ target\ ||}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00104}00104\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>\doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}.exchange(target,}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00105}00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::memory\_order\_relaxed)\ ==\ target)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00106}00106\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00107}00107\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00108}00108\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Add\ component\ to\ queue\ if\ no}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00109}00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}*\ l\ =\ \doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{local}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00110}00110\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>eval.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00111}00111\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00112}00112\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.push\_back(c);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00113}00113\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00114}00114\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ delayed\ component\ to\ evaluation\ wheel}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ to\ wheel}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00118}00118\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Delay\ time\ for\ component\ to\ be\ added\ at}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Event\ tag}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00120}00120\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00121}\doxymbox{\hyperlink{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}{00121}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a0bf2c556cdef1d342457e2cd471225c1}{schedule\_delay}}(\doxymbox{\hyperlink{class_component}{Component}}*\ c,\ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\ delay,\ std::uint64\_t\ tag)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00122}00122\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00123}00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}*\ l\ =\ \doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{local}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00124}00124\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>delayed.push\_back(\{delay,\ \{c,\ tag\}\});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00125}00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00126}00126\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}[delay].push\_back(\{c,\ tag\});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00127}00127\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00128}00128\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00129}00129\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00130}00130\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Puts\ a\ value\ into\ a\ 'drive'\ slot,\ queues\ net\ to\ commit}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00131}00131\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ driven}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Index\ of\ drive\ slot}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ to\ be\ committed}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00134}00134\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00135}\doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{00135}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a9b3d092a08a2e2b1749c220f722e6aec}{drive}}(\doxymbox{\hyperlink{class_net}{Net}}*\ n,\ std::size\_t\ i,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00136}00136\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00137}00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>\doxymbox{\hyperlink{class_net_a05a07c55a38872ffc55ab73f6deb943a}{drive}}(i,\ s))}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00138}00138\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a8111dd43df78200212530b6abcf6fe57}{push\_dirty}}(n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00139}00139\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00140}00140\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00141}00141\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00142}00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ altered\ net\ to\ the\ queue}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00143}00143\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ added}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00144}00144\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00145}\doxymbox{\hyperlink{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}{00145}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a0c16a34d91b1a9337e2b8e520f54fca1}{mark\_dirty}}(\doxymbox{\hyperlink{class_net}{Net}}*\ n)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00146}00146\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00147}00147\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>\doxymbox{\hyperlink{class_net_a63419c24c8bac32646c8bf76593ed4d8}{mark\_dirty}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00148}00148\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a8111dd43df78200212530b6abcf6fe57}{push\_dirty}}(n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00149}00149\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00150}00150\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00151}00151\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00152}00152\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Commits\ a\ net\ right\ away,\ outside\ of\ the\ queue}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00153}00153\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ committed}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00154}00154\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00155}00155\ \textcolor{comment}{\ \ \ \ \ *\ When\ an\ input\ switch\ is\ added\ or\ changed,\ the\ net\ is\ changed}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00156}00156\ \textcolor{comment}{\ \ \ \ \ *\ right\ away.\ The\ loads\ will\ then\ be\ updated\ at\ the\ next\ pass.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00157}00157\ \textcolor{comment}{\ \ \ \ \ *\ Must\ not\ be\ called\ from\ inside\ evaluate().}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00158}00158\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00159}\doxymbox{\hyperlink{class_scheduler_a852f721656e0d77981a2c2e67a00a16f}{00159}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a852f721656e0d77981a2c2e67a00a16f}{commit\_now}}(\doxymbox{\hyperlink{class_net}{Net}}*\ n)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00160}00160\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00161}00161\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>\doxymbox{\hyperlink{class_net_ade045df1588af73fee248a74dad9d720}{commit}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00162}00162\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a7e174b12045a86592b0751bc8565dc31}{queue\_loads}}(n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00163}00163\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00164}00164\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00165}00165\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00166}00166\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ true\ if\ there\ is\ any\ work\ waiting}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00167}00167\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00168}\doxymbox{\hyperlink{class_scheduler_ab23dec35680f6332686d537920e27367}{00168}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_scheduler_ab23dec35680f6332686d537920e27367}{busy}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00169}00169\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00170}00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.empty()\ ||\ !\doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}.empty()\ ||\ !\doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.empty();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00171}00171\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00172}00172\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00173}00173\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00174}00174\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ one\ pass}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00175}00175\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ a\ net\ has\ changed\ or\ work\ is\ still\ waiting}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00176}00176\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ false\ when\ the\ circuit\ is\ stable}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00177}00177\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00178}\doxymbox{\hyperlink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{00178}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_scheduler_a33c7f1551725c33eb44f739de3dd166e}{step}}()}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00179}00179\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00180}00180\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ increment\ time\ by\ 1}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00181}00181\ \ \ \ \ \ \ \ \ ++\doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00182}00182\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00183}00183\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ components\ from\ queue\ and\ move\ to\ working\ vector}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00184}00184\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\_eval\_}}.swap(\doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00185}00185\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00186}00186\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ new\ items,\ on\ several\ threads\ if\ there\ are\ enough}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00187}00187\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}{evaluations\_}}\ +=\ \doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\_eval\_}}.size();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00188}00188\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}{for\_each\_chunk}}(\doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\_eval\_}}.size(),}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00189}00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](std::size\_t\ begin,\ std::size\_t\ end)\ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00190}00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ for\ (std::size\_t\ i\ =\ begin;\ i\ <\ end;\ ++i)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_eval\_[i]-\/>evaluate();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00192}00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00193}00193\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00194}00194\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\_eval\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00195}00195\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00196}00196\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ work\ on\ delayed\ items\ in\ wheel}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00197}00197\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ due\ =\ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}.find(\doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00198}00198\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (due\ !=\ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}.end())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00199}00199\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00200}00200\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ the\ delayed\ events\ from\ wheel\ and\ move\ to\ temp\ vector}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00201}00201\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ and\ remove\ events\ from\ the\ wheel}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00202}00202\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Event>\ events;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00203}00203\ \ \ \ \ \ \ \ \ \ \ \ \ events.swap(due-\/>second);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00204}00204\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}.erase(due);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00205}00205\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ delayed\ events,}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00206}00206\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_scheduler_1_1_event}{Event}}\&\ e\ :\ events)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.c-\/>evaluate\_delay(e.tag);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00208}00208\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00209}00209\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00210}00210\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ changed\ nets\ from\ queue\ and\ move\ to\ working\ vector}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00211}00211\ \ \ \ \ \ \ \ \ std::atomic<bool>\ changed\ \{\textcolor{keyword}{false}\};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00212}00212\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{committing\_}}.swap(\doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00213}00213\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00214}00214\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ changed\ nets,\ on\ several\ threads\ if\ there\ are\ enough}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00215}00215\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}{for\_each\_chunk}}(\doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{committing\_}}.size(),}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00216}00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this},\ \&changed](std::size\_t\ begin,\ std::size\_t\ end)\ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00217}00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ bool\ any\ =\ false;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00218}00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ for\ (std::size\_t\ i\ =\ begin;\ i\ <\ end;\ ++i)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00219}00219\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00220}00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ a\ net\ changes\ on\ commit,\ queue\ its\ outputs}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00221}00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ (committing\_[i]-\/>commit())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00222}00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00223}00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ any\ =\ true;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00224}00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ queue\_loads(committing\_[i]);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00225}00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00226}00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00227}00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ (any)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00228}00228\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ changed.store(\textcolor{keyword}{true},\ std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00229}00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \});}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00230}00230\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00231}00231\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{committing\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00232}00232\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00233}00233\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ return\ if\ changed\ or\ busy}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00234}00234\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ changed.load(std::memory\_order\_relaxed)\ ||\ \doxymbox{\hyperlink{class_scheduler_ab23dec35680f6332686d537920e27367}{busy}}();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00235}00235\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00236}00236\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00237}00237\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00238}00238\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Throws\ away\ all\ queued\ work}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00239}00239\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00240}\doxymbox{\hyperlink{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}{00240}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a53a061075e64681ba5b6b4f9e540898b}{clear}}()}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00241}00241\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00242}00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ c\ :\ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}})}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00243}00243\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>evaluation\_marker\_.store(-\/1,\ std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00244}00244\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00245}00245\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_net}{Net}}*\ n\ :\ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}})}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00246}00246\ \ \ \ \ \ \ \ \ \ \ \ \ n-\/>clean();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00247}00247\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00248}00248\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00249}00249\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00250}00250\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00251}\doxymbox{\hyperlink{struct_scheduler_1_1_event}{00251}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_scheduler_1_1_event}{Event}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00252}00252\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00253}\doxymbox{\hyperlink{struct_scheduler_1_1_event_ac82b4ec3b39c882be2620013ee5feb21}{00253}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component}{Component}}*\ \doxymbox{\hyperlink{struct_scheduler_1_1_event_ac82b4ec3b39c882be2620013ee5feb21}{c}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00254}\doxymbox{\hyperlink{struct_scheduler_1_1_event_aee4b1f6a353721cda7754c2cf3cc92d4}{00254}}\ \ \ \ \ \ \ \ \ std::uint64\_t\ \doxymbox{\hyperlink{struct_scheduler_1_1_event_aee4b1f6a353721cda7754c2cf3cc92d4}{tag}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00255}00255\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00256}00256\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00257}00257\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00258}00258\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ What\ one\ chunk\ of\ a\ parallel\ pass\ queued,\ merged\ after\ it\ ends}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00259}00259\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00260}\doxymbox{\hyperlink{struct_scheduler_1_1_local}{00260}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00261}00261\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00262}\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa6e398fb651f4e7ebd8a544175cda27b}{00262}}\ \ \ \ \ \ \ \ \ std::vector<Net*>\ \doxymbox{\hyperlink{struct_scheduler_1_1_local_aa6e398fb651f4e7ebd8a544175cda27b}{dirty}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00263}\doxymbox{\hyperlink{struct_scheduler_1_1_local_ad8657f3a88532bcc0822f09990d9cd43}{00263}}\ \ \ \ \ \ \ \ \ std::vector<Component*>\ \doxymbox{\hyperlink{struct_scheduler_1_1_local_ad8657f3a88532bcc0822f09990d9cd43}{eval}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00264}\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa5f1c31caebfa0bb595f62b2edf6505e}{00264}}\ \ \ \ \ \ \ \ \ std::vector<std::pair<sim\_time\_t,\ Event>>\ \doxymbox{\hyperlink{struct_scheduler_1_1_local_aa5f1c31caebfa0bb595f62b2edf6505e}{delayed}};\ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00265}00265\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00266}00266\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00267}00267\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00268}00268\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Which\ scheduler\ and\ chunk\ the\ current\ thread\ is\ working\ for}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00269}00269\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00270}00270\ \textcolor{comment}{\ \ \ \ \ *\ Set\ only\ while\ a\ chunk\ runs.\ Keyed\ by\ scheduler\ so\ that\ a\ circuit}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00271}00271\ \textcolor{comment}{\ \ \ \ \ *\ simulated\ from\ inside\ another\ one's\ chunk\ still\ uses\ its\ own\ queues.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00272}00272\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00273}\doxymbox{\hyperlink{struct_scheduler_1_1_binding}{00273}}\ \ \ \ \ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00274}00274\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00275}\doxymbox{\hyperlink{struct_scheduler_1_1_binding_afff7b7d790cf8631b223d013eaaa3a51}{00275}}\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_scheduler}{Scheduler}}*\ \doxymbox{\hyperlink{struct_scheduler_1_1_binding_afff7b7d790cf8631b223d013eaaa3a51}{owner}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00276}\doxymbox{\hyperlink{struct_scheduler_1_1_binding_a1fa137dc17d94479d71dc73cbf5aa5be}{00276}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}*\ \doxymbox{\hyperlink{struct_scheduler_1_1_binding_a1fa137dc17d94479d71dc73cbf5aa5be}{local}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00277}00277\ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00278}00278\ \ \ \ \ \textcolor{comment}{//\ zero\ initialized,\ like\ every\ thread\_local:\ no\ owner,\ no\ chunk}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00279}\doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{00279}}\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{thread\_local}\ \doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}}\ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00280}00280\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00281}00281\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00282}00282\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ This\ thread's\ chunk\ buffers,\ or\ nullptr\ outside\ parallel\ work}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00283}00283\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00284}\doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{00284}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}*\ \doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{local}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00285}00285\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00286}00286\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}}.\doxymbox{\hyperlink{struct_scheduler_1_1_binding_afff7b7d790cf8631b223d013eaaa3a51}{owner}}\ ==\ \textcolor{keyword}{this}\ ?\ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}}.\doxymbox{\hyperlink{struct_scheduler_1_1_binding_a1fa137dc17d94479d71dc73cbf5aa5be}{local}}\ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00287}00287\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00288}00288\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00289}\doxymbox{\hyperlink{class_scheduler_a8111dd43df78200212530b6abcf6fe57}{00289}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a8111dd43df78200212530b6abcf6fe57}{push\_dirty}}(\doxymbox{\hyperlink{class_net}{Net}}*\ n)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00290}00290\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00291}00291\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}*\ l\ =\ \doxymbox{\hyperlink{class_scheduler_a6f748cb47db0641af684bcbf35db0c4f}{local}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00292}00292\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>dirty.push\_back(n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00293}00293\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00294}00294\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.push\_back(n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00295}00295\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00296}00296\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00297}\doxymbox{\hyperlink{class_scheduler_a7e174b12045a86592b0751bc8565dc31}{00297}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_a7e174b12045a86592b0751bc8565dc31}{queue\_loads}}(\doxymbox{\hyperlink{class_net}{Net}}*\ n)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00298}00298\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00299}00299\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{class_component}{Component}}*\ load\ :\ n-\/>\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}())}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00300}00300\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a42522cea32e3d36bd22e0049569187fa}{schedule\_eval}}(load);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00301}00301\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00302}00302\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00303}00303\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00304}00304\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ body(begin,\ end)\ over\ [0,\ n),\ split\ across\ the\ pool\ if}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00305}00305\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ the\ pass\ is\ big\ enough}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00306}00306\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00307}00307\ \textcolor{comment}{\ \ \ \ \ *\ Chunks\ are\ contiguous\ and\ merged\ in\ order,\ so\ the\ queues\ come\ out\ in}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00308}00308\ \textcolor{comment}{\ \ \ \ \ *\ the\ same\ order\ a\ serial\ run\ would\ give\ whenever\ no\ net\ or\ load\ is}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00309}00309\ \textcolor{comment}{\ \ \ \ \ *\ shared\ between\ chunks.\ If\ the\ pool\ is\ busy\ (another\ circuit\ is}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00310}00310\ \textcolor{comment}{\ \ \ \ \ *\ using\ it)\ the\ work\ simply\ runs\ here.}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00311}00311\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00312}\doxymbox{\hyperlink{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}{00312}}\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Body>\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_ab37943119ee30ec7c23a335c00461bb0}{for\_each\_chunk}}(std::size\_t\ n,\ Body\&\&\ body)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00313}00313\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00314}00314\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{parallel\_}}\ \&\&\ n\ >=\ \doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{min\_batch\_}})}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00315}00315\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00316}00316\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_thread_pool}{ThreadPool}}\&\ pool\ =\ \doxymbox{\hyperlink{class_thread_pool_aa57cce2d3040bba84318b00da37453e6}{ThreadPool::shared}}();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00317}00317\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::size\_t\ chunks\ =}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00318}00318\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::min<std::size\_t>(n,\ std::size\_t\ \{pool.\doxymbox{\hyperlink{class_thread_pool_a44faa700206e13771cd0138df6feafdd}{size}}()\}\ *\ 4);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00319}00319\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (chunks\ >\ 1)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00320}00320\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00321}00321\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}}.size()\ <\ chunks)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00322}00322\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}}.resize(chunks);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00323}00323\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00324}00324\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_thread_pool_aec5909f07028fa094d681f7f207909ba}{ThreadPool::Job}}\ job\ =\ [\&](std::size\_t\ k)\ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00325}00325\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_scheduler_1_1_binding}{Binding}}\ saved\ =\ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00326}00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}}\ =\ \{\textcolor{keyword}{this},\ \&\doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}}[k]\};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00327}00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{try}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00328}00328\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00329}00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ body(k\ *\ n\ /\ chunks,\ (k\ +\ 1)\ *\ n\ /\ chunks);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00330}00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00331}00331\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{catch}\ (...)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00332}00332\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00333}00333\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}}\ =\ saved;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00334}00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00335}00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00336}00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_abd85c4f35ee84d4056c913365e98f926}{t\_binding\_}}\ =\ saved;}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00337}00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00338}00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pool.\doxymbox{\hyperlink{class_thread_pool_aa2e41c2c8a9ba8745ca6529cfbb08e5c}{run}}(chunks,\ job))}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00339}00339\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00340}00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_ab392819a966717ce48b231e381f9fa9c}{merge\_locals}}(chunks);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00341}00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00342}00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00343}00343\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00344}00344\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00345}00345\ \ \ \ \ \ \ \ \ body(0,\ n);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00346}00346\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00347}00347\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00348}00348\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00349}00349\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Moves\ what\ the\ chunks\ queued\ into\ the\ shared\ queues,\ in\ order}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00350}00350\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00351}\doxymbox{\hyperlink{class_scheduler_ab392819a966717ce48b231e381f9fa9c}{00351}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_scheduler_ab392819a966717ce48b231e381f9fa9c}{merge\_locals}}(std::size\_t\ chunks)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00352}00352\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00353}00353\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ k\ =\ 0;\ k\ <\ chunks;\ ++k)}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00354}00354\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00355}00355\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_scheduler_1_1_local}{Local}}\&\ l\ =\ \doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}}[k];}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00356}00356\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.insert(\doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}}.end(),\ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa6e398fb651f4e7ebd8a544175cda27b}{dirty}}.begin(),\ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa6e398fb651f4e7ebd8a544175cda27b}{dirty}}.end());}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00357}00357\ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.insert(\doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}}.end(),\ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_ad8657f3a88532bcc0822f09990d9cd43}{eval}}.begin(),\ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_ad8657f3a88532bcc0822f09990d9cd43}{eval}}.end());}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00358}00358\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ [due,\ e]\ :\ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa5f1c31caebfa0bb595f62b2edf6505e}{delayed}})}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00359}00359\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}}[due].push\_back(e);}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00360}00360\ \ \ \ \ \ \ \ \ \ \ \ \ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa6e398fb651f4e7ebd8a544175cda27b}{dirty}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00361}00361\ \ \ \ \ \ \ \ \ \ \ \ \ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_ad8657f3a88532bcc0822f09990d9cd43}{eval}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00362}00362\ \ \ \ \ \ \ \ \ \ \ \ \ l.\doxymbox{\hyperlink{struct_scheduler_1_1_local_aa5f1c31caebfa0bb595f62b2edf6505e}{delayed}}.clear();}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00363}00363\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00364}00364\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00365}00365\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00366}\doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{00366}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a35c2204d985a62e3548c93d0910cb76d}{sim\_time\_t}}\ \doxymbox{\hyperlink{class_scheduler_a05084cf1d4940ad98dc609d4abd10e61}{now\_}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00367}\doxymbox{\hyperlink{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}{00367}}\ \ \ \ \ std::uint64\_t\ \doxymbox{\hyperlink{class_scheduler_a67672799a7fc51b84474846d6c0f8afc}{evaluations\_}}\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00368}\doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{00368}}\ \ \ \ \ std::vector<Component*>\ \doxymbox{\hyperlink{class_scheduler_a174ed290164d0ee6b179b1407b2d4107}{next\_eval\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00369}\doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{00369}}\ \ \ \ \ std::vector<Component*>\ \doxymbox{\hyperlink{class_scheduler_a9b642fb9bbe0116fac7a5afb190d2934}{current\_eval\_}};\ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00370}\doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{00370}}\ \ \ \ \ std::vector<Net*>\ \doxymbox{\hyperlink{class_scheduler_aa7090f9f2c2abf6d06071adbdad34ff0}{dirty\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00371}\doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{00371}}\ \ \ \ \ std::vector<Net*>\ \doxymbox{\hyperlink{class_scheduler_ab1354db6bd807d5f9a70970672e87e57}{committing\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00372}\doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{00372}}\ \ \ \ \ std::map<sim\_time\_t,\ std::vector<Event>>\ \doxymbox{\hyperlink{class_scheduler_a3cd3a72150710318c8c05ec2ee2260d1}{wheel\_}};\ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00373}\doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{00373}}\ \ \ \ \ std::vector<Local>\ \doxymbox{\hyperlink{class_scheduler_a9ba72a22cc5010e334bb755449996966}{locals\_}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00374}\doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{00374}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_scheduler_a782156ffa18453bd5b27e6f92660cdc5}{parallel\_}}\ =\ \textcolor{keyword}{true};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00375}\doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{00375}}\ \ \ \ \ std::size\_t\ \doxymbox{\hyperlink{class_scheduler_ae888454e9bccfda14da5abade8d7cb9f}{min\_batch\_}}\ =\ \doxymbox{\hyperlink{class_scheduler_a6ccc1e6f5be3e679f8fe455592d31846}{K\_PARALLEL\_MIN\_BATCH}};\ \ \ }
-\DoxyCodeLine{\Hypertarget{scheduler_8h_source_l00376}00376\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ scheduler.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/14}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ Scheduler\ class\ of\ the\ simulator.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ One\ Scheduler\ is\ shared\ by\ a\ whole\ circuit.\ It\ ensures\ that}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ only\ components\ which\ have\ changed\ are\ ran.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ One\ pass\ is\ completed\ at\ time\ t\ as\ follows:}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ \ \ 1.\ evaluate\ every\ component\ queued\ for\ t\ (an\ input\ of\ it\ changed}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ \ \ \ \ \ at\ the\ end\ of\ t-\/1,\ or\ it\ was\ reset\ or\ newly\ added)}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ \ \ 2.\ fire\ every\ delayed\ output\ that\ comes\ due\ at\ t}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ \ \ 3.\ commit\ every\ net\ that\ was\ driven\ with\ a\ new\ value,\ and\ queue\ the}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ \ \ \ \ \ loads\ of\ every\ net\ whose\ value\ changed\ for\ t+1}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ Multithreading:}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ Steps\ 1\ and\ 3\ run\ on\ several\ cores\ (see\ thread-\/pool.h)\ once\ a\ pass\ has}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ at\ least\ parallel\_min\_batch()\ items.\ This\ is\ safe\ because\ within\ step\ 1}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ a\ component\ only\ reads\ committed\ net\ values\ and\ writes\ its\ own\ driver}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ slots,\ and\ within\ step\ 3\ a\ net\ only\ reads\ and\ writes\ itself.\ Each\ chunk}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ of\ work\ queues\ what\ it\ produces\ into\ its\ own\ Local\ buffers,\ which\ are}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ merged\ after\ the\ chunks\ finish.\ Net\ values\ after\ every\ pass\ are\ exactly}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *\ the\ same\ as\ a\ serial\ run;\ only\ the\ order\ of\ items\ inside\ the\ queues\ may}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *\ differ,\ which\ no\ result\ depends\ on.}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ Everything\ outside\ step()\ (set(),\ clear(),\ commit\_now(),\ ...)\ must\ be}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *\ called\ from\ one\ thread\ at\ a\ time,\ as\ before.}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <atomic>}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ "{}core/component.h"{}}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ "{}core/net.h"{}}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ "{}core/thread-\/pool.h"{}}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00047\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ *\ @brief\ Scheduler\ Class.\ Pass\ based\ event\ scheduler.}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ *\ Holds\ the\ components\ to\ evaluate\ next\ pass,\ a\ timing\ wheel\ of\ delayed}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ *\ outputs\ keyed\ by\ the\ pass\ they\ come\ due,\ and\ the\ nets\ to\ commit.}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00053\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classScheduler}{Scheduler}}}
+\DoxyCodeLine{00054\ \{}
+\DoxyCodeLine{00055\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Smallest\ pass\ (components\ to\ evaluate\ or\ nets\ to\ commit)\ that}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ is\ split\ across\ threads\ by\ default}}
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ *\ Below\ this,\ waking\ the\ pool\ costs\ more\ than\ the\ work\ it\ would\ share.}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ std::size\_t\ K\_PARALLEL\_MIN\_BATCH\ =\ 2048;}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Turns\ multithreaded\ passes\ on\ or\ off}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ enabled\ false\ runs\ every\ pass\ on\ the\ calling\ thread}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ min\_batch\ Smallest\ pass\ that\ is\ split\ across\ threads}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00069\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_parallel(\textcolor{keywordtype}{bool}\ enabled,}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::size\_t\ min\_batch\ =\ K\_PARALLEL\_MIN\_BATCH)}
+\DoxyCodeLine{00071\ \ \ \ \ \{}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ parallel\_\ =\ enabled;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ min\_batch\_\ =\ min\_batch\ ?\ min\_batch\ :\ 1;}
+\DoxyCodeLine{00074\ \ \ \ \ \}}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00076\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ parallel()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ parallel\_;\ \}}
+\DoxyCodeLine{00077\ \ \ \ \ [[nodiscard]]\ std::size\_t\ parallel\_min\_batch()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ min\_batch\_;\ \}}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Current\ simulation\ time}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00082\ \ \ \ \ [[nodiscard]]\ sim\_time\_t\ now()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ now\_;\ \}}
+\DoxyCodeLine{00083\ }
+\DoxyCodeLine{00084\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Total\ number\ of\ component\ evaluations\ used\ for\ testing}}
+\DoxyCodeLine{00086\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00087\ \ \ \ \ [[nodiscard]]\ std::uint64\_t\ evaluations()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ evaluations\_;\ \}}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00089\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00090\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ component\ to\ the\ evaluation\ queue\ for\ next\ pass}}
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ into\ queue}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ If\ a\ component\ has\ already\ been\ added,\ it\ is\ skipped\ during\ the\ pass}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keywordtype}{void}\ schedule\_eval(\mbox{\hyperlink{classComponent}{Component}}*\ c)}
+\DoxyCodeLine{00096\ \ \ \ \ \{}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Get\ current\ time\ +\ 1}}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ sim\_time\_t\ target\ =\ now\_\ +\ 1;}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Check\ if\ component\ is\ already\ in\ queue,\ return\ if\ yes.\ The}}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ exchange\ makes\ sure\ only\ one\ thread\ queues\ it\ during\ a\ parallel}}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ commit.}}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (c-\/>\mbox{\hyperlink{classComponent_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}.load(std::memory\_order\_relaxed)\ ==\ target\ ||}
+\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>\mbox{\hyperlink{classComponent_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}.exchange(target,\ std::memory\_order\_relaxed)\ ==}
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ target)}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Add\ component\ to\ queue\ if\ no}}
+\DoxyCodeLine{00109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (Local*\ l\ =\ local())}
+\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>eval.push\_back(c);}
+\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ \ \ \ \ next\_eval\_.push\_back(c);}
+\DoxyCodeLine{00113\ \ \ \ \ \}}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ a\ delayed\ component\ to\ evaluation\ wheel}}
+\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Component\ to\ be\ added\ to\ wheel}}
+\DoxyCodeLine{00118\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Delay\ time\ for\ component\ to\ be\ added\ at}}
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Event\ tag}}
+\DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{void}\ schedule\_delay(\mbox{\hyperlink{classComponent}{Component}}*\ c,\ sim\_time\_t\ delay,\ std::uint64\_t\ tag)}
+\DoxyCodeLine{00122\ \ \ \ \ \{}
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (Local*\ l\ =\ local())}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>delayed.push\_back(\{delay,\ \{c,\ tag\}\});}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ wheel\_[delay].push\_back(\{c,\ tag\});}
+\DoxyCodeLine{00127\ \ \ \ \ \}}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Puts\ a\ value\ into\ a\ 'drive'\ slot,\ queues\ net\ to\ commit}}
+\DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ driven}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Index\ of\ drive\ slot}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ State\ to\ be\ committed}}
+\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{keywordtype}{void}\ drive(\mbox{\hyperlink{classNet}{Net}}*\ n,\ std::size\_t\ i,\ State\ s)}
+\DoxyCodeLine{00136\ \ \ \ \ \{}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>drive(i,\ s))}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ push\_dirty(n);}
+\DoxyCodeLine{00139\ \ \ \ \ \}}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Adds\ an\ altered\ net\ to\ the\ queue}}
+\DoxyCodeLine{00143\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ added}}
+\DoxyCodeLine{00144\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00145\ \ \ \ \ \textcolor{keywordtype}{void}\ mark\_dirty(\mbox{\hyperlink{classNet}{Net}}*\ n)}
+\DoxyCodeLine{00146\ \ \ \ \ \{}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>mark\_dirty())}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \ \ \ \ push\_dirty(n);}
+\DoxyCodeLine{00149\ \ \ \ \ \}}
+\DoxyCodeLine{00150\ }
+\DoxyCodeLine{00151\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00152\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Commits\ a\ net\ right\ away,\ outside\ of\ the\ queue}}
+\DoxyCodeLine{00153\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ Net\ to\ be\ committed}}
+\DoxyCodeLine{00154\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00155\ \textcolor{comment}{\ \ \ \ \ *\ When\ an\ input\ switch\ is\ added\ or\ changed,\ the\ net\ is\ changed}}
+\DoxyCodeLine{00156\ \textcolor{comment}{\ \ \ \ \ *\ right\ away.\ The\ loads\ will\ then\ be\ updated\ at\ the\ next\ pass.}}
+\DoxyCodeLine{00157\ \textcolor{comment}{\ \ \ \ \ *\ Must\ not\ be\ called\ from\ inside\ evaluate().}}
+\DoxyCodeLine{00158\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00159\ \ \ \ \ \textcolor{keywordtype}{void}\ commit\_now(\mbox{\hyperlink{classNet}{Net}}*\ n)}
+\DoxyCodeLine{00160\ \ \ \ \ \{}
+\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (n-\/>commit())}
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ queue\_loads(n);}
+\DoxyCodeLine{00163\ \ \ \ \ \}}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Returns\ true\ if\ there\ is\ any\ work\ waiting}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00168\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ busy()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00169\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !next\_eval\_.empty()\ ||\ !wheel\_.empty()\ ||\ !dirty\_.empty();}
+\DoxyCodeLine{00171\ \ \ \ \ \}}
+\DoxyCodeLine{00172\ }
+\DoxyCodeLine{00173\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00174\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ one\ pass}}
+\DoxyCodeLine{00175\ \textcolor{comment}{\ \ \ \ \ *\ @return\ true\ if\ a\ net\ has\ changed\ or\ work\ is\ still\ waiting}}
+\DoxyCodeLine{00176\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ false\ when\ the\ circuit\ is\ stable}}
+\DoxyCodeLine{00177\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordtype}{bool}\ step()}
+\DoxyCodeLine{00179\ \ \ \ \ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ increment\ time\ by\ 1}}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ ++now\_;}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ components\ from\ queue\ and\ move\ to\ working\ vector}}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ current\_eval\_.swap(next\_eval\_);}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ next\_eval\_.clear();}
+\DoxyCodeLine{00186\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ new\ items,\ on\ several\ threads\ if\ there\ are\ enough}}
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ evaluations\_\ +=\ current\_eval\_.size();}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ for\_each\_chunk(current\_eval\_.size(),}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this}](std::size\_t\ begin,\ std::size\_t\ end)\ \{}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ for\ (std::size\_t\ i\ =\ begin;\ i\ <\ end;\ ++i)}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ current\_eval\_[i]-\/>evaluate();}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00193\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ current\_eval\_.clear();}
+\DoxyCodeLine{00195\ }
+\DoxyCodeLine{00196\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ work\ on\ delayed\ items\ in\ wheel}}
+\DoxyCodeLine{00197\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ due\ =\ wheel\_.find(now\_);}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (due\ !=\ wheel\_.end())}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00200\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ the\ delayed\ events\ from\ wheel\ and\ move\ to\ temp\ vector}}
+\DoxyCodeLine{00201\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ and\ remove\ events\ from\ the\ wheel}}
+\DoxyCodeLine{00202\ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Event>\ events;}
+\DoxyCodeLine{00203\ \ \ \ \ \ \ \ \ \ \ \ \ events.swap(due-\/>second);}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ \ \ \ \ wheel\_.erase(due);}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ delayed\ events,}}
+\DoxyCodeLine{00206\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ Event\&\ e\ :\ events)}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ e.c-\/>evaluate\_delay(e.tag);}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00209\ }
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ get\ changed\ nets\ from\ queue\ and\ move\ to\ working\ vector}}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ std::atomic<bool>\ changed\ \{\textcolor{keyword}{false}\};}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ committing\_.swap(dirty\_);}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ dirty\_.clear();}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ evaluate\ changed\ nets,\ on\ several\ threads\ if\ there\ are\ enough}}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ for\_each\_chunk(committing\_.size(),}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [\textcolor{keyword}{this},\ \&changed](std::size\_t\ begin,\ std::size\_t\ end)\ \{}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ bool\ any\ =\ false;}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ for\ (std::size\_t\ i\ =\ begin;\ i\ <\ end;\ ++i)}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ if\ a\ net\ changes\ on\ commit,\ queue\ its\ outputs}}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ (committing\_[i]-\/>commit())}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ any\ =\ true;}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ queue\_loads(committing\_[i]);}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00227\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ if\ (any)}
+\DoxyCodeLine{00228\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ changed.store(\textcolor{keyword}{true},\ std::memory\_order\_relaxed);}
+\DoxyCodeLine{00229\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ clear\ the\ temporary\ vector}}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ committing\_.clear();}
+\DoxyCodeLine{00232\ }
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ return\ if\ changed\ or\ busy}}
+\DoxyCodeLine{00234\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ changed.load(std::memory\_order\_relaxed)\ ||\ busy();}
+\DoxyCodeLine{00235\ \ \ \ \ \}}
+\DoxyCodeLine{00236\ }
+\DoxyCodeLine{00237\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00238\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Throws\ away\ all\ queued\ work}}
+\DoxyCodeLine{00239\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keywordtype}{void}\ clear()}
+\DoxyCodeLine{00241\ \ \ \ \ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\mbox{\hyperlink{classComponent}{Component}}*\ c\ :\ next\_eval\_)}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \ \ \ \ c-\/>evaluation\_marker\_.store(-\/1,\ std::memory\_order\_relaxed);}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ next\_eval\_.clear();}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\mbox{\hyperlink{classNet}{Net}}*\ n\ :\ dirty\_)}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \ \ \ \ n-\/>clean();}
+\DoxyCodeLine{00247\ \ \ \ \ \ \ \ \ dirty\_.clear();}
+\DoxyCodeLine{00248\ \ \ \ \ \ \ \ \ wheel\_.clear();}
+\DoxyCodeLine{00249\ \ \ \ \ \}}
+\DoxyCodeLine{00250\ }
+\DoxyCodeLine{00251\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00252\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ the\ simulation\ clock\ to\ zero}}
+\DoxyCodeLine{00253\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00254\ \ \ \ \ \textcolor{keywordtype}{void}\ resetTime()\ \{\ now\_\ =\ 0;\ \}}
+\DoxyCodeLine{00255\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keyword}{struct\ }Event}
+\DoxyCodeLine{00257\ \ \ \ \ \{}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ Component*\ c;}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ std::uint64\_t\ tag;}
+\DoxyCodeLine{00260\ \ \ \ \ \};}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00262\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00263\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ What\ one\ chunk\ of\ a\ parallel\ pass\ queued,\ merged\ after\ it\ ends}}
+\DoxyCodeLine{00264\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keyword}{struct\ }Local}
+\DoxyCodeLine{00266\ \ \ \ \ \{}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ std::vector<Net*>\ dirty;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ std::vector<Component*>\ eval;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00269\ \ \ \ \ \ \ \ \ std::vector<std::pair<sim\_time\_t,\ Event>>\ delayed;\ }
+\DoxyCodeLine{00270\ \ \ \ \ \};}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00272\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00273\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Which\ scheduler\ and\ chunk\ the\ current\ thread\ is\ working\ for}}
+\DoxyCodeLine{00274\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00275\ \textcolor{comment}{\ \ \ \ \ *\ Set\ only\ while\ a\ chunk\ runs.\ Keyed\ by\ scheduler\ so\ that\ a\ circuit}}
+\DoxyCodeLine{00276\ \textcolor{comment}{\ \ \ \ \ *\ simulated\ from\ inside\ another\ one's\ chunk\ still\ uses\ its\ own\ queues.}}
+\DoxyCodeLine{00277\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00278\ \ \ \ \ \textcolor{keyword}{struct\ }Binding}
+\DoxyCodeLine{00279\ \ \ \ \ \{}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Scheduler*\ owner;}
+\DoxyCodeLine{00281\ \ \ \ \ \ \ \ \ Local*\ local;}
+\DoxyCodeLine{00282\ \ \ \ \ \};}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{comment}{//\ zero\ initialized,\ like\ every\ thread\_local:\ no\ owner,\ no\ chunk}}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{thread\_local}\ Binding\ t\_binding;}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00287\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ This\ thread's\ chunk\ buffers,\ or\ nullptr\ outside\ parallel\ work}}
+\DoxyCodeLine{00288\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00289\ \ \ \ \ [[nodiscard]]\ Local*\ local()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00290\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ t\_binding.owner\ ==\ \textcolor{keyword}{this}\ ?\ t\_binding.local\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00292\ \ \ \ \ \}}
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keywordtype}{void}\ push\_dirty(\mbox{\hyperlink{classNet}{Net}}*\ n)}
+\DoxyCodeLine{00295\ \ \ \ \ \{}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (Local*\ l\ =\ local())}
+\DoxyCodeLine{00297\ \ \ \ \ \ \ \ \ \ \ \ \ l-\/>dirty.push\_back(n);}
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ dirty\_.push\_back(n);}
+\DoxyCodeLine{00300\ \ \ \ \ \}}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \ \ \ \ \textcolor{keywordtype}{void}\ queue\_loads(\mbox{\hyperlink{classNet}{Net}}*\ n)}
+\DoxyCodeLine{00303\ \ \ \ \ \{}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\mbox{\hyperlink{classComponent}{Component}}*\ load\ :\ n-\/>outputs())}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ schedule\_eval(load);}
+\DoxyCodeLine{00306\ \ \ \ \ \}}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00308\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00309\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Runs\ body(begin,\ end)\ over\ [0,\ n),\ split\ across\ the\ pool\ if}}
+\DoxyCodeLine{00310\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ the\ pass\ is\ big\ enough}}
+\DoxyCodeLine{00311\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00312\ \textcolor{comment}{\ \ \ \ \ *\ Chunks\ are\ contiguous\ and\ merged\ in\ order,\ so\ the\ queues\ come\ out\ in}}
+\DoxyCodeLine{00313\ \textcolor{comment}{\ \ \ \ \ *\ the\ same\ order\ a\ serial\ run\ would\ give\ whenever\ no\ net\ or\ load\ is}}
+\DoxyCodeLine{00314\ \textcolor{comment}{\ \ \ \ \ *\ shared\ between\ chunks.\ If\ the\ pool\ is\ busy\ (another\ circuit\ is}}
+\DoxyCodeLine{00315\ \textcolor{comment}{\ \ \ \ \ *\ using\ it)\ the\ work\ simply\ runs\ here.}}
+\DoxyCodeLine{00316\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00317\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Body>\ \textcolor{keywordtype}{void}\ for\_each\_chunk(std::size\_t\ n,\ Body\&\&\ body)}
+\DoxyCodeLine{00318\ \ \ \ \ \{}
+\DoxyCodeLine{00319\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (parallel\_\ \&\&\ n\ >=\ min\_batch\_)}
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classThreadPool}{ThreadPool}}\&\ pool\ =\ ThreadPool::shared();}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::size\_t\ chunks\ =}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::min<std::size\_t>(n,\ std::size\_t\ \{pool.size()\}\ *\ 4);}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (chunks\ >\ 1)}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (locals\_.size()\ <\ chunks)}
+\DoxyCodeLine{00327\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ locals\_.resize(chunks);}
+\DoxyCodeLine{00328\ }
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ ThreadPool::Job\ job\ =\ [\&](std::size\_t\ k)\ \{}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ Binding\ saved\ =\ t\_binding;}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ t\_binding\ =\ \{\textcolor{keyword}{this},\ \&locals\_[k]\};}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{try}}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ body(k\ *\ n\ /\ chunks,\ (k\ +\ 1)\ *\ n\ /\ chunks);}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{catch}\ (...)}
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ t\_binding\ =\ saved;}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw};}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ t\_binding\ =\ saved;}
+\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pool.run(chunks,\ job))}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00345\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ merge\_locals(chunks);}
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00349\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00350\ \ \ \ \ \ \ \ \ body(0,\ n);}
+\DoxyCodeLine{00351\ \ \ \ \ \}}
+\DoxyCodeLine{00352\ }
+\DoxyCodeLine{00353\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00354\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Moves\ what\ the\ chunks\ queued\ into\ the\ shared\ queues,\ in\ order}}
+\DoxyCodeLine{00355\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00356\ \ \ \ \ \textcolor{keywordtype}{void}\ merge\_locals(std::size\_t\ chunks)}
+\DoxyCodeLine{00357\ \ \ \ \ \{}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (std::size\_t\ k\ =\ 0;\ k\ <\ chunks;\ ++k)}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ \ \ Local\&\ l\ =\ locals\_[k];}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ \ \ \ \ dirty\_.insert(dirty\_.end(),\ l.dirty.begin(),\ l.dirty.end());}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ \ \ \ \ next\_eval\_.insert(next\_eval\_.end(),\ l.eval.begin(),\ l.eval.end());}
+\DoxyCodeLine{00363\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ [due,\ e]\ :\ l.delayed)}
+\DoxyCodeLine{00364\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ wheel\_[due].push\_back(e);}
+\DoxyCodeLine{00365\ \ \ \ \ \ \ \ \ \ \ \ \ l.dirty.clear();}
+\DoxyCodeLine{00366\ \ \ \ \ \ \ \ \ \ \ \ \ l.eval.clear();}
+\DoxyCodeLine{00367\ \ \ \ \ \ \ \ \ \ \ \ \ l.delayed.clear();}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00369\ \ \ \ \ \}}
+\DoxyCodeLine{00370\ }
+\DoxyCodeLine{00371\ \ \ \ \ sim\_time\_t\ now\_\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00372\ \ \ \ \ std::uint64\_t\ evaluations\_\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00373\ \ \ \ \ std::vector<Component*>\ next\_eval\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00374\ \ \ \ \ std::vector<Component*>\ current\_eval\_;\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00375\ \ \ \ \ std::vector<Net*>\ dirty\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00376\ \ \ \ \ std::vector<Net*>\ committing\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00377\ \ \ \ \ std::map<sim\_time\_t,\ std::vector<Event>>\ wheel\_;\ }
+\DoxyCodeLine{00378\ \ \ \ \ std::vector<Local>\ locals\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00379\ \ \ \ \ \textcolor{keywordtype}{bool}\ parallel\_\ =\ \textcolor{keyword}{true};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00380\ \ \ \ \ std::size\_t\ min\_batch\_\ =\ K\_PARALLEL\_MIN\_BATCH;\ \ \ }
+\DoxyCodeLine{00381\ \};}
 
 \end{DoxyCode}

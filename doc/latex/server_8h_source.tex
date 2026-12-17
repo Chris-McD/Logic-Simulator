@@ -1,145 +1,153 @@
 \doxysection{server.\+h}
 \hypertarget{server_8h_source}{}\label{server_8h_source}\index{src/network/server.h@{src/network/server.h}}
-\doxymbox{\hyperlink{server_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00001}00001\ \textcolor{comment}{/******************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ server.h}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/28}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Implements\ Websockets\ into\ Logic\ Simulator\ to\ allow\ users\ to\ collaborate\ in}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00009}00009\ \textcolor{comment}{\ *\ real\ time.\ Collaborators\ send\ their\ edits\ as\ small\ binary\ ops\ (protocol.h),}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00010}00010\ \textcolor{comment}{\ *\ not\ the\ whole\ circuit.\ The\ server:}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00011}00011\ \textcolor{comment}{\ *\ \ -\/\ puts\ every\ op\ in\ one\ global\ order\ and\ relays\ it\ to\ the\ other}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00012}00012\ \textcolor{comment}{\ *\ \ \ \ collaborators,\ so\ everyone\ applies\ the\ same\ ops\ in\ the\ same\ order;}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00013}00013\ \textcolor{comment}{\ *\ \ -\/\ acknowledges\ each\ batch\ to\ its\ author,\ which\ is\ how\ the\ author's}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00014}00014\ \textcolor{comment}{\ *\ \ \ \ conflict\ handling\ knows\ its\ edits\ have\ been\ ordered\ (circuitsync.h);}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00015}00015\ \textcolor{comment}{\ *\ \ -\/\ keeps\ its\ own\ copy\ of\ the\ circuit\ (just\ ids,\ kinds,\ positions,\ labels,}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00016}00016\ \textcolor{comment}{\ *\ \ \ \ facings\ and\ wires,\ no\ simulation)\ so\ it\ can\ send\ a\ snapshot\ to\ anyone\ who}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00017}00017\ \textcolor{comment}{\ *\ joins;}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00018}00018\ \textcolor{comment}{\ *\ \ -\/\ gives\ every\ collaborator\ a\ user\ id\ and\ relays\ presence\ (cursors\ and}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00019}00019\ \textcolor{comment}{\ *\ \ \ \ selections).\ It\ decides\ who\ gets\ a\ component\ or\ wire\ two\ people\ try\ to}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00020}00020\ \textcolor{comment}{\ *\ \ \ \ select\ at\ once:\ whoever's\ Select\ arrives\ first.}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00021}00021\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00022}00022\ \textcolor{comment}{\ *\ Threading:\ the\ app\ runs\ the\ server\ on\ its\ own\ thread\ (see}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00023}00023\ \textcolor{comment}{\ *\ CircuitSyncServerThread\ in\ serverthread.h)\ so\ relaying\ never\ waits\ on\ the}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00024}00024\ \textcolor{comment}{\ *\ host's\ GUI.\ All\ of\ its\ state\ is\ touched\ only\ from\ that\ thread;\ the\ one}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00025}00025\ \textcolor{comment}{\ *\ exception\ is\ connectionCount(),\ which\ is\ safe\ to\ read\ from\ any\ thread.}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00026}00026\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00027}00027\ \textcolor{comment}{\ *\ *****************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00028}00028\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00029}00029\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00030}00030\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00031}00031\ \textcolor{preprocessor}{\#include\ <QHash>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00032}00032\ \textcolor{preprocessor}{\#include\ <QList>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00033}00033\ \textcolor{preprocessor}{\#include\ <QObject>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00034}00034\ \textcolor{preprocessor}{\#include\ <QWebSocket>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00035}00035\ \textcolor{preprocessor}{\#include\ <QWebSocketServer>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00036}00036\ \textcolor{preprocessor}{\#include\ <atomic>}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00037}00037\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{protocol_8h}{network/protocol.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00038}00038\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00039}\doxymbox{\hyperlink{class_circuit_sync_server}{00039}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit_sync_server_a5edf4f4601ec8033bb16e10767d20ebb}{CircuitSyncServer}}\ :\ \textcolor{keyword}{public}\ QObject}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00040}00040\ \{}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00041}00041\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00042}00042\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Starts\ listening\ for\ collaborators\ on\ every\ network\ interface}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ to\ listen\ on}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Qt\ parent,\ owns\ the\ server}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00047}00047\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00048}00048\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_circuit_sync_server_a5edf4f4601ec8033bb16e10767d20ebb}{CircuitSyncServer}}(quint16\ port,\ QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00049}00049\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_sync_server_a5edf4f4601ec8033bb16e10767d20ebb}{\string~CircuitSyncServer}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00050}00050\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00051}00051\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ true\ if\ the\ server\ started,\ false\ if\ e.g.\ the\ port\ was\ taken}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00054}\doxymbox{\hyperlink{class_circuit_sync_server_a96f713d0780df8da34bb9bf406fb523a}{00054}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_server_a96f713d0780df8da34bb9bf406fb523a}{isListening}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_server_aba55efe130d275a89dbdd40334a424f6}{server\_}}-\/>isListening();\ \}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00055}00055\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Why\ the\ server\ failed\ to\ start}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00059}\doxymbox{\hyperlink{class_circuit_sync_server_ab35181bff4a846e3c18312d0e8266ee8}{00059}}\ \ \ \ \ [[nodiscard]]\ QString\ \doxymbox{\hyperlink{class_circuit_sync_server_ab35181bff4a846e3c18312d0e8266ee8}{errorString}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_server_aba55efe130d275a89dbdd40334a424f6}{server\_}}-\/>errorString();\ \}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00060}00060\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00062}00062\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ connected\ sockets,\ including\ the\ host's\ own\ connection}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Safe\ to\ call\ from\ any\ thread.}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00065}\doxymbox{\hyperlink{class_circuit_sync_server_a9c27fa4208c351084ebf98080af61bb1}{00065}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_circuit_sync_server_a9c27fa4208c351084ebf98080af61bb1}{connectionCount}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00066}00066\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00067}00067\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_circuit_sync_server_a110a8838942b394ea76f468d52d3d0d6}{connection\_count\_}}.load(std::memory\_order\_relaxed);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00068}00068\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00069}00069\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00070}00070\ \textcolor{keyword}{private}\ slots:}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Registers\ a\ new\ collaborator\ and\ sends\ them\ the\ current\ circuit}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00074}00074\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_a1fb94135e47c753a5b5068b8d115c6dd}{onCollaboratorJoined}}();}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00075}00075\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00077}00077\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Applies\ a\ batch\ of\ ops,\ acks\ it,\ and\ relays\ it\ to\ the\ others}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00078}00078\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ data\ A\ protocol.h\ message}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00080}00080\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_ad0b48717cfbecf0c0d3238980cf1c2b0}{onMessageReceived}}(\textcolor{keyword}{const}\ QByteArray\&\ data);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00081}00081\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Removes\ a\ collaborator\ who\ disconnected}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00085}00085\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_a1c6e0cb80e30f508a4ce892ea04f0ef4}{onCollaboratorLeft}}();}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00086}00086\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00088}\doxymbox{\hyperlink{class_circuit_sync_server_a601bb202c06d8ac0640e2d2be5ead433}{00088}}\ \ \ \ \ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{class_circuit_sync_server_a601bb202c06d8ac0640e2d2be5ead433}{Pin}}\ =\ QPair<quint64,\ quint8>;}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00089}00089\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00090}00090\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00091}00091\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Applies\ one\ op\ to\ the\ server's\ copy\ of\ the\ circuit}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ it\ does\ nothing\ (e.g.\ it\ names\ a\ deleted\ component).}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ Collaborators\ would\ ignore\ it\ too,\ so\ it\ is\ not\ relayed.}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00095}00095\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_server_afc6e3f3796e94c23e53d1229a427d1d5}{apply}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_op}{proto::Op}}\&\ op);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00096}00096\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00097}00097\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_a8c80b9fcd4643bec1479708d871855b5}{send}}(QWebSocket*\ to,\ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00098}00098\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00099}00099\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00100}00100\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ a\ message\ to\ every\ collaborator\ except\ @p\ except}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00102}00102\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_aced9fa786eb8450eff491c52416c1171}{sendToOthers}}(QWebSocket*\ except,\ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00103}00103\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00105}00105\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Handles\ a\ Cursor\ or\ Select\ from\ a\ collaborator:\ stamps\ the}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00106}00106\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ sender's\ id\ on\ it,\ records\ it,\ and\ relays\ it}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00107}00107\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00108}00108\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_ac1294b3cbd6ca4f42c75afc7f1eecdf6}{onPresence}}(QWebSocket*\ author,\ \doxymbox{\hyperlink{structproto_1_1_message}{proto::Message}}\ msg);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00109}00109\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Unlocks\ everything\ @p\ user\ had\ selected}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00113}00113\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_circuit_sync_server_a657754a33a58a5003f616ec44b3a2b04}{releaseLocks}}(quint16\ user);}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00114}00114\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00115}00115\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00116}00116\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ whole\ circuit\ as\ ops:\ Reset,\ then\ Add/Connect\ for\ everything}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00117}00117\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00118}00118\ \ \ \ \ [[nodiscard]]\ QList<proto::Op>\ \doxymbox{\hyperlink{class_circuit_sync_server_a2a58f9b28a566519c078d035fa531eaa}{snapshot}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00119}00119\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00120}\doxymbox{\hyperlink{class_circuit_sync_server_aba55efe130d275a89dbdd40334a424f6}{00120}}\ \ \ \ \ QWebSocketServer*\ \doxymbox{\hyperlink{class_circuit_sync_server_aba55efe130d275a89dbdd40334a424f6}{server\_}};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00121}\doxymbox{\hyperlink{class_circuit_sync_server_a8ecd619edd49471f0ea1ffdfb9e88394}{00121}}\ \ \ \ \ QList<QWebSocket*>\ \doxymbox{\hyperlink{class_circuit_sync_server_a8ecd619edd49471f0ea1ffdfb9e88394}{collaborators\_}};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00122}\doxymbox{\hyperlink{class_circuit_sync_server_a110a8838942b394ea76f468d52d3d0d6}{00122}}\ \ \ \ \ std::atomic<int>\ \doxymbox{\hyperlink{class_circuit_sync_server_a110a8838942b394ea76f468d52d3d0d6}{connection\_count\_}}\ \{0\};\ \textcolor{comment}{//\ collaborators\_.size(),\ for}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00123}00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ readers\ on\ other\ threads}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00124}00124\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00125}00125\ \ \ \ \ \textcolor{comment}{//\ The\ shared\ circuit.\ Each\ component\ is\ stored\ as\ the\ Add\ op\ that\ would}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00126}00126\ \ \ \ \ \textcolor{comment}{//\ recreate\ it,\ kept\ up\ to\ date\ by}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00127}00127\ \ \ \ \ \textcolor{comment}{//\ Move/SetLabel/SetSwitch/SetFacing/SetInputs.}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00128}\doxymbox{\hyperlink{class_circuit_sync_server_aefeb2b4ea44aa07fead5a9cf2e07f140}{00128}}\ \ \ \ \ QHash<quint64,\ proto::Op>\ \doxymbox{\hyperlink{class_circuit_sync_server_aefeb2b4ea44aa07fead5a9cf2e07f140}{components\_}};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00129}\doxymbox{\hyperlink{class_circuit_sync_server_ae385c006996878398b3325448cb033e3}{00129}}\ \ \ \ \ QList<quint64>\ \doxymbox{\hyperlink{class_circuit_sync_server_ae385c006996878398b3325448cb033e3}{order\_}};\ \ \ \ \ \textcolor{comment}{//\ ids,\ oldest\ first}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00130}\doxymbox{\hyperlink{class_circuit_sync_server_ac58cab89b6e2c6bdff40744bbf652353}{00130}}\ \ \ \ \ QHash<Pin,\ Pin>\ \doxymbox{\hyperlink{class_circuit_sync_server_ac58cab89b6e2c6bdff40744bbf652353}{wires\_}};\ \ \ \ \textcolor{comment}{//\ input\ pin\ -\/>\ output\ pin\ driving\ it}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00131}\doxymbox{\hyperlink{class_circuit_sync_server_a976988462eebad1053fa5dbff62b1ec8}{00131}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_circuit_sync_server_a976988462eebad1053fa5dbff62b1ec8}{has\_circuit\_}}\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ false\ until\ the\ host\ shares\ its\ circuit}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00132}00132\ }
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00133}00133\ \ \ \ \ \textcolor{comment}{//\ Presence}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00134}\doxymbox{\hyperlink{class_circuit_sync_server_aaf9f04474c552869affe3329f8d0d504}{00134}}\ \ \ \ \ QHash<QWebSocket*,\ quint16>\ \doxymbox{\hyperlink{class_circuit_sync_server_aaf9f04474c552869affe3329f8d0d504}{user\_ids\_}};}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00135}\doxymbox{\hyperlink{class_circuit_sync_server_a389f70580f7b88857438f2791f271f9f}{00135}}\ \ \ \ \ quint16\ \doxymbox{\hyperlink{class_circuit_sync_server_a389f70580f7b88857438f2791f271f9f}{last\_user\_id\_}}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00136}\doxymbox{\hyperlink{class_circuit_sync_server_ab1f499e79faf6eeabd745b94123cb70a}{00136}}\ \ \ \ \ QHash<quint16,\ QByteArray>\ \doxymbox{\hyperlink{class_circuit_sync_server_ab1f499e79faf6eeabd745b94123cb70a}{cursors\_}};\ \ \ \ \ \ \ \ \textcolor{comment}{//\ user\ -\/>\ last\ Cursor\ message}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00137}\doxymbox{\hyperlink{class_circuit_sync_server_a07598306f7129dd0ae38218992b1777e}{00137}}\ \ \ \ \ QHash<quint16,\ proto::Message>\ \doxymbox{\hyperlink{class_circuit_sync_server_a07598306f7129dd0ae38218992b1777e}{selections\_}};\ \textcolor{comment}{//\ user\ -\/>\ what\ they\ hold}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00138}\doxymbox{\hyperlink{class_circuit_sync_server_a9d6763f0264a38994042f93412992c4e}{00138}}\ \ \ \ \ QHash<quint64,\ quint16>\ \doxymbox{\hyperlink{class_circuit_sync_server_a9d6763f0264a38994042f93412992c4e}{comp\_owner\_}};\ \ \ \ \ \ \ \ \textcolor{comment}{//\ locked\ component\ -\/>\ user}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00139}\doxymbox{\hyperlink{class_circuit_sync_server_a1e0731d3c2dc67de27b1d53a3a98473c}{00139}}\ \ \ \ \ QHash<Pin,\ quint16>\ \doxymbox{\hyperlink{class_circuit_sync_server_a1e0731d3c2dc67de27b1d53a3a98473c}{wire\_owner\_}};\ \textcolor{comment}{//\ locked\ wire\ (input\ pin)\ -\/>\ user}}
-\DoxyCodeLine{\Hypertarget{server_8h_source_l00140}00140\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/******************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ server.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/28}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Implements\ Websockets\ into\ Logic\ Simulator\ to\ allow\ users\ to\ collaborate\ in}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ real\ time.\ Collaborators\ send\ their\ edits\ as\ small\ binary\ ops\ (protocol.h),}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ not\ the\ whole\ circuit.\ The\ server:}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ \ -\/\ puts\ every\ op\ in\ one\ global\ order\ and\ relays\ it\ to\ the\ other}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ \ \ \ collaborators,\ so\ everyone\ applies\ the\ same\ ops\ in\ the\ same\ order;}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ \ -\/\ acknowledges\ each\ batch\ to\ its\ author,\ which\ is\ how\ the\ author's}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ \ \ \ conflict\ handling\ knows\ its\ edits\ have\ been\ ordered\ (circuitsync.h);}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ \ -\/\ keeps\ its\ own\ copy\ of\ the\ circuit\ (just\ ids,\ kinds,\ positions,\ labels,}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ \ \ \ facings\ and\ wires,\ no\ simulation)\ and\ tracks\ the\ library\ definitions}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ \ \ \ collaborators\ order,\ so\ it\ can\ send\ a\ snapshot\ to\ anyone\ who\ joins;}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ \ -\/\ gives\ every\ collaborator\ a\ user\ id\ and\ relays\ presence\ (cursors\ and}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ \ \ \ selections).\ It\ decides\ who\ gets\ a\ component\ or\ wire\ two\ people\ try\ to}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ \ \ \ select\ at\ once:\ whoever's\ Select\ arrives\ first.}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ Threading:\ the\ app\ runs\ the\ server\ on\ its\ own\ thread\ (see}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ CircuitSyncServerThread\ in\ serverthread.h)\ so\ relaying\ never\ waits\ on\ the}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ host's\ GUI.\ All\ of\ its\ state\ is\ touched\ only\ from\ that\ thread;\ the\ one}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ exception\ is\ connectionCount(),\ which\ is\ safe\ to\ read\ from\ any\ thread.}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *\ *****************************/}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ <QHash>}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ <QList>}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ <QObject>}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ <QWebSocket>}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#include\ <QWebSocketServer>}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#include\ <atomic>}}
+\DoxyCodeLine{00037\ \textcolor{preprocessor}{\#include\ "{}core/subcircuit.h"{}}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ "{}network/protocol.h"{}}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{keyword}{class\ }CircuitSyncServer\ :\ \textcolor{keyword}{public}\ QObject}
+\DoxyCodeLine{00041\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00043\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Starts\ listening\ for\ collaborators\ on\ every\ network\ interface}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ port\ Port\ to\ listen\ on}}
+\DoxyCodeLine{00047\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ parent\ Qt\ parent,\ owns\ the\ server}}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keyword}{explicit}\ CircuitSyncServer(quint16\ port,\ QObject*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00050\ \ \ \ \ \string~CircuitSyncServer()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ true\ if\ the\ server\ started,\ false\ if\ e.g.\ the\ port\ was\ taken}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00055\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{bool}\ isListening()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ server\_-\/>isListening();\ \}}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Why\ the\ server\ failed\ to\ start}}
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00060\ \ \ \ \ [[nodiscard]]\ QString\ errorString()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ server\_-\/>errorString();\ \}}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Number\ of\ connected\ sockets,\ including\ the\ host's\ own\ connection}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ \ *\ @details\ Safe\ to\ call\ from\ any\ thread.}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00066\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ connectionCount()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00067\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ connection\_count\_.load(std::memory\_order\_relaxed);}
+\DoxyCodeLine{00069\ \ \ \ \ \}}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{private}\ slots:}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Registers\ a\ new\ collaborator\ and\ sends\ them\ the\ current\ circuit}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ onCollaboratorJoined();}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00078\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Applies\ a\ batch\ of\ ops,\ acks\ it,\ and\ relays\ it\ to\ the\ others}}
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ data\ A\ protocol.h\ message}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00081\ \ \ \ \ \textcolor{keywordtype}{void}\ onMessageReceived(\textcolor{keyword}{const}\ QByteArray\&\ data);}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Removes\ a\ collaborator\ who\ disconnected}}
+\DoxyCodeLine{00085\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keywordtype}{void}\ onCollaboratorLeft();}
+\DoxyCodeLine{00087\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keyword}{using\ }Pin\ =\ QPair<quint64,\ quint8>;}
+\DoxyCodeLine{00090\ }
+\DoxyCodeLine{00091\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Applies\ one\ op\ to\ the\ server's\ copy\ of\ the\ circuit}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ if\ it\ does\ nothing\ (e.g.\ it\ names\ a\ deleted\ component).}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ Collaborators\ would\ ignore\ it\ too,\ so\ it\ is\ not\ relayed.}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keywordtype}{bool}\ apply(\textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Op}{proto::Op}}\&\ op);}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keywordtype}{void}\ send(QWebSocket*\ to,\ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00101\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Sends\ a\ message\ to\ every\ collaborator\ except\ @p\ except}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordtype}{void}\ sendToOthers(QWebSocket*\ except,\ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00106\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Handles\ a\ Cursor\ or\ Select\ from\ a\ collaborator:\ stamps\ the}}
+\DoxyCodeLine{00107\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ sender's\ id\ on\ it,\ records\ it,\ and\ relays\ it}}
+\DoxyCodeLine{00108\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00109\ \ \ \ \ \textcolor{keywordtype}{void}\ onPresence(QWebSocket*\ author,\ \mbox{\hyperlink{structproto_1_1Message}{proto::Message}}\ msg);}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Unlocks\ everything\ @p\ user\ had\ selected}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00114\ \ \ \ \ \textcolor{keywordtype}{void}\ releaseLocks(quint16\ user);}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00116\ \textcolor{comment}{\ \ \ \ /****************************************************************************}}
+\DoxyCodeLine{00117\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Everything\ a\ joiner\ needs\ as\ ops:\ Reset,\ then\ Add/Connect\ for}}
+\DoxyCodeLine{00118\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ the\ circuit,\ then\ the\ tracked\ library\ entries\ as\ LibrarySet\ ops}}
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ \ ****************************************************************************/}}
+\DoxyCodeLine{00120\ \ \ \ \ [[nodiscard]]\ QList<proto::Op>\ snapshot()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00121\ }
+\DoxyCodeLine{00122\ \ \ \ \ QWebSocketServer*\ server\_;}
+\DoxyCodeLine{00123\ \ \ \ \ QList<QWebSocket*>\ collaborators\_;}
+\DoxyCodeLine{00124\ \ \ \ \ std::atomic<int>\ connection\_count\_\ \{0\};\ \textcolor{comment}{//\ collaborators\_.size(),\ for}}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ readers\ on\ other\ threads}}
+\DoxyCodeLine{00126\ }
+\DoxyCodeLine{00127\ \ \ \ \ \textcolor{comment}{//\ The\ shared\ circuit.\ Each\ component\ is\ stored\ as\ the\ Add\ op\ that\ would}}
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{comment}{//\ recreate\ it,\ kept\ up\ to\ date\ by}}
+\DoxyCodeLine{00129\ \ \ \ \ \textcolor{comment}{//\ Move/SetLabel/SetSwitch/SetFacing/SetInputs.}}
+\DoxyCodeLine{00130\ \ \ \ \ QHash<quint64,\ proto::Op>\ components\_;}
+\DoxyCodeLine{00131\ \ \ \ \ QList<quint64>\ order\_;\ \ \ \ \ \textcolor{comment}{//\ ids,\ oldest\ first}}
+\DoxyCodeLine{00132\ \ \ \ \ QHash<Pin,\ Pin>\ wires\_;\ \ \ \ \textcolor{comment}{//\ input\ pin\ -\/>\ output\ pin\ driving\ it}}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordtype}{bool}\ has\_circuit\_\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ false\ until\ the\ host\ shares\ its\ circuit}}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00135\ \ \ \ \ \textcolor{comment}{//\ The\ library\ definitions\ ordered\ so\ far,\ by\ name,\ so\ a\ joiner's\ snapshot}}
+\DoxyCodeLine{00136\ \ \ \ \ \textcolor{comment}{//\ carries\ them\ (doc/networking.md,\ "{}Subcircuit\ library\ sync"{}).\ apply()}}
+\DoxyCodeLine{00137\ \ \ \ \ \textcolor{comment}{//\ keeps\ it\ in\ relay\ order;\ a\ rename\ moves\ an\ entry\ under\ its\ new\ name}}
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{comment}{//\ with\ the\ definition\ following}}
+\DoxyCodeLine{00139\ \ \ \ \ QHash<QString,\ SubcircuitDef>\ library\_;}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00141\ \ \ \ \ \textcolor{comment}{//\ Presence}}
+\DoxyCodeLine{00142\ \ \ \ \ QHash<QWebSocket*,\ quint16>\ user\_ids\_;}
+\DoxyCodeLine{00143\ \ \ \ \ quint16\ last\_user\_id\_\ =\ 0;}
+\DoxyCodeLine{00144\ \ \ \ \ QHash<quint16,\ QByteArray>\ cursors\_;\ \ \ \ \ \ \ \ \textcolor{comment}{//\ user\ -\/>\ last\ Cursor\ message}}
+\DoxyCodeLine{00145\ \ \ \ \ QHash<quint16,\ proto::Message>\ selections\_;\ \textcolor{comment}{//\ user\ -\/>\ what\ they\ hold}}
+\DoxyCodeLine{00146\ \ \ \ \ QHash<quint64,\ quint16>\ comp\_owner\_;\ \ \ \ \ \ \ \ \textcolor{comment}{//\ locked\ component\ -\/>\ user}}
+\DoxyCodeLine{00147\ \ \ \ \ QHash<Pin,\ quint16>\ wire\_owner\_;\ \textcolor{comment}{//\ locked\ wire\ (input\ pin)\ -\/>\ user}}
+\DoxyCodeLine{00148\ \};}
 
 \end{DoxyCode}

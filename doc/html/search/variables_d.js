@@ -1,20 +1,4 @@
 var searchData=
 [
-  ['name_0',['name',['../class_subcircuit.html#a003bd997d602212759e3328518f264c7',1,'Subcircuit::name'],['../struct_kind_name.html#afa59fd3cd1f1c704dcf5b4562f88602c',1,'KindName::name'],['../struct_state_name.html#af91e19f043551bd1f5894f8c65534d19',1,'StateName::name']]],
-  ['negate_5fboxes_5f_1',['negate_boxes_',['../class_properties_panel.html#ab3331773849a75ec769a3a4420df155a',1,'PropertiesPanel']]],
-  ['negate_5fgrid_5f_2',['negate_grid_',['../class_properties_panel.html#a409ffb18e40f916ed03dd83d4de43635',1,'PropertiesPanel']]],
-  ['negate_5fgroup_5f_3',['negate_group_',['../class_properties_panel.html#a5aff67af3cfddf9fa10ab7220b3b1b6d',1,'PropertiesPanel']]],
-  ['negated_4',['negated',['../structproto_1_1_op.html#a79485a0af340cc19629adf3f5e8a6d80',1,'proto::Op::negated'],['../struct_op.html#a79485a0af340cc19629adf3f5e8a6d80',1,'Op::negated']]],
-  ['negated_5f_5',['negated_',['../class_basic_component.html#ac5b6a2b0e93cf96d4b134f13fe5e293e',1,'BasicComponent::negated_'],['../class_set_input_count_command.html#aa42787bf4cb70ae7edf7346c4d963a8d',1,'SetInputCountCommand::negated_'],['../class_set_input_negated_command.html#ab29b116ffc3536e888eaecfeea89917e',1,'SetInputNegatedCommand::negated_']]],
-  ['nested_5f_6',['nested_',['../class_circuit.html#a62f93c1d02dca7758d293aaaf9a24da0',1,'Circuit']]],
-  ['net_5fdebug_5fact_5f_7',['net_debug_act_',['../class_main_window.html#a42f8ea540ecedc4e90fb92c11ef8b9e9',1,'MainWindow']]],
-  ['net_5fid_5f_8',['net_id_',['../class_qt_component.html#adc811becad0f732b1cadf4771a5e1c35',1,'QtComponent']]],
-  ['nets_5fby_5flabel_5f_9',['nets_by_label_',['../class_circuit.html#a25e09ba89c0534e8796911a8b31f23d7',1,'Circuit']]],
-  ['new_5fact_5f_10',['new_act_',['../class_main_window.html#a1c933f2f69bf577b9584b286b81a3907',1,'MainWindow']]],
-  ['next_5f_11',['next_',['../class_thread_pool.html#aa23ff1dedf66f93145af629a908449e5',1,'ThreadPool']]],
-  ['next_5feval_5f_12',['next_eval_',['../class_scheduler.html#a174ed290164d0ee6b179b1407b2d4107',1,'Scheduler']]],
-  ['next_5fid_5f_13',['next_id_',['../class_circuit_scene.html#a47c963ef856e101fd234bffdd7a61a37',1,'CircuitScene']]],
-  ['nin_14',['nIn',['../structproto_1_1_op.html#a4fbf5b3dab1fe22509ef197b83614359',1,'proto::Op::nIn'],['../struct_op.html#a4fbf5b3dab1fe22509ef197b83614359',1,'Op::nIn']]],
-  ['nout_15',['nOut',['../structproto_1_1_op.html#abb001776e7eea2bb6a07cc9c68a8588d',1,'proto::Op::nOut'],['../struct_op.html#abb001776e7eea2bb6a07cc9c68a8588d',1,'Op::nOut']]],
-  ['now_5f_16',['now_',['../class_scheduler.html#a05084cf1d4940ad98dc609d4abd10e61',1,'Scheduler']]]
+  ['y_0',['y',['../structSubcircuit_1_1SelectedComponent.html#adfff83a00109e707c315d3591386d2ad',1,'Subcircuit::SelectedComponent::y'],['../structSubcircuit_1_1Pin.html#a5075118ef8d34f4af6698a5b1304d225',1,'Subcircuit::Pin::y'],['../structSubcircuit_1_1ComponentDef.html#a6354ba0b7bf4727ef6791ad811fc50a6',1,'Subcircuit::ComponentDef::y']]]
 ];

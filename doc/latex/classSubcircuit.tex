@@ -1,0 +1,66 @@
+\doxysection{Subcircuit Class Reference}
+\hypertarget{classSubcircuit}{}\label{classSubcircuit}\index{Subcircuit@{Subcircuit}}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{Selected\+Component}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{Component\+Def}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1Endpoint}{Endpoint}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1Wire}{Wire}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1BoundaryWire}{Boundary\+Wire}}
+\item 
+struct \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classSubcircuit_a2c7ea9dfb16294b232b15aa933ff616e}\label{classSubcircuit_a2c7ea9dfb16294b232b15aa933ff616e} 
+using {\bfseries Nested\+Provider} = std\+::function$<$const \mbox{\hyperlink{classSubcircuit}{Subcircuit}}\texorpdfstring{$\ast$}{*}(\mbox{\hyperlink{classBasicComponent}{Basic\+Component}}\texorpdfstring{$\ast$}{*})$>$
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classSubcircuit_a76ea0bd8b1b06c3e08e75228dba43f31}\label{classSubcircuit_a76ea0bd8b1b06c3e08e75228dba43f31} 
+void {\bfseries instantiate} (std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ in\+\_\+nets, std\+::vector$<$ \mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*} $>$ out\+\_\+nets, \mbox{\hyperlink{classCircuit}{Circuit}} \&target) const
+\item 
+\Hypertarget{classSubcircuit_a2ba07587b975b03d42829a06be9c9d53}\label{classSubcircuit_a2ba07587b975b03d42829a06be9c9d53} 
+\mbox{\hyperlink{classSubcircuit}{Subcircuit}} {\bfseries clone} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classSubcircuit_a4dbd8ba8f0d7553df4c4461c1a3a9f3d}\label{classSubcircuit_a4dbd8ba8f0d7553df4c4461c1a3a9f3d} 
+static \mbox{\hyperlink{structSubcircuit_1_1Extraction}{Extraction}} {\bfseries extract} (const std\+::vector$<$ \mbox{\hyperlink{structSubcircuit_1_1SelectedComponent}{Selected\+Component}} $>$ \&selected, std\+::string \mbox{\hyperlink{classSubcircuit_a003bd997d602212759e3328518f264c7}{name}}, const Nested\+Provider \&nested\+\_\+provider=nullptr)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classSubcircuit_a003bd997d602212759e3328518f264c7}\label{classSubcircuit_a003bd997d602212759e3328518f264c7} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::string $>$ {\bfseries name}
+\begin{DoxyCompactList}\small\item\em Name of the definition. \end{DoxyCompactList}\item 
+\Hypertarget{classSubcircuit_ab4cf9ba05177101dc567951546e8abf8}\label{classSubcircuit_ab4cf9ba05177101dc567951546e8abf8} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::vector$<$ \mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}} $>$ $>$ {\bfseries inputs}
+\item 
+\Hypertarget{classSubcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b}\label{classSubcircuit_a6f1991a45eb8d63fce420b6e69c8ee9b} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::vector$<$ \mbox{\hyperlink{structSubcircuit_1_1Pin}{Pin}} $>$ $>$ {\bfseries outputs}
+\begin{DoxyCompactList}\small\item\em Ordered ports. \end{DoxyCompactList}\item 
+\Hypertarget{classSubcircuit_ad5295d95f7c76d558419be38fec65519}\label{classSubcircuit_ad5295d95f7c76d558419be38fec65519} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::vector$<$ \mbox{\hyperlink{structSubcircuit_1_1ComponentDef}{Component\+Def}} $>$ $>$ {\bfseries components}
+\begin{DoxyCompactList}\small\item\em Internal gates. \end{DoxyCompactList}\item 
+\Hypertarget{classSubcircuit_a1fca8fb3f404eafcf2877f0e640b88b5}\label{classSubcircuit_a1fca8fb3f404eafcf2877f0e640b88b5} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::vector$<$ \mbox{\hyperlink{structSubcircuit_1_1Wire}{Wire}} $>$ $>$ {\bfseries wires}
+\begin{DoxyCompactList}\small\item\em Internal and port-\/to-\/gate links. \end{DoxyCompactList}\item 
+\Hypertarget{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190}\label{classSubcircuit_adec88c9babf34aa6ec82b1fbfd16b190} 
+\mbox{\hyperlink{classValueField}{Value\+Field}}$<$ std\+::vector$<$ \mbox{\hyperlink{classSubcircuit}{Subcircuit}} $>$ $>$ {\bfseries nested}
+\begin{DoxyCompactList}\small\item\em Embedded definitions. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/core/subcircuit.\+h\end{DoxyCompactItemize}

@@ -1,218 +1,300 @@
 \doxysection{undocommands.\+h}
 \hypertarget{undocommands_8h_source}{}\label{undocommands_8h_source}\index{src/ui/circuitscene/undocommands.h@{src/ui/circuitscene/undocommands.h}}
-\doxymbox{\hyperlink{undocommands_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ undocommands.h}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/03}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @author\ Ninjune}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00008}00008\ \textcolor{comment}{\ *\ QUndoCommand\ subclasses\ for\ every\ undoable\ edit\ of\ the\ CircuitScene:}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00009}00009\ \textcolor{comment}{\ *\ add,\ remove,\ connect,\ disconnect,\ toggle\ switch,\ rename\ label,\ drag,}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00010}00010\ \textcolor{comment}{\ *\ and\ the\ properties\ panel\ edits\ *facing,\ input\ count,\ input\ negation).}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00012}00012\ \textcolor{comment}{\ *\ Rules\ the\ commands\ follow:}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00013}00013\ \textcolor{comment}{\ *\ \ -\/\ They\ never\ touch\ scene\ internals;\ they\ only\ call\ the\ do*\ operations}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00014}00014\ \textcolor{comment}{\ *\ \ \ \ on\ CircuitScene.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00015}00015\ \textcolor{comment}{\ *\ \ -\/\ They\ never\ keep\ a\ QtWire\ pointer\ (wires\ are\ destroyed\ and\ recreated).}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00016}00016\ \textcolor{comment}{\ *\ \ \ \ A\ wire\ is\ identified\ by\ the\ two\ pins\ it\ joins.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00017}00017\ \textcolor{comment}{\ *\ \ -\/\ A\ component\ that\ is\ out\ of\ the\ scene\ is\ owned\ by\ the\ command\ that}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00018}00018\ \textcolor{comment}{\ *\ \ \ \ removed\ it,\ and\ is\ deleted\ by\ that\ command's\ destructor.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00019}00019\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00020}00020\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00021}00021\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00022}00022\ \textcolor{preprocessor}{\#include\ <QList>}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00023}00023\ \textcolor{preprocessor}{\#include\ <QPointF>}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00024}00024\ \textcolor{preprocessor}{\#include\ <QString>}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00025}00025\ \textcolor{preprocessor}{\#include\ <QUndoCommand>}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00026}00026\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{circuitscene_8h}{ui/circuitscene/circuitscene.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00027}00027\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00028}00028\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00029}00029\ \textcolor{comment}{\ *\ @brief\ Adds\ a\ component\ to\ the\ scene.\ Owns\ the\ component\ until\ the\ first}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00030}00030\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ redo,\ and\ again\ whenever\ the\ add\ is\ undone.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00031}00031\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00032}\doxymbox{\hyperlink{class_add_component_command}{00032}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f}{AddComponentCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00033}00033\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00034}00034\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00035}00035\ \ \ \ \ \doxymbox{\hyperlink{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f}{AddComponentCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00036}00036\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\&\ pos);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00037}00037\ \ \ \ \ \doxymbox{\hyperlink{class_add_component_command_a13ae983f7f46ecf233d72c603897ff3f}{\string~AddComponentCommand}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00038}00038\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00039}00039\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_add_component_command_a9e51cede2e165f0ffa6f9d743fa9ba80}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00040}00040\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_add_component_command_a524ac2ff8a2f164f264406077a804170}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00041}00041\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00042}\doxymbox{\hyperlink{class_add_component_command_af48bb4dd3869997636af8f6ba6512fe5}{00042}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_add_component_command_af48bb4dd3869997636af8f6ba6512fe5}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00043}\doxymbox{\hyperlink{class_add_component_command_ad48c3e0eae438d34733354befa27735e}{00043}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_add_component_command_ad48c3e0eae438d34733354befa27735e}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00044}\doxymbox{\hyperlink{class_add_component_command_acbf61653cba5ecb889140c3ac78edf09}{00044}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{class_add_component_command_acbf61653cba5ecb889140c3ac78edf09}{pos\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00045}\doxymbox{\hyperlink{class_add_component_command_a4c0e3ac550ca2333ad79af1a57ff80c4}{00045}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_add_component_command_a4c0e3ac550ca2333ad79af1a57ff80c4}{owned\_}}\ \{\textcolor{keyword}{true}\};\ \textcolor{comment}{//\ true\ while\ the\ component\ is\ outside\ the\ scene}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00046}00046\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00047}00047\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00048}00048\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00049}00049\ \textcolor{comment}{\ *\ @brief\ Removes\ a\ component\ and\ every\ wire\ attached\ to\ it.\ Undo\ puts\ the}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00050}00050\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ same\ component\ object\ back\ and\ recreates\ the\ wires.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00051}00051\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00052}\doxymbox{\hyperlink{class_remove_component_command}{00052}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154}{RemoveComponentCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00053}00053\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00054}00054\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00055}00055\ \ \ \ \ \doxymbox{\hyperlink{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154}{RemoveComponentCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00056}00056\ \ \ \ \ \doxymbox{\hyperlink{class_remove_component_command_a487c0d79fb8f6dee9780ad79a9038154}{\string~RemoveComponentCommand}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00057}00057\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00058}00058\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_remove_component_command_a6a9f977f714a0e815d9595324b8f7906}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00059}00059\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_remove_component_command_a5d4867a3715f3612479063be12dbc804}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00060}00060\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00061}\doxymbox{\hyperlink{class_remove_component_command_a3079ded883d2afc623c8e3f4281b2749}{00061}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_remove_component_command_a3079ded883d2afc623c8e3f4281b2749}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00062}\doxymbox{\hyperlink{class_remove_component_command_aef7f42cc5588512fa0a6d7fdab9306d0}{00062}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_remove_component_command_aef7f42cc5588512fa0a6d7fdab9306d0}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00063}\doxymbox{\hyperlink{class_remove_component_command_a13d2f978e700eb7102c438015ee0a4c6}{00063}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{class_remove_component_command_a13d2f978e700eb7102c438015ee0a4c6}{pos\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00064}\doxymbox{\hyperlink{class_remove_component_command_a362afa984c5a7a7403ef19a93bb79139}{00064}}\ \ \ \ \ QList<WireEnds>\ \doxymbox{\hyperlink{class_remove_component_command_a362afa984c5a7a7403ef19a93bb79139}{wires\_}};\ \textcolor{comment}{//\ wires\ that\ were\ attached\ when\ removed}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00065}\doxymbox{\hyperlink{class_remove_component_command_a849ea4f3a8f88ec357896bd84b46fb40}{00065}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_remove_component_command_a849ea4f3a8f88ec357896bd84b46fb40}{owned\_}}\ \{\textcolor{keyword}{false}\};\ \ \ \ \textcolor{comment}{//\ true\ while\ the\ component\ is\ outside\ the\ scene}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00066}00066\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00067}00067\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00068}00068\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00069}00069\ \textcolor{comment}{\ *\ @brief\ Wires\ an\ output\ pin\ to\ an\ input\ pin.\ If\ the\ input\ was\ already}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00070}00070\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ driven,\ the\ old\ wire\ is\ remembered\ and\ restored\ on\ undo.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00071}00071\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00072}\doxymbox{\hyperlink{class_connect_command}{00072}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_connect_command_a41f4dd03306864a8f7aa74bfb391bf11}{ConnectCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00073}00073\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00074}00074\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00079}00079\ \ \ \ \ \doxymbox{\hyperlink{class_connect_command_a41f4dd03306864a8f7aa74bfb391bf11}{ConnectCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ out,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ in,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00080}00080\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ replaced\_out);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00081}00081\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00082}00082\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_connect_command_a4c487a7070f3c687acab00d57241ffff}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00083}00083\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_connect_command_a2634123a92f01dbc2083b5031ddb3d20}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00084}00084\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00085}\doxymbox{\hyperlink{class_connect_command_a43817710221f139082b6f0ab860e7c31}{00085}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_connect_command_a43817710221f139082b6f0ab860e7c31}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00086}\doxymbox{\hyperlink{class_connect_command_a8328ad609ea6a8b9c1244a9fc3be48df}{00086}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_connect_command_a8328ad609ea6a8b9c1244a9fc3be48df}{out\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00087}\doxymbox{\hyperlink{class_connect_command_a4c0ff0ce83284dfcb586f12d21b8da04}{00087}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_connect_command_a4c0ff0ce83284dfcb586f12d21b8da04}{in\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00088}\doxymbox{\hyperlink{class_connect_command_acc085152d902329a31e5fd9dc119d094}{00088}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_connect_command_acc085152d902329a31e5fd9dc119d094}{replaced\_out\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00089}00089\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00090}00090\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00091}00091\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00092}00092\ \textcolor{comment}{\ *\ @brief\ Removes\ one\ wire\ (used\ when\ a\ wire\ is\ selected\ and\ deleted).\ Undo}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00093}00093\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ recreates\ it.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00094}00094\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00095}\doxymbox{\hyperlink{class_disconnect_command}{00095}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_disconnect_command_a2dd2202b1755006df4a6c3eb578bce9f}{DisconnectCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00096}00096\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00097}00097\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00098}00098\ \ \ \ \ \doxymbox{\hyperlink{class_disconnect_command_a2dd2202b1755006df4a6c3eb578bce9f}{DisconnectCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ out,\ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ in);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00099}00099\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00100}00100\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_disconnect_command_a4df4a794b2659ce64b30411f0ddccd1b}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00101}00101\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_disconnect_command_abc5483491c90428e514c4c7a6eba438c}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00102}00102\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00103}\doxymbox{\hyperlink{class_disconnect_command_a791403ed0e8235ea6829affb37dd76a5}{00103}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_disconnect_command_a791403ed0e8235ea6829affb37dd76a5}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00104}\doxymbox{\hyperlink{class_disconnect_command_ad28336722aa35d2fb489caa6974d38a7}{00104}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_disconnect_command_ad28336722aa35d2fb489caa6974d38a7}{out\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00105}\doxymbox{\hyperlink{class_disconnect_command_abac60ed9bd66bbd0e720d4ac5d87eb4d}{00105}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_pin}{QtPin}}*\ \doxymbox{\hyperlink{class_disconnect_command_abac60ed9bd66bbd0e720d4ac5d87eb4d}{in\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00106}00106\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00107}00107\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00108}00108\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00109}00109\ \textcolor{comment}{\ *\ @brief\ Changes\ the\ state\ of\ a\ switch.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00110}00110\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00111}\doxymbox{\hyperlink{class_toggle_switch_command}{00111}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_toggle_switch_command_aa1f5d492b49be452d5474680c9e58dcb}{ToggleSwitchCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00112}00112\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00113}00113\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00114}00114\ \ \ \ \ \doxymbox{\hyperlink{class_toggle_switch_command_aa1f5d492b49be452d5474680c9e58dcb}{ToggleSwitchCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_switch}{QtSwitch}}*\ sw,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ before);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00115}00115\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00116}00116\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_toggle_switch_command_a99e647d6371d48f2f83625eb0dfcec3c}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00117}00117\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_toggle_switch_command_a97670c6efa6f7904ca4a6cf58b660727}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00118}00118\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00119}\doxymbox{\hyperlink{class_toggle_switch_command_ab14604ad4c0a4b6c54f0744052cac9bf}{00119}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_toggle_switch_command_ab14604ad4c0a4b6c54f0744052cac9bf}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00120}\doxymbox{\hyperlink{class_toggle_switch_command_a64dfc82251f50c2526a642aaec1bcf86}{00120}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_switch}{QtSwitch}}*\ \doxymbox{\hyperlink{class_toggle_switch_command_a64dfc82251f50c2526a642aaec1bcf86}{sw\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00121}\doxymbox{\hyperlink{class_toggle_switch_command_a02390cf5c28ca9ac8a64a5128f0c9e6d}{00121}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_toggle_switch_command_a02390cf5c28ca9ac8a64a5128f0c9e6d}{before\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00122}00122\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00123}00123\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00124}00124\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00125}00125\ \textcolor{comment}{\ *\ @brief\ Changes\ the\ label\ of\ a\ component.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00126}00126\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00127}\doxymbox{\hyperlink{class_rename_label_command}{00127}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_rename_label_command_ab4b4221d5be2038d615aaa2e111fc011}{RenameLabelCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00128}00128\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00129}00129\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00130}00130\ \ \ \ \ \doxymbox{\hyperlink{class_rename_label_command_ab4b4221d5be2038d615aaa2e111fc011}{RenameLabelCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00131}00131\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ before,\ \textcolor{keyword}{const}\ QString\&\ after);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00132}00132\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00133}00133\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_rename_label_command_affd6a2554cdbaa0574748837e20d7f61}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00134}00134\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_rename_label_command_a1301b6f717570e342ed793de30fd3502}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00135}00135\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00136}\doxymbox{\hyperlink{class_rename_label_command_a98cc65d5e18f8665bcd2c9febf6aced6}{00136}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_rename_label_command_a98cc65d5e18f8665bcd2c9febf6aced6}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00137}\doxymbox{\hyperlink{class_rename_label_command_a90d683b1896c61cf521fa08acbda6411}{00137}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_rename_label_command_a90d683b1896c61cf521fa08acbda6411}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00138}\doxymbox{\hyperlink{class_rename_label_command_ab234ad7d915b92876b8dba60bd9ffac8}{00138}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{class_rename_label_command_ab234ad7d915b92876b8dba60bd9ffac8}{before\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00139}\doxymbox{\hyperlink{class_rename_label_command_aa2ed18a3c4a793abccf440b5df30af56}{00139}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{class_rename_label_command_aa2ed18a3c4a793abccf440b5df30af56}{after\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00140}00140\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00141}00141\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00142}00142\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00143}00143\ \textcolor{comment}{\ *\ @brief\ Drags\ a\ QtComponent\ from\ one\ position\ to\ another.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00144}00144\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00145}\doxymbox{\hyperlink{class_drag_command}{00145}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_drag_command_a3686e7fd31b4d2192f65dfae826abd24}{DragCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00146}00146\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00147}00147\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00148}00148\ \ \ \ \ \doxymbox{\hyperlink{class_drag_command_a3686e7fd31b4d2192f65dfae826abd24}{DragCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,\ \textcolor{keyword}{const}\ QPointF\&\ before,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00149}00149\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\&\ after);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00150}00150\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00151}00151\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_drag_command_a1b06e44bcc5fcb3ddbdf20b85d905ac7}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00152}00152\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_drag_command_a6a51f85fd3224c9406f3168790dd9b00}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00153}00153\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00154}\doxymbox{\hyperlink{class_drag_command_a532dbde0fe8e2b7dcd19e492db263cbe}{00154}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_drag_command_a532dbde0fe8e2b7dcd19e492db263cbe}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00155}\doxymbox{\hyperlink{class_drag_command_a45f2a8127e9eda0c05231422d89654bb}{00155}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_drag_command_a45f2a8127e9eda0c05231422d89654bb}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00156}\doxymbox{\hyperlink{class_drag_command_ac4fd4e558a85b6e3609d52c904c8d221}{00156}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{class_drag_command_ac4fd4e558a85b6e3609d52c904c8d221}{before\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00157}\doxymbox{\hyperlink{class_drag_command_aa74c335ef0a42ab7ab587df13eecd251}{00157}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{class_drag_command_aa74c335ef0a42ab7ab587df13eecd251}{after\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00158}00158\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00159}00159\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00160}00160\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00161}00161\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00162}00162\ \textcolor{comment}{\ *\ @brief\ Turns\ a\ component\ to\ face\ a\ new\ direction.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00163}00163\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00164}\doxymbox{\hyperlink{class_set_facing_command}{00164}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_set_facing_command_a97488d477acd635829ec17e80b74ca3a}{SetFacingCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00165}00165\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00166}00166\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00167}00167\ \ \ \ \ \doxymbox{\hyperlink{class_set_facing_command_a97488d477acd635829ec17e80b74ca3a}{SetFacingCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,\ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ before,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00168}00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ after);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00169}00169\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00170}00170\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_facing_command_a9d37e27cd72b2eace5c42671ea131ffe}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00171}00171\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_facing_command_a0b727f8200caeb3c1ac80084b916e88b}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00172}00172\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00173}\doxymbox{\hyperlink{class_set_facing_command_a25be3e55dd1cef1ef2351d1b3742238f}{00173}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_set_facing_command_a25be3e55dd1cef1ef2351d1b3742238f}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00174}\doxymbox{\hyperlink{class_set_facing_command_ae23c36bb4ee6b8623af33e8accdc4ebe}{00174}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_set_facing_command_ae23c36bb4ee6b8623af33e8accdc4ebe}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00175}\doxymbox{\hyperlink{class_set_facing_command_a01ffcf602a28e1bf6f2acb9c8c2c288c}{00175}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ \doxymbox{\hyperlink{class_set_facing_command_a01ffcf602a28e1bf6f2acb9c8c2c288c}{before\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00176}\doxymbox{\hyperlink{class_set_facing_command_a4f64d134dd3faaf4ee206e6ab6699cac}{00176}}\ \ \ \ \ \doxymbox{\hyperlink{facing_8h_ae4b6dfb44a913b0e5ca9db5445e58049}{Facing}}\ \doxymbox{\hyperlink{class_set_facing_command_a4f64d134dd3faaf4ee206e6ab6699cac}{after\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00177}00177\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00178}00178\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00179}00179\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00180}00180\ \textcolor{comment}{\ *\ @brief\ Changes\ how\ many\ inputs\ a\ component\ has.\ When\ inputs\ are\ removed,}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00181}00181\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ their\ wires\ and\ negation\ flags\ are\ remembered\ and\ restored\ on\ undo.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00182}00182\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00183}\doxymbox{\hyperlink{class_set_input_count_command}{00183}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_set_input_count_command_abce8b463d6b845b9a08957331ea77584}{SetInputCountCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00184}00184\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00185}00185\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00186}00186\ \ \ \ \ \doxymbox{\hyperlink{class_set_input_count_command_abce8b463d6b845b9a08957331ea77584}{SetInputCountCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,\ \textcolor{keywordtype}{int}\ before,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00187}00187\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ after);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00188}00188\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00189}00189\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_input_count_command_a8f99cb51a4cae034627cd7175f4af996}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00190}00190\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_input_count_command_afa726b18d63e3bed5a69fe6c45602734}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00191}00191\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00192}\doxymbox{\hyperlink{class_set_input_count_command_a10deb19ab77156eee0fb3f93af62ec7c}{00192}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_set_input_count_command_a10deb19ab77156eee0fb3f93af62ec7c}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00193}\doxymbox{\hyperlink{class_set_input_count_command_ac694e5cda1ef74dd0f41f56f1db995b7}{00193}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_set_input_count_command_ac694e5cda1ef74dd0f41f56f1db995b7}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00194}\doxymbox{\hyperlink{class_set_input_count_command_ad2d79d3c78ee2db23541c39b3f7e9195}{00194}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_set_input_count_command_ad2d79d3c78ee2db23541c39b3f7e9195}{before\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00195}\doxymbox{\hyperlink{class_set_input_count_command_ac003f301381a60b116ac77b6167b9513}{00195}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_set_input_count_command_ac003f301381a60b116ac77b6167b9513}{after\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00196}\doxymbox{\hyperlink{class_set_input_count_command_a97bc5b13524f2de6f22efd8a6a88aaef}{00196}}\ \ \ \ \ QList<WireEnds>\ \doxymbox{\hyperlink{class_set_input_count_command_a97bc5b13524f2de6f22efd8a6a88aaef}{wires\_}};\ \textcolor{comment}{//\ wires\ on\ the\ removed\ inputs}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00197}\doxymbox{\hyperlink{class_set_input_count_command_aa42787bf4cb70ae7edf7346c4d963a8d}{00197}}\ \ \ \ \ QList<bool>\ \doxymbox{\hyperlink{class_set_input_count_command_aa42787bf4cb70ae7edf7346c4d963a8d}{negated\_}};\ \ \ \textcolor{comment}{//\ negation\ of\ the\ removed\ inputs,\ from\ index\ after}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00198}00198\ \};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00199}00199\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00200}00200\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00201}00201\ \textcolor{comment}{\ *\ @brief\ Negates\ or\ un-\/negates\ one\ input\ of\ a\ component.}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00202}00202\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00203}\doxymbox{\hyperlink{class_set_input_negated_command}{00203}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_set_input_negated_command_a6989d51795d7197da7bac280a4799ad9}{SetInputNegatedCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00204}00204\ \{}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00205}00205\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00206}00206\ \ \ \ \ \doxymbox{\hyperlink{class_set_input_negated_command_a6989d51795d7197da7bac280a4799ad9}{SetInputNegatedCommand}}(\doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ scene,\ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ comp,\ \textcolor{keywordtype}{int}\ index,}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00207}00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ negated);}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00208}00208\ }
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00209}00209\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_input_negated_command_abaf565b4e6165d30474bd1fac51d3016}{undo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00210}00210\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_set_input_negated_command_a8ac00a29e166dea979056467455f40d9}{redo}}()\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00211}00211\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00212}\doxymbox{\hyperlink{class_set_input_negated_command_a7e88541826fbc923ea4909c971021f26}{00212}}\ \ \ \ \ \doxymbox{\hyperlink{class_circuit_scene}{CircuitScene}}*\ \doxymbox{\hyperlink{class_set_input_negated_command_a7e88541826fbc923ea4909c971021f26}{scene\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00213}\doxymbox{\hyperlink{class_set_input_negated_command_a09bfd5a4870443f93743eb3ed6fadcaa}{00213}}\ \ \ \ \ \doxymbox{\hyperlink{class_qt_component}{QtComponent}}*\ \doxymbox{\hyperlink{class_set_input_negated_command_a09bfd5a4870443f93743eb3ed6fadcaa}{comp\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00214}\doxymbox{\hyperlink{class_set_input_negated_command_add13e8d12a1fdee060dac8bd81d1c447}{00214}}\ \ \ \ \ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{class_set_input_negated_command_add13e8d12a1fdee060dac8bd81d1c447}{index\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00215}\doxymbox{\hyperlink{class_set_input_negated_command_ab29b116ffc3536e888eaecfeea89917e}{00215}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_set_input_negated_command_ab29b116ffc3536e888eaecfeea89917e}{negated\_}};}
-\DoxyCodeLine{\Hypertarget{undocommands_8h_source_l00216}00216\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ undocommands.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/03}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ QUndoCommand\ subclasses\ for\ every\ undoable\ edit\ of\ the\ CircuitScene:}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ add,\ remove,\ connect,\ disconnect,\ toggle\ switch,\ rename\ label,\ drag,}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ the\ properties\ panel\ edits\ *facing,\ input\ count,\ input\ negation),\ and}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ subcircuit\ definition\ edits\ (instance\ and\ library\ fan-\/out).}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ Rules\ the\ commands\ follow:}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ \ -\/\ They\ never\ touch\ scene\ internals;\ they\ only\ call\ the\ do*\ operations}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ \ \ \ on\ CircuitScene.}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ \ -\/\ They\ never\ keep\ a\ QtWire\ pointer\ (wires\ are\ destroyed\ and\ recreated).}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *\ \ \ \ A\ wire\ is\ identified\ by\ the\ two\ pins\ it\ joins.}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ \ -\/\ A\ component\ that\ is\ out\ of\ the\ scene\ is\ owned\ by\ the\ command\ that}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ \ \ \ removed\ it,\ and\ is\ deleted\ by\ that\ command's\ destructor.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <QList>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <QPointF>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <QUndoCommand>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ "{}ui/circuitscene/circuitscene.h"{}}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}ui/subcircuit/subcircuitlibrary.h"{}}}
+\DoxyCodeLine{00030\ }
+\DoxyCodeLine{00031\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuitSync}{CircuitSync}};}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ @brief\ Adds\ a\ component\ to\ the\ scene.\ Owns\ the\ component\ until\ the\ first}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ redo,\ and\ again\ whenever\ the\ add\ is\ undone.}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }AddComponentCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00038\ \{}
+\DoxyCodeLine{00039\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00040\ \ \ \ \ AddComponentCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,}
+\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\&\ pos);}
+\DoxyCodeLine{00042\ \ \ \ \ \string~AddComponentCommand()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00046\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00047\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00048\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00049\ \ \ \ \ QPointF\ pos\_;}
+\DoxyCodeLine{00050\ \ \ \ \ \textcolor{keywordtype}{bool}\ owned\_\ \{\textcolor{keyword}{true}\};\ \textcolor{comment}{//\ true\ while\ the\ component\ is\ outside\ the\ scene}}
+\DoxyCodeLine{00051\ \};}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00053\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ *\ @brief\ Removes\ a\ component\ and\ every\ wire\ attached\ to\ it.\ Undo\ puts\ the}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ same\ component\ object\ back\ and\ recreates\ the\ wires.}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00057\ \textcolor{keyword}{class\ }RemoveComponentCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00058\ \{}
+\DoxyCodeLine{00059\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00060\ \ \ \ \ RemoveComponentCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp);}
+\DoxyCodeLine{00061\ \ \ \ \ \string~RemoveComponentCommand()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00065\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00066\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00067\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00068\ \ \ \ \ QPointF\ pos\_;}
+\DoxyCodeLine{00069\ \ \ \ \ QList<WireEnds>\ wires\_;\ \textcolor{comment}{//\ wires\ that\ were\ attached\ when\ removed}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{bool}\ owned\_\ \{\textcolor{keyword}{false}\};\ \ \ \ \textcolor{comment}{//\ true\ while\ the\ component\ is\ outside\ the\ scene}}
+\DoxyCodeLine{00071\ \};}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00073\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ *\ @brief\ Wires\ an\ output\ pin\ to\ an\ input\ pin.\ If\ the\ input\ was\ already}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ driven,\ the\ old\ wire\ is\ remembered\ and\ restored\ on\ undo.}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00077\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classConnectCommand_a41f4dd03306864a8f7aa74bfb391bf11}{ConnectCommand}}\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00078\ \{}
+\DoxyCodeLine{00079\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00084\ \ \ \ \ \mbox{\hyperlink{classConnectCommand_a41f4dd03306864a8f7aa74bfb391bf11}{ConnectCommand}}(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ out,\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ in,}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ replaced\_out);}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00089\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00090\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00091\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ out\_;}
+\DoxyCodeLine{00092\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ in\_;}
+\DoxyCodeLine{00093\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ replaced\_out\_;}
+\DoxyCodeLine{00094\ \};}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00096\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ *\ @brief\ Removes\ one\ wire\ (used\ when\ a\ wire\ is\ selected\ and\ deleted).\ Undo}}
+\DoxyCodeLine{00098\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ recreates\ it.}}
+\DoxyCodeLine{00099\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00100\ \textcolor{keyword}{class\ }DisconnectCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00101\ \{}
+\DoxyCodeLine{00102\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00103\ \ \ \ \ DisconnectCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ out,\ \mbox{\hyperlink{classQtPin}{QtPin}}*\ in);}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00107\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00108\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00109\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ out\_;}
+\DoxyCodeLine{00110\ \ \ \ \ \mbox{\hyperlink{classQtPin}{QtPin}}*\ in\_;}
+\DoxyCodeLine{00111\ \};}
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00114\ \textcolor{comment}{\ *\ @brief\ Changes\ the\ state\ of\ a\ switch.}}
+\DoxyCodeLine{00115\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00116\ \textcolor{keyword}{class\ }ToggleSwitchCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00117\ \{}
+\DoxyCodeLine{00118\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00119\ \ \ \ \ ToggleSwitchCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtSwitch}{QtSwitch}}*\ sw,\ State\ before);}
+\DoxyCodeLine{00120\ }
+\DoxyCodeLine{00121\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00123\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00124\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00125\ \ \ \ \ \mbox{\hyperlink{classQtSwitch}{QtSwitch}}*\ sw\_;}
+\DoxyCodeLine{00126\ \ \ \ \ State\ before\_;}
+\DoxyCodeLine{00127\ \};}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00129\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00130\ \textcolor{comment}{\ *\ @brief\ Changes\ the\ label\ of\ a\ component.}}
+\DoxyCodeLine{00131\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00132\ \textcolor{keyword}{class\ }RenameLabelCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00133\ \{}
+\DoxyCodeLine{00134\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00135\ \ \ \ \ RenameLabelCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QString\&\ before,\ \textcolor{keyword}{const}\ QString\&\ after);}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00138\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00139\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00140\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00141\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00142\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00143\ \ \ \ \ QString\ before\_;}
+\DoxyCodeLine{00144\ \ \ \ \ QString\ after\_;}
+\DoxyCodeLine{00145\ \};}
+\DoxyCodeLine{00146\ }
+\DoxyCodeLine{00147\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ *\ @brief\ Drags\ a\ QtComponent\ from\ one\ position\ to\ another.}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00150\ \textcolor{keyword}{class\ }DragCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00151\ \{}
+\DoxyCodeLine{00152\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00153\ \ \ \ \ DragCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,\ \textcolor{keyword}{const}\ QPointF\&\ before,}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QPointF\&\ after);}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00157\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00158\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00159\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00160\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00161\ \ \ \ \ QPointF\ before\_;}
+\DoxyCodeLine{00162\ \ \ \ \ QPointF\ after\_;}
+\DoxyCodeLine{00163\ \};}
+\DoxyCodeLine{00164\ }
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ *\ @brief\ Turns\ a\ component\ to\ face\ a\ new\ direction.}}
+\DoxyCodeLine{00168\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00169\ \textcolor{keyword}{class\ }SetFacingCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00170\ \{}
+\DoxyCodeLine{00171\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00172\ \ \ \ \ SetFacingCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,\ Facing\ before,}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Facing\ after);}
+\DoxyCodeLine{00174\ }
+\DoxyCodeLine{00175\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00176\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00177\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00178\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00179\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00180\ \ \ \ \ Facing\ before\_;}
+\DoxyCodeLine{00181\ \ \ \ \ Facing\ after\_;}
+\DoxyCodeLine{00182\ \};}
+\DoxyCodeLine{00183\ }
+\DoxyCodeLine{00184\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00185\ \textcolor{comment}{\ *\ @brief\ Changes\ how\ many\ inputs\ a\ component\ has.\ When\ inputs\ are\ removed,}}
+\DoxyCodeLine{00186\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ their\ wires\ and\ negation\ flags\ are\ remembered\ and\ restored\ on\ undo.}}
+\DoxyCodeLine{00187\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00188\ \textcolor{keyword}{class\ }SetInputCountCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00189\ \{}
+\DoxyCodeLine{00190\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00191\ \ \ \ \ SetInputCountCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,\ \textcolor{keywordtype}{int}\ before,}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ after);}
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00196\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00197\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00198\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keywordtype}{int}\ before\_;}
+\DoxyCodeLine{00200\ \ \ \ \ \textcolor{keywordtype}{int}\ after\_;}
+\DoxyCodeLine{00201\ \ \ \ \ QList<WireEnds>\ wires\_;\ \textcolor{comment}{//\ wires\ on\ the\ removed\ inputs}}
+\DoxyCodeLine{00202\ \ \ \ \ QList<bool>\ negated\_;\ \ \ \textcolor{comment}{//\ negation\ of\ the\ removed\ inputs,\ from\ index\ after}}
+\DoxyCodeLine{00203\ \};}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00206\ \textcolor{comment}{\ *\ @brief\ Negates\ or\ un-\/negates\ one\ input\ of\ a\ component.}}
+\DoxyCodeLine{00207\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00208\ \textcolor{keyword}{class\ }SetInputNegatedCommand\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00209\ \{}
+\DoxyCodeLine{00210\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00211\ \ \ \ \ SetInputNegatedCommand(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp,\ \textcolor{keywordtype}{int}\ index,}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ negated);}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00216\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00217\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00218\ \ \ \ \ \mbox{\hyperlink{classQtComponent}{QtComponent}}*\ comp\_;}
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keywordtype}{int}\ index\_;}
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{keywordtype}{bool}\ negated\_;}
+\DoxyCodeLine{00221\ \};}
+\DoxyCodeLine{00222\ }
+\DoxyCodeLine{00223\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00224\ \textcolor{comment}{\ *\ @brief\ Applies\ a\ subcircuit\ definition\ edit,\ in\ two\ modes:}}
+\DoxyCodeLine{00225\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ instance\ mode\ replaces\ one\ instance's\ definition\ and\ marks\ it}}
+\DoxyCodeLine{00226\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ diverged;\ definition\ mode\ replaces\ the\ library\ entry\ and\ rebuilds}}
+\DoxyCodeLine{00227\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ every\ non-\/diverged\ instance\ of\ that\ name.}}
+\DoxyCodeLine{00228\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00229\ \textcolor{comment}{\ *\ Instances\ are\ recorded\ by\ netId,\ never\ by\ pointer:\ a\ target\ that\ left\ the}}
+\DoxyCodeLine{00230\ \textcolor{comment}{\ *\ scene\ is\ looked\ up\ at\ apply/undo\ time\ and\ skipped\ when\ missing.\ A\ target}}
+\DoxyCodeLine{00231\ \textcolor{comment}{\ *\ that\ is\ diverged\ keeps\ its\ own\ definition.\ The\ definition\ fan-\/out\ is}}
+\DoxyCodeLine{00232\ \textcolor{comment}{\ *\ pushed\ as\ one\ macro,\ so\ the\ whole\ rebuild\ undoes\ in\ a\ single\ step.}}
+\DoxyCodeLine{00233\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00234\ \textcolor{keyword}{class\ }ApplySubcircuitEdit\ :\ \textcolor{keyword}{public}\ QUndoCommand}
+\DoxyCodeLine{00235\ \{}
+\DoxyCodeLine{00236\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00237\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00238\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ One\ instance\ a\ definition\ edit\ may\ rebuild}}
+\DoxyCodeLine{00239\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00240\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structApplySubcircuitEdit_1_1Target}{Target}}}
+\DoxyCodeLine{00241\ \ \ \ \ \{}
+\DoxyCodeLine{00242\ \ \ \ \ \ \ \ \ quint64\ \textcolor{keywordtype}{id}\ =\ 0;\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ SubcircuitDef\ \mbox{\hyperlink{structApplySubcircuitEdit_1_1Target_a46e06ec3b0942ec8ae3e4e22ed867b62}{def}};\ \ \ \ \ }
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structApplySubcircuitEdit_1_1Target_a256e437a5851fe88091a7a3eacebaa7d}{diverged}}\ =\ \textcolor{keyword}{false};\ }
+\DoxyCodeLine{00245\ \ \ \ \ \};}
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00248\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Instance\ mode:\ edits\ one\ instance}}
+\DoxyCodeLine{00249\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scene\ Scene\ the\ instance\ lives\ in}}
+\DoxyCodeLine{00250\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ instance\_id\ netId\ of\ the\ instance\ being\ edited}}
+\DoxyCodeLine{00251\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ old\_def\ Definition\ the\ instance\ carried\ before\ the\ edit}}
+\DoxyCodeLine{00252\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ old\_diverged\ Its\ diverged\ flag\ before\ the\ edit}}
+\DoxyCodeLine{00253\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ new\_def\ Replacement\ definition}}
+\DoxyCodeLine{00254\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00255\ \ \ \ \ ApplySubcircuitEdit(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ quint64\ instance\_id,}
+\DoxyCodeLine{00256\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SubcircuitDef\ old\_def,\ \textcolor{keywordtype}{bool}\ old\_diverged,}
+\DoxyCodeLine{00257\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SubcircuitDef\ new\_def);}
+\DoxyCodeLine{00258\ }
+\DoxyCodeLine{00259\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00260\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Definition\ mode:\ edits\ the\ library\ entry\ and\ its\ fan-\/out}}
+\DoxyCodeLine{00261\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ scene\ Scene\ the\ instances\ live\ in}}
+\DoxyCodeLine{00262\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ library\ Library\ whose\ entry\ is\ replaced}}
+\DoxyCodeLine{00263\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ lib\_name\ Name\ of\ the\ edited\ definition}}
+\DoxyCodeLine{00264\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ old\_lib\_def\ Library\ entry\ before\ the\ edit}}
+\DoxyCodeLine{00265\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ old\_lib\_def\_existed\ Whether\ the\ name\ was\ in\ the\ library}}
+\DoxyCodeLine{00266\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ targets\ Instances\ of\ that\ name,\ recorded\ up\ front}}
+\DoxyCodeLine{00267\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ new\_def\ Replacement\ definition}}
+\DoxyCodeLine{00268\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ sync\ Session\ the\ library\ entry\ is\ shared\ with,\ or\ nullptr}}
+\DoxyCodeLine{00269\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00270\ \ \ \ \ ApplySubcircuitEdit(\mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene,\ \mbox{\hyperlink{classSubcircuitLibrary}{SubcircuitLibrary}}*\ library,}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ lib\_name,\ SubcircuitDef\ old\_lib\_def,}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ old\_lib\_def\_existed,\ \textcolor{keyword}{const}\ QList<Target>\&\ targets,}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SubcircuitDef\ new\_def,\ \mbox{\hyperlink{classCircuitSync}{CircuitSync}}*\ sync\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00274\ }
+\DoxyCodeLine{00275\ \ \ \ \ \textcolor{keywordtype}{void}\ undo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00276\ \ \ \ \ \textcolor{keywordtype}{void}\ redo()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00277\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00278\ \ \ \ \ \textcolor{keyword}{enum\ class}\ Mode\ \{\ INSTANCE,\ DEFINITION\ \};}
+\DoxyCodeLine{00279\ }
+\DoxyCodeLine{00280\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00281\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Looks\ an\ instance\ up\ by\ its\ recorded\ id}}
+\DoxyCodeLine{00282\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ instance,\ or\ nullptr\ when\ it\ left\ the\ scene}}
+\DoxyCodeLine{00283\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00284\ \ \ \ \ [[nodiscard]]\ \mbox{\hyperlink{classQtCircuit}{QtCircuit}}*\ find(quint64\ \textcolor{keywordtype}{id})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00285\ }
+\DoxyCodeLine{00286\ \ \ \ \ Mode\ mode\_;}
+\DoxyCodeLine{00287\ \ \ \ \ \mbox{\hyperlink{classCircuitScene}{CircuitScene}}*\ scene\_;}
+\DoxyCodeLine{00288\ \ \ \ \ \mbox{\hyperlink{classSubcircuitLibrary}{SubcircuitLibrary}}*\ library\_\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00289\ \ \ \ \ std::string\ lib\_name\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00290\ \ \ \ \ SubcircuitDef\ old\_lib\_def\_;\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordtype}{bool}\ old\_lib\_def\_existed\_\ =\ \textcolor{keyword}{false};\ \ \ \ \ }
+\DoxyCodeLine{00292\ \ \ \ \ QList<Target>\ targets\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00293\ \ \ \ \ \mbox{\hyperlink{classCircuitSync}{CircuitSync}}*\ sync\_\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00294\ \ \ \ \ quint64\ instance\_id\_\ =\ 0;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00295\ \ \ \ \ SubcircuitDef\ old\_def\_;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keywordtype}{bool}\ old\_diverged\_\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00297\ \ \ \ \ SubcircuitDef\ new\_def\_;}
+\DoxyCodeLine{00298\ \};}
 
 \end{DoxyCode}

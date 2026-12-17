@@ -1,84 +1,84 @@
 \doxysection{launchwindow.\+h}
 \hypertarget{launchwindow_8h_source}{}\label{launchwindow_8h_source}\index{src/ui/launchwindow/launchwindow.h@{src/ui/launchwindow/launchwindow.h}}
-\doxymbox{\hyperlink{launchwindow_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ launchwindow.h}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/21}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ LaunchWindow\ class\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00009}00009\ \textcolor{comment}{\ *\ The\ first\ window\ shown\ on\ startup:\ create\ a\ new\ project,\ open\ one\ from}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00010}00010\ \textcolor{comment}{\ *\ disk\ or\ the\ recent\ list,\ start/join\ a\ collaboration\ session,\ or\ open\ the}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00011}00011\ \textcolor{comment}{\ *\ demo\ circuit.\ Each\ choice\ opens\ a\ MainWindow\ and\ closes\ the\ launcher.}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00013}00013\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00014}00014\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00015}00015\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <QWidget>}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00017}00017\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00018}00018\ QT\_BEGIN\_NAMESPACE}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00019}00019\ \textcolor{keyword}{class\ }QListWidget;}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00020}00020\ \textcolor{keyword}{class\ }QListWidgetItem;}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00021}00021\ QT\_END\_NAMESPACE}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00022}00022\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00023}00023\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_main_window}{MainWindow}};}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00024}00024\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00025}00025\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00026}00026\ \textcolor{comment}{\ *\ @brief\ LaunchWindow\ Class.\ Startup\ screen\ for\ picking\ a\ project.}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00027}00027\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00028}\doxymbox{\hyperlink{class_launch_window}{00028}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_launch_window_a5c75604c71a5b4b27314dad4957a0c82}{LaunchWindow}}\ :\ \textcolor{keyword}{public}\ QWidget}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00029}00029\ \{}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00030}00030\ \ \ \ \ Q\_OBJECT}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00031}00031\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00032}00032\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_launch_window_a5c75604c71a5b4b27314dad4957a0c82}{LaunchWindow}}(QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00033}00033\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00034}00034\ \textcolor{keyword}{private}\ slots:}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00035}00035\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00036}00036\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ an\ empty,\ untitled\ project}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00038}00038\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_a8de5fcb809df8f448eba8cf2863cda5f}{newProject}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Asks\ for\ a\ project\ file\ and\ opens\ it}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00042}00042\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_a73164a0f6dc868767206fc29241967d7}{openProject}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ the\ recent\ project\ that\ was\ activated\ in\ the\ list}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ item\ The\ activated\ list\ entry}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00047}00047\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_ad7e88949af5350dffdc861e5237104d3}{openRecent}}(QListWidgetItem*\ item);}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00048}00048\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00049}00049\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ collaboration\ window,\ then\ hosts\ or\ joins}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00050}00050\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00051}00051\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_a86662b2a7a40520d0d1ec16026ff3643}{collaborate}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00052}00052\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00053}00053\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ the\ starter\ demo\ circuit}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00054}00054\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00055}00055\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_a66b85797e2411fcb9b544377a00d6f44}{openDemo}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00056}00056\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ a\ project\ file\ in\ a\ new\ MainWindow}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00059}00059\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ path\ Project\ file\ to\ load}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00060}00060\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ (and\ the\ launcher\ stays\ open)\ if\ it\ could\ not\ be\ read}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00062}00062\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{class_launch_window_a13ef82a72bb42fb3f2abef34c40c234b}{openPath}}(\textcolor{keyword}{const}\ QString\&\ path);}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Makes\ the\ MainWindow\ a\ launcher\ choice\ opens\ into}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00066}00066\ \ \ \ \ \doxymbox{\hyperlink{class_main_window}{MainWindow}}*\ \doxymbox{\hyperlink{class_launch_window_addb096bd63876b702c2e4ebea2553523}{createMainWindow}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00068}00068\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ MainWindow\ and\ closes\ the\ launcher}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00069}00069\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ w\ Window\ to\ show;\ ownership\ passes\ to\ Qt\ (delete\ on\ close)}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00070}00070\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00071}00071\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_a45698d4fd1dcbefe5d8e4f254ad990d1}{finish}}(\doxymbox{\hyperlink{class_main_window}{MainWindow}}*\ w);}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Refills\ the\ recent\ list\ from\ settings}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00075}00075\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_launch_window_ad0f29db68d2dff5e38fd4ea56e572449}{refreshRecent}}();}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00076}00076\ }
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00077}\doxymbox{\hyperlink{class_launch_window_a85e91226e4d0e53e586ccb678adc5a08}{00077}}\ \ \ \ \ QListWidget*\ \doxymbox{\hyperlink{class_launch_window_a85e91226e4d0e53e586ccb678adc5a08}{recent\_list\_}}\ =\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{\Hypertarget{launchwindow_8h_source_l00078}00078\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ launchwindow.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/21}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ LaunchWindow\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ The\ first\ window\ shown\ on\ startup:\ create\ a\ new\ project,\ open\ one\ from}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ disk\ or\ the\ recent\ list,\ start/join\ a\ collaboration\ session,\ or\ open\ the}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ demo\ circuit.\ Each\ choice\ opens\ a\ MainWindow\ and\ closes\ the\ launcher.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <QWidget>}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ QT\_BEGIN\_NAMESPACE}
+\DoxyCodeLine{00019\ \textcolor{keyword}{class\ }QListWidget;}
+\DoxyCodeLine{00020\ \textcolor{keyword}{class\ }QListWidgetItem;}
+\DoxyCodeLine{00021\ QT\_END\_NAMESPACE}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classMainWindow}{MainWindow}};}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00025\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *\ @brief\ LaunchWindow\ Class.\ Startup\ screen\ for\ picking\ a\ project.}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00028\ \textcolor{keyword}{class\ }LaunchWindow\ :\ \textcolor{keyword}{public}\ QWidget}
+\DoxyCodeLine{00029\ \{}
+\DoxyCodeLine{00030\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00031\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00032\ \ \ \ \ \textcolor{keyword}{explicit}\ LaunchWindow(QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{private}\ slots:}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ an\ empty,\ untitled\ project}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keywordtype}{void}\ newProject();}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Asks\ for\ a\ project\ file\ and\ opens\ it}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00042\ \ \ \ \ \textcolor{keywordtype}{void}\ openProject();}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ the\ recent\ project\ that\ was\ activated\ in\ the\ list}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ item\ The\ activated\ list\ entry}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordtype}{void}\ openRecent(QListWidgetItem*\ item);}
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ collaboration\ window,\ then\ hosts\ or\ joins}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordtype}{void}\ collaborate();}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ the\ starter\ demo\ circuit}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00055\ \ \ \ \ \textcolor{keywordtype}{void}\ openDemo();}
+\DoxyCodeLine{00056\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Opens\ a\ project\ file\ in\ a\ new\ MainWindow}}
+\DoxyCodeLine{00059\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ path\ Project\ file\ to\ load}}
+\DoxyCodeLine{00060\ \textcolor{comment}{\ \ \ \ \ *\ @return\ false\ (and\ the\ launcher\ stays\ open)\ if\ it\ could\ not\ be\ read}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keywordtype}{bool}\ openPath(\textcolor{keyword}{const}\ QString\&\ path);}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Makes\ the\ MainWindow\ a\ launcher\ choice\ opens\ into}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00066\ \ \ \ \ \mbox{\hyperlink{classMainWindow}{MainWindow}}*\ createMainWindow();}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Shows\ the\ MainWindow\ and\ closes\ the\ launcher}}
+\DoxyCodeLine{00069\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ w\ Window\ to\ show;\ ownership\ passes\ to\ Qt\ (delete\ on\ close)}}
+\DoxyCodeLine{00070\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{void}\ finish(\mbox{\hyperlink{classMainWindow}{MainWindow}}*\ w);}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Refills\ the\ recent\ list\ from\ settings}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{void}\ refreshRecent();}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \ \ \ \ QListWidget*\ recent\_list\_\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00078\ \};}
 
 \end{DoxyCode}

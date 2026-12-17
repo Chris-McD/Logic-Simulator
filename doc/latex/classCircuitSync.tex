@@ -1,0 +1,68 @@
+\doxysection{Circuit\+Sync Class Reference}
+\hypertarget{classCircuitSync}{}\label{classCircuitSync}\index{CircuitSync@{CircuitSync}}
+Inheritance diagram for Circuit\+Sync\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classCircuitSync}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSync_a7d3bab47269945918ffc2771656cbbd9}\label{classCircuitSync_a7d3bab47269945918ffc2771656cbbd9} 
+void {\bfseries remote\+Edits\+Applied} ()
+\item 
+\Hypertarget{classCircuitSync_aa91a6b4ed6a180dadd272f514757fe23}\label{classCircuitSync_aa91a6b4ed6a180dadd272f514757fe23} 
+void {\bfseries remote\+Cursor\+Moved} (quint16 user, const QPointF \&scene\+\_\+pos, const QColor \&color)
+\item 
+\Hypertarget{classCircuitSync_a40966a2a96fd230773085f1771123505}\label{classCircuitSync_a40966a2a96fd230773085f1771123505} 
+void {\bfseries remote\+Cursor\+Hidden} (quint16 user)
+\item 
+\Hypertarget{classCircuitSync_afaa3f22187d6005e9829e08e0b1061d5}\label{classCircuitSync_afaa3f22187d6005e9829e08e0b1061d5} 
+void {\bfseries presence\+Cleared} ()
+\item 
+\Hypertarget{classCircuitSync_a29e2cfdc9b1eb7a483e98352184b15d2}\label{classCircuitSync_a29e2cfdc9b1eb7a483e98352184b15d2} 
+void {\bfseries user\+Id\+Assigned} (quint16 user)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSync_a3b4c618d5c48a082f4c4925cf4446f2d}\label{classCircuitSync_a3b4c618d5c48a082f4c4925cf4446f2d} 
+{\bfseries Circuit\+Sync} (\mbox{\hyperlink{classCircuitScene}{Circuit\+Scene}} \texorpdfstring{$\ast$}{*}scene, \mbox{\hyperlink{classCircuitSyncClient}{Circuit\+Sync\+Client}} \texorpdfstring{$\ast$}{*}client, QObject \texorpdfstring{$\ast$}{*}parent=nullptr, \mbox{\hyperlink{classSubcircuitLibrary}{Subcircuit\+Library}} \texorpdfstring{$\ast$}{*}library=nullptr)
+\item 
+\Hypertarget{classCircuitSync_a9fac1a79f0a46c6f5f09107b800605cf}\label{classCircuitSync_a9fac1a79f0a46c6f5f09107b800605cf} 
+void {\bfseries share\+Circuit} ()
+\item 
+\Hypertarget{classCircuitSync_a0d406ba9ec51848d33141ff3c2ef42b7}\label{classCircuitSync_a0d406ba9ec51848d33141ff3c2ef42b7} 
+void {\bfseries send\+Library\+Set} (const Subcircuit\+Def \&def)
+\item 
+\Hypertarget{classCircuitSync_a0911d11c6c357d402b8f2dfe01dc8881}\label{classCircuitSync_a0911d11c6c357d402b8f2dfe01dc8881} 
+void {\bfseries send\+Library\+Rename} (const std\+::string \&from, const std\+::string \&to)
+\item 
+\Hypertarget{classCircuitSync_a7ccbd32a1f62064eea4e8da09074fa2a}\label{classCircuitSync_a7ccbd32a1f62064eea4e8da09074fa2a} 
+void {\bfseries send\+Library\+Delete} (const std\+::string \&name)
+\item 
+\Hypertarget{classCircuitSync_a79b4d41678b8c2e67762f1474c223cfd}\label{classCircuitSync_a79b4d41678b8c2e67762f1474c223cfd} 
+void {\bfseries reset} ()
+\item 
+\Hypertarget{classCircuitSync_aa26082b96435b70d4705899a4c1f1118}\label{classCircuitSync_aa26082b96435b70d4705899a4c1f1118} 
+void {\bfseries send\+Cursor} (const QPointF \&scene\+\_\+pos)
+\item 
+\Hypertarget{classCircuitSync_a698e9be660feb3edbacff8fc0716f19a}\label{classCircuitSync_a698e9be660feb3edbacff8fc0716f19a} 
+void {\bfseries hide\+Cursor} ()
+\item 
+\Hypertarget{classCircuitSync_aa3f6c901bf0dabbdd6d7fc60ce479edc}\label{classCircuitSync_aa3f6c901bf0dabbdd6d7fc60ce479edc} 
+quint16 {\bfseries user\+Id} () const
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSync_ac6ae49dd838d5f438b0fb7fc677767e9}\label{classCircuitSync_ac6ae49dd838d5f438b0fb7fc677767e9} 
+static QColor {\bfseries user\+Color} (quint16 user)
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/ui/circuitsync/circuitsync.\+h\item 
+src/ui/circuitsync/circuitsync.\+cpp\end{DoxyCompactItemize}

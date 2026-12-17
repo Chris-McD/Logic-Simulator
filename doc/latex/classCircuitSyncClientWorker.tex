@@ -1,0 +1,50 @@
+\doxysection{Circuit\+Sync\+Client\+Worker Class Reference}
+\hypertarget{classCircuitSyncClientWorker}{}\label{classCircuitSyncClientWorker}\index{CircuitSyncClientWorker@{CircuitSyncClientWorker}}
+Inheritance diagram for Circuit\+Sync\+Client\+Worker\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classCircuitSyncClientWorker}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Slots}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSyncClientWorker_ab817e7a805a16321ef332f79334a8348}\label{classCircuitSyncClientWorker_ab817e7a805a16321ef332f79334a8348} 
+void {\bfseries init} ()
+\item 
+\Hypertarget{classCircuitSyncClientWorker_a8650ee99ff4f4cc8c820a1787b336387}\label{classCircuitSyncClientWorker_a8650ee99ff4f4cc8c820a1787b336387} 
+void {\bfseries open} (const QUrl \&url, quint64 attempt)
+\item 
+\Hypertarget{classCircuitSyncClientWorker_a03b25d9494bce6debb4feaff96dc1d84}\label{classCircuitSyncClientWorker_a03b25d9494bce6debb4feaff96dc1d84} 
+void {\bfseries close} ()
+\item 
+\Hypertarget{classCircuitSyncClientWorker_a2403afe0e21895d876ab042412da98e1}\label{classCircuitSyncClientWorker_a2403afe0e21895d876ab042412da98e1} 
+void {\bfseries send} (const QByte\+Array \&message)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Signals}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSyncClientWorker_a5a0e07e4f8c35c99ad30a622f798ed96}\label{classCircuitSyncClientWorker_a5a0e07e4f8c35c99ad30a622f798ed96} 
+void {\bfseries connected} (quint64 attempt)
+\item 
+\Hypertarget{classCircuitSyncClientWorker_aa0ced8e5fd49e62b1cdaa09f465b286d}\label{classCircuitSyncClientWorker_aa0ced8e5fd49e62b1cdaa09f465b286d} 
+void {\bfseries disconnected} (quint64 attempt)
+\item 
+\Hypertarget{classCircuitSyncClientWorker_ab05880016c999ce03d41e33aeacea084}\label{classCircuitSyncClientWorker_ab05880016c999ce03d41e33aeacea084} 
+void {\bfseries error} (quint64 attempt, const QString \&message)
+\item 
+\Hypertarget{classCircuitSyncClientWorker_abfac6bf13a01d19c7b3cc58770252c79}\label{classCircuitSyncClientWorker_abfac6bf13a01d19c7b3cc58770252c79} 
+void {\bfseries message\+Received} (quint64 attempt, const QByte\+Array \&message)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCircuitSyncClientWorker_a3dbcf01614f3b04425bd3d88202e7a97}\label{classCircuitSyncClientWorker_a3dbcf01614f3b04425bd3d88202e7a97} 
+{\bfseries Circuit\+Sync\+Client\+Worker} (int connect\+\_\+timeout\+\_\+ms)
+\end{DoxyCompactItemize}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+src/network/clientworker.\+h\item 
+src/network/clientworker.\+cpp\end{DoxyCompactItemize}

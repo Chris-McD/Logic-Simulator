@@ -1,240 +1,240 @@
 \doxysection{component.\+h}
 \hypertarget{component_8h_source}{}\label{component_8h_source}\index{src/core/component.h@{src/core/component.h}}
-\doxymbox{\hyperlink{component_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ component.h}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis,\ C.\ McDonald}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/12}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ Component\ class\ of\ the\ simulator.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Component\ is\ the\ parent\ class\ for\ all\ components\ within\ the\ lower\ level}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00010}00010\ \textcolor{comment}{\ *\ logic\ sim.\ Gates,\ pins,\ and\ circuits\ all\ inherit\ from\ it.\ A\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00011}00011\ \textcolor{comment}{\ *\ reads\ its\ input\ nets\ and\ writes\ its\ output\ nets\ each\ simulation\ pass.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00013}00013\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00014}00014\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00015}00015\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ <atomic>}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00017}00017\ \textcolor{preprocessor}{\#include\ <cstdint>}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00018}00018\ \textcolor{preprocessor}{\#include\ <string>}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00019}00019\ \textcolor{preprocessor}{\#include\ <utility>}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00020}00020\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00021}00021\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00022}00022\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00023}00023\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_scheduler}{Scheduler}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00024}00024\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_circuit}{Circuit}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00025}00025\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00026}00026\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00027}00027\ \textcolor{comment}{\ *\ @brief\ Component\ Class.\ Abstract\ parent\ of\ every\ simulated\ element.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00028}00028\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00029}00029\ \textcolor{comment}{\ *\ Holds\ the\ inputs,\ outputs,\ label,\ and\ state\ shared\ by\ every\ component.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00030}00030\ \textcolor{comment}{\ *\ Derived\ classes\ must\ implement\ evaluate()\ and\ reset().\ The\ protected}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00031}00031\ \textcolor{comment}{\ *\ logical\_*\ functions\ give\ every\ derived\ component\ the\ same\ behavior\ for}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00032}00032\ \textcolor{comment}{\ *\ ON,\ OFF,\ and\ U\ (unknown)\ states.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00033}00033\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00034}\doxymbox{\hyperlink{class_component}{00034}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00035}00035\ \{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00036}00036\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00037}00037\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00038}00038\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Component\ constructor,\ initialized\ with...}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00039}00039\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Inputs\ which\ this\ component\ has,\ defaults\ to\ empty}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00040}00040\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Outputs\ which\ this\ component\ has,\ defaults\ to\ empty}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00041}00041\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component,\ defaults\ to\ empty}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00042}00042\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ component,\ defaults\ to\ State::U}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00043}00043\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00044}00044\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00045}00045\ \textcolor{comment}{\ \ \ \ \ *\ Utilizes\ std::move\ for\ vector\ in/out\ ownership.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00046}00046\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00047}\doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{00047}}\ \ \ \ \ \textcolor{keyword}{explicit}\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}(std::vector<Component*>\ in\ =\ \{\},}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00048}00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\ =\ \{\},\ std::string\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ =\ \textcolor{stringliteral}{"{}"{}},}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00049}00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}\ =\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00050}00050\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}(std::move(in)),}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00051}00051\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}(std::move(out)),}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00052}00052\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}}(std::move(\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}})),}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00053}00053\ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}(\doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00054}00054\ \ \ \ \ \{\}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00055}00055\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00056}00056\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00057}00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Virtual\ destructor\ so\ derived\ classes\ are\ cleaned\ up\ correctly}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00058}00058\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00059}\doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{00059}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \doxymbox{\hyperlink{class_component_ad82d7393e339c1b19cc17a0d55b5674d}{\string~Component}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00060}00060\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00061}00061\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00062}00062\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Copying\ is\ disabled}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00063}00063\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00064}00064\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00065}00065\ \textcolor{comment}{\ \ \ \ \ *\ Components\ are\ held\ by\ pointer\ and\ referenced\ by\ nets,\ so\ a\ copy}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00066}00066\ \textcolor{comment}{\ \ \ \ \ *\ would\ leave\ those\ references\ pointing\ at\ the\ wrong\ object.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00067}00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00068}\doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{00068}}\ \ \ \ \ \doxymbox{\hyperlink{class_component_aed2d7eb6cd97620b65456788dcdb4b4c}{Component}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00069}\doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{00069}}\ \ \ \ \ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}\&\ \doxymbox{\hyperlink{class_component_ae152806e92e166c5794ba9cd7a1263bd}{operator=}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{class_component_a38230347bc0c71cd88c8ceb42ba83cff}{Component}}\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00070}00070\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00071}00071\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00072}00072\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Evaluates\ this\ component\ for\ one\ simulation\ pass}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00073}00073\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00074}00074\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00075}00075\ \textcolor{comment}{\ \ \ \ \ *\ Pure\ virtual.\ Reads\ its\ input\ nets\ and\ writes\ its\ output\ nets.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00076}00076\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00077}\doxymbox{\hyperlink{class_component_a7241d3897bb16a27da9c0b6ac1474518}{00077}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_a7241d3897bb16a27da9c0b6ac1474518}{evaluate}}()\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00078}00078\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00079}00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00080}00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Called\ by\ scheduler\ when\ a\ delayed\ output\ needs\ to\ evaluate}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00081}00081\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tag\ whichever\ component\ was\ passed\ to\ schedule\_delay()}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00082}00082\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00083}00083\ \textcolor{comment}{\ \ \ \ \ *\ Only\ components\ with\ a\ delay\ >\ 1\ call\ this.\ Default\ does\ nothing}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00084}00084\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00085}\doxymbox{\hyperlink{class_component_a6cc500dfed291d979d1219f52f55e4cb}{00085}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_a6cc500dfed291d979d1219f52f55e4cb}{evaluate\_delay}}(std::uint64\_t\ tag)\ \{\ (void)tag;\ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00086}00086\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00087}00087\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00088}00088\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ component\ to\ this\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00089}00089\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00090}\doxymbox{\hyperlink{class_component_a15cbde6bef8c5387080553818c41ba18}{00090}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_a15cbde6bef8c5387080553818c41ba18}{set}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}})\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00091}00091\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00092}00092\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00093}00093\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ this\ component\ to\ its\ starting\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00094}00094\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00095}00095\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00096}00096\ \textcolor{comment}{\ \ \ \ \ *\ Pure\ virtual.\ Puts\ every\ attached\ net\ back\ to\ State::U\ before\ a}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00097}00097\ \textcolor{comment}{\ \ \ \ \ *\ fresh\ run\ of\ the\ circuit.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00098}00098\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00099}\doxymbox{\hyperlink{class_component_ae63cdde20388b13928828c6219842920}{00099}}\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_ae63cdde20388b13928828c6219842920}{reset}}()\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00100}00100\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00101}00101\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00102}00102\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ inputs\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00103}00103\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ input\ vector}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00104}00104\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00105}\doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{00105}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::vector<Component*>\&\ \doxymbox{\hyperlink{class_component_aa42b34bc47da1f2b76bc9899516d7d79}{inputs}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00106}00106\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00107}00107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00108}00108\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00109}00109\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00110}00110\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00111}00111\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ outputs\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00112}00112\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ output\ vector}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00113}00113\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00114}\doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{00114}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::vector<Component*>\&\ \doxymbox{\hyperlink{class_component_a5b0735817c2c3037f1c8d0a031908414}{outputs}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00115}00115\ \textcolor{keyword}{\ \ \ \ }\{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00116}00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00117}00117\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00118}00118\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00119}00119\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00120}00120\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ name\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00121}00121\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ label}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00122}00122\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00123}\doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{00123}}\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00124}00124\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00125}00125\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00126}00126\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00127}00127\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00128}00128\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00129}\doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{00129}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aec9f691555e469fd12c517edec93b01d}{state}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00130}00130\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00131}00131\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00132}00132\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00133}00133\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00134}00134\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00135}00135\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00136}00136\ \textcolor{comment}{\ \ \ \ \ *\ Same\ as\ state(),\ kept\ as\ an\ alternate\ name.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00137}00137\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00138}\doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{00138}}\ \ \ \ \ [[nodiscard]]\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aa6d8cea75f4466729eabb60da78bfb1f}{get\_state}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00139}00139\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00140}\doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{00140}}\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_component_a44ebb2df9200205d447860871e8daee5}{set\_state}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ s)\ \{\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ s;\ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00141}00141\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00142}00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ NOT\ with\ U\ propagation}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00143}00143\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ Input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00144}00144\ \textcolor{comment}{\ \ \ \ \ *\ @return\ OFF\ if\ a\ is\ ON,\ ON\ if\ a\ is\ OFF,\ otherwise\ U}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00145}00145\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00146}00146\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00147}00147\ \textcolor{comment}{\ \ \ \ \ *\ Part\ of\ the\ shared\ truth\ tables\ that\ make\ sure\ all\ gates\ have\ the}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00148}00148\ \textcolor{comment}{\ \ \ \ \ *\ same\ behavior.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00149}00149\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00150}\doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{00150}}\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_a7288d13da484d0d26324a3fa6b45dc98}{logical\_not}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ a)}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00151}00151\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00152}00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00153}00153\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00154}00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00155}00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00156}00156\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00157}00157\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00158}00158\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00159}00159\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00160}00160\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ AND\ with\ U\ propagation}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00161}00161\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00162}00162\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00163}00163\ \textcolor{comment}{\ \ \ \ \ *\ @return\ OFF\ if\ either\ input\ is\ OFF,\ ON\ if\ both\ are\ ON,\ otherwise\ U}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00164}00164\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00165}00165\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00166}00166\ \textcolor{comment}{\ \ \ \ \ *\ An\ OFF\ input\ decides\ the\ result\ even\ when\ the\ other\ input\ is\ U.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00167}00167\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00168}\doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{00168}}\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_aabf73214e94dd627f6317f90ab6ed0bd}{logical\_and}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ a,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ b)}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00169}00169\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00170}00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}\ ||\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00171}00171\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00172}00172\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00173}00173\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00174}00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00175}00175\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00176}00176\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00177}00177\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00178}00178\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ OR\ with\ U\ propagation}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00179}00179\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00180}00180\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00181}00181\ \textcolor{comment}{\ \ \ \ \ *\ @return\ ON\ if\ either\ input\ is\ ON,\ OFF\ if\ both\ are\ OFF,\ otherwise\ U}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00182}00182\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00183}00183\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00184}00184\ \textcolor{comment}{\ \ \ \ \ *\ An\ ON\ input\ decides\ the\ result\ even\ when\ the\ other\ input\ is\ U.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00185}00185\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00186}\doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{00186}}\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_a035b4880bebc384f4eb801d6d0aed34d}{logical\_or}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ a,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ b)}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00187}00187\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00188}00188\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}\ ||\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00189}00189\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00190}00190\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00191}00191\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00192}00192\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00193}00193\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00194}00194\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00195}00195\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00196}00196\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ XOR\ with\ U\ propagation}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00197}00197\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00198}00198\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00199}00199\ \textcolor{comment}{\ \ \ \ \ *\ @return\ ON\ if\ exactly\ one\ input\ is\ ON,\ OFF\ if\ both\ inputs\ match,}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00200}00200\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ otherwise\ U}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00201}00201\ \textcolor{comment}{\ \ \ \ \ *}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00202}00202\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00203}00203\ \textcolor{comment}{\ \ \ \ \ *\ Unlike\ AND\ and\ OR,\ a\ U\ on\ either\ input\ always\ gives\ U,\ since\ the}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00204}00204\ \textcolor{comment}{\ \ \ \ \ *\ other\ input\ cannot\ decide\ the\ result.}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00205}00205\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00206}\doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{00206}}\ \ \ \ \ \textcolor{keyword}{static}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_ad1fdd492b66a2117e42774b232f96985}{logical\_xor}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ a,\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ b)}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00207}00207\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00208}00208\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00209}00209\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00210}00210\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00211}00211\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00212}00212\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00213}00213\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00214}00214\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}\ \&\&\ b\ ==\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}})}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00215}00215\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00216}00216\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00217}00217\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00218}00218\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00219}00219\ \ \ \ \ \textcolor{comment}{//\ if\ the\ component\ is\ a\ Net,\ all\ inputs/outputs\ will\ be\ non-\/Nets}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00220}00220\ \ \ \ \ \textcolor{comment}{//\ if\ the\ component\ is\ not\ a\ Net,\ all\ inputs/outputs\ will\ be\ Nets}}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00221}00221\ \ \ \ \ std::vector<Component*>}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00222}\doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{00222}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}};\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00223}00223\ \ \ \ \ std::vector<Component*>}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00224}\doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{00224}}\ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{class_component_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}};\ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00225}\doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{00225}}\ \ \ \ \ std::string\ \doxymbox{\hyperlink{class_component_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00226}\doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{00226}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ \doxymbox{\hyperlink{class_component_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00227}00227\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00228}\doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{00228}}\ \ \ \ \ \doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}}*\ \doxymbox{\hyperlink{class_component_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ \textcolor{keyword}{nullptr};\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00229}00229\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00232}\doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{00232}}\ \ \ \ \ std::atomic<sim\_time\_t>\ \doxymbox{\hyperlink{class_component_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}\ \{-\/1\};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00233}00233\ }
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00234}\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{00234}}\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_component_afb88c77ea5daaefa6c8fa6bc5b9aa5c1}{Scheduler}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00235}\doxymbox{\hyperlink{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}{00235}}\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_component_a120b136c2c9bc1938e0cd2cca80d91e4}{Circuit}};}
-\DoxyCodeLine{\Hypertarget{component_8h_source_l00236}00236\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ component.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis,\ C.\ McDonald}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/12}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ Component\ class\ of\ the\ simulator.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Component\ is\ the\ parent\ class\ for\ all\ components\ within\ the\ lower\ level}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ logic\ sim.\ Gates,\ pins,\ and\ circuits\ all\ inherit\ from\ it.\ A\ component}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ reads\ its\ input\ nets\ and\ writes\ its\ output\ nets\ each\ simulation\ pass.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <atomic>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <cstdint>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classScheduler}{Scheduler}};}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuit}{Circuit}};}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *\ @brief\ Component\ Class.\ Abstract\ parent\ of\ every\ simulated\ element.}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ Holds\ the\ inputs,\ outputs,\ label,\ and\ state\ shared\ by\ every\ component.}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *\ Derived\ classes\ must\ implement\ evaluate()\ and\ reset().\ The\ protected}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *\ logical\_*\ functions\ give\ every\ derived\ component\ the\ same\ behavior\ for}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ ON,\ OFF,\ and\ U\ (unknown)\ states.}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00034\ \textcolor{keyword}{class\ }Component}
+\DoxyCodeLine{00035\ \{}
+\DoxyCodeLine{00036\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Component\ constructor,\ initialized\ with...}}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ in\ Inputs\ which\ this\ component\ has,\ defaults\ to\ empty}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ out\ Outputs\ which\ this\ component\ has,\ defaults\ to\ empty}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ of\ this\ component,\ defaults\ to\ empty}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ state\ State\ of\ this\ component,\ defaults\ to\ State::U}}
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *\ Utilizes\ std::move\ for\ vector\ in/out\ ownership.}}
+\DoxyCodeLine{00046\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keyword}{explicit}\ Component(std::vector<Component*>\ in\ =\ \{\},}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Component*>\ out\ =\ \{\},\ std::string\ label\ =\ \textcolor{stringliteral}{"{}"{}},}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ State\ state\ =\ State::U)}
+\DoxyCodeLine{00050\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classComponent_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}}(std::move(in)),}
+\DoxyCodeLine{00051\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}}(std::move(out)),}
+\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}}(std::move(label)),}
+\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}(state)}
+\DoxyCodeLine{00054\ \ \ \ \ \{\}}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00056\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Virtual\ destructor\ so\ derived\ classes\ are\ cleaned\ up\ correctly}}
+\DoxyCodeLine{00058\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{virtual}\ \string~Component()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00060\ }
+\DoxyCodeLine{00061\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Copying\ is\ disabled}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *\ Components\ are\ held\ by\ pointer\ and\ referenced\ by\ nets,\ so\ a\ copy}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ would\ leave\ those\ references\ pointing\ at\ the\ wrong\ object.}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00068\ \ \ \ \ Component(\textcolor{keyword}{const}\ Component\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00069\ \ \ \ \ Component\&\ operator=(\textcolor{keyword}{const}\ Component\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00072\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Evaluates\ this\ component\ for\ one\ simulation\ pass}}
+\DoxyCodeLine{00073\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00074\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00075\ \textcolor{comment}{\ \ \ \ \ *\ Pure\ virtual.\ Reads\ its\ input\ nets\ and\ writes\ its\ output\ nets.}}
+\DoxyCodeLine{00076\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00077\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ evaluate()\ =\ 0;}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00080\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Called\ by\ scheduler\ when\ a\ delayed\ output\ needs\ to\ evaluate}}
+\DoxyCodeLine{00081\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ tag\ whichever\ component\ was\ passed\ to\ schedule\_delay()}}
+\DoxyCodeLine{00082\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00083\ \textcolor{comment}{\ \ \ \ \ *\ Only\ components\ with\ a\ delay\ >\ 1\ call\ this.\ Default\ does\ nothing}}
+\DoxyCodeLine{00084\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ evaluate\_delay(std::uint64\_t\ tag)\ \{\ (void)tag;\ \}}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00087\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00088\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Forces\ a\ component\ to\ this\ state}}
+\DoxyCodeLine{00089\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ set(State\ state)\ =\ 0;}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00092\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00093\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Resets\ this\ component\ to\ its\ starting\ state}}
+\DoxyCodeLine{00094\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00095\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00096\ \textcolor{comment}{\ \ \ \ \ *\ Pure\ virtual.\ Puts\ every\ attached\ net\ back\ to\ State::U\ before\ a}}
+\DoxyCodeLine{00097\ \textcolor{comment}{\ \ \ \ \ *\ fresh\ run\ of\ the\ circuit.}}
+\DoxyCodeLine{00098\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ reset()\ =\ 0;}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ inputs\ of\ this\ component}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ input\ vector}}
+\DoxyCodeLine{00104\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00105\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::vector<Component*>\&\ inputs()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00106\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classComponent_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}};}
+\DoxyCodeLine{00108\ \ \ \ \ \}}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00111\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ outputs\ of\ this\ component}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ output\ vector}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00114\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::vector<Component*>\&\ outputs()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00115\ \textcolor{keyword}{\ \ \ \ }\{}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}};}
+\DoxyCodeLine{00117\ \ \ \ \ \}}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00120\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ name\ of\ this\ component}}
+\DoxyCodeLine{00121\ \textcolor{comment}{\ \ \ \ \ *\ @return\ Const\ reference\ to\ the\ label}}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00123\ \ \ \ \ [[nodiscard]]\ \textcolor{keyword}{const}\ std::string\&\ label()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ \}}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00125\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00126\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
+\DoxyCodeLine{00127\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ state}}
+\DoxyCodeLine{00128\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00129\ \ \ \ \ [[nodiscard]]\ State\ state()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
+\DoxyCodeLine{00130\ }
+\DoxyCodeLine{00131\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00132\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Gets\ the\ current\ state\ of\ this\ component}}
+\DoxyCodeLine{00133\ \textcolor{comment}{\ \ \ \ \ *\ @return\ The\ state}}
+\DoxyCodeLine{00134\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00135\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00136\ \textcolor{comment}{\ \ \ \ \ *\ Same\ as\ state(),\ kept\ as\ an\ alternate\ name.}}
+\DoxyCodeLine{00137\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00138\ \ \ \ \ [[nodiscard]]\ State\ get\_state()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \}}
+\DoxyCodeLine{00139\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00140\ \ \ \ \ \textcolor{keywordtype}{void}\ set\_state(State\ s)\ \{\ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}}\ =\ s;\ \}}
+\DoxyCodeLine{00141\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00142\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ NOT\ with\ U\ propagation}}
+\DoxyCodeLine{00143\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ Input\ state}}
+\DoxyCodeLine{00144\ \textcolor{comment}{\ \ \ \ \ *\ @return\ OFF\ if\ a\ is\ ON,\ ON\ if\ a\ is\ OFF,\ otherwise\ U}}
+\DoxyCodeLine{00145\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00146\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00147\ \textcolor{comment}{\ \ \ \ \ *\ Part\ of\ the\ shared\ truth\ tables\ that\ make\ sure\ all\ gates\ have\ the}}
+\DoxyCodeLine{00148\ \textcolor{comment}{\ \ \ \ \ *\ same\ behavior.}}
+\DoxyCodeLine{00149\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00150\ \ \ \ \ \textcolor{keyword}{static}\ State\ logical\_not(State\ a)}
+\DoxyCodeLine{00151\ \ \ \ \ \{}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::ON)}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::OFF;}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::OFF)}
+\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::ON;}
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00157\ \ \ \ \ \}}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00160\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ AND\ with\ U\ propagation}}
+\DoxyCodeLine{00161\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ \ \ \ \ *\ @return\ OFF\ if\ either\ input\ is\ OFF,\ ON\ if\ both\ are\ ON,\ otherwise\ U}}
+\DoxyCodeLine{00164\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00165\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00166\ \textcolor{comment}{\ \ \ \ \ *\ An\ OFF\ input\ decides\ the\ result\ even\ when\ the\ other\ input\ is\ U.}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keyword}{static}\ State\ logical\_and(State\ a,\ State\ b)}
+\DoxyCodeLine{00169\ \ \ \ \ \{}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::OFF\ ||\ b\ ==\ State::OFF)}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::OFF;}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::ON\ \&\&\ b\ ==\ State::ON)}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::ON;}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00175\ \ \ \ \ \}}
+\DoxyCodeLine{00176\ }
+\DoxyCodeLine{00177\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00178\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ OR\ with\ U\ propagation}}
+\DoxyCodeLine{00179\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
+\DoxyCodeLine{00180\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
+\DoxyCodeLine{00181\ \textcolor{comment}{\ \ \ \ \ *\ @return\ ON\ if\ either\ input\ is\ ON,\ OFF\ if\ both\ are\ OFF,\ otherwise\ U}}
+\DoxyCodeLine{00182\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00183\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00184\ \textcolor{comment}{\ \ \ \ \ *\ An\ ON\ input\ decides\ the\ result\ even\ when\ the\ other\ input\ is\ U.}}
+\DoxyCodeLine{00185\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keyword}{static}\ State\ logical\_or(State\ a,\ State\ b)}
+\DoxyCodeLine{00187\ \ \ \ \ \{}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::ON\ ||\ b\ ==\ State::ON)}
+\DoxyCodeLine{00189\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::ON;}
+\DoxyCodeLine{00190\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::OFF\ \&\&\ b\ ==\ State::OFF)}
+\DoxyCodeLine{00191\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::OFF;}
+\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00193\ \ \ \ \ \}}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \textcolor{comment}{\ \ \ \ /************************************************************************}}
+\DoxyCodeLine{00196\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Logical\ XOR\ with\ U\ propagation}}
+\DoxyCodeLine{00197\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ a\ First\ input\ state}}
+\DoxyCodeLine{00198\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ b\ Second\ input\ state}}
+\DoxyCodeLine{00199\ \textcolor{comment}{\ \ \ \ \ *\ @return\ ON\ if\ exactly\ one\ input\ is\ ON,\ OFF\ if\ both\ inputs\ match,}}
+\DoxyCodeLine{00200\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ \ otherwise\ U}}
+\DoxyCodeLine{00201\ \textcolor{comment}{\ \ \ \ \ *}}
+\DoxyCodeLine{00202\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00203\ \textcolor{comment}{\ \ \ \ \ *\ Unlike\ AND\ and\ OR,\ a\ U\ on\ either\ input\ always\ gives\ U,\ since\ the}}
+\DoxyCodeLine{00204\ \textcolor{comment}{\ \ \ \ \ *\ other\ input\ cannot\ decide\ the\ result.}}
+\DoxyCodeLine{00205\ \textcolor{comment}{\ \ \ \ \ ************************************************************************/}}
+\DoxyCodeLine{00206\ \ \ \ \ \textcolor{keyword}{static}\ State\ logical\_xor(State\ a,\ State\ b)}
+\DoxyCodeLine{00207\ \ \ \ \ \{}
+\DoxyCodeLine{00208\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::ON\ \&\&\ b\ ==\ State::ON)}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::OFF;}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::OFF\ \&\&\ b\ ==\ State::OFF)}
+\DoxyCodeLine{00211\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::OFF;}
+\DoxyCodeLine{00212\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::ON\ \&\&\ b\ ==\ State::OFF)}
+\DoxyCodeLine{00213\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::ON;}
+\DoxyCodeLine{00214\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a\ ==\ State::OFF\ \&\&\ b\ ==\ State::ON)}
+\DoxyCodeLine{00215\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::ON;}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ State::U;}
+\DoxyCodeLine{00217\ \ \ \ \ \}}
+\DoxyCodeLine{00218\ }
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{comment}{//\ if\ the\ component\ is\ a\ Net,\ all\ inputs/outputs\ will\ be\ non-\/Nets}}
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{comment}{//\ if\ the\ component\ is\ not\ a\ Net,\ all\ inputs/outputs\ will\ be\ Nets}}
+\DoxyCodeLine{00221\ \ \ \ \ std::vector<Component*>}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a0e9b7ff61730e151f533a3025d75c8c3}{p\_inputs\_}};\ }
+\DoxyCodeLine{00223\ \ \ \ \ std::vector<Component*>}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classComponent_a26f1c8bb784855fe3e8e08b2b380f69e}{p\_outputs\_}};\ \ \ \ \ }
+\DoxyCodeLine{00225\ \ \ \ \ std::string\ \mbox{\hyperlink{classComponent_a8ec56db85db56fc9caef208e4536f68f}{label\_}};\ }
+\DoxyCodeLine{00226\ \ \ \ \ State\ \mbox{\hyperlink{classComponent_acdfa3179e414e3722fa51dbbbee66df0}{state\_}};\ \ \ \ \ \ \ }
+\DoxyCodeLine{00227\ }
+\DoxyCodeLine{00228\ \ \ \ \ Scheduler*\ \mbox{\hyperlink{classComponent_aa252aaec7328792a25a1f29754f43630}{p\_scheduler\_}}\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00232\ \ \ \ \ std::atomic<sim\_time\_t>\ \mbox{\hyperlink{classComponent_afd1dbde69823ef4b49ccbc2309fc45b7}{evaluation\_marker\_}}\ \{-\/1\};}
+\DoxyCodeLine{00233\ }
+\DoxyCodeLine{00234\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classScheduler}{Scheduler}};}
+\DoxyCodeLine{00235\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCircuit}{Circuit}};}
+\DoxyCodeLine{00236\ \};}
 
 \end{DoxyCode}

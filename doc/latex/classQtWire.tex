@@ -1,6 +1,6 @@
 \doxysection{Qt\+Wire Class Reference}
 \hypertarget{classQtWire}{}\label{classQtWire}\index{QtWire@{QtWire}}
-Inheritance diagram for Qt\+Wire:\begin{figure}[H]
+Inheritance diagram for Qt\+Wire\+:\begin{figure}[H]
 \begin{center}
 \leavevmode
 \includegraphics[height=2.000000cm]{classQtWire}
@@ -9,24 +9,24 @@ Inheritance diagram for Qt\+Wire:\begin{figure}[H]
 \doxysubsubsection*{Public Types}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classQtWire_ab7cd91fb31946bd2038d357556b03763}\label{classQtWire_ab7cd91fb31946bd2038d357556b03763} 
-\doxymbox{\hyperlink{classQtWire_ab7cd91fb31946bd2038d357556b03763}{enum }}\{ {\bfseries Type} = User\+Type + 3
+\Hypertarget{classQtWire_aa119395c03911d4024de80a418399ce2}\label{classQtWire_aa119395c03911d4024de80a418399ce2} 
+enum \{ {\bfseries Type} = User\+Type + 3
  \}
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
 \Hypertarget{classQtWire_a35af53978de582d1d7296d02d045c50c}\label{classQtWire_a35af53978de582d1d7296d02d045c50c} 
-{\bfseries Qt\+Wire} (\doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}from, \doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}to)
+{\bfseries Qt\+Wire} (\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}from, \mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*}to)
 \item 
 \Hypertarget{classQtWire_aa614724b484654d73bb805207c751bfd}\label{classQtWire_aa614724b484654d73bb805207c751bfd} 
 int {\bfseries type} () const override
 \item 
 \Hypertarget{classQtWire_a86469bcfe0d8ea735ce29c60e9d4a079}\label{classQtWire_a86469bcfe0d8ea735ce29c60e9d4a079} 
-\doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries from} () const
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries from} () const
 \item 
 \Hypertarget{classQtWire_a86d5417732aa54f4cbc4176509d052f0}\label{classQtWire_a86d5417732aa54f4cbc4176509d052f0} 
-\doxymbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries to} () const
+\mbox{\hyperlink{classQtPin}{Qt\+Pin}} \texorpdfstring{$\ast$}{*} {\bfseries to} () const
 \item 
 \Hypertarget{classQtWire_a40ee5d58041443dc9cb3960cb29f8578}\label{classQtWire_a40ee5d58041443dc9cb3960cb29f8578} 
 void {\bfseries update\+Path} ()
@@ -36,6 +36,9 @@ QPainter\+Path {\bfseries shape} () const override
 \item 
 \Hypertarget{classQtWire_ab2b20aa87b6c024faa05be638b7a2587}\label{classQtWire_ab2b20aa87b6c024faa05be638b7a2587} 
 void {\bfseries paint} (QPainter \texorpdfstring{$\ast$}{*}p, const QStyle\+Option\+Graphics\+Item \texorpdfstring{$\ast$}{*}, QWidget \texorpdfstring{$\ast$}{*}) override
+\item 
+\Hypertarget{classQtWire_a9fab37f7247c202a9b1ea0ea87cd0a4c}\label{classQtWire_a9fab37f7247c202a9b1ea0ea87cd0a4c} 
+void {\bfseries set\+Remote\+Lock} (const QColor \&color)
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Static Public Member Functions}
 \begin{DoxyCompactItemize}
@@ -45,7 +48,7 @@ static QPainter\+Path {\bfseries route} (const QPointF \&a, const QPointF \&b)
 \end{DoxyCompactItemize}
 
 
-The documentation for this class was generated from the following files:\begin{DoxyCompactItemize}
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
 \item 
-src/\+app/qtwrappers.\+h\item 
-src/\+app/qtwrappers.\+cpp\end{DoxyCompactItemize}
+src/ui/qtwrappers/qtwire/qtwire.\+h\item 
+src/ui/qtwrappers/qtwire/qtwire.\+cpp\end{DoxyCompactItemize}

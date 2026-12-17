@@ -1,0 +1,81 @@
+\doxysection{qtport.\+h}
+\hypertarget{qtport_8h_source}{}\label{qtport_8h_source}\index{src/ui/qtwrappers/qtport/qtport.h@{src/ui/qtwrappers/qtport/qtport.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ qtport.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/16}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ QtPort\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ A\ boundary\ port\ of\ a\ drill-\/down\ level:\ one\ input\ or\ output\ item\ that}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ wires\ attach\ to,\ with\ fan-\/out\ through\ its\ own\ Net\ like\ any\ other}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ component\ pin.\ Ports\ move\ and\ rename\ with\ the\ user,\ but\ the\ level}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *\ definition\ fixes\ their\ count,\ so\ a\ port\ refuses\ selection\ and\ no}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ deletion\ path\ can\ reach\ it.}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ "{}core/net.h"{}}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/qtcomponent.h"{}}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/qtpin/qtpin.h"{}}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }QPainter;}
+\DoxyCodeLine{00025\ \textcolor{keyword}{class\ }QStyleOptionGraphicsItem;}
+\DoxyCodeLine{00026\ \textcolor{keyword}{class\ }QWidget;}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{class\ }QtPort\ :\ \textcolor{keyword}{public}\ QtComponent}
+\DoxyCodeLine{00029\ \{}
+\DoxyCodeLine{00030\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00031\ \ \ \ \ \textcolor{keyword}{enum}\ \{\ Type\ =\ UserType\ +\ 5\ \};\ \textcolor{comment}{//\ NOLINT(readability-\/identifier-\/naming)}}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Constructs\ a\ boundary\ port}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ dir\ Direction\ of\ the\ port:\ INPUT\ drives\ the\ level,\ OUTPUT}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ \ \ \ \ *\ \ \ \ \ \ \ \ receives\ from\ it}}
+\DoxyCodeLine{00037\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ label\ Name\ drawn\ above\ the\ port}}
+\DoxyCodeLine{00038\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keyword}{explicit}\ QtPort(QtPin::Direction\ dir,\ \textcolor{keyword}{const}\ std::string\&\ label\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00040\ }
+\DoxyCodeLine{00041\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ type()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ Type;\ \}}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00044\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Direction\ of\ this\ port}}
+\DoxyCodeLine{00045\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00046\ \ \ \ \ [[nodiscard]]\ QtPin::Direction\ direction()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ direction\_;\ \}}
+\DoxyCodeLine{00047\ }
+\DoxyCodeLine{00048\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00049\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ The\ port's\ pin\ count\ is\ fixed\ by\ its\ direction}}
+\DoxyCodeLine{00050\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00051\ \textcolor{comment}{\ \ \ \ \ *\ An\ input\ port\ drives\ the\ level\ through\ its\ output\ pin\ and\ has\ no}}
+\DoxyCodeLine{00052\ \textcolor{comment}{\ \ \ \ \ *\ input\ pin\ (0..0);\ an\ output\ port\ has\ exactly\ its\ one\ sink\ pin}}
+\DoxyCodeLine{00053\ \textcolor{comment}{\ \ \ \ \ *\ (1..1).\ Every\ setInputCount\ path\ clamps\ to\ that,\ so\ it\ can\ never}}
+\DoxyCodeLine{00054\ \textcolor{comment}{\ \ \ \ \ *\ grow\ or\ shrink\ a\ port's\ pins.}}
+\DoxyCodeLine{00055\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00056\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ minInputs()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00057\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{int}\ maxInputs()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*\ option,}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ QWidget*\ widget)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00061\ \ \ \ \ [[nodiscard]]\ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00064\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Passive\ in\ simulation:\ never\ queues\ and\ never\ dirties}}
+\DoxyCodeLine{00065\ \textcolor{comment}{\ \ \ \ \ *\ @details}}
+\DoxyCodeLine{00066\ \textcolor{comment}{\ \ \ \ \ *\ An\ undriven\ input\ port\ must\ leave\ its\ net\ at\ U\ for\ the\ level's\ gates}}
+\DoxyCodeLine{00067\ \textcolor{comment}{\ \ \ \ \ *\ to\ settle,\ and\ an\ output\ port\ computes\ nothing.\ Only\ set()\ puts\ a}}
+\DoxyCodeLine{00068\ \textcolor{comment}{\ \ \ \ \ *\ value\ onto\ an\ input\ port's\ net.}}
+\DoxyCodeLine{00069\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keywordtype}{void}\ queueAll(Scheduler*\ s)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keywordtype}{void}\ evaluate()\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00072\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00073\ \ \ \ \ QtPin::Direction\ direction\_\ =\ QtPin::INPUT;\ }
+\DoxyCodeLine{00074\ \ \ \ \ std::unique\_ptr<Net>\ in\_net\_;\ }
+\DoxyCodeLine{00075\ \};}
+
+\end{DoxyCode}

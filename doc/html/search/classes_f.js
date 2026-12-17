@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['threadpool_0',['ThreadPool',['../class_thread_pool.html',1,'']]],
-  ['toggleswitchcommand_1',['ToggleSwitchCommand',['../class_toggle_switch_command.html',1,'']]]
+  ['target_0',['Target',['../structApplySubcircuitEdit_1_1Target.html',1,'ApplySubcircuitEdit']]],
+  ['threadpool_1',['ThreadPool',['../classThreadPool.html',1,'']]],
+  ['toggleswitchcommand_2',['ToggleSwitchCommand',['../classToggleSwitchCommand.html',1,'']]]
 ];

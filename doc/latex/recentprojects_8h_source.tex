@@ -1,51 +1,51 @@
 \doxysection{recentprojects.\+h}
 \hypertarget{recentprojects_8h_source}{}\label{recentprojects_8h_source}\index{src/ui/launchwindow/recentprojects/recentprojects.h@{src/ui/launchwindow/recentprojects/recentprojects.h}}
-\doxymbox{\hyperlink{recentprojects_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ recentprojects.h}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/21}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ RecentProjects\ helpers\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Keeps\ a\ short,\ most-\/recent-\/first\ list\ of\ project\ files\ in\ QSettings\ so}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00010}00010\ \textcolor{comment}{\ *\ the\ launch\ window\ can\ offer\ them\ again.}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00014}00014\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QStringList>}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00016}00016\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00017}00017\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00018}00018\ \textcolor{comment}{\ *\ @brief\ RecentProjects\ namespace,\ the\ persisted\ list\ of\ recent\ projects}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00019}00019\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00020}00020\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespace_recent_projects}{RecentProjects}}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00021}00021\ \{}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00022}00022\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00023}00023\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00024}00024\ \textcolor{comment}{\ *\ @brief\ Most\ entries\ kept\ in\ the\ list}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00025}00025\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00026}\doxymbox{\hyperlink{namespace_recent_projects_a4f1aacae914be8b426c77a8edb9abdeb}{00026}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ \doxymbox{\hyperlink{namespace_recent_projects_a4f1aacae914be8b426c77a8edb9abdeb}{K\_MAX\_ENTRIES}}\ =\ 10;}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00027}00027\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00028}00028\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00029}00029\ \textcolor{comment}{\ *\ @brief\ The\ recent\ project\ paths,\ most\ recent\ first}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00030}00030\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00031}00031\ QStringList\ \doxymbox{\hyperlink{namespace_recent_projects_a32c0c8bff284327fe1546182991ae84c}{list}}();}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00032}00032\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00033}00033\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00034}00034\ \textcolor{comment}{\ *\ @brief\ Moves\ a\ path\ to\ the\ front\ of\ the\ list\ (adding\ it\ if\ new)}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00035}00035\ \textcolor{comment}{\ *\ @param[in]\ path\ Project\ file\ that\ was\ just\ opened\ or\ saved}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00036}00036\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00037}00037\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespace_recent_projects_a05df94da284e36275896332f099820e7}{add}}(\textcolor{keyword}{const}\ QString\&\ path);}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00038}00038\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00039}00039\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00040}00040\ \textcolor{comment}{\ *\ @brief\ Drops\ a\ path\ from\ the\ list,\ e.g.\ when\ the\ file\ no\ longer\ exists}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00041}00041\ \textcolor{comment}{\ *\ @param[in]\ path\ Project\ file\ to\ forget}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00042}00042\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00043}00043\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespace_recent_projects_aec20b17e408b719911f7d9cc0456f085}{remove}}(\textcolor{keyword}{const}\ QString\&\ path);}
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00044}00044\ }
-\DoxyCodeLine{\Hypertarget{recentprojects_8h_source_l00045}00045\ \}\ \textcolor{comment}{//\ namespace\ RecentProjects}}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ recentprojects.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/21}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ RecentProjects\ helpers\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Keeps\ a\ short,\ most-\/recent-\/first\ list\ of\ project\ files\ in\ QSettings\ so}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ the\ launch\ window\ can\ offer\ them\ again.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <QStringList>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ @brief\ RecentProjects\ namespace,\ the\ persisted\ list\ of\ recent\ projects}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00020\ \textcolor{keyword}{namespace\ }RecentProjects}
+\DoxyCodeLine{00021\ \{}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00023\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ @brief\ Most\ entries\ kept\ in\ the\ list}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00026\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{int}\ K\_MAX\_ENTRIES\ =\ 10;}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ @brief\ The\ recent\ project\ paths,\ most\ recent\ first}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00031\ QStringList\ list();}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00033\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *\ @brief\ Moves\ a\ path\ to\ the\ front\ of\ the\ list\ (adding\ it\ if\ new)}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ *\ @param[in]\ path\ Project\ file\ that\ was\ just\ opened\ or\ saved}}
+\DoxyCodeLine{00036\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00037\ \textcolor{keywordtype}{void}\ add(\textcolor{keyword}{const}\ QString\&\ path);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00039\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ *\ @brief\ Drops\ a\ path\ from\ the\ list,\ e.g.\ when\ the\ file\ no\ longer\ exists}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ *\ @param[in]\ path\ Project\ file\ to\ forget}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00043\ \textcolor{keywordtype}{void}\ remove(\textcolor{keyword}{const}\ QString\&\ path);}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00045\ \}\ \textcolor{comment}{//\ namespace\ RecentProjects}}
 
 \end{DoxyCode}

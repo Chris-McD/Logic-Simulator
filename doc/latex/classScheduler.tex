@@ -3,26 +3,35 @@
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\Hypertarget{classScheduler_a1c02d481c4689d3c8d6e2be766db1bcd}\label{classScheduler_a1c02d481c4689d3c8d6e2be766db1bcd} 
-time\+\_\+t {\bfseries now} () const
+\Hypertarget{classScheduler_a7da1fdfb3e6196441021e77b420819be}\label{classScheduler_a7da1fdfb3e6196441021e77b420819be} 
+void {\bfseries set\+\_\+parallel} (bool enabled, std\+::size\+\_\+t min\+\_\+batch=K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH)
+\item 
+\Hypertarget{classScheduler_afe5f2ac598e4558f11c94937f794777a}\label{classScheduler_afe5f2ac598e4558f11c94937f794777a} 
+bool {\bfseries parallel} () const
+\item 
+\Hypertarget{classScheduler_a6bcfcfd012062bc7c8aae6bafd677982}\label{classScheduler_a6bcfcfd012062bc7c8aae6bafd677982} 
+std\+::size\+\_\+t {\bfseries parallel\+\_\+min\+\_\+batch} () const
+\item 
+\Hypertarget{classScheduler_a93d72e533f0f0de646a3a0916febe9b2}\label{classScheduler_a93d72e533f0f0de646a3a0916febe9b2} 
+sim\+\_\+time\+\_\+t {\bfseries now} () const
 \item 
 \Hypertarget{classScheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853}\label{classScheduler_a84d24b0ecd7eb1c2f10e9aafcd50e853} 
-std::\+uint64\+\_\+t {\bfseries evaluations} () const
+std\+::uint64\+\_\+t {\bfseries evaluations} () const
 \item 
 \Hypertarget{classScheduler_a42522cea32e3d36bd22e0049569187fa}\label{classScheduler_a42522cea32e3d36bd22e0049569187fa} 
-void {\bfseries schedule\+\_\+eval} (\doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}c)
+void {\bfseries schedule\+\_\+eval} (\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}c)
 \item 
-\Hypertarget{classScheduler_a752cd4cb83ba30f4825fb0c0e9bdf842}\label{classScheduler_a752cd4cb83ba30f4825fb0c0e9bdf842} 
-void {\bfseries schedule\+\_\+delay} (\doxymbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}c, time\+\_\+t delay, std::\+uint64\+\_\+t tag)
+\Hypertarget{classScheduler_a0bf2c556cdef1d342457e2cd471225c1}\label{classScheduler_a0bf2c556cdef1d342457e2cd471225c1} 
+void {\bfseries schedule\+\_\+delay} (\mbox{\hyperlink{classComponent}{Component}} \texorpdfstring{$\ast$}{*}c, sim\+\_\+time\+\_\+t delay, std\+::uint64\+\_\+t tag)
 \item 
 \Hypertarget{classScheduler_a9b3d092a08a2e2b1749c220f722e6aec}\label{classScheduler_a9b3d092a08a2e2b1749c220f722e6aec} 
-void {\bfseries drive} (\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n, std::\+size\+\_\+t i, State s)
+void {\bfseries drive} (\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n, std\+::size\+\_\+t i, State s)
 \item 
 \Hypertarget{classScheduler_a0c16a34d91b1a9337e2b8e520f54fca1}\label{classScheduler_a0c16a34d91b1a9337e2b8e520f54fca1} 
-void {\bfseries mark\+\_\+dirty} (\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n)
+void {\bfseries mark\+\_\+dirty} (\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n)
 \item 
 \Hypertarget{classScheduler_a852f721656e0d77981a2c2e67a00a16f}\label{classScheduler_a852f721656e0d77981a2c2e67a00a16f} 
-void {\bfseries commit\+\_\+now} (\doxymbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n)
+void {\bfseries commit\+\_\+now} (\mbox{\hyperlink{classNet}{Net}} \texorpdfstring{$\ast$}{*}n)
 \item 
 \Hypertarget{classScheduler_ab23dec35680f6332686d537920e27367}\label{classScheduler_ab23dec35680f6332686d537920e27367} 
 bool {\bfseries busy} () const
@@ -32,9 +41,18 @@ bool {\bfseries step} ()
 \item 
 \Hypertarget{classScheduler_a53a061075e64681ba5b6b4f9e540898b}\label{classScheduler_a53a061075e64681ba5b6b4f9e540898b} 
 void {\bfseries clear} ()
+\item 
+\Hypertarget{classScheduler_ac99da377939bbac63bde86756c1f3ab2}\label{classScheduler_ac99da377939bbac63bde86756c1f3ab2} 
+void {\bfseries reset\+Time} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classScheduler_a6ccc1e6f5be3e679f8fe455592d31846}\label{classScheduler_a6ccc1e6f5be3e679f8fe455592d31846} 
+static constexpr std\+::size\+\_\+t {\bfseries K\+\_\+\+PARALLEL\+\_\+\+MIN\+\_\+\+BATCH} = 2048
 \end{DoxyCompactItemize}
 
 
-The documentation for this class was generated from the following file:\begin{DoxyCompactItemize}
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
 \item 
-src/scheduler.\+h\end{DoxyCompactItemize}
+src/core/scheduler.\+h\end{DoxyCompactItemize}

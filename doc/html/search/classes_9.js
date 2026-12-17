@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['net_0',['Net',['../class_net.html',1,'']]],
-  ['nodebuilder_1',['NodeBuilder',['../class_subcircuit_1_1_node_builder.html',1,'Subcircuit']]]
+  ['navbreadcrumbs_0',['NavBreadcrumbs',['../classNavBreadcrumbs.html',1,'']]],
+  ['navlevel_1',['NavLevel',['../structNavLevel.html',1,'']]],
+  ['navstack_2',['NavStack',['../classNavStack.html',1,'']]],
+  ['net_3',['Net',['../classNet.html',1,'']]]
 ];

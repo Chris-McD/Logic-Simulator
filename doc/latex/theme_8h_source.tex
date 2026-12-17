@@ -1,72 +1,72 @@
 \doxysection{theme.\+h}
 \hypertarget{theme_8h_source}{}\label{theme_8h_source}\index{src/ui/theme.h@{src/ui/theme.h}}
-\doxymbox{\hyperlink{theme_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ theme.h}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ theme\ constants\ and\ helpers\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Central\ place\ for\ every\ colour\ and\ size\ used\ by\ the\ renderer.}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00010}00010\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00011}00011\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00012}00012\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00014}00014\ \textcolor{preprocessor}{\#include\ <QColor>}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00015}00015\ \textcolor{preprocessor}{\#include\ <QString>}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00016}00016\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{utils_8h}{core/utils.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00017}00017\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00018}00018\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00019}00019\ \textcolor{comment}{\ *\ @brief\ Theme\ namespace,\ central\ place\ for\ GUI\ rendering\ constants.}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00020}00020\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00021}00021\ \textcolor{comment}{\ *\ Holds\ every\ colour\ and\ size\ used\ by\ the\ GUI\ renderer,\ plus\ helpers\ that}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00022}00022\ \textcolor{comment}{\ *\ map\ a\ State\ to\ a\ colour\ and\ text.}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00023}00023\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00024}\doxymbox{\hyperlink{namespace_theme}{00024}}\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespace_theme}{Theme}}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00025}00025\ \{}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00026}\doxymbox{\hyperlink{namespace_theme_a392a8cfc04242b470a11d43ef4f60519}{00026}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a392a8cfc04242b470a11d43ef4f60519}{BACKGROUND}}\ \{0x1e,\ 0x1f,\ 0x24\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00027}\doxymbox{\hyperlink{namespace_theme_a37a4928b47cdff9c0beec663ce7b8c4b}{00027}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a37a4928b47cdff9c0beec663ce7b8c4b}{GRID\_DOT}}\ \{0x3a,\ 0x3d,\ 0x46\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00028}\doxymbox{\hyperlink{namespace_theme_aaf8014675e8c808ad2d07838b1f72203}{00028}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_aaf8014675e8c808ad2d07838b1f72203}{GRID\_MAJOR}}\ \{0x4d,\ 0x51,\ 0x5c\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00029}\doxymbox{\hyperlink{namespace_theme_a918df11e477a3eb2d1a544e60309c2ce}{00029}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a918df11e477a3eb2d1a544e60309c2ce}{BODY}}\ \{0x2b,\ 0x2e,\ 0x37\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00030}\doxymbox{\hyperlink{namespace_theme_afddc642a57922bd97f555729b2fe38fa}{00030}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_afddc642a57922bd97f555729b2fe38fa}{OUTLINE}}\ \{0xd8,\ 0xdc,\ 0xe4\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00031}\doxymbox{\hyperlink{namespace_theme_a380e0ee722859f6582934d2fbf14f18a}{00031}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a380e0ee722859f6582934d2fbf14f18a}{ON}}\ \{0x4a,\ 0xde,\ 0x80\};\ \ \ \ \ \textcolor{comment}{//\ logic\ 1}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00032}\doxymbox{\hyperlink{namespace_theme_a2043f28dea51d6c0d1a36ebf285f3807}{00032}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a2043f28dea51d6c0d1a36ebf285f3807}{OFF}}\ \{0x6b,\ 0x72,\ 0x80\};\ \ \ \ \textcolor{comment}{//\ logic\ 0}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00033}\doxymbox{\hyperlink{namespace_theme_aae957c8c266067aa85b66aede92c6660}{00033}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_aae957c8c266067aa85b66aede92c6660}{Z}}\ \{0x00,\ 0xa2,\ 0x00\};\ \ \ \ \ \ \textcolor{comment}{//\ logic\ Z}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00034}\doxymbox{\hyperlink{namespace_theme_a665e3eb62e31ad6628007cb377980407}{00034}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a665e3eb62e31ad6628007cb377980407}{U}}\ \{0xee,\ 0x00,\ 0x00\};\ \ \ \ \ \ \textcolor{comment}{//\ logic\ U}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00035}\doxymbox{\hyperlink{namespace_theme_a330aee173a69920f32b6695313289fe8}{00035}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a330aee173a69920f32b6695313289fe8}{ACCENT}}\ \{0x60,\ 0xa5,\ 0xfa\};\ \textcolor{comment}{//\ selection\ /\ hover}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00036}\doxymbox{\hyperlink{namespace_theme_a26720c650c46f705bd4278c0aaed68db}{00036}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a26720c650c46f705bd4278c0aaed68db}{TEXT}}\ \{0xe5,\ 0xe7,\ 0xeb\};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00037}00037\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00038}\doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{00038}}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{namespace_theme_ac19ad7dddae43360402fe29532aa5897}{GRID\_SIZE}}\ =\ 10.0;}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00039}\doxymbox{\hyperlink{namespace_theme_aefe031c958c1a99625871fb6c4ab1eab}{00039}}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{namespace_theme_aefe031c958c1a99625871fb6c4ab1eab}{WIRE\_WIDTH}}\ =\ 2.5;}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00040}\doxymbox{\hyperlink{namespace_theme_adb7d96aef590a8f8f5f0fe685cfe6423}{00040}}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{namespace_theme_adb7d96aef590a8f8f5f0fe685cfe6423}{BODY\_PEN}}\ =\ 2.0;}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00041}00041\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00042}\doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{00042}}\ \textcolor{keyword}{inline}\ QColor\ \doxymbox{\hyperlink{namespace_theme_a2eca55ad573dbf17a27b1a48e2d621c7}{stateColor}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ v)}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00043}00043\ \{}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00044}00044\ \ \ \ \ \textcolor{keywordflow}{switch}\ (v)}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00045}00045\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00046}00046\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}:\ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespace_theme_a380e0ee722859f6582934d2fbf14f18a}{Theme::ON}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00047}00047\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}:\ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespace_theme_a2043f28dea51d6c0d1a36ebf285f3807}{Theme::OFF}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00048}00048\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}}:\ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespace_theme_aae957c8c266067aa85b66aede92c6660}{Theme::Z}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00049}00049\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}}:\ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespace_theme_a665e3eb62e31ad6628007cb377980407}{Theme::U}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00050}00050\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00051}00051\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespace_theme_a665e3eb62e31ad6628007cb377980407}{Theme::U}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00052}00052\ \}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00053}00053\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00054}\doxymbox{\hyperlink{namespace_theme_ac4be3a726711b153ee602aafa78f1574}{00054}}\ \textcolor{keyword}{inline}\ QString\ \doxymbox{\hyperlink{namespace_theme_ac4be3a726711b153ee602aafa78f1574}{stateText}}(\doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8}{State}}\ v)}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00055}00055\ \{}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00056}00056\ \ \ \ \ \textcolor{keywordflow}{switch}\ (v)}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00057}00057\ \ \ \ \ \{}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00058}00058\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a90651ebea9a35ec4e018c8157492e17c}{State::ON}}:\ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}1"{}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00059}00059\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a88559a0cfd8250c9d65970cc145c92d4}{State::OFF}}:\ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}0"{}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00060}00060\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a21c2e59531c8710156d34a3c30ac81d5}{State::Z}}:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}Z"{}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00061}00061\ \ \ \ \ \textcolor{keywordflow}{case}\ \doxymbox{\hyperlink{utils_8h_a5d74787dedbc4e11c1ab15bf487e61f8a4c614360da93c0a041b22e537de151eb}{State::U}}:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}U"{}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00062}00062\ \ \ \ \ \}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00063}00063\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}U"{}};}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00064}00064\ \}}
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00065}00065\ }
-\DoxyCodeLine{\Hypertarget{theme_8h_source_l00066}00066\ \}\ \textcolor{comment}{//\ namespace\ Theme}}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ theme.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ theme\ constants\ and\ helpers\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Central\ place\ for\ every\ colour\ and\ size\ used\ by\ the\ renderer.}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <QColor>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ "{}core/utils.h"{}}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ @brief\ Theme\ namespace,\ central\ place\ for\ GUI\ rendering\ constants.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ Holds\ every\ colour\ and\ size\ used\ by\ the\ GUI\ renderer,\ plus\ helpers\ that}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ map\ a\ State\ to\ a\ colour\ and\ text.}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00024\ \textcolor{keyword}{namespace\ }Theme}
+\DoxyCodeLine{00025\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ BACKGROUND\ \{0x1e,\ 0x1f,\ 0x24\};}
+\DoxyCodeLine{00027\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ GRID\_DOT\ \{0x3a,\ 0x3d,\ 0x46\};}
+\DoxyCodeLine{00028\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ GRID\_MAJOR\ \{0x4d,\ 0x51,\ 0x5c\};}
+\DoxyCodeLine{00029\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ BODY\ \{0x2b,\ 0x2e,\ 0x37\};}
+\DoxyCodeLine{00030\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ OUTLINE\ \{0xd8,\ 0xdc,\ 0xe4\};}
+\DoxyCodeLine{00031\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ ON\ \{0x4a,\ 0xde,\ 0x80\};\ \ \ \ \ \textcolor{comment}{//\ logic\ 1}}
+\DoxyCodeLine{00032\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ OFF\ \{0x6b,\ 0x72,\ 0x80\};\ \ \ \ \textcolor{comment}{//\ logic\ 0}}
+\DoxyCodeLine{00033\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ Z\ \{0x00,\ 0xa2,\ 0x00\};\ \ \ \ \ \ \textcolor{comment}{//\ logic\ Z}}
+\DoxyCodeLine{00034\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ U\ \{0xee,\ 0x00,\ 0x00\};\ \ \ \ \ \ \textcolor{comment}{//\ logic\ U}}
+\DoxyCodeLine{00035\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ ACCENT\ \{0x60,\ 0xa5,\ 0xfa\};\ \textcolor{comment}{//\ selection\ /\ hover}}
+\DoxyCodeLine{00036\ \textcolor{keyword}{inline}\ \textcolor{keyword}{const}\ QColor\ TEXT\ \{0xe5,\ 0xe7,\ 0xeb\};}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ GRID\_SIZE\ =\ 10.0;}
+\DoxyCodeLine{00039\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ WIRE\_WIDTH\ =\ 2.5;}
+\DoxyCodeLine{00040\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{double}\ BODY\_PEN\ =\ 2.0;}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{keyword}{inline}\ QColor\ stateColor(State\ v)}
+\DoxyCodeLine{00043\ \{}
+\DoxyCodeLine{00044\ \ \ \ \ \textcolor{keywordflow}{switch}\ (v)}
+\DoxyCodeLine{00045\ \ \ \ \ \{}
+\DoxyCodeLine{00046\ \ \ \ \ \textcolor{keywordflow}{case}\ State::ON:\ \ \textcolor{keywordflow}{return}\ Theme::ON;}
+\DoxyCodeLine{00047\ \ \ \ \ \textcolor{keywordflow}{case}\ State::OFF:\ \textcolor{keywordflow}{return}\ Theme::OFF;}
+\DoxyCodeLine{00048\ \ \ \ \ \textcolor{keywordflow}{case}\ State::Z:\ \ \ \textcolor{keywordflow}{return}\ Theme::Z;}
+\DoxyCodeLine{00049\ \ \ \ \ \textcolor{keywordflow}{case}\ State::U:\ \ \ \textcolor{keywordflow}{return}\ Theme::U;}
+\DoxyCodeLine{00050\ \ \ \ \ \}}
+\DoxyCodeLine{00051\ \ \ \ \ \textcolor{keywordflow}{return}\ Theme::U;}
+\DoxyCodeLine{00052\ \}}
+\DoxyCodeLine{00053\ }
+\DoxyCodeLine{00054\ \textcolor{keyword}{inline}\ QString\ stateText(State\ v)}
+\DoxyCodeLine{00055\ \{}
+\DoxyCodeLine{00056\ \ \ \ \ \textcolor{keywordflow}{switch}\ (v)}
+\DoxyCodeLine{00057\ \ \ \ \ \{}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keywordflow}{case}\ State::ON:\ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}1"{}};}
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keywordflow}{case}\ State::OFF:\ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}0"{}};}
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keywordflow}{case}\ State::Z:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}Z"{}};}
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keywordflow}{case}\ State::U:\ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}U"{}};}
+\DoxyCodeLine{00062\ \ \ \ \ \}}
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{stringliteral}{"{}U"{}};}
+\DoxyCodeLine{00064\ \}}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \}\ \textcolor{comment}{//\ namespace\ Theme}}
 
 \end{DoxyCode}

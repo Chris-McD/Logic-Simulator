@@ -1,43 +1,43 @@
 \doxysection{qtgate.\+h}
 \hypertarget{qtgate_8h_source}{}\label{qtgate_8h_source}\index{src/ui/qtwrappers/qtgate/qtgate.h@{src/ui/qtwrappers/qtgate/qtgate.h}}
-\doxymbox{\hyperlink{qtgate_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ qtgate.h}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00008}00008\ \textcolor{comment}{\ *\ Defines\ the\ QtGate\ class\ of\ the\ GUI.}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Placeholder\ for\ a\ Qt\ wrapper\ that\ renders\ a\ gate\ as\ a\ Qt\ graphics\ item;}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00010}00010\ \textcolor{comment}{\ *\ currently\ only\ declared\ and\ not\ implemented.}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00011}00011\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00012}00012\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00013}00013\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00014}00014\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{qtcomponent_8h}{ui/qtwrappers/qtcomponent.h}}"{}}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00015}00015\ }
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00016}00016\ }
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00017}00017\ \textcolor{comment}{/*****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00018}00018\ \textcolor{comment}{\ *\ @brief\ QtGate\ Class.\ Placeholder\ wrapper\ for\ rendering\ a\ gate\ as\ a\ Qt}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00019}00019\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ graphics\ item.}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00020}00020\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00021}00021\ \textcolor{comment}{\ *\ A\ Qt\ wrapper\ for\ gates;\ reserved\ for\ future\ rendering\ of\ gate\ kinds,}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00022}00022\ \textcolor{comment}{\ *\ currently\ only\ declared\ and\ not\ implemented.}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00023}00023\ \textcolor{comment}{\ *****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00024}\doxymbox{\hyperlink{class_qt_gate}{00024}}\ \textcolor{keyword}{class\ }\doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{QtGate}}\ :\ \textcolor{keyword}{public}\ \doxymbox{\hyperlink{class_qt_component_a7b984a95791bf317816a8612e75f4a9e}{QtComponent}}}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00025}00025\ \{}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00026}00026\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00027}00027\ \ \ \ \ \doxymbox{\hyperlink{class_qt_gate_afe6a9d4885874094c6926c2020d7f771}{QtGate}}(\doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bd}{BasicComponents}}\ \doxymbox{\hyperlink{class_basic_component_a3616ddf7a93cf11db1c3b31d6a1a4245}{kind}},\ \textcolor{keyword}{const}\ std::string\&\ \doxymbox{\hyperlink{class_component_a828ddb06bf90db309a339aa8af8ae462}{label}}\ =\ \textcolor{stringliteral}{"{}"{}});}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00028}00028\ \ \ \ \ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{class_qt_gate_aee30a8139bc62cc23d1dfb4c9c044781}{paint}}(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)\ \textcolor{keyword}{override};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00029}00029\ \ \ \ \ [[nodiscard]]\ QRectF\ \doxymbox{\hyperlink{class_qt_gate_ae29ae4e6425081c75314072686785db8}{boundingRect}}()\ \textcolor{keyword}{const\ override};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00030}00030\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00031}00031\ \ \ \ \ [[nodiscard]]\ QPainterPath\ \doxymbox{\hyperlink{class_qt_gate_a0ca283c5ad7d749f58217c6a59ddfd23}{bodyPath}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00033}00033\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a615174ff98ff63aa2018cf5ed3bc7460}{inputLeadEnd}}(\textcolor{keywordtype}{double}\ y)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00035}00035\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a6c0db33c40173a18beae5a1f6a68920d}{backX}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00036}00036\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a4ea96daaf8de2f94cebfd672d96bc41e}{outputLeadStart}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00038}00038\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a2f99efda6efb5df776f64084466d53e0}{inputTop}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00039}00039\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ \doxymbox{\hyperlink{class_qt_gate_a952c5c05ded0b57cf6d5b5516fcbc5f6}{inputBottom}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{\Hypertarget{qtgate_8h_source_l00040}00040\ \};}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ qtgate.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/10-\/30}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Defines\ the\ QtGate\ class\ of\ the\ GUI.}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Placeholder\ for\ a\ Qt\ wrapper\ that\ renders\ a\ gate\ as\ a\ Qt\ graphics\ item;}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ currently\ only\ declared\ and\ not\ implemented.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ "{}ui/qtwrappers/qtcomponent.h"{}}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ @brief\ QtGate\ Class.\ Placeholder\ wrapper\ for\ rendering\ a\ gate\ as\ a\ Qt}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ graphics\ item.}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ A\ Qt\ wrapper\ for\ gates;\ reserved\ for\ future\ rendering\ of\ gate\ kinds,}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ currently\ only\ declared\ and\ not\ implemented.}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }QtGate\ :\ \textcolor{keyword}{public}\ QtComponent}
+\DoxyCodeLine{00025\ \{}
+\DoxyCodeLine{00026\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00027\ \ \ \ \ QtGate(BasicComponents\ kind,\ \textcolor{keyword}{const}\ std::string\&\ label\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keywordtype}{void}\ paint(QPainter*\ p,\ \textcolor{keyword}{const}\ QStyleOptionGraphicsItem*,\ QWidget*)\ \textcolor{keyword}{override};}
+\DoxyCodeLine{00029\ \ \ \ \ [[nodiscard]]\ QRectF\ boundingRect()\ \textcolor{keyword}{const\ override};}
+\DoxyCodeLine{00030\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00031\ \ \ \ \ [[nodiscard]]\ QPainterPath\ bodyPath()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00033\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ inputLeadEnd(\textcolor{keywordtype}{double}\ y)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00035\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ backX()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00036\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ outputLeadStart()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00038\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ inputTop()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00039\ \ \ \ \ [[nodiscard]]\ \textcolor{keywordtype}{double}\ inputBottom()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00040\ \};}
 
 \end{DoxyCode}

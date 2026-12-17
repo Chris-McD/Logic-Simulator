@@ -5,7 +5,7 @@
 %%For: 
 %Magnification: 1.00
 %%Orientation: Portrait
-%%BoundingBox: 0 0 500 350.877197
+%%BoundingBox: 0 0 500 140.350876
 %%Pages: 0
 %%BeginSetup
 %%EndSetup
@@ -19,13 +19,13 @@
 /marginwidth 10 def
 /distx 20 def
 /disty 40 def
-/boundaspect 1.425000 def  % aspect ratio of the BoundingBox (width/height)
+/boundaspect 3.562500 def  % aspect ratio of the BoundingBox (width/height)
 /boundx 500 def
 /boundy boundx boundaspect div def
 /xspacing 0 def
 /yspacing 0 def
 /rows 4 def
-/cols 2 def
+/cols 5 def
 /scalefactor 0 def
 /boxfont /Times-Roman findfont fontheight scalefont def
 
@@ -177,8 +177,11 @@ boxfont setfont
 (QGraphicsItem) cw
 (BasicComponent) cw
 (Component) cw
-(InputSwitch) cw
-(OutputLed) cw
+(QtCircuit) cw
+(QtGate) cw
+(QtLed) cw
+(QtPort) cw
+(QtSwitch) cw
 /boxwidth boxwidth marginwidth 2 mul add def
 /xspacing boxwidth distx add def
 /yspacing boxheight disty add def
@@ -190,32 +193,41 @@ boundx scalefactor div boundy scalefactor div scale
 
 % ----- classes -----
 
- (QtComponent) 0.500000 1.000000 box
- (QGraphicsItem) 0.000000 2.000000 box
- (BasicComponent) 1.000000 2.000000 box
- (Component) 1.000000 3.000000 box
- (InputSwitch) 0.000000 0.000000 box
- (OutputLed) 1.000000 0.000000 box
+ (QtComponent) 2.000000 1.000000 box
+ (QGraphicsItem) 1.500000 2.000000 box
+ (BasicComponent) 2.500000 2.000000 box
+ (Component) 2.500000 3.000000 box
+ (QtCircuit) 0.000000 0.000000 box
+ (QtGate) 1.000000 0.000000 box
+ (QtLed) 2.000000 0.000000 box
+ (QtPort) 3.000000 0.000000 box
+ (QtSwitch) 4.000000 0.000000 box
 
 % ----- relations -----
 
 solid
-0 0.500000 1.000000 out
+0 2.000000 1.000000 out
 solid
-0.000000 1.000000 2.000000 conn
+1.500000 2.500000 2.000000 conn
 solid
-1 0.000000 2.000000 in
+1 1.500000 2.000000 in
 solid
-1 1.000000 2.000000 in
+1 2.500000 2.000000 in
 solid
-0 1.000000 2.000000 out
+0 2.500000 2.000000 out
 solid
-1 1.000000 3.000000 in
+1 2.500000 3.000000 in
 solid
-1 0.500000 0.250000 out
+1 2.000000 0.250000 out
 solid
-0.000000 1.000000 1.000000 conn
+0.000000 4.000000 1.000000 conn
 solid
 0 0.000000 0.750000 in
 solid
 0 1.000000 0.750000 in
+solid
+0 2.000000 0.750000 in
+solid
+0 3.000000 0.750000 in
+solid
+0 4.000000 0.750000 in

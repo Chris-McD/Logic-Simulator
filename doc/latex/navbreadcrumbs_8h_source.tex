@@ -1,0 +1,50 @@
+\doxysection{navbreadcrumbs.\+h}
+\hypertarget{navbreadcrumbs_8h_source}{}\label{navbreadcrumbs_8h_source}\index{src/ui/circuitview/navbreadcrumbs.h@{src/ui/circuitview/navbreadcrumbs.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ navbreadcrumbs.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ Ninjune}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/12-\/16}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ Declares\ the\ drill-\/down\ breadcrumb\ trail:\ a\ strip\ of\ clickable\ segment}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ buttons\ (root\ segment\ first)\ pinned\ to\ the\ circuit\ view's\ top-\/left}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ corner,\ hidden\ while\ the\ root\ scene\ shows.}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <QStringList>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <QWidget>}}
+\DoxyCodeLine{00017\ }
+\DoxyCodeLine{00018\ \textcolor{comment}{/*****************************************************************************}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ @brief\ The\ breadcrumb\ trail\ above\ the\ canvas}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ One\ flat\ button\ per\ path\ segment,\ root\ segment\ first.\ Clicking\ a\ segment}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ emits\ crumbClicked()\ with\ its\ index,\ asking\ the\ view\ to\ close\ every}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ level\ above\ it.\ The\ view\ owns\ the\ visibility:\ the\ trail\ hides\ while\ the}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ root\ scene\ shows.}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *****************************************************************************/}}
+\DoxyCodeLine{00026\ \textcolor{keyword}{class\ }NavBreadcrumbs\ :\ \textcolor{keyword}{public}\ QWidget}
+\DoxyCodeLine{00027\ \{}
+\DoxyCodeLine{00028\ \ \ \ \ Q\_OBJECT}
+\DoxyCodeLine{00029\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00030\ \ \ \ \ \textcolor{keyword}{explicit}\ NavBreadcrumbs(QWidget*\ parent\ =\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ Rebuilds\ the\ segment\ buttons\ for\ the\ navigation\ path}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ segments\ Segment\ labels,\ root\ segment\ first}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keywordtype}{void}\ setSegments(\textcolor{keyword}{const}\ QStringList\&\ segments);}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ Q\_SIGNALS:}
+\DoxyCodeLine{00039\ \textcolor{comment}{\ \ \ \ /*************************************************************************}}
+\DoxyCodeLine{00040\ \textcolor{comment}{\ \ \ \ \ *\ @brief\ A\ segment\ was\ clicked}}
+\DoxyCodeLine{00041\ \textcolor{comment}{\ \ \ \ \ *\ @param[in]\ index\ Index\ of\ the\ clicked\ segment\ (0\ =\ root)}}
+\DoxyCodeLine{00042\ \textcolor{comment}{\ \ \ \ \ *************************************************************************/}}
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keywordtype}{void}\ crumbClicked(\textcolor{keywordtype}{int}\ index);}
+\DoxyCodeLine{00044\ \};}
+
+\end{DoxyCode}

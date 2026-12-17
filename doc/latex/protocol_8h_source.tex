@@ -1,215 +1,220 @@
 \doxysection{protocol.\+h}
 \hypertarget{protocol_8h_source}{}\label{protocol_8h_source}\index{src/network/protocol.h@{src/network/protocol.h}}
-\doxymbox{\hyperlink{protocol_8h}{Go to the documentation of this file.}}
+
 \begin{DoxyCode}{0}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00001}00001\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00002}00002\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00003}00003\ \textcolor{comment}{\ *\ @file\ protocol.h}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00004}00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00005}00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/16}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00006}00006\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00007}00007\ \textcolor{comment}{\ *\ @details}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00008}00008\ \textcolor{comment}{\ *\ The\ binary\ messages\ collaborators\ exchange\ (see\ server.h,\ circuitsync.h).}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00009}00009\ \textcolor{comment}{\ *\ Instead\ of\ the\ whole\ circuit,\ every\ edit\ is\ sent\ as\ a\ small\ Op:\ "{}add\ this}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00010}00010\ \textcolor{comment}{\ *\ component"{},\ "{}move\ component\ 42\ to\ (x,\ y)"{},\ "{}wire\ these\ two\ pins"{},\ ...}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00011}00011\ \textcolor{comment}{\ *\ Components\ are\ named\ by\ a\ 64-\/bit\ id\ that\ is\ the\ same\ on\ every\ machine.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00012}00012\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00013}00013\ \textcolor{comment}{\ *\ Every\ op\ SETS\ state\ (a\ position,\ a\ label,\ the\ wire\ driving\ an\ input)}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00014}00014\ \textcolor{comment}{\ *\ rather\ than\ changing\ it\ relative\ to\ what\ was\ there,\ so\ applying\ the\ same}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00015}00015\ \textcolor{comment}{\ *\ ops\ in\ the\ same\ order\ always\ gives\ the\ same\ circuit.\ The\ server\ decides}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00016}00016\ \textcolor{comment}{\ *\ that\ order.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00017}00017\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00018}00018\ \textcolor{comment}{\ *\ Wire\ format\ (QDataStream,\ big-\/endian):}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00019}00019\ \textcolor{comment}{\ *\ \ \ message\ :=\ version:u8\ \ type:u8\ \ body}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00020}00020\ \textcolor{comment}{\ *\ \ \ Ops/Ack\ :=\ seq:u32\ \ op*}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00021}00021\ \textcolor{comment}{\ *\ \ \ op\ \ \ \ \ \ :=\ opType:u8\ \ fields\ (see\ writeOp()\ in\ protocol.cpp)}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00022}00022\ \textcolor{comment}{\ *\ \ \ Welcome\ :=\ user:u16}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00023}00023\ \textcolor{comment}{\ *\ \ \ Left\ \ \ \ :=\ user:u16}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00024}00024\ \textcolor{comment}{\ *\ \ \ Cursor\ \ :=\ user:u16\ \ visible:bool\ \ x:i32\ \ y:i32}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00025}00025\ \textcolor{comment}{\ *\ \ \ Select\ \ :=\ user:u16\ \ nComps:u32\ \ id:u64*\ \ nWires:u32\ \ (comp:u64\ pin:u8)*}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00026}00026\ \textcolor{comment}{\ *\ Ops\ messages\ carry\ a\ batch\ of\ ops;\ Ack\ messages\ carry\ no\ ops\ and\ tell\ the}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00027}00027\ \textcolor{comment}{\ *\ author\ that\ the\ server\ has\ ordered\ its\ message\ number\ seq.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00028}00028\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00029}00029\ \textcolor{comment}{\ *\ Presence\ (Welcome/Cursor/Select/Left)\ is\ who\ is\ in\ the\ session,\ where}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00030}00030\ \textcolor{comment}{\ *\ their\ mouse\ is\ and\ what\ they\ have\ selected.\ It\ is\ not\ part\ of\ the\ circuit:}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00031}00031\ \textcolor{comment}{\ *\ it\ is\ never\ acked\ or\ put\ in\ a\ snapshot,\ and\ clients\ apply\ it\ as\ soon\ as\ it}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00032}00032\ \textcolor{comment}{\ *\ arrives.\ Clients\ send\ Cursor/Select\ with\ user\ 0;\ the\ server\ fills\ in\ the}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00033}00033\ \textcolor{comment}{\ *\ sender's\ id\ before\ relaying\ them.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00034}00034\ \textcolor{comment}{\ *}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00035}00035\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00036}00036\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00037}00037\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00038}00038\ \textcolor{preprocessor}{\#include\ <QByteArray>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00039}00039\ \textcolor{preprocessor}{\#include\ <QDebug>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00040}00040\ \textcolor{preprocessor}{\#include\ <QHash>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00041}00041\ \textcolor{preprocessor}{\#include\ <QList>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00042}00042\ \textcolor{preprocessor}{\#include\ <QLoggingCategory>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00043}00043\ \textcolor{preprocessor}{\#include\ <QPair>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00044}00044\ \textcolor{preprocessor}{\#include\ <QPointF>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00045}00045\ \textcolor{preprocessor}{\#include\ <QString>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00046}00046\ \textcolor{preprocessor}{\#include\ <cstddef>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00047}00047\ \textcolor{preprocessor}{\#include\ <optional>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00048}00048\ \textcolor{preprocessor}{\#include\ <utility>}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00049}00049\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00050}00050\ Q\_DECLARE\_LOGGING\_CATEGORY(lcProto)}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00051}00051\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00052}00052\ \textcolor{keyword}{namespace\ }\doxymbox{\hyperlink{namespaceproto}{proto}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00053}00053\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00054}00054\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00055}00055\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00056}00056\ \textcolor{comment}{\ *\ Bumped\ whenever\ the\ wire\ format\ changes;\ other\ versions\ are\ rejected}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00057}00057\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00058}\doxymbox{\hyperlink{namespaceproto_a4ffe006d6f5feeb48cfb37a599525572}{00058}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ \doxymbox{\hyperlink{namespaceproto_a4ffe006d6f5feeb48cfb37a599525572}{K\_VERSION}}\ =\ 5;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00059}00059\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00060}00060\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00061}00061\ \textcolor{comment}{\ *\ Largest\ message\ accepted\ from\ the\ network,\ so\ a\ bad\ peer\ can't\ make\ us}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00062}00062\ \textcolor{comment}{\ *\ buffer\ gigabytes}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00063}00063\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00064}\doxymbox{\hyperlink{namespaceproto_ab8dd8b5f70afda38b7e68d6cf36ee5fa}{00064}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ qint64\ \doxymbox{\hyperlink{namespaceproto_ab8dd8b5f70afda38b7e68d6cf36ee5fa}{K\_MAX\_MESSAGE\_BYTES}}\ =}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00065}00065\ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }qint64\textcolor{keyword}{>}(8\ *\ 1024\ *\ 1024);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00066}00066\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00067}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{00067}}\ \textcolor{keyword}{enum\ class}\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{MsgType}}\ :\ quint8\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00068}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{00068}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{OPS}}\ =\ 1,\ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00069}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{00069}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa0fc437bc317835cad5faafc12a83fad5}{ACK}}\ =\ 2,\ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00070}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{00070}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{WELCOME}}\ =\ 3,\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00071}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{00071}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afab463a0d9beb14bdcecd3a50d70655963}{CURSOR}}\ =\ 4,\ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00072}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{00072}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa63225f19fccb18e7c709f1fa11bc738e}{SELECT}}\ =\ 5,\ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00074}\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{00074}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa684d325a7303f52e64011467ff5c5758}{LEFT}}\ =\ 6,\ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00075}00075\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00076}00076\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00077}\doxymbox{\hyperlink{namespaceproto_aaaef20533dcbc571ccbefdfd6004f830}{00077}}\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{namespaceproto_aaaef20533dcbc571ccbefdfd6004f830}{isPresence}}(\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{MsgType}}\ t)}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00078}00078\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00079}00079\ \ \ \ \ \textcolor{keywordflow}{return}\ t\ >=\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afaf851256dff2a8825ad4af615111b6a4f}{MsgType::WELCOME}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00080}00080\ \}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00081}00081\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00082}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{00082}}\ \textcolor{keyword}{enum\ class}\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{OpType}}\ :\ quint8\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00083}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{00083}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{RESET}},\ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00084}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{00084}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea9eeb52badb613229884838847294b90d}{ADD}},\ \ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00086}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{00086}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea78baf367c4626442174307cdf41c6538}{REMOVE}},\ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00087}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{00087}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab57e2519e26151feacdbe52076bc39ec}{CONNECT}},\ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00088}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{00088}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadd7cd0eb57db08d4f98abc48e5593462}{DISCONNECT}},\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00089}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{00089}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaf7f93635f8e193a924ae4a691bb66b8f}{MOVE}},\ \ \ \ \ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00090}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{00090}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeaa5cf7e54e6445da48295f495ff27949b}{SET\_LABEL}},\ \ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00091}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{00091}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea4eb5b2bc698f19621164986c03f12a7c}{SET\_SWITCH}},\ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00092}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{00092}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeadb07b7ed10f47d66a705d7e556ea9cf9}{SET\_FACING}},\ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00093}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{00093}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab522a29cbc6507adcc3a71d331a7087c}{SET\_INPUTS}},\ \ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00094}\doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{00094}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aea1263c43f374189a891c3b8d8c17fab0c}{SET\_DEFINITION}},\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00095}00095\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00096}00096\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00097}00097\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00098}00098\ \textcolor{comment}{\ *\ Largest\ valid\ facing\ (Facing::North,\ see\ app/qtwrappers/facing.h)}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00099}00099\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00100}\doxymbox{\hyperlink{namespaceproto_ad6e1ed14fdf77a2e52cdced5065d5905}{00100}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ \doxymbox{\hyperlink{namespaceproto_ad6e1ed14fdf77a2e52cdced5065d5905}{K\_MAX\_FACING}}\ =\ 3;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00101}00101\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00102}00102\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00103}00103\ \textcolor{comment}{\ *\ Most\ inputs\ a\ component\ can\ have:\ one\ bit\ each\ in\ Op::negated}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00104}00104\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00105}\doxymbox{\hyperlink{namespaceproto_aba931a3bcf15bda4ce44b15b185b2cd1}{00105}}\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ \doxymbox{\hyperlink{namespaceproto_aba931a3bcf15bda4ce44b15b185b2cd1}{K\_MAX\_INPUTS}}\ =\ 64;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00106}00106\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00107}00107\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00108}00108\ \textcolor{comment}{\ *\ One\ pin\ of\ one\ component:\ (component\ id,\ index\ in\ its\ in/out\ pin\ list)}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00109}00109\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00110}\doxymbox{\hyperlink{structproto_1_1_pin_ref}{00110}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00111}00111\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00112}\doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{00112}}\ \ \ \ \ quint64\ \doxymbox{\hyperlink{structproto_1_1_pin_ref_a780fe52ae315640e236dbfacf5b9f1ee}{comp}}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00113}\doxymbox{\hyperlink{structproto_1_1_pin_ref_abac054e341cd877f29d828e520a298d9}{00113}}\ \ \ \ \ quint8\ \doxymbox{\hyperlink{structproto_1_1_pin_ref_abac054e341cd877f29d828e520a298d9}{pin}}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00114}00114\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00115}00115\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00116}00116\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00117}00117\ \textcolor{comment}{\ *\ One\ edit.\ Only\ the\ fields\ listed\ for\ its\ type\ (see\ OpType)\ are\ used.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00118}00118\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00119}\doxymbox{\hyperlink{struct_op}{00119}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structproto_1_1_op}{Op}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00120}00120\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00121}\doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{00121}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3ae}{OpType}}\ \doxymbox{\hyperlink{structproto_1_1_op_a1010cc9c2342cf633208c8ba428336a1}{type}}\ =\ \doxymbox{\hyperlink{namespaceproto_a441bfe7f934f10fa350744524cbbb3aeab5859d8721cfdc0312b2838b9c985bc1}{OpType::RESET}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00122}\doxymbox{\hyperlink{structproto_1_1_op_aedc787f9231156a23ec6f1b09dcbf7aa}{00122}}\ \ \ \ \ quint64\ \textcolor{keywordtype}{id}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00123}\doxymbox{\hyperlink{structproto_1_1_op_ae3ec116075bdb0e40cf8d210baecda7c}{00123}}\ \ \ \ \ quint8\ \doxymbox{\hyperlink{structproto_1_1_op_ae3ec116075bdb0e40cf8d210baecda7c}{kind}}\ =\ 0;\ \textcolor{comment}{//\ BasicComponents\ value}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00124}\doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{00124}}\ \ \ \ \ quint8\ \doxymbox{\hyperlink{structproto_1_1_op_a4fbf5b3dab1fe22509ef197b83614359}{nIn}}\ =\ 0;\ \ \textcolor{comment}{//\ pin\ counts,\ so\ the\ server\ can\ check\ Connect\ ops}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00125}\doxymbox{\hyperlink{structproto_1_1_op_abb001776e7eea2bb6a07cc9c68a8588d}{00125}}\ \ \ \ \ quint8\ \doxymbox{\hyperlink{structproto_1_1_op_abb001776e7eea2bb6a07cc9c68a8588d}{nOut}}\ =\ 0;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00126}\doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{00126}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{structproto_1_1_op_adeee387fdfb5939c8463b58fca4a7b7c}{pos}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00127}\doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{00127}}\ \ \ \ \ QString\ \doxymbox{\hyperlink{structproto_1_1_op_af0813e631f5c2b01053fd572895d104a}{label}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00128}\doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{00128}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structproto_1_1_op_a76e239cc8b0ec5c101509dc2469f683f}{on}}\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00129}\doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{00129}}\ \ \ \ \ quint8\ \doxymbox{\hyperlink{structproto_1_1_op_ae37e6fc76eb3b4f0547f6205cbaadef2}{facing}}\ =\ 0;\ \ \ \textcolor{comment}{//\ Facing\ value:\ quarter\ turns\ clockwise\ from\ East}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00130}\doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{00130}}\ \ \ \ \ quint64\ \doxymbox{\hyperlink{structproto_1_1_op_a79485a0af340cc19629adf3f5e8a6d80}{negated}}\ =\ 0;\ \textcolor{comment}{//\ bit\ i\ set:\ input\ i\ is\ inverted}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00131}\doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{00131}}\ \ \ \ \ QByteArray\ \doxymbox{\hyperlink{structproto_1_1_op_a79b529f41b4331924f1d9b41049043c0}{def}};\ \ \ \ \ \ \textcolor{comment}{//\ subcircuit\ definition\ as\ compact\ JSON}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00132}00132\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ (subcircuitToBytes());\ empty\ for\ other\ kinds}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00133}\doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{00133}}\ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\ \doxymbox{\hyperlink{structproto_1_1_op_aed13c9aa58ddd200853ac6d315087655}{out}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00134}\doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{00134}}\ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_pin_ref}{PinRef}}\ \doxymbox{\hyperlink{structproto_1_1_op_a5f88dadac9acd3b031323395681d4947}{in}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00135}00135\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00136}00136\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00137}\doxymbox{\hyperlink{structproto_1_1_message}{00137}}\ \textcolor{keyword}{struct\ }\doxymbox{\hyperlink{structproto_1_1_message_afab83e52965cca25a146400671ab455c}{Message}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00138}00138\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00139}\doxymbox{\hyperlink{structproto_1_1_message_afab83e52965cca25a146400671ab455c}{00139}}\ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_message_afab83e52965cca25a146400671ab455c}{Message}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00140}\doxymbox{\hyperlink{structproto_1_1_message_a59ff10bf7d0d225d81c9b80fe1764a3f}{00140}}\ \ \ \ \ \doxymbox{\hyperlink{structproto_1_1_message_a59ff10bf7d0d225d81c9b80fe1764a3f}{Message}}(\doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{MsgType}}\ \doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}},\ quint32\ \doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}}\ =\ 0,\ QList<Op>\ \doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}}\ =\ \{\})}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00141}00141\ \ \ \ \ \ \ \ \ :\ \doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}}(\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}}),\ \doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}}(\doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}}),\ \doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}}(std::move(\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}}))}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00142}00142\ \ \ \ \ \{\}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00143}00143\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00144}\doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{00144}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89af}{MsgType}}\ \doxymbox{\hyperlink{structproto_1_1_message_a930b38be53deba1075acd8302b854873}{type}}\ =\ \doxymbox{\hyperlink{namespaceproto_a81b6cef1ccf38cd06da31b83065d89afa76f74a94597f51a32c4ffd1c588ade8d}{MsgType::OPS}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00145}\doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{00145}}\ \ \ \ \ quint32\ \doxymbox{\hyperlink{structproto_1_1_message_a4ac43af3b9968906786f0024c8dcd524}{seq}}\ =\ 0;\ \textcolor{comment}{//\ client\ -\/>\ server:\ numbers\ the\ batch\ for\ its\ Ack}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00146}\doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{00146}}\ \ \ \ \ QList<Op>\ \doxymbox{\hyperlink{structproto_1_1_message_a987b8356f5dc453967fd5cfdd6a4ea8c}{ops}};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00147}00147\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00148}00148\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ presence\ (Welcome,\ Cursor,\ Select,\ Left)\ -\/-\/-\/-\/-\/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00149}\doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{00149}}\ \ \ \ \ quint16\ \doxymbox{\hyperlink{structproto_1_1_message_aa6b91bed39b4091b1a8dcc4dcce08acb}{user}}\ =\ 0;\ \ \ \ \ \textcolor{comment}{//\ who\ it\ is\ about;\ 0\ from\ a\ client,\ set\ by\ the\ server}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00150}\doxymbox{\hyperlink{structproto_1_1_message_af6c365b4e0dcce2b700783f4bce3927a}{00150}}\ \ \ \ \ \textcolor{keywordtype}{bool}\ \doxymbox{\hyperlink{structproto_1_1_message_af6c365b4e0dcce2b700783f4bce3927a}{visible}}\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ Cursor:\ false\ when\ the\ mouse\ left\ the\ canvas}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00151}\doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{00151}}\ \ \ \ \ QPointF\ \doxymbox{\hyperlink{structproto_1_1_message_a3e0944656672bc58062aa269b940e835}{cursor}};\ \ \ \ \ \ \ \textcolor{comment}{//\ Cursor:\ scene\ coordinates,\ whole\ units}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00152}\doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{00152}}\ \ \ \ \ QList<quint64>\ \doxymbox{\hyperlink{structproto_1_1_message_a716beaedf149f2a3bfdc07e66297e597}{comps}};\ \textcolor{comment}{//\ Select:\ selected\ component\ ids}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00153}\doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{00153}}\ \ \ \ \ QList<PinRef>\ \doxymbox{\hyperlink{structproto_1_1_message_a2543ad1202ca4e0810bd88462dfd0314}{wires}};\ \ \textcolor{comment}{//\ Select:\ selected\ wires,\ by\ the\ input\ pin\ they\ drive}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00154}00154\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00155}00155\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00156}00156\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00157}00157\ \textcolor{comment}{\ *\ @brief\ Serializes\ a\ message\ for\ QWebSocket::sendBinaryMessage()}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00158}00158\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00159}00159\ QByteArray\ \doxymbox{\hyperlink{namespaceproto_a1b66e11be1ff456920cd8e1a1c1664cb}{encode}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{structproto_1_1_message}{Message}}\&\ msg);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00160}00160\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00161}00161\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00162}00162\ \textcolor{comment}{\ *\ @brief\ Parses\ a\ message\ from\ the\ network}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00163}00163\ \textcolor{comment}{\ *\ @return\ std::nullopt\ if\ it\ is\ truncated,\ malformed\ or\ another\ version}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00164}00164\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00165}00165\ std::optional<Message>\ \doxymbox{\hyperlink{namespaceproto_a244135e6a215987ecb5ebb2bf449d6e3}{decode}}(\textcolor{keyword}{const}\ QByteArray\&\ bytes);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00166}00166\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00167}00167\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Conflict\ keys\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00168}00168\ \textcolor{comment}{//\ Each\ op\ writes\ some\ pieces\ of\ state,\ e.g.\ Move\ writes\ "{}position\ of\ 42"{}.}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00169}00169\ \textcolor{comment}{//\ A\ client\ remembers\ the\ keys\ its\ unacknowledged\ ops\ write;\ an\ op\ from}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00170}00170\ \textcolor{comment}{//\ someone\ else\ that\ touches\ one\ of\ those\ keys\ was\ ordered\ BEFORE\ ours\ by}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00171}00171\ \textcolor{comment}{//\ the\ server,\ so\ ours\ wins\ and\ theirs\ is\ skipped\ (see\ circuitsync.cpp).}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00172}00172\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00173}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81}{00173}}\ \textcolor{keyword}{enum\ class}\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81}{Field}}\ :\ quint8\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00174}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{00174}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6a240802522e95fc9e2c1d09122d8ec4}{EXISTS}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00175}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a1903f54cd46d54aa3200a4508c948db0}{00175}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a1903f54cd46d54aa3200a4508c948db0}{POS}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00176}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6f434c508ad901b8667ed22f713e52bb}{00176}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a6f434c508ad901b8667ed22f713e52bb}{LABEL}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00177}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a4239f063a3d4fb9d38a0182be6e39e76}{00177}}\ \ \ \ \ \doxymbox{\hyperlink{utils_8h_ac0039f61680fac73d8ffbb6c8e3636bda4239f063a3d4fb9d38a0182be6e39e76}{SWITCH}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00178}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a0420dcd0a9b3fc40a86ae7e7b530bcbf}{00178}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a0420dcd0a9b3fc40a86ae7e7b530bcbf}{DRIVER}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00179}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a56e591f0c8e18fcd60303753c16b7a43}{00179}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a56e591f0c8e18fcd60303753c16b7a43}{EVERYTHING}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00180}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a08ed754e0ba42f9c6752c17eff41a93f}{00180}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a08ed754e0ba42f9c6752c17eff41a93f}{FACING}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00181}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81ac7cab40575826be2d11c65614ca65692}{00181}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81ac7cab40575826be2d11c65614ca65692}{INPUTS}},}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00182}\doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a52f90e03a4ea208d52475028ad0250ef}{00182}}\ \ \ \ \ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81a52f90e03a4ea208d52475028ad0250ef}{DEFINITION}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00183}00183\ \};}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00184}00184\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00186}\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{00186}}\ \textcolor{keyword}{using\ }\doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}}\ =\ QPair<quint64,\ quint16>;}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00187}00187\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00188}\doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{00188}}\ \textcolor{keyword}{inline}\ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}}\ \doxymbox{\hyperlink{namespaceproto_aea5528043448899d7cd09bdcae14426a}{key}}(quint64\ \textcolor{keywordtype}{id},\ \doxymbox{\hyperlink{namespaceproto_af17c08b0eef6cc85d29675f640cd1c81}{Field}}\ f,\ quint8\ pin\ =\ 0)}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00189}00189\ \{}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00190}00190\ \ \ \ \ \textcolor{keywordflow}{return}\ \doxymbox{\hyperlink{namespaceproto_a2650c49d54f0e3d641538bb4ae8446d4}{Key}}(\textcolor{keywordtype}{id},\ quint16(quint16(f)\ <<\ 8\ |\ pin));}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00191}00191\ \}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00192}00192\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00193}00193\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00194}00194\ \textcolor{comment}{\ *\ @brief\ Keys\ of\ the\ state\ the\ op\ overwrites}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00195}00195\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00196}00196\ QList<Key>\ \doxymbox{\hyperlink{namespaceproto_a2aa335ac715e3ff2b18a8997f1359b84}{writes}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_op}{Op}}\&\ op);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00197}00197\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00198}00198\ \textcolor{comment}{/****************************************************************************}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00199}00199\ \textcolor{comment}{\ *\ @brief\ Keys\ whose\ state\ the\ op\ overwrites\ or\ depends\ on\ (the\ components}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00200}00200\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ it\ refers\ to\ must\ exist)}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00201}00201\ \textcolor{comment}{\ ****************************************************************************/}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00202}00202\ QList<Key>\ \doxymbox{\hyperlink{namespaceproto_a4de4fdc45f2e344cbeee0bf31b2b8f94}{touches}}(\textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_op}{Op}}\&\ op);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00203}00203\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00204}00204\ QDebug\ \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{operator<<}}(QDebug\ d,\ \textcolor{keyword}{const}\ \doxymbox{\hyperlink{struct_op}{Op}}\&\ op);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00205}00205\ QDebug\ \doxymbox{\hyperlink{namespaceproto_a9fdc286b82e884942ab39535fb432ca1}{operator<<}}(QDebug\ d,\ \textcolor{keyword}{const}\ Message\&\ msg);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00206}00206\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00207}00207\ \textcolor{comment}{//\ Logs\ one\ message\ crossing\ the\ network.\ direction\ example:\ "{}client\ -\/>\ (server}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00208}00208\ \textcolor{comment}{//\ ip)"{}}}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00209}00209\ \textcolor{keywordtype}{void}\ \doxymbox{\hyperlink{namespaceproto_adc38b8e69e517d1472b865c3e06a2b5d}{logWire}}(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ direction,\ \textcolor{keyword}{const}\ QString\&\ peer,}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00210}00210\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00211}00211\ }
-\DoxyCodeLine{\Hypertarget{protocol_8h_source_l00212}00212\ \}\ \textcolor{comment}{//\ namespace\ proto}}
+\DoxyCodeLine{00001\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00002\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00003\ \textcolor{comment}{\ *\ @file\ protocol.h}}
+\DoxyCodeLine{00004\ \textcolor{comment}{\ *\ @author\ B.\ Landis}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ @date\ 2026-\/11-\/16}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ @details}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ The\ binary\ messages\ collaborators\ exchange\ (see\ server.h,\ circuitsync.h).}}
+\DoxyCodeLine{00009\ \textcolor{comment}{\ *\ Instead\ of\ the\ whole\ circuit,\ every\ edit\ is\ sent\ as\ a\ small\ Op:\ "{}add\ this}}
+\DoxyCodeLine{00010\ \textcolor{comment}{\ *\ component"{},\ "{}move\ component\ 42\ to\ (x,\ y)"{},\ "{}wire\ these\ two\ pins"{},\ ...}}
+\DoxyCodeLine{00011\ \textcolor{comment}{\ *\ Components\ are\ named\ by\ a\ 64-\/bit\ id\ that\ is\ the\ same\ on\ every\ machine.}}
+\DoxyCodeLine{00012\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00013\ \textcolor{comment}{\ *\ Every\ op\ SETS\ state\ (a\ position,\ a\ label,\ the\ wire\ driving\ an\ input)}}
+\DoxyCodeLine{00014\ \textcolor{comment}{\ *\ rather\ than\ changing\ it\ relative\ to\ what\ was\ there,\ so\ applying\ the\ same}}
+\DoxyCodeLine{00015\ \textcolor{comment}{\ *\ ops\ in\ the\ same\ order\ always\ gives\ the\ same\ circuit.\ The\ server\ decides}}
+\DoxyCodeLine{00016\ \textcolor{comment}{\ *\ that\ order.}}
+\DoxyCodeLine{00017\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00018\ \textcolor{comment}{\ *\ Wire\ format\ (QDataStream,\ big-\/endian):}}
+\DoxyCodeLine{00019\ \textcolor{comment}{\ *\ \ \ message\ :=\ version:u8\ \ type:u8\ \ body}}
+\DoxyCodeLine{00020\ \textcolor{comment}{\ *\ \ \ Ops/Ack\ :=\ seq:u32\ \ op*}}
+\DoxyCodeLine{00021\ \textcolor{comment}{\ *\ \ \ op\ \ \ \ \ \ :=\ opType:u8\ \ fields\ (see\ writeOp()\ in\ protocol.cpp)}}
+\DoxyCodeLine{00022\ \textcolor{comment}{\ *\ \ \ Welcome\ :=\ user:u16}}
+\DoxyCodeLine{00023\ \textcolor{comment}{\ *\ \ \ Left\ \ \ \ :=\ user:u16}}
+\DoxyCodeLine{00024\ \textcolor{comment}{\ *\ \ \ Cursor\ \ :=\ user:u16\ \ visible:bool\ \ x:i32\ \ y:i32}}
+\DoxyCodeLine{00025\ \textcolor{comment}{\ *\ \ \ Select\ \ :=\ user:u16\ \ nComps:u32\ \ id:u64*\ \ nWires:u32\ \ (comp:u64\ pin:u8)*}}
+\DoxyCodeLine{00026\ \textcolor{comment}{\ *\ Ops\ messages\ carry\ a\ batch\ of\ ops;\ Ack\ messages\ carry\ no\ ops\ and\ tell\ the}}
+\DoxyCodeLine{00027\ \textcolor{comment}{\ *\ author\ that\ the\ server\ has\ ordered\ its\ message\ number\ seq.}}
+\DoxyCodeLine{00028\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00029\ \textcolor{comment}{\ *\ Presence\ (Welcome/Cursor/Select/Left)\ is\ who\ is\ in\ the\ session,\ where}}
+\DoxyCodeLine{00030\ \textcolor{comment}{\ *\ their\ mouse\ is\ and\ what\ they\ have\ selected.\ It\ is\ not\ part\ of\ the\ circuit:}}
+\DoxyCodeLine{00031\ \textcolor{comment}{\ *\ it\ is\ never\ acked\ or\ put\ in\ a\ snapshot,\ and\ clients\ apply\ it\ as\ soon\ as\ it}}
+\DoxyCodeLine{00032\ \textcolor{comment}{\ *\ arrives.\ Clients\ send\ Cursor/Select\ with\ user\ 0;\ the\ server\ fills\ in\ the}}
+\DoxyCodeLine{00033\ \textcolor{comment}{\ *\ sender's\ id\ before\ relaying\ them.}}
+\DoxyCodeLine{00034\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00035\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#pragma\ once}}
+\DoxyCodeLine{00037\ }
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#include\ <QByteArray>}}
+\DoxyCodeLine{00039\ \textcolor{preprocessor}{\#include\ <QDebug>}}
+\DoxyCodeLine{00040\ \textcolor{preprocessor}{\#include\ <QHash>}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#include\ <QList>}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#include\ <QLoggingCategory>}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#include\ <QPair>}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ <QPointF>}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ <QString>}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ <optional>}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00050\ Q\_DECLARE\_LOGGING\_CATEGORY(lcProto)}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keyword}{namespace\ }proto}
+\DoxyCodeLine{00053\ \{}
+\DoxyCodeLine{00054\ }
+\DoxyCodeLine{00055\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00056\ \textcolor{comment}{\ *\ Bumped\ whenever\ the\ wire\ format\ changes;\ other\ versions\ are\ rejected}}
+\DoxyCodeLine{00057\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00058\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ K\_VERSION\ =\ 6;}
+\DoxyCodeLine{00059\ }
+\DoxyCodeLine{00060\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00061\ \textcolor{comment}{\ *\ Largest\ message\ accepted\ from\ the\ network,\ so\ a\ bad\ peer\ can't\ make\ us}}
+\DoxyCodeLine{00062\ \textcolor{comment}{\ *\ buffer\ gigabytes}}
+\DoxyCodeLine{00063\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00064\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ qint64\ K\_MAX\_MESSAGE\_BYTES\ =}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }qint64\textcolor{keyword}{>}(8\ *\ 1024\ *\ 1024);}
+\DoxyCodeLine{00066\ }
+\DoxyCodeLine{00067\ \textcolor{keyword}{enum\ class}\ MsgType\ :\ quint8\ \{}
+\DoxyCodeLine{00068\ \ \ \ \ OPS\ =\ 1,\ \ \ \ \ }
+\DoxyCodeLine{00069\ \ \ \ \ ACK\ =\ 2,\ \ \ \ \ }
+\DoxyCodeLine{00070\ \ \ \ \ WELCOME\ =\ 3,\ }
+\DoxyCodeLine{00071\ \ \ \ \ CURSOR\ =\ 4,\ \ }
+\DoxyCodeLine{00072\ \ \ \ \ SELECT\ =\ 5,\ \ }
+\DoxyCodeLine{00074\ \ \ \ \ LEFT\ =\ 6,\ \ \ \ }
+\DoxyCodeLine{00075\ \};}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00077\ \textcolor{keyword}{inline}\ \textcolor{keywordtype}{bool}\ isPresence(MsgType\ t)}
+\DoxyCodeLine{00078\ \{}
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordflow}{return}\ t\ >=\ MsgType::WELCOME;}
+\DoxyCodeLine{00080\ \}}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00082\ \textcolor{keyword}{enum\ class}\ OpType\ :\ quint8\ \{}
+\DoxyCodeLine{00083\ \ \ \ \ RESET,\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00084\ \ \ \ \ ADD,\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00086\ \ \ \ \ REMOVE,\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00087\ \ \ \ \ CONNECT,\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00088\ \ \ \ \ DISCONNECT,\ \ \ \ \ }
+\DoxyCodeLine{00089\ \ \ \ \ MOVE,\ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00090\ \ \ \ \ SET\_LABEL,\ \ \ \ \ \ }
+\DoxyCodeLine{00091\ \ \ \ \ SET\_SWITCH,\ \ \ \ \ }
+\DoxyCodeLine{00092\ \ \ \ \ SET\_FACING,\ \ \ \ \ }
+\DoxyCodeLine{00093\ \ \ \ \ SET\_INPUTS,\ \ \ \ \ }
+\DoxyCodeLine{00094\ \ \ \ \ SET\_DEFINITION,\ }
+\DoxyCodeLine{00095\ \ \ \ \ LIBRARY\_SET,\ \ \ \ }
+\DoxyCodeLine{00097\ \ \ \ \ LIBRARY\_RENAME,\ }
+\DoxyCodeLine{00098\ \ \ \ \ LIBRARY\_DELETE,\ }
+\DoxyCodeLine{00099\ \};}
+\DoxyCodeLine{00100\ }
+\DoxyCodeLine{00101\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00102\ \textcolor{comment}{\ *\ Largest\ valid\ facing\ (Facing::North,\ see\ app/qtwrappers/facing.h)}}
+\DoxyCodeLine{00103\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00104\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ K\_MAX\_FACING\ =\ 3;}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00106\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00107\ \textcolor{comment}{\ *\ Most\ inputs\ a\ component\ can\ have:\ one\ bit\ each\ in\ Op::negated}}
+\DoxyCodeLine{00108\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00109\ \textcolor{keyword}{inline}\ \textcolor{keyword}{constexpr}\ quint8\ K\_MAX\_INPUTS\ =\ 64;}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00112\ \textcolor{comment}{\ *\ One\ pin\ of\ one\ component:\ (component\ id,\ index\ in\ its\ in/out\ pin\ list)}}
+\DoxyCodeLine{00113\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00114\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structproto_1_1PinRef}{PinRef}}}
+\DoxyCodeLine{00115\ \{}
+\DoxyCodeLine{00116\ \ \ \ \ quint64\ comp\ =\ 0;}
+\DoxyCodeLine{00117\ \ \ \ \ quint8\ pin\ =\ 0;}
+\DoxyCodeLine{00118\ \};}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00121\ \textcolor{comment}{\ *\ One\ edit.\ Only\ the\ fields\ listed\ for\ its\ type\ (see\ OpType)\ are\ used.}}
+\DoxyCodeLine{00122\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00123\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structproto_1_1Op}{Op}}}
+\DoxyCodeLine{00124\ \{}
+\DoxyCodeLine{00125\ \ \ \ \ OpType\ type\ =\ OpType::RESET;}
+\DoxyCodeLine{00126\ \ \ \ \ quint64\ \textcolor{keywordtype}{id}\ =\ 0;}
+\DoxyCodeLine{00127\ \ \ \ \ quint8\ kind\ =\ 0;\ \textcolor{comment}{//\ BasicComponents\ value}}
+\DoxyCodeLine{00128\ \ \ \ \ quint8\ nIn\ =\ 0;\ \ \textcolor{comment}{//\ pin\ counts,\ so\ the\ server\ can\ check\ Connect\ ops}}
+\DoxyCodeLine{00129\ \ \ \ \ quint8\ nOut\ =\ 0;}
+\DoxyCodeLine{00130\ \ \ \ \ QPointF\ pos;}
+\DoxyCodeLine{00131\ \ \ \ \ QString\ label;}
+\DoxyCodeLine{00132\ \ \ \ \ QString\ new\_name;\ \textcolor{comment}{//\ LIBRARY\_RENAME:\ the\ name\ \`{}label`\ is\ renamed\ to}}
+\DoxyCodeLine{00133\ \ \ \ \ \textcolor{keywordtype}{bool}\ on\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00134\ \ \ \ \ quint8\ facing\ =\ 0;\ \ \ \textcolor{comment}{//\ Facing\ value:\ quarter\ turns\ clockwise\ from\ East}}
+\DoxyCodeLine{00135\ \ \ \ \ quint64\ negated\ =\ 0;\ \textcolor{comment}{//\ bit\ i\ set:\ input\ i\ is\ inverted}}
+\DoxyCodeLine{00136\ \ \ \ \ QByteArray\ def;\ \ \ \ \ \ \textcolor{comment}{//\ subcircuit\ definition\ as\ compact\ JSON}}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ (subcircuitToBytes());\ empty\ for\ other\ kinds}}
+\DoxyCodeLine{00138\ \ \ \ \ PinRef\ out;}
+\DoxyCodeLine{00139\ \ \ \ \ PinRef\ in;}
+\DoxyCodeLine{00140\ \};}
+\DoxyCodeLine{00141\ }
+\DoxyCodeLine{00142\ \textcolor{keyword}{struct\ }Message}
+\DoxyCodeLine{00143\ \{}
+\DoxyCodeLine{00144\ \ \ \ \ Message()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00145\ \ \ \ \ Message(MsgType\ type,\ quint32\ seq\ =\ 0,\ QList<Op>\ ops\ =\ \{\})}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ :\ type(type),\ seq(seq),\ ops(std::move(ops))}
+\DoxyCodeLine{00147\ \ \ \ \ \{\}}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00149\ \ \ \ \ MsgType\ type\ =\ MsgType::OPS;}
+\DoxyCodeLine{00150\ \ \ \ \ quint32\ seq\ =\ 0;\ \textcolor{comment}{//\ client\ -\/>\ server:\ numbers\ the\ batch\ for\ its\ Ack}}
+\DoxyCodeLine{00151\ \ \ \ \ QList<Op>\ ops;}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00153\ \ \ \ \ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ presence\ (Welcome,\ Cursor,\ Select,\ Left)\ -\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00154\ \ \ \ \ quint16\ user\ =\ 0;\ \ \ \ \ \textcolor{comment}{//\ who\ it\ is\ about;\ 0\ from\ a\ client,\ set\ by\ the\ server}}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keywordtype}{bool}\ visible\ =\ \textcolor{keyword}{false};\ \textcolor{comment}{//\ Cursor:\ false\ when\ the\ mouse\ left\ the\ canvas}}
+\DoxyCodeLine{00156\ \ \ \ \ QPointF\ cursor;\ \ \ \ \ \ \ \textcolor{comment}{//\ Cursor:\ scene\ coordinates,\ whole\ units}}
+\DoxyCodeLine{00157\ \ \ \ \ QList<quint64>\ comps;\ \textcolor{comment}{//\ Select:\ selected\ component\ ids}}
+\DoxyCodeLine{00158\ \ \ \ \ QList<PinRef>\ wires;\ \ \textcolor{comment}{//\ Select:\ selected\ wires,\ by\ the\ input\ pin\ they\ drive}}
+\DoxyCodeLine{00159\ \};}
+\DoxyCodeLine{00160\ }
+\DoxyCodeLine{00161\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00162\ \textcolor{comment}{\ *\ @brief\ Serializes\ a\ message\ for\ QWebSocket::sendBinaryMessage()}}
+\DoxyCodeLine{00163\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00164\ QByteArray\ encode(\textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Message}{Message}}\&\ msg);}
+\DoxyCodeLine{00165\ }
+\DoxyCodeLine{00166\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00167\ \textcolor{comment}{\ *\ @brief\ Parses\ a\ message\ from\ the\ network}}
+\DoxyCodeLine{00168\ \textcolor{comment}{\ *\ @return\ std::nullopt\ if\ it\ is\ truncated,\ malformed\ or\ another\ version}}
+\DoxyCodeLine{00169\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00170\ std::optional<Message>\ decode(\textcolor{keyword}{const}\ QByteArray\&\ bytes);}
+\DoxyCodeLine{00171\ }
+\DoxyCodeLine{00172\ \textcolor{comment}{//\ -\/-\/-\/-\/-\/\ Conflict\ keys\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/}}
+\DoxyCodeLine{00173\ \textcolor{comment}{//\ Each\ op\ writes\ some\ pieces\ of\ state,\ e.g.\ Move\ writes\ "{}position\ of\ 42"{}.}}
+\DoxyCodeLine{00174\ \textcolor{comment}{//\ A\ client\ remembers\ the\ keys\ its\ unacknowledged\ ops\ write;\ an\ op\ from}}
+\DoxyCodeLine{00175\ \textcolor{comment}{//\ someone\ else\ that\ touches\ one\ of\ those\ keys\ was\ ordered\ BEFORE\ ours\ by}}
+\DoxyCodeLine{00176\ \textcolor{comment}{//\ the\ server,\ so\ ours\ wins\ and\ theirs\ is\ skipped\ (see\ circuitsync.cpp).}}
+\DoxyCodeLine{00177\ }
+\DoxyCodeLine{00178\ \textcolor{keyword}{enum\ class}\ Field\ :\ quint8\ \{}
+\DoxyCodeLine{00179\ \ \ \ \ EXISTS,}
+\DoxyCodeLine{00180\ \ \ \ \ POS,}
+\DoxyCodeLine{00181\ \ \ \ \ LABEL,}
+\DoxyCodeLine{00182\ \ \ \ \ SWITCH,}
+\DoxyCodeLine{00183\ \ \ \ \ DRIVER,}
+\DoxyCodeLine{00184\ \ \ \ \ EVERYTHING,}
+\DoxyCodeLine{00185\ \ \ \ \ FACING,}
+\DoxyCodeLine{00186\ \ \ \ \ INPUTS,}
+\DoxyCodeLine{00187\ \ \ \ \ DEFINITION,}
+\DoxyCodeLine{00188\ \ \ \ \ LIBRARY\ }
+\DoxyCodeLine{00190\ \};}
+\DoxyCodeLine{00191\ }
+\DoxyCodeLine{00193\ \textcolor{keyword}{using\ }Key\ =\ QPair<quint64,\ quint16>;}
+\DoxyCodeLine{00194\ }
+\DoxyCodeLine{00195\ \textcolor{keyword}{inline}\ Key\ key(quint64\ \textcolor{keywordtype}{id},\ Field\ f,\ quint8\ pin\ =\ 0)}
+\DoxyCodeLine{00196\ \{}
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{keywordflow}{return}\ \{id,\ quint16(quint16(f)\ <<\ 8\ |\ pin)\};}
+\DoxyCodeLine{00198\ \}}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00200\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00201\ \textcolor{comment}{\ *\ @brief\ Keys\ of\ the\ state\ the\ op\ overwrites}}
+\DoxyCodeLine{00202\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00203\ QList<Key>\ writes(\textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Op}{Op}}\&\ op);}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00205\ \textcolor{comment}{/****************************************************************************}}
+\DoxyCodeLine{00206\ \textcolor{comment}{\ *\ @brief\ Keys\ whose\ state\ the\ op\ overwrites\ or\ depends\ on\ (the\ components}}
+\DoxyCodeLine{00207\ \textcolor{comment}{\ *\ \ \ \ \ \ \ \ it\ refers\ to\ must\ exist)}}
+\DoxyCodeLine{00208\ \textcolor{comment}{\ ****************************************************************************/}}
+\DoxyCodeLine{00209\ QList<Key>\ touches(\textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Op}{Op}}\&\ op);}
+\DoxyCodeLine{00210\ }
+\DoxyCodeLine{00211\ QDebug\ operator<<(QDebug\ d,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Op}{Op}}\&\ op);}
+\DoxyCodeLine{00212\ QDebug\ operator<<(QDebug\ d,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structproto_1_1Message}{Message}}\&\ msg);}
+\DoxyCodeLine{00213\ }
+\DoxyCodeLine{00214\ \textcolor{comment}{//\ Logs\ one\ message\ crossing\ the\ network.\ direction\ example:\ "{}client\ -\/>\ (server}}
+\DoxyCodeLine{00215\ \textcolor{comment}{//\ ip)"{}}}
+\DoxyCodeLine{00216\ \textcolor{keywordtype}{void}\ logWire(\textcolor{keyword}{const}\ \textcolor{keywordtype}{char}*\ direction,\ \textcolor{keyword}{const}\ QString\&\ peer,}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ QByteArray\&\ bytes);}
+\DoxyCodeLine{00218\ }
+\DoxyCodeLine{00219\ \}\ \textcolor{comment}{//\ namespace\ proto}}
 
 \end{DoxyCode}
