@@ -1,3 +1,5 @@
+<img width="1914" height="1048" alt="image" src="https://github.com/user-attachments/assets/d41a89a0-dcbb-4538-b0f3-8c980642fc9d" />
+
 # Logic Simulator
 
 Logic Simulator is a Qt/C++ desktop application for drawing and simulating
