@@ -30,6 +30,13 @@ void readPin(QDataStream& s, PinRef& p)
     s >> p.comp >> p.pin;
 }
 
+// A library op's conflict key: the definition's name goes in the key's
+// component-id slot (qHash of it), so two names' conflicts stay apart
+Key libraryKey(const QString& name)
+{
+    return key(quint64(qHash(name)), Field::LIBRARY);
+}
+
 void writeOp(QDataStream& s, const Op& op)
 {
     s << quint8(op.type);
@@ -52,6 +59,11 @@ void writeOp(QDataStream& s, const Op& op)
     case OpType::SET_FACING:     s << op.id << op.facing; break;
     case OpType::SET_INPUTS:     s << op.id << op.nIn << op.negated; break;
     case OpType::SET_DEFINITION: s << op.id << op.def; break;
+    case OpType::LIBRARY_SET:    s << op.label.toUtf8() << op.def; break;
+    case OpType::LIBRARY_RENAME:
+        s << op.label.toUtf8() << op.new_name.toUtf8();
+        break;
+    case OpType::LIBRARY_DELETE: s << op.label.toUtf8(); break;
     }
 }
 
@@ -60,7 +72,7 @@ bool readOp(QDataStream& s, Op& op)
 {
     quint8 type = 0;
     s >> type;
-    if (type > quint8(OpType::SET_DEFINITION))
+    if (type > quint8(OpType::LIBRARY_DELETE))
         return false;
     op.type = OpType(type);
 
@@ -85,6 +97,15 @@ bool readOp(QDataStream& s, Op& op)
     case OpType::SET_FACING:     s >> op.id >> op.facing; break;
     case OpType::SET_INPUTS:     s >> op.id >> op.nIn >> op.negated; break;
     case OpType::SET_DEFINITION: s >> op.id >> op.def; break;
+    case OpType::LIBRARY_SET:    s >> label >> op.def; break;
+    case OpType::LIBRARY_RENAME:
+    {
+        QByteArray new_name;
+        s >> label >> new_name;
+        op.new_name = QString::fromUtf8(new_name);
+        break;
+    }
+    case OpType::LIBRARY_DELETE: s >> label; break;
     }
     op.pos = QPointF(x, y);
     op.label = QString::fromUtf8(label);
@@ -213,6 +234,10 @@ QList<Key> writes(const Op& op)
     case OpType::SET_FACING:     return {key(op.id, Field::FACING)};
     case OpType::SET_INPUTS:     return {key(op.id, Field::INPUTS)};
     case OpType::SET_DEFINITION: return {key(op.id, Field::DEFINITION)};
+    case OpType::LIBRARY_SET:
+    case OpType::LIBRARY_DELETE: return {libraryKey(op.label)};
+    case OpType::LIBRARY_RENAME:
+        return {libraryKey(op.label), libraryKey(op.new_name)};
     }
     return {};
 }
@@ -285,6 +310,13 @@ QDebug operator<<(QDebug d, const Op& op)
     case OpType::SET_DEFINITION:
         d << "SetDefinition id=" << op.id << " def=" << op.def.size() << "B";
         break;
+    case OpType::LIBRARY_SET:
+        d << "LibrarySet name=" << op.label << " def=" << op.def.size() << "B";
+        break;
+    case OpType::LIBRARY_RENAME:
+        d << "LibraryRename " << op.label << " -> " << op.new_name;
+        break;
+    case OpType::LIBRARY_DELETE: d << "LibraryDelete name=" << op.label; break;
     }
 
     return d;

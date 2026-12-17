@@ -30,6 +30,10 @@ class QtCircuit;
 
 class QGraphicsPathItem;
 
+class CircuitSync;
+
+class SubcircuitLibrary;
+
 /*****************************************************************************
  * @brief The two pins a wire joins. Wires are identified by their pins
  *        because wire objects are destroyed and recreated by undo/redo.
@@ -114,6 +118,42 @@ public:
     std::optional<SubcircuitDef> createSubcircuit(const std::string& name);
 
     /*************************************************************************
+     * @brief Replaces one instance's definition and marks it diverged
+     *        (undoable, one step)
+     * @param[in] instance The instance to edit
+     * @param[in] def Replacement definition
+     * @details
+     * Redo applies the definition and sets the diverged flag; undo restores
+     * the previous definition and flag. A diverged instance keeps its def
+     * when a library definition edit fans out.
+     *************************************************************************/
+    void applyInstanceEdit(QtCircuit* instance, const SubcircuitDef& def);
+
+    /*************************************************************************
+     * @brief Replaces a library definition and rebuilds every non-diverged
+     *        instance of that name (undoable, one step)
+     * @param[in] name Name of the edited definition
+     * @param[in] def Replacement definition
+     * @param[in] library Library whose entry is replaced
+     * @details
+     * The targets are enumerated once when the edit is made; targets that
+     * leave the scene before the undo are skipped. Diverged instances keep
+     * their own definition.
+     *************************************************************************/
+    void applyDefinitionEdit(const std::string& name, const SubcircuitDef& def,
+                             SubcircuitLibrary& library);
+
+    /*************************************************************************
+     * @brief Sets the session sync the definition fan-out notifies
+     * @param[in] sync Session sync, or nullptr when not collaborating
+     * @details
+     * The fan-out command sends the library entry it replaces through
+     * the session; the instance rebuilds travel through the
+     * definitionChanged signal on their own.
+     *************************************************************************/
+    void setSync(CircuitSync* sync);
+
+    /*************************************************************************
      * @brief Deletes everything (one undo step)
      *************************************************************************/
     void clearCircuit();
@@ -123,6 +163,10 @@ public:
     /*************************************************************************
      * @brief Copies the selected components, and the wires between them,
      *        to the system clipboard
+     * @details
+     * Copy REPLACES the clipboard: when no component is selected (e.g. a
+     * lone wire) the clipboard is cleared, so a following paste pastes
+     * nothing instead of previously copied components.
      * @return false if no component was selected
      *************************************************************************/
     bool copySelection();
@@ -228,7 +272,9 @@ public:
      * @brief Turns AutoRun on or off. Turning it on runs the simulation.
      * @details
      * With AutoRun off, edits (adding, wiring, toggling a switch...) only
-     * queue work; nothing propagates until simulate() or stepSimulation().
+     * queue work and mark the scene pending; nothing propagates until
+     * simulate() settles it, or stepSimulation() advances exactly one
+     * scheduler pass per call.
      *************************************************************************/
     void setAutoRun(bool on);
 
@@ -288,7 +334,8 @@ public:
      * @details
      * Switches keep their positions and are driven again, so the circuit
      * recomputes from them: at once with AutoRun, or pass by pass with
-     * Step. Not undoable: it changes simulation state, not the circuit.
+     * Step; simulation time resets to 0. Not undoable: it changes
+     * simulation state, not the circuit.
      *************************************************************************/
     void resetSimulation();
 
@@ -455,6 +502,7 @@ private:
         QList<WireKey> wires;
     };
     QHash<quint16, RemoteSelection> remote_sel_; // user -> what they hold
+    CircuitSync* sync_ = nullptr;                // session the fan-out notifies
     QHash<quint64, QColor> comp_lock_;           // locked component -> color
     QHash<WireKey, QColor> wire_lock_;           // locked wire -> color
     QHash<quint64, QPointF> drag_start_; // netId -> pos of each component

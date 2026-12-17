@@ -41,12 +41,28 @@ The same reference is available in the app under **Help > Controls**.
 - **Double-click** an entry, or select it and press `Enter`, to place it in
   the middle of the view.
 - The **filter field** narrows the list of components.
+- Right-click a Circuits entry: **Rename**, **Delete** or **Edit definition**.
+  Rename rejects a name that already exists; Delete asks for confirmation and
+  leaves existing instances untouched; Edit definition opens the library
+  definition as a drill-down level.
 
 ### Context menus
 
 - Right-click a component: **Rename**, **Properties...**
 - Right-click a selection: **Create Subcircuit**
-- Right-click a subcircuit or its pin: **Edit Subcircuit**
+- Right-click a subcircuit instance or its pin: **Edit instance** — opens
+  the instance's definition as a drill-down level.
+- Right-click a top-level subcircuit whose name is in the library:
+  **Edit instance** and **Edit definition** — the definition level edits the
+  library entry and fans the edit out to every non-diverged instance.
+
+### Subcircuit drill-down
+
+- **Edit instance** / **Edit definition** open a level scene showing the
+  definition's content.
+- The **breadcrumb** trail at the top-left shows the path; clicking a crumb
+  exits every level above it, applying the edits as one undo step.
+- **Esc** exits one level, applying its edits.
 
 ### Keyboard shortcuts
 
@@ -65,8 +81,9 @@ The same reference is available in the app under **Help > Controls**.
 | `Ctrl+E` | Toggle AutoRun |
 | `F5` | Run the simulation |
 | `F10` | Step the simulation |
-| `Ctrl+Shift+R` | Reset the simulation |
+| `Ctrl+Shift+R` | Reset the simulation; simulation time resets to 0 |
 | `Delete` / `Backspace` | Delete the selection |
+| `Esc` | Exit the current subcircuit level, applying its edits |
 | `F` | Fit the view |
 | `+` / `-` | Zoom in / out |
 | `← / → / ↑ / ↓` | Pan the view |

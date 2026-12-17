@@ -76,6 +76,14 @@ public:
      * tests so they cannot drift apart.
      *************************************************************************/
     [[nodiscard]] static QString controlsReferenceHtml();
+
+    /*************************************************************************
+     * @brief The About box text shown by Help > About
+     * @details
+     * The app name plus the one-line description the launch window shows.
+     * Shared by the dialog and the tests so the copy cannot drift apart.
+     *************************************************************************/
+    [[nodiscard]] static QString aboutText();
 protected:
 #ifndef QT_NO_CONTEXTMENU
     /*************************************************************************
@@ -259,6 +267,20 @@ private:
      *************************************************************************/
     void updateActions();
     /*************************************************************************
+     * @brief The scene the editing actions act on: the view's active level
+     *        (drill-down), or the root scene when no level is open
+     *************************************************************************/
+    [[nodiscard]] CircuitScene* activeScene() const;
+    /*************************************************************************
+     * @brief Refreshes the Cut/Copy/Paste enablement from the active scene
+     *************************************************************************/
+    void updateClipboardActions();
+    /*************************************************************************
+     * @brief Rebinds undo/redo enablement, the selection source and the
+     *        AutoRun check to the active scene after a drill-down change
+     *************************************************************************/
+    void rebindSceneActions();
+    /*************************************************************************
      * @brief Shows and raises the properties panel for a component
      * @param[in] c Component to select and show
      *************************************************************************/
@@ -299,6 +321,14 @@ private:
     QAction* start_session_act_ = nullptr;
     QAction* leave_session_act_ = nullptr;
     QAction* net_debug_act_ = nullptr;
+
+    // Sources rebound to the active scene on every drill-down change
+    // (rebindSceneActions): the edit enablement, the selection and the
+    // simulation status the status bar shows.
+    QMetaObject::Connection scene_sel_conn_;
+    QMetaObject::Connection undo_conn_;
+    QMetaObject::Connection redo_conn_;
+    QMetaObject::Connection sim_conn_;
 
     CircuitSyncClient* sync_client_ = nullptr;
     CircuitSyncServerThread* sync_server_ = nullptr; // only while hosting

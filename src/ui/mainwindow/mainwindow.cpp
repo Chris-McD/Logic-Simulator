@@ -69,7 +69,9 @@ MainWindow::MainWindow()
     connect(sync_client_, &CircuitSyncClient::sessionError, this,
             &MainWindow::onSessionError);
 
-    circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this);
+    circuit_sync_ = new CircuitSync(circuitscene_, sync_client_, this,
+                                    &circuitview_->library());
+    circuitscene_->setSync(circuit_sync_); // fan-outs share the library entry
     connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
             &MainWindow::recountLabels);
     connect(circuit_sync_, &CircuitSync::remoteEditsApplied, this,
@@ -193,8 +195,9 @@ void MainWindow::loadDemo()
     // removed from disk when it goes out of scope
     const std::unique_ptr<QTemporaryFile> file(
         QTemporaryFile::createNativeFile(resource));
-    if (file) file->close(); 
- 
+    if (file)
+        file->close();
+
     if (!file || !loadCircuit(*circuitscene_, file->fileName().toStdString(),
                               &circuitview_->library()))
     {
@@ -206,12 +209,15 @@ void MainWindow::loadDemo()
     recountLabels();
     circuitview_->fitCircuit();
     setProjectPath({});
-    
+
     // circuitscene_->clearCircuit();
     // input_count_ = output_count_ = place_count_ = 0;
     // buildDemo();
     // circuitview_->fitCircuit();
     // setProjectPath({});
+    // The demo is not a project file, so it gets its own title instead of
+    // the untitled-project one, to tell the two apart at a glance.
+    setWindowTitle(tr("Demo Circuit - LogiSim"));
 }
 
 /*****************************************************************************
@@ -270,13 +276,21 @@ void MainWindow::save()
 /*****************************************************************************
  * @brief MainWindow about handler, shows the application About box
  * @details
- * Shows the About box with a message about the menu example.
+ * Shows the About box with the app-specific aboutText().
  *****************************************************************************/
 void MainWindow::about()
 {
-    QMessageBox::about(this, tr("About Menu"),
-                       tr("The <b>Menu</b> example shows how to create "
-                          "menu-bar menus and context menus."));
+    QMessageBox::about(this, tr("About LogiSim"), aboutText());
+}
+
+/*****************************************************************************
+ * @brief MainWindow aboutText returns the About box text
+ * @details
+ * The app name plus the one-line description the launch window shows.
+ *****************************************************************************/
+QString MainWindow::aboutText()
+{
+    return QStringLiteral("LogiSim\n") + tr("Logic circuit simulator");
 }
 
 /*****************************************************************************
@@ -337,14 +351,33 @@ QString MainWindow::controlsReferenceHtml()
         "<li><b>Double-click</b> an entry, or select it and press "
         "<b>Enter</b>, to place it in the middle of the view.</li>"
         "<li>The <b>filter field</b> narrows the list of components.</li>"
+        "<li>Right-click a Circuits entry: <b>Rename</b>, <b>Delete</b> or "
+        "<b>Edit definition</b>. Rename rejects a name that already "
+        "exists; Delete asks for confirmation and leaves existing "
+        "instances untouched; Edit definition opens the library definition "
+        "as a drill-down level.</li>"
         "</ul>"
         "<h2>Context menus</h2>"
         "<ul>"
         "<li>Right-click a component: <b>Rename</b>, "
         "<b>Properties...</b></li>"
         "<li>Right-click a selection: <b>Create Subcircuit</b></li>"
-        "<li>Right-click a subcircuit or its pin: "
-        "<b>Edit Subcircuit</b></li>"
+        "<li>Right-click a subcircuit instance or its pin: "
+        "<b>Edit instance</b> — opens the instance's definition as a "
+        "drill-down level.</li>"
+        "<li>Right-click a top-level subcircuit whose name is in the "
+        "library: <b>Edit instance</b> and <b>Edit definition</b> — the "
+        "definition level edits the library entry and fans the edit out to "
+        "every non-diverged instance.</li>"
+        "</ul>"
+        "<h2>Subcircuit drill-down</h2>"
+        "<ul>"
+        "<li><b>Edit instance</b> / <b>Edit definition</b> open a level "
+        "scene showing the definition's content.</li>"
+        "<li>The <b>breadcrumb</b> trail at the top-left shows the path; "
+        "clicking a crumb exits every level above it, applying the edits "
+        "as one undo step.</li>"
+        "<li><b>Esc</b> exits one level, applying its edits.</li>"
         "</ul>"
         "<h2>Keyboard shortcuts</h2>"
         "<table>"
@@ -361,8 +394,11 @@ QString MainWindow::controlsReferenceHtml()
         "<tr><td>Ctrl+E</td><td>Toggle AutoRun</td></tr>"
         "<tr><td>F5</td><td>Run the simulation</td></tr>"
         "<tr><td>F10</td><td>Step the simulation</td></tr>"
-        "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation</td></tr>"
+        "<tr><td>Ctrl+Shift+R</td><td>Reset the simulation; simulation "
+        "time resets to 0</td></tr>"
         "<tr><td>Delete / Backspace</td><td>Delete the selection</td></tr>"
+        "<tr><td>Esc</td><td>Exit the current subcircuit level, applying "
+        "its edits</td></tr>"
         "<tr><td>F</td><td>Fit the view</td></tr>"
         "<tr><td>+ / -</td><td>Zoom in / out</td></tr>"
         "<tr><td>← / → / ↑ / ↓</td><td>Pan the view</td></tr>"
@@ -414,60 +450,75 @@ void MainWindow::createActions()
     exit_act_->setStatusTip(tr("Exit the application"));
     connect(exit_act_, &QAction::triggered, this, &QWidget::close);
 
-    undo_act_ = circuitscene_->undoStack()->createUndoAction(this, tr("&Undo"));
+    // Undo/redo route to the ACTIVE scene (a drill-down level has its own
+    // stack); enablement is rebound on every scene change.
+    undo_act_ = new QAction(tr("&Undo"), this);
     undo_act_->setShortcuts(QKeySequence::Undo);
     undo_act_->setStatusTip(tr("Undo the last operation"));
+    connect(undo_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->undoStack()->undo();
+    });
 
-    redo_act_ = circuitscene_->undoStack()->createRedoAction(this, tr("&Redo"));
+    redo_act_ = new QAction(tr("&Redo"), this);
     redo_act_->setShortcuts(QKeySequence::Redo);
     redo_act_->setStatusTip(tr("Redo the last operation"));
+    connect(redo_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->undoStack()->redo();
+    });
 
     select_all_act_ = new QAction(tr("Select &All"), this);
     select_all_act_->setShortcuts(QKeySequence::SelectAll);
     select_all_act_->setStatusTip(tr("Select every component and wire"));
-    connect(select_all_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::selectAllItems);
+    // D7: Select All follows the ACTIVE scene like placement does, so at
+    // depth it selects the level's items and leaves the hidden root alone.
+    connect(select_all_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->selectAllItems();
+    });
 
     cut_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCut),
                            tr("Cu&t"), this);
     cut_act_->setShortcuts(QKeySequence::Cut);
     cut_act_->setStatusTip(tr("Cut the selected components to the clipboard"));
-    connect(cut_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::cutSelection);
+    connect(cut_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->cutSelection();
+    });
 
     copy_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy),
                             tr("&Copy"), this);
     copy_act_->setShortcuts(QKeySequence::Copy);
     copy_act_->setStatusTip(
         tr("Copy the selected components to the clipboard"));
-    connect(copy_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::copySelection);
+    connect(copy_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+        {
+            // D1=c: a component-less selection (e.g. a lone wire) still
+            // clears the clipboard, so the status bar says why nothing was
+            // copied instead of the action looking broken.
+            if (!scene->copySelection())
+                statusBar()->showMessage(tr("No components to copy"));
+        }
+    });
 
     paste_act_ = new QAction(QIcon::fromTheme(QIcon::ThemeIcon::EditPaste),
                              tr("&Paste"), this);
     paste_act_->setShortcuts(QKeySequence::Paste);
     paste_act_->setStatusTip(tr("Paste components from the clipboard"));
-    connect(paste_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::paste);
+    connect(paste_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->paste();
+    });
 
-    // Cut/Copy need a selected component, Paste needs copied components
-    auto update_clipboard_actions = [this] {
-        bool any_comp = false;
-        for (QGraphicsItem* it : circuitscene_->selectedItems())
-            if (dynamic_cast<QtComponent*>(it))
-            {
-                any_comp = true;
-                break;
-            }
-        cut_act_->setEnabled(any_comp);
-        copy_act_->setEnabled(any_comp);
-        paste_act_->setEnabled(CircuitScene::canPaste());
-    };
-    connect(circuitscene_, &QGraphicsScene::selectionChanged, this,
-            update_clipboard_actions);
+    // Cut needs a selected component and Copy a non-empty selection in the
+    // ACTIVE scene; Paste copied components on the clipboard. The selection
+    // source follows the scene.
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this,
-            update_clipboard_actions);
-    update_clipboard_actions();
+            &MainWindow::updateClipboardActions);
+    connect(circuitview_, &CircuitView::sceneChanged, this,
+            &MainWindow::rebindSceneActions);
 
     // ----- Simulator --------------------------------------------------------
     auto_run_act_ = new QAction(tr("&AutoRun"), this);
@@ -477,7 +528,8 @@ void MainWindow::createActions()
     auto_run_act_->setStatusTip(tr("Simulate after every change. Turn off to "
                                    "run or step the simulation by hand"));
     connect(auto_run_act_, &QAction::toggled, this, [this](bool on) {
-        circuitscene_->setAutoRun(on);
+        if (auto* scene = activeScene())
+            scene->setAutoRun(on);
         updateActions();
     });
 
@@ -486,27 +538,37 @@ void MainWindow::createActions()
                     tr("&Run Simulation"), this);
     run_act_->setShortcut(QKeySequence(Qt::Key_F5));
     run_act_->setStatusTip(tr("Run until the circuit settles"));
-    connect(run_act_, &QAction::triggered, this,
-            [this] { circuitscene_->simulate(); });
+    // Run, Step and Reset act on the ACTIVE scene: a drill-down level has
+    // its own simulation, and the hidden root must not be touched.
+    connect(run_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->simulate();
+    });
 
     step_act_ =
         new QAction(QIcon::fromTheme(QIcon::ThemeIcon::MediaSkipForward),
                     tr("&Step Simulation"), this);
     step_act_->setShortcut(QKeySequence(Qt::Key_F10));
     step_act_->setStatusTip(tr("Run one simulation pass"));
-    connect(step_act_, &QAction::triggered, this,
-            [this] { circuitscene_->stepSimulation(); });
+    connect(step_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->stepSimulation();
+    });
 
     reset_sim_act_ =
         new QAction(QIcon::fromTheme(QIcon::ThemeIcon::ViewRefresh),
                     tr("R&eset Simulation"), this);
     reset_sim_act_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
-    reset_sim_act_->setStatusTip(tr("Set every signal back to unknown (U); "
-                                    "switches keep their positions"));
-    connect(reset_sim_act_, &QAction::triggered, circuitscene_,
-            &CircuitScene::resetSimulation);
+    reset_sim_act_->setStatusTip(
+        tr("Set every signal back to unknown (U); switches keep their "
+           "positions; simulation time resets to 0"));
+    connect(reset_sim_act_, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->resetSimulation();
+    });
 
     updateActions();
+    rebindSceneActions(); // bind edit enablement to the root scene
 
     controls_act_ = new QAction(tr("&Controls"), this);
     controls_act_->setObjectName(QStringLiteral("helpControlsAction"));
@@ -642,6 +704,45 @@ void MainWindow::createLibraryDock()
                     placeAt(c, pos);
             });
 
+    // Every library mutation (add, rename, delete, definition edit) refills
+    // the Circuits folder. Rename collisions are rejected with feedback;
+    // delete only drops the library entry, leaving instances untouched.
+    // Successful renames and deletes also travel to the session, so the
+    // collaborators' libraries and docks follow. Edit definition opens the
+    // library definition as a drill-down level; inside an open level the
+    // push is refused with feedback, since the level's edits would
+    // otherwise be dropped on exit (05-r1 R3).
+    circuitview_->library().on_change = [this] { refreshSubcircuits(); };
+    connect(
+        component_library_, &ComponentLibrary::subcircuitRenameRequested, this,
+        [this](const QString& from, const QString& to) {
+            if (!circuitview_->library().rename(from.toStdString(),
+                                                to.toStdString()))
+                QMessageBox::warning(
+                    this, tr("Rename Subcircuit"),
+                    tr("A subcircuit named \"%1\" already exists.").arg(to));
+            else
+                circuit_sync_->sendLibraryRename(from.toStdString(),
+                                                 to.toStdString());
+        });
+    connect(component_library_, &ComponentLibrary::subcircuitDeleteRequested,
+            this, [this](const QString& name) {
+                if (circuitview_->library().remove(name.toStdString()))
+                    circuit_sync_->sendLibraryDelete(name.toStdString());
+            });
+    connect(component_library_, &ComponentLibrary::subcircuitEditDefRequested,
+            this, [this](const QString& name) {
+                if (circuitview_->navDepth() > 0)
+                {
+                    QMessageBox::warning(
+                        this, tr("Edit Definition"),
+                        tr("Close the open level first: editing a definition "
+                           "inside a level would discard the level's edits."));
+                    return;
+                }
+                circuitview_->pushDefinition(name.toStdString());
+            });
+
     refreshSubcircuits();
 }
 
@@ -685,7 +786,10 @@ void MainWindow::showProperties(QtComponent* c)
 {
     if (!c)
         return;
-    circuitscene_->clearSelection();
+    // The component comes from the ACTIVE scene's context menu: clear that
+    // scene's selection, not the (possibly hidden) root's.
+    if (CircuitScene* scene = activeScene())
+        scene->clearSelection();
     c->setSelected(true);
     properties_dock_->show();
     properties_dock_->raise();
@@ -700,9 +804,10 @@ void MainWindow::showProperties(QtComponent* c)
 void MainWindow::createStatusBar()
 {
     sim_status_label_ = new QLabel;
+    sim_status_label_->setObjectName(QStringLiteral("simStatusLabel"));
     statusBar()->addPermanentWidget(sim_status_label_);
-    connect(circuitscene_, &CircuitScene::simulationChanged, this,
-            &MainWindow::updateSimStatus);
+    // The simulationChanged subscription lives in rebindSceneActions(), so
+    // it follows the active scene on every drill-down change.
     updateSimStatus();
 }
 
@@ -711,8 +816,11 @@ void MainWindow::createStatusBar()
  *****************************************************************************/
 void MainWindow::updateSimStatus()
 {
+    // The ACTIVE scene's status: drilling into a level shows that level's
+    // simulation, not the hidden root's.
+    const CircuitScene* scene = activeScene();
     QString state;
-    switch (circuitscene_->simStatus())
+    switch (scene->simStatus())
     {
     case CircuitScene::SimStatus::SETTLED: state = tr("Stable"); break;
     case CircuitScene::SimStatus::PENDING:
@@ -724,8 +832,8 @@ void MainWindow::updateSimStatus()
     }
     sim_status_label_->setText(
         tr("%1  |  Time %2  |  %3")
-            .arg(circuitscene_->autoRun() ? tr("AutoRun") : tr("Manual"))
-            .arg(circuitscene_->time())
+            .arg(scene->autoRun() ? tr("AutoRun") : tr("Manual"))
+            .arg(scene->time())
             .arg(state));
 }
 
@@ -733,11 +841,97 @@ void MainWindow::updateSimStatus()
  * @brief MainWindow updateActions enables actions that can do something
  * @details
  * Cut/Copy need a selected component, Paste a circuit on the clipboard,
- * and Run is only needed with AutoRun off.
+ * and Run is only needed with the ACTIVE scene's AutoRun off.
  *****************************************************************************/
 void MainWindow::updateActions()
 {
-    run_act_->setEnabled(!circuitscene_->autoRun());
+    if (CircuitScene* scene = activeScene())
+        run_act_->setEnabled(!scene->autoRun());
+}
+
+/*****************************************************************************
+ * @brief MainWindow activeScene, the scene the editing actions act on
+ * @return The view's active drill-down level, or the root scene at root
+ *****************************************************************************/
+CircuitScene* MainWindow::activeScene() const
+{
+    return circuitview_ ? circuitview_->currentScene() : circuitscene_;
+}
+
+/*****************************************************************************
+ * @brief MainWindow updateClipboardActions refreshes the edit enablement
+ * @details
+ * Cut needs a selected component, Copy a non-empty selection (a
+ * component-less copy clears the clipboard), Paste copied components on
+ * the clipboard.
+ *****************************************************************************/
+void MainWindow::updateClipboardActions()
+{
+    bool any_comp = false;
+    bool any_item = false;
+    if (CircuitScene* scene = activeScene())
+    {
+        for (QGraphicsItem* it : scene->selectedItems())
+        {
+            any_item = true;
+            if (dynamic_cast<QtComponent*>(it))
+            {
+                any_comp = true;
+                break;
+            }
+        }
+    }
+    cut_act_->setEnabled(any_comp);
+    // Copy runs for ANY non-empty selection: copying a component-less
+    // selection (e.g. a lone wire) clears the clipboard (QA D2), so gating
+    // it on a selected component would grey the action out before the
+    // shortcut ever reaches the clearing copySelection() path.
+    copy_act_->setEnabled(any_item);
+    paste_act_->setEnabled(CircuitScene::canPaste());
+}
+
+/*****************************************************************************
+ * @brief MainWindow rebindSceneActions rebinds edit enablement, the status
+ *        bar and the properties panel to the active scene
+ * @details
+ * Undo/redo enablement follows the active scene's stack, the clipboard
+ * enablement its selection, the status bar its simulation status, and the
+ * properties panel its selection — all after a drill-down push or pop
+ * swapped the scene.
+ *****************************************************************************/
+void MainWindow::rebindSceneActions()
+{
+    QObject::disconnect(scene_sel_conn_);
+    QObject::disconnect(undo_conn_);
+    QObject::disconnect(redo_conn_);
+    QObject::disconnect(sim_conn_);
+
+    CircuitScene* scene = activeScene();
+    if (!scene)
+        return;
+
+    scene_sel_conn_ = connect(scene, &QGraphicsScene::selectionChanged, this,
+                              &MainWindow::updateClipboardActions);
+    undo_conn_ = connect(scene->undoStack(), &QUndoStack::canUndoChanged,
+                         undo_act_, &QAction::setEnabled);
+    redo_conn_ = connect(scene->undoStack(), &QUndoStack::canRedoChanged,
+                         redo_act_, &QAction::setEnabled);
+    sim_conn_ = connect(scene, &CircuitScene::simulationChanged, this,
+                        &MainWindow::updateSimStatus);
+    // The signals only fire on CHANGE, so rebind alone would leave the old
+    // scene's enablement on the actions: apply the new stack's state now.
+    undo_act_->setEnabled(scene->undoStack()->canUndo());
+    redo_act_->setEnabled(scene->undoStack()->canRedo());
+
+    auto_run_act_->setChecked(scene->autoRun());
+    updateClipboardActions();
+    // The status bar and the properties panel do not exist yet on the first
+    // rebind (inside createActions); both bind to the root scene at
+    // construction, so only a real drill-down change needs this.
+    if (sim_status_label_)
+        updateSimStatus();
+    if (properties_panel_)
+        properties_panel_->setScene(scene);
 }
 
 // Render a component's own paint() into a pixmap for the toolbar icon.
@@ -804,12 +998,18 @@ void MainWindow::buildToolbar()
 
     QAction* del = tb->addAction(QStringLiteral("Delete"));
     del->setShortcuts({QKeySequence::Delete, QKeySequence(Qt::Key_Backspace)});
-    connect(del, &QAction::triggered, circuitscene_,
-            &CircuitScene::deleteSelected);
+    // Delete routes to the ACTIVE scene, never blindly to the root.
+    connect(del, &QAction::triggered, this, [this] {
+        if (auto* scene = activeScene())
+            scene->deleteSelected();
+    });
 
     QAction* clear = tb->addAction(QStringLiteral("Clear"));
+    // Clear acts on the ACTIVE scene, like the sim actions and Delete:
+    // inside a level it empties the level, not the hidden root.
     connect(clear, &QAction::triggered, this, [this] {
-        circuitscene_->clearCircuit();
+        if (auto* scene = activeScene())
+            scene->clearCircuit();
         input_count_ = output_count_ = place_count_ = 0;
     });
 
@@ -908,8 +1108,12 @@ void MainWindow::placeAt(QtComponent* c, const QPointF& scene_pos)
     if (dynamic_cast<QtLed*>(c))
         ++output_count_;
 
-    circuitscene_->clearSelection();
-    circuitscene_->addComponent(c, scene_pos - c->boundingRect().center());
+    // D5=a: place into the ACTIVE scene. Inside a level the caller's
+    // coordinates come from the view mapped through that level, so the
+    // hidden root must not be the target (Run-010 task-11).
+    CircuitScene* scene = activeScene();
+    scene->clearSelection();
+    scene->addComponent(c, scene_pos - c->boundingRect().center());
     c->setSelected(true);
 }
 
@@ -1062,7 +1266,8 @@ void MainWindow::confirmLeaveSession()
 
 /*****************************************************************************
  * @brief MainWindow onSessionJoined updates the UI; the host also shares its
- *        circuit so collaborators who join start from it
+ *        circuit and pushes its library, so collaborators who join start from
+ *        both
  *****************************************************************************/
 void MainWindow::onSessionJoined()
 {
@@ -1070,6 +1275,12 @@ void MainWindow::onSessionJoined()
     {
         updateSessionUi(tr("Hosting at %1").arg(session_address_));
         circuit_sync_->shareCircuit();
+        // Library work predating the session never reached the server (the
+        // op queue drops while not in a session), so push the whole library
+        // now: from here on the server tracks the entries and hands them to
+        // joiners in their snapshot
+        for (const SubcircuitDef& def : circuitview_->library().definitions())
+            circuit_sync_->sendLibrarySet(def);
     }
     else
     {

@@ -879,6 +879,98 @@ TEST_CASE("QtCircuit bounding rect encloses long pin labels")
     CHECK(identical);
 }
 
+TEST_CASE("instance name label anchored above body, clears pin labels")
+{
+    guiApp();
+    // Thin body: a single input and output pin give the body the pin row
+    // (y = 10) plus the ±8 vertical margin, i.e. x 0..80, y 2..18. A name
+    // wider than the body used to collide with the body and the side pin
+    // labels when centred on it (QA G2), so the approved rule anchors the
+    // label above the body top instead.
+    SubcircuitDef def;
+    def.name = LONG_LABEL.toStdString();
+    def.inputs = {{"IN", 0, 10}};
+    def.outputs = {{"OUT", 80, 10}};
+
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    const qreal advance = labelMetrics().horizontalAdvance(LONG_LABEL);
+    const qreal w = advance + 8; // the labelRect padding
+    const qreal h = labelMetrics().height();
+    const QRectF body(0, 2, 80, 16); // bodyRect() derived from the pins
+    // Approved anchor: bottom edge at bodyRect().top(), centred on the
+    // body x. It must not touch the body, and the pin labels stay clear:
+    // they are vertically centred on the pin y, so their top edge
+    // (10 - h/2) sits below the label bottom (2) because the body's 8px
+    // vertical margin exceeds half the label height.
+    const QRectF label(40 - w / 2, 2 - h, w, h);
+    CHECK_FALSE(label.intersects(body));
+    CHECK(2 < 10 - h / 2);
+
+    // A region covering the whole label plus the pin-label bands.
+    const QRectF region(40 - w / 2 - 40, 2 - h - 10, w + 80, h + 36);
+    const RenderedRegion r = renderRegion(scene, region);
+
+    // The name never paints across the body ...
+    CHECK(countPixelsNear(r, body, Theme::TEXT) == 0);
+    // ... it paints above the body top instead: full width and centred.
+    const RenderedRegion above = renderRegion(
+        scene, QRectF(40 - w / 2 - 10, 2 - h - 10, w + 20, h + 10));
+    const InkExtent ink = textInkExtent(above);
+    REQUIRE(ink.found);
+    CHECK(ink.max_x - ink.min_x >= advance - 12);
+    CHECK(std::abs((ink.min_x + ink.max_x) / 2.0 - (w / 2 + 10)) <= 6);
+
+    // The pin labels keep their beside-the-pin placement (unchanged rule).
+    CHECK(countPixelsNear(r, QRectF(-60, 0, 54, 20), Theme::TEXT) > 0);
+    CHECK(countPixelsNear(r, QRectF(86, 0, 40, 20), Theme::TEXT) > 0);
+}
+
+TEST_CASE("boundingRect contains above-body label")
+{
+    guiApp();
+    SubcircuitDef def;
+    def.name = LONG_LABEL.toStdString();
+    def.inputs = {{"IN", 0, 10}};
+    def.outputs = {{"OUT", 80, 10}};
+    QGraphicsScene scene;
+    auto* item = new QtCircuit(def);
+    scene.addItem(item);
+    item->setPos(0, 0);
+
+    const qreal advance = labelMetrics().horizontalAdvance(LONG_LABEL);
+    const qreal w = advance + 8; // the labelRect padding
+    const qreal h = labelMetrics().height();
+    // Approved anchor: bottom edge at the body top (y = 2), horizontally
+    // centred on the body (x = 40). The rect must not clip the label.
+    const QRectF label(40 - w / 2, 2 - h, w, h);
+    CHECK(item->boundingRect().contains(label));
+
+    SECTION("rotated instance keeps the label upright and unclipped")
+    {
+        // SOUTH turns the item 90 degrees; drawUprightText() undoes the
+        // rotation about the label rect centre, so the name still reads
+        // left-to-right while the rotated bounding rect is tall and narrow.
+        // The scene must not cull the upright text at that narrow AABB:
+        // render a region wide enough for the horizontal text and check
+        // the full extent survives.
+        item->setFacing(Facing::SOUTH);
+        const QRectF scene_b =
+            item->mapToScene(item->boundingRect()).boundingRect();
+        CHECK(scene_b.width() < advance); // the rotated rect is narrow in x
+        const RenderedRegion r =
+            renderRegion(scene, scene_b.adjusted(-advance, -40, advance, 40));
+        const InkExtent ink = textInkExtent(r);
+        REQUIRE(ink.found);
+        // Upright and unclipped: the name spans its full font-metric
+        // width, not the rotated rect's narrow horizontal extent.
+        CHECK(ink.max_x - ink.min_x >= advance - 12);
+    }
+}
+
 TEST_CASE("QtCircuit rebuild updates pin labels and geometry")
 {
     guiApp();

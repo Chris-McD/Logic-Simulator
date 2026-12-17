@@ -58,6 +58,21 @@ public:
     [[nodiscard]] const SubcircuitDef& definition() const { return p_def_; }
 
     /*************************************************************************
+     * @brief Whether this instance's definition was edited independently of
+     *        the library
+     * @details
+     * Definition fan-outs rebuild every non-diverged instance of a name; a
+     * diverged instance keeps its own definition.
+     *************************************************************************/
+    [[nodiscard]] bool diverged() const { return diverged_; }
+
+    /*************************************************************************
+     * @brief Sets the diverged flag
+     * @param[in] diverged true once the instance carries an edited def
+     *************************************************************************/
+    void setDiverged(bool diverged) { diverged_ = diverged; }
+
+    /*************************************************************************
      * @brief Rebuilds the inner gates from a new definition in place
      * @param[in] def Replacement definition (copied, never shared)
      * @return false when the input/output pin counts do not match, in which
@@ -146,4 +161,5 @@ private:
     std::vector<BasicComponent*> p_retired_gates_; ///< Replaced gates, inert
     std::vector<Net*> p_inner_nets_;               ///< Every inner net, cached
     bool p_built_ = false;                         ///< Inner built only once
+    bool diverged_ = false;                        ///< Def edited independently
 };

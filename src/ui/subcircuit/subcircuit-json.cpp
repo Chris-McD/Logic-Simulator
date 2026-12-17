@@ -179,6 +179,7 @@ static QJsonArray componentsToJson(
         obj.insert("x", component.x);
         obj.insert("y", component.y);
         obj.insert("state", stateToString(component.state));
+        obj.insert("nested", component.nested);
         out.append(obj);
     }
     return out;
@@ -207,9 +208,46 @@ static bool componentsFromJson(const QJsonObject& root,
             stateFromString(obj.value("state").toString());
         if (!kind.has_value() || !state.has_value())
             return false;
+        // The embedded-def index is optional; files saved before the
+        // nested format do not carry it.
+        int nested = -1;
+        const QJsonValue nested_value = obj.value("nested");
+        if (!nested_value.isUndefined())
+        {
+            if (!isInteger(nested_value))
+                return false;
+            nested = nested_value.toInt();
+            if (nested < -1)
+                return false;
+        }
         out.push_back(Subcircuit::ComponentDef {
             *kind, obj.value("label").toString().toStdString(),
-            obj.value("x").toDouble(), obj.value("y").toDouble(), *state});
+            obj.value("x").toDouble(), obj.value("y").toDouble(), *state,
+            nested});
+    }
+    return true;
+}
+
+/****************************************************************************
+ * @brief Reads the embedded definitions, if the object carries any
+ ****************************************************************************/
+static bool nestedFromJson(const QJsonObject& root,
+                           std::vector<SubcircuitDef>& out)
+{
+    const QJsonValue value = root.value("nested");
+    if (value.isUndefined())
+        return true;
+    if (!value.isArray())
+        return false;
+    for (const QJsonValueConstRef& entry : value.toArray())
+    {
+        if (!entry.isObject())
+            return false;
+        const std::optional<SubcircuitDef> nested =
+            subcircuitFromJson(entry.toObject());
+        if (!nested.has_value())
+            return false;
+        out.push_back(*nested);
     }
     return true;
 }
@@ -236,7 +274,21 @@ static bool endpointInRange(const Subcircuit::Endpoint& endpoint,
     if (endpoint.component < 0 || endpoint.pin < 0)
         return false;
     if (!endpoint.isSubPin)
-        return endpoint.component < static_cast<int>(def.components.size());
+    {
+        if (endpoint.component >= static_cast<int>(def.components.size()))
+            return false;
+        // An embedded instance's pins are its definition's ports; a plain
+        // gate may grow pins through wires, so its pin stays unchecked.
+        const int nested = def.components[endpoint.component].nested;
+        if (nested < 0)
+            return true;
+        if (nested >= static_cast<int>(def.nested.size()))
+            return false;
+        const std::size_t ports = endpoint.isOutput
+                                      ? def.nested[nested].outputs.size()
+                                      : def.nested[nested].inputs.size();
+        return endpoint.pin < static_cast<int>(ports);
+    }
     const std::size_t ports =
         endpoint.isOutput ? def.outputs.size() : def.inputs.size();
     return endpoint.component < static_cast<int>(ports);
@@ -307,6 +359,10 @@ QJsonObject subcircuitToJson(const SubcircuitDef& def)
     json.insert("outputs", pinsToJson(def.outputs()));
     json.insert("components", componentsToJson(def.components()));
     json.insert("wires", wiresToJson(def.wires()));
+    QJsonArray nested;
+    for (const SubcircuitDef& entry : def.nested())
+        nested.append(subcircuitToJson(entry));
+    json.insert("nested", nested);
     return json;
 }
 
@@ -319,8 +375,12 @@ std::optional<SubcircuitDef> subcircuitFromJson(const QJsonObject& json)
     if (!pinsFromJson(json, "inputs", def.inputs) ||
         !pinsFromJson(json, "outputs", def.outputs) ||
         !componentsFromJson(json, def.components) ||
+        !nestedFromJson(json, def.nested) ||
         !wiresFromJson(json, def, def.wires))
         return std::nullopt;
+    for (const Subcircuit::ComponentDef& component : def.components)
+        if (component.nested >= static_cast<int>(def.nested.size()))
+            return std::nullopt;
     return def;
 }
 

@@ -86,14 +86,42 @@ PropertiesPanel::PropertiesPanel(CircuitScene* scene, QWidget* parent)
             &PropertiesPanel::commitInputCount);
 
     // ----- Follow the scene ------------------------------------------------
-    connect(scene, &QGraphicsScene::selectionChanged, this,
-            &PropertiesPanel::scheduleRefresh);
-    connect(scene, &CircuitScene::componentChanged, this,
-            &PropertiesPanel::scheduleRefresh);
-    connect(scene->undoStack(), &QUndoStack::indexChanged, this,
-            &PropertiesPanel::scheduleRefresh);
+    followScene();
 
     refresh();
+}
+
+/*****************************************************************************
+ * @brief PropertiesPanel setScene rebinds the panel to another scene
+ * @param[in] scene Scene whose selection is shown and edited
+ * @details
+ * The previous scene may already be destroyed — a popped level is gone
+ * before the rebind fires — so its subscriptions are dropped through the
+ * connection handles, never by dereferencing the scene pointer.
+ *****************************************************************************/
+void PropertiesPanel::setScene(CircuitScene* scene)
+{
+    if (scene == scene_)
+        return;
+    QObject::disconnect(selection_conn_);
+    QObject::disconnect(component_conn_);
+    QObject::disconnect(undo_conn_);
+    scene_ = scene;
+    followScene();
+    refresh();
+}
+
+/*****************************************************************************
+ * @brief PropertiesPanel followScene subscribes to the current scene
+ *****************************************************************************/
+void PropertiesPanel::followScene()
+{
+    selection_conn_ = connect(scene_, &QGraphicsScene::selectionChanged, this,
+                              &PropertiesPanel::scheduleRefresh);
+    component_conn_ = connect(scene_, &CircuitScene::componentChanged, this,
+                              &PropertiesPanel::scheduleRefresh);
+    undo_conn_ = connect(scene_->undoStack(), &QUndoStack::indexChanged, this,
+                         &PropertiesPanel::scheduleRefresh);
 }
 
 /*****************************************************************************

@@ -12,18 +12,26 @@
  *
  ****************************************************************************/
 #include <QClipboard>
+#include <QGraphicsView>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMainWindow>
 #include <QMimeData>
 #include <QRandomGenerator>
 #include <QSignalBlocker>
+#include <QStatusBar>
 #include <cmath>
+#include <map>
+#include <memory>
 #include <utility>
 #include "core/utils.h"
 #include "ui/circuitscene/undocommands.h"
+#include "ui/circuitview/circuitview.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
+#include "ui/subcircuit/subcircuitlibrary.h"
 
 
 /*****************************************************************************
@@ -215,8 +223,22 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
     }
     centre /= (float)comps.size();
 
+    // A selected subcircuit instance embeds its definition instead of
+    // degrading to a stub: the provider hands extract() a clone of each
+    // QtCircuit's definition.
+    std::map<BasicComponent*, std::unique_ptr<SubcircuitDef>> embedded;
+    for (QtComponent* c : comps)
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c))
+            embedded[c] =
+                std::make_unique<SubcircuitDef>(circuit->definition().clone());
+    const Subcircuit::NestedProvider nested_provider =
+        [&embedded](BasicComponent* bc) -> const SubcircuitDef* {
+        const auto found = embedded.find(bc);
+        return found == embedded.end() ? nullptr : found->second.get();
+    };
+
     // Read the net graph while the selection is still intact.
-    Extraction ex = extract_definition(selected, name);
+    Extraction ex = extract_definition(selected, name, nested_provider);
 
     undo_stk_.beginMacro(tr("Create subcircuit"));
 
@@ -263,6 +285,62 @@ std::optional<SubcircuitDef> CircuitScene::createSubcircuit(
 }
 
 /*****************************************************************************
+ * @brief CircuitScene applyInstanceEdit replaces one instance's definition
+ *        and marks it diverged (undoable)
+ * @param[in] instance The instance to edit
+ * @param[in] def Replacement definition
+ *****************************************************************************/
+void CircuitScene::applyInstanceEdit(QtCircuit* instance,
+                                     const SubcircuitDef& def)
+{
+    if (!instance)
+        return;
+    undo_stk_.push(new ApplySubcircuitEdit(this, instance->netId(),
+                                           instance->definition(),
+                                           instance->diverged(), def));
+}
+
+/*****************************************************************************
+ * @brief CircuitScene applyDefinitionEdit replaces a library definition and
+ *        rebuilds every non-diverged instance of that name (undoable)
+ * @param[in] name Name of the edited definition
+ * @param[in] def Replacement definition
+ * @param[in] library Library whose entry is replaced
+ *****************************************************************************/
+void CircuitScene::applyDefinitionEdit(const std::string& name,
+                                       const SubcircuitDef& def,
+                                       SubcircuitLibrary& library)
+{
+    // Enumerate the fan-out targets once, by id: pointers could dangle by
+    // the time the command undoes.
+    QList<ApplySubcircuitEdit::Target> targets;
+    for (QtComponent* c : components())
+        if (auto* circuit = dynamic_cast<QtCircuit*>(c);
+            circuit && circuit->definition().name == name)
+            targets.append(ApplySubcircuitEdit::Target {
+                circuit->netId(), circuit->definition(), circuit->diverged()});
+
+    const bool existed = library.contains(name);
+    const SubcircuitDef old_lib_def =
+        existed ? library.get(name)->clone() : SubcircuitDef();
+
+    // One macro so the whole fan-out undoes as a single step.
+    undo_stk_.beginMacro(tr("Edit subcircuit definition"));
+    undo_stk_.push(new ApplySubcircuitEdit(this, &library, name, old_lib_def,
+                                           existed, targets, def, sync_));
+    undo_stk_.endMacro();
+}
+
+/*****************************************************************************
+ * @brief CircuitScene setSync sets the session the definition fan-out
+ *        notifies
+ *****************************************************************************/
+void CircuitScene::setSync(CircuitSync* sync)
+{
+    sync_ = sync;
+}
+
+/*****************************************************************************
  * @brief CircuitScene clearCircuit deletes everything as a single undo step
  *****************************************************************************/
 void CircuitScene::clearCircuit()
@@ -290,7 +368,37 @@ namespace
 {
 const QString K_CLIPBOARD_MIME =
     QStringLiteral("application/x-logicsim-components");
+
+/*****************************************************************************
+ * @brief The library of the CircuitView showing this scene, or nullptr when
+ *        the scene is shown nowhere
+ * @details paste() rebuilds QTCIRCUIT entries from it, mirroring
+ *          MainWindow::makeSubcircuit's library lookup.
+ *****************************************************************************/
+const SubcircuitLibrary* libraryOf(const CircuitScene& scene)
+{
+    for (QGraphicsView* view : scene.views())
+        if (auto* circuit_view = dynamic_cast<CircuitView*>(view))
+            return &circuit_view->library();
+    return nullptr;
 }
+
+/*****************************************************************************
+ * @brief Shows a status hint in the window's status bar
+ * @details The scene has no status channel of its own, so the hint travels
+ *          through the view showing the scene to its window (the run-011
+ *          Copy-hint convention). Nothing happens when no window shows it.
+ *****************************************************************************/
+void showSceneHint(const CircuitScene& scene, const QString& text)
+{
+    for (QGraphicsView* view : scene.views())
+        if (auto* win = qobject_cast<QMainWindow*>(view->window()))
+        {
+            win->statusBar()->showMessage(text);
+            return;
+        }
+}
+} // namespace
 
 /*****************************************************************************
  * @brief CircuitScene copySelection puts the selected components and the
@@ -301,10 +409,19 @@ bool CircuitScene::copySelection()
 {
     QList<QtComponent*> comps;
     for (QGraphicsItem* it : selectedItems())
-        if (auto* c = dynamic_cast<QtComponent*>(it))
+        // Boundary ports share the QTCIRCUIT kind with instances but are
+        // structural level furniture: they never enter the clipboard.
+        if (auto* c = dynamic_cast<QtComponent*>(it);
+            c != nullptr && dynamic_cast<QtPort*>(c) == nullptr)
             comps << c;
     if (comps.isEmpty())
+    {
+        // Copy REPLACES the clipboard: a component-less selection (e.g. a
+        // lone wire) clears it instead of leaving stale components that a
+        // following paste would resurrect (QA D2).
+        QGuiApplication::clipboard()->clear();
         return false;
+    }
 
     QHash<const QtComponent*, int> index;
     QJsonArray jcomps;
@@ -394,6 +511,8 @@ void CircuitScene::paste()
     undo_stk_.beginMacro(tr("Paste"));
     clearSelection();
 
+    const SubcircuitLibrary* library = libraryOf(*this);
+    bool skipped_definition = false;
     QList<QtComponent*> built;
     for (const QJsonValueConstRef& v : jcomps)
     {
@@ -408,7 +527,21 @@ void CircuitScene::paste()
         const std::string label = e["label"].toString().toStdString();
 
         QtComponent* c;
-        if (kind == BasicComponents::SWITCH)
+        if (kind == BasicComponents::QTCIRCUIT)
+        {
+            // Instances rebuild from the library by label, mirroring
+            // MainWindow::makeSubcircuit; a definition deleted or renamed
+            // after the copy is skipped; the wire loop tolerates nullptr.
+            const SubcircuitDef* def = library ? library->get(label) : nullptr;
+            if (!def)
+            {
+                built.append(nullptr);
+                skipped_definition = true;
+                continue;
+            }
+            c = new QtCircuit(*def);
+        }
+        else if (kind == BasicComponents::SWITCH)
             c = new QtSwitch(label);
         else if (kind == BasicComponents::LED)
             c = new QtLed(label);
@@ -424,7 +557,10 @@ void CircuitScene::paste()
         addComponent(c, QPointF(pos[0].toDouble(), pos[1].toDouble()) + offset);
 
         const int inputs = e["inputs"].toInt(int(c->inputPins().size()));
-        if (inputs != int(c->inputPins().size()))
+        // A subcircuit's pins come from its definition, never from the
+        // clipboard (mirrors CircuitSync::applyRemoteInputs).
+        if (inputs != int(c->inputPins().size()) &&
+            kind != BasicComponents::QTCIRCUIT)
             setInputCount(c, inputs);
         for (const QJsonValueConstRef& n : e["negated"].toArray())
             if (c->canNegateInputs() && n.toInt() < int(c->inputPins().size()))
@@ -452,6 +588,10 @@ void CircuitScene::paste()
     }
 
     undo_stk_.endMacro();
+
+    if (skipped_definition)
+        showSceneHint(*this,
+                      tr("Subcircuit missing from library; entry skipped"));
 }
 
 /*****************************************************************************
@@ -742,9 +882,10 @@ bool CircuitScene::doSetDefinition(QtCircuit* c, const SubcircuitDef& def)
 {
     if (!c || !c->rebuild(def))
         return false;
-    // rebuild() only queues the new inner gates; run them so pin states and
-    // wire colours follow
-    simulate();
+    // rebuild() only queues the new inner gates: AutoRun runs them right
+    // away so pin states and wire colours follow, Manual leaves the work
+    // queued for Step/Run
+    afterEdit();
     emit definitionChanged(c);
     emit componentChanged(c);
     return true;
@@ -864,7 +1005,8 @@ void CircuitScene::afterEdit()
  *****************************************************************************/
 void CircuitScene::refreshPins()
 {
-    settle();
+    // Redraw only: running the simulation here would defeat Manual mode's
+    // deferral (afterEdit calls this with work still queued).
     for (QtComponent* c : components())
         c->syncPins();
     update();
@@ -945,6 +1087,12 @@ void CircuitScene::resetSimulation()
 
     requeueAll();
     afterEdit();
+
+    // Zero the clock last: the passes above re-settle the reset itself, and
+    // Time 0 must be observable in every mode. Announce the zeroed clock
+    // afterwards, so the status bar never shows the pre-reset time.
+    p_scheduler_->resetTime();
+    emit simulationChanged();
 }
 
 

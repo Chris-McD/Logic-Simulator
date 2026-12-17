@@ -12,7 +12,7 @@ The code lives in five places:
 | `src/network/protocol.h/.cpp` | `proto::` | The binary messages and how they are encoded |
 | `src/network/server.h/.cpp` | `CircuitSyncServer` | Orders every edit, relays it, keeps a copy of the circuit for new joiners, hands out locks |
 | `src/network/client.h/.cpp` | `CircuitSyncClient` | One WebSocket to the server. Moves bytes; never looks inside them |
-| `src/ui/circuitsync/` | `CircuitSync` | Turns scene changes into ops, applies ops from others, resolves conflicts, sends cursors and selections |
+| `src/ui/circuitsync/` | `CircuitSync` | Turns scene changes into ops, applies ops from others, resolves conflicts, shares subcircuit library mutations, sends cursors and selections |
 | `src/ui/launchwindow/collabdialog/`, `src/ui/mainwindow/` | `CollabDialog`, `MainWindow` | The Host/Join window and starting/ending a session |
 
 `src/core/net.h` is **not** part of this. A `Net` there is a simulated wire
@@ -118,7 +118,7 @@ Cursor    := user:u16  visible:bool  x:i32  y:i32
 Select    := user:u16  nComps:u32  id:u64*  nWires:u32  (comp:u64 pin:u8)*
 ```
 
-* `version` is `proto::K_VERSION` (currently **4**). A message with any
+* `version` is `proto::K_VERSION` (currently **6**). A message with any
   other version is rejected, so **bump it whenever the format changes**.
 * Messages larger than `proto::K_MAX_MESSAGE_BYTES` (8 MiB) are refused by the socket
   before they are read.
@@ -162,6 +162,10 @@ always give the same circuit.
 | `SetSwitch` | `id on` | Set a switch on/off |
 | `SetFacing` | `id facing` | Set rotation (0..3, quarter turns clockwise from East) |
 | `SetInputs` | `id nIn negated` | Set input count and which inputs are inverted (bit *i* = input *i*) |
+| `SetDefinition` | `id def` | Replace one subcircuit instance's definition |
+| `LibrarySet` | `label def` | Add or replace a library definition named `label` |
+| `LibraryRename` | `label new_name` | Rename a library definition; a taken `new_name` is overwritten |
+| `LibraryDelete` | `label` | Forget a library definition |
 
 A wire is named by the **input pin it drives**, because an input has at
 most one driver. That is why `Connect` "replaces" and why `Select` lists
@@ -448,3 +452,88 @@ Things to check when two windows disagree:
 7. Add it to `operator<<(QDebug, const Op &)`.
 8. **Bump `proto::K_VERSION`**, so old and new builds refuse each other
    instead of misreading each other.
+
+---
+
+## 11. Subcircuit library sync
+
+The library of named subcircuits (the Circuits folder) lives on every
+machine, but its mutations travel with the session, so collaborators end
+up with the same entries.
+
+### The library ops
+
+Three more `OpType`s ride the `Ops` channel, so they inherit its
+ordering, acks and conflict keys for free:
+
+| `OpType` | Fields | Effect on the receiver |
+|----------|--------|--------|
+| `LibrarySet` | `label def` | Upsert the definition named `label` with the bytes in `def` |
+| `LibraryRename` | `label new_name` | Rename the definition; if `new_name` is taken it is overwritten (last-writer-wins) |
+| `LibraryDelete` | `label` | Forget the definition |
+
+Their conflict keys are keyed by `qHash` of the definition name: a new
+`Field::LIBRARY` in the component-id slot of the key (`proto::writes()`),
+so two definitions' conflicts stay apart and a pending local mutation
+protects the same name from an earlier-ordered remote one.
+
+`CircuitSync` applies them through its `SubcircuitLibrary`: every
+mutation goes through the library API, which fires `on_change`, so the
+Circuits dock refills through the existing refresh path. A `CircuitSync`
+without a library ignores them. The server keeps no library of its own
+to simulate with, but it tracks every ordered mutation in relay order —
+a `LibrarySet` upserts the definition it checked parses, a
+`LibraryRename` moves the tracked entry under the new name (the
+definition follows), a `LibraryDelete` forgets it — and relays all three
+unchanged.
+
+Who sends them: the code that initiates a library mutation, after the
+local mutation succeeded. The dock's rename and delete handlers in
+`MainWindow` call `CircuitSync::sendLibraryRename()` /
+`sendLibraryDelete()`; the definition fan-out command
+(`ApplySubcircuitEdit`, fed the scene's sync by `CircuitScene`) calls
+`CircuitSync::sendLibrarySet()` when its redo replaces the library
+entry. `MainWindow` hands `CircuitSync` the view's library, so remote
+ops land in the same entries the dock shows. Adding the ops bumped
+`K_VERSION` (section 10, step 8): an old peer would drop the whole
+batch, not just the unknown ops.
+
+### Replay on join and the session-start push
+
+The join snapshot ends with the tracked entries as `LibrarySet` ops,
+after the circuit ops, so a late joiner adopts the library the same way
+it adopts the circuit. The snapshot's `Reset` only clears the scene, so
+the upserts survive it, and an upsert never removes unknown names:
+peer-local entries are left alone. The replay reaches the joiner only,
+so existing peers see no churn.
+
+Library work predating a session is invisible to the server — the op
+queue drops while a client is not in a session — so the host pushes its
+whole library (every `definitions()` entry as a `LibrarySet`) right
+after its own session starts. Ordering converges either way: a push
+ordered before a join is in that joiner's snapshot; one ordered after
+is relayed live to the joiner, now registered.
+
+No new message type is involved: the snapshot stays a list of ops
+carrying existing op types, so the wire format does not change and
+`K_VERSION` stays (section 10, step 8 bumps it only for format
+changes).
+
+### Divergence policy
+
+Instance edits and library edits sync differently, and the two policies
+meet in the instance:
+
+* An **instance edit** is a per-instance `SetDefinition`. A peer applies
+  a remote one unconditionally — even over an instance that is locally
+  diverged — and marks the instance diverged, so the peer's own later
+  fan-outs keep what arrived.
+* A **definition fan-out** (`LibrarySet` plus one `SetDefinition` per
+  rebuilt instance, through the existing `definitionChanged` signal)
+  rebuilds the non-diverged instances of the name on each peer; there is
+  no separate instance-level protocol for it.
+* **Peers may temporarily disagree**: concurrent edits of the same
+  definition name, or a rename racing a delete of the same name, can
+  leave machines different — a rename is relative to the name it was
+  made under, so it cannot be re-ordered like a set. The next mutation
+  of the name converges them again.

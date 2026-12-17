@@ -13,8 +13,8 @@
  *  - acknowledges each batch to its author, which is how the author's
  *    conflict handling knows its edits have been ordered (circuitsync.h);
  *  - keeps its own copy of the circuit (just ids, kinds, positions, labels,
- *    facings and wires, no simulation) so it can send a snapshot to anyone who
- * joins;
+ *    facings and wires, no simulation) and tracks the library definitions
+ *    collaborators order, so it can send a snapshot to anyone who joins;
  *  - gives every collaborator a user id and relays presence (cursors and
  *    selections). It decides who gets a component or wire two people try to
  *    select at once: whoever's Select arrives first.
@@ -34,6 +34,7 @@
 #include <QWebSocket>
 #include <QWebSocketServer>
 #include <atomic>
+#include "core/subcircuit.h"
 #include "network/protocol.h"
 
 class CircuitSyncServer : public QObject
@@ -113,7 +114,8 @@ private:
     void releaseLocks(quint16 user);
 
     /****************************************************************************
-     * @brief The whole circuit as ops: Reset, then Add/Connect for everything
+     * @brief Everything a joiner needs as ops: Reset, then Add/Connect for
+     *        the circuit, then the tracked library entries as LibrarySet ops
      ****************************************************************************/
     [[nodiscard]] QList<proto::Op> snapshot() const;
 
@@ -129,6 +131,12 @@ private:
     QList<quint64> order_;     // ids, oldest first
     QHash<Pin, Pin> wires_;    // input pin -> output pin driving it
     bool has_circuit_ = false; // false until the host shares its circuit
+
+    // The library definitions ordered so far, by name, so a joiner's snapshot
+    // carries them (doc/networking.md, "Subcircuit library sync"). apply()
+    // keeps it in relay order; a rename moves an entry under its new name
+    // with the definition following
+    QHash<QString, SubcircuitDef> library_;
 
     // Presence
     QHash<QWebSocket*, quint16> user_ids_;

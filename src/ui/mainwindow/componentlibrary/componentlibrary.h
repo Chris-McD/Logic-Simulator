@@ -16,10 +16,12 @@
 #include <QIcon>
 #include <QWidget>
 #include <functional>
+#include <memory>
 #include "core/utils.h"
 
 QT_BEGIN_NAMESPACE
 class QLineEdit;
+class QMenu;
 class QTreeWidget;
 class QTreeWidgetItem;
 QT_END_NAMESPACE
@@ -34,6 +36,9 @@ QT_END_NAMESPACE
  * stays in one place. The Circuits folder lists the project's subcircuits
  * (setSubcircuits()); activating one emits subcircuitPlaceRequested() and
  * dragging one carries its name as ComponentLibrary::SUBCIRCUIT_MIME_TYPE.
+ * Right-clicking a Circuits entry offers Rename, Delete and Edit definition,
+ * announced by subcircuitRenameRequested(), subcircuitDeleteRequested() and
+ * subcircuitEditDefRequested().
  *****************************************************************************/
 class ComponentLibrary : public QWidget
 {
@@ -93,6 +98,34 @@ signals:
      * @param[in] name The subcircuit's name
      *************************************************************************/
     void subcircuitPlaceRequested(const QString& name);
+
+    /*************************************************************************
+     * @brief The user renamed a subcircuit through the entry's context menu
+     * @param[in] from The entry's previous name
+     * @param[in] to The name typed into the rename prompt
+     *************************************************************************/
+    void subcircuitRenameRequested(const QString& from, const QString& to);
+
+    /*************************************************************************
+     * @brief The user confirmed deleting a subcircuit through the entry's
+     *        context menu
+     * @param[in] name The subcircuit's name
+     *************************************************************************/
+    void subcircuitDeleteRequested(const QString& name);
+
+    /*************************************************************************
+     * @brief The user chose Edit definition on a subcircuit entry
+     * @param[in] name The subcircuit's name
+     *************************************************************************/
+    void subcircuitEditDefRequested(const QString& name);
+protected:
+    /*************************************************************************
+     * @brief Builds the context menu for a tree entry
+     * @param[in] item The entry the user right-clicked
+     * @return Menu with Rename / Delete / Edit definition for a subcircuit
+     *         entry, nullptr for anything else
+     *************************************************************************/
+    std::unique_ptr<QMenu> buildItemMenu(QTreeWidgetItem* item);
 private:
     /*************************************************************************
      * @brief Adds a folder (expanded) to the tree
@@ -109,6 +142,18 @@ private:
      * @brief Adds a subcircuit entry to the Circuits folder
      *************************************************************************/
     void addSubcircuit(const QString& name);
+
+    /*************************************************************************
+     * @brief Prompts for a new name, then announces the rename request
+     * @param[in] name The subcircuit's current name
+     *************************************************************************/
+    void renameFromMenu(const QString& name);
+
+    /*************************************************************************
+     * @brief Confirms the deletion, then announces the delete request
+     * @param[in] name The subcircuit's name
+     *************************************************************************/
+    void deleteFromMenu(const QString& name);
 
     /*************************************************************************
      * @brief Hides components (and empty folders) not matching the filter

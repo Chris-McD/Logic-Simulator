@@ -92,10 +92,11 @@ public:
      * @brief Fewest / most inputs this kind can have
      * @details
      * Equal for kinds with a fixed count (NOT, LED, controlled buffers);
-     * both 0 for a switch.
+     * both 0 for a switch. Virtual so a kind can pin its count (QtPort
+     * fixes it per direction); no other subclass overrides them.
      *************************************************************************/
-    [[nodiscard]] int minInputs() const;
-    [[nodiscard]] int maxInputs() const;
+    [[nodiscard]] virtual int minInputs() const;
+    [[nodiscard]] virtual int maxInputs() const;
 
     /*************************************************************************
      * @brief Changes how many input pins this component has
@@ -298,6 +299,15 @@ protected:
      *         rect when the label is empty
      */
     [[nodiscard]] QRectF labelRect(const QPointF& center) const;
+    /*
+     * @brief Rect covering the whole label text, seated above a body
+     * @param[in] body The body rect the label sits above, in item
+     *        coordinates
+     * @return Label rect with its bottom edge at body.top() and its
+     *         horizontal centre at body.center().x(), sized from the label
+     *         font metrics, or an empty rect when the label is empty
+     */
+    [[nodiscard]] QRectF labelRectAbove(const QRectF& body) const;
     void drawLabel(QPainter* p, const QRectF& r) const;
     /*
      * @brief Draws text in r that stays upright whatever the facing.
@@ -316,6 +326,12 @@ protected:
     QList<QtPin*> in_pins_;
     QList<QtPin*> out_pins_;
 private:
+    /*************************************************************************
+     * @brief The label text extent: font-metric width plus padding, and the
+     *        font height
+     *************************************************************************/
+    [[nodiscard]] QSizeF labelSize() const;
+
     // Nets are built BEFORE BasicComponent's constructor runs because it
     // registers this component as a driver of them there, and the slot index
     // it keeps (out_slots_) is private and can't be added to afterwards.

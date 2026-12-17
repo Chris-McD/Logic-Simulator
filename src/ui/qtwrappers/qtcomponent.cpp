@@ -420,17 +420,33 @@ QFont QtComponent::labelFont()
     return f;
 }
 
-QRectF QtComponent::labelRect(const QPointF& center) const
+QSizeF QtComponent::labelSize() const
 {
-    if (label_ == "")
-        return {};
     const QFontMetrics fm(labelFont());
     const QString text = QString::fromStdString(label_);
     // A little padding keeps glyph side bearings inside the rect.
     constexpr qreal PADDING = 8;
-    const qreal w = fm.horizontalAdvance(text) + PADDING;
     const qreal h = fm.height();
-    return {center.x() - w / 2, center.y() - h / 2, w, h};
+    return {fm.horizontalAdvance(text) + PADDING, h};
+}
+
+QRectF QtComponent::labelRect(const QPointF& center) const
+{
+    if (label_ == "")
+        return {};
+    const QSizeF s = labelSize();
+    return {center.x() - s.width() / 2, center.y() - s.height() / 2, s.width(),
+            s.height()};
+}
+
+QRectF QtComponent::labelRectAbove(const QRectF& body) const
+{
+    if (label_ == "")
+        return {};
+    const QSizeF s = labelSize();
+    // Bottom edge on the body top, horizontally centred on the body.
+    return {body.center().x() - s.width() / 2, body.top() - s.height(),
+            s.width(), s.height()};
 }
 
 void QtComponent::drawLabel(QPainter* p, const QRectF& r) const

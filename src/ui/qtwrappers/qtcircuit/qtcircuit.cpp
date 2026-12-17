@@ -314,10 +314,11 @@ QRectF QtCircuit::pinBounds() const
 QRectF QtCircuit::boundingRect() const
 {
     const QRectF pins = pinBounds();
-    // The name label is centred on the body but never resizes it: the
-    // bounding rect is the pin rect plus whatever label width it needs. The
-    // anchor matches paint(), which centres the name label on bodyRect().
-    const QRectF label = labelRect(bodyRect().center());
+    // The name label sits above the body but never resizes it: the
+    // bounding rect is the pin rect plus whatever label extent it needs.
+    // The anchor matches paint(), which seats the name label above
+    // bodyRect().
+    const QRectF label = labelRectAbove(bodyRect());
     return label.isEmpty() ? pins : pins.united(label);
 }
 
@@ -332,8 +333,9 @@ void QtCircuit::paint(QPainter* p, const QStyleOptionGraphicsItem*, QWidget*)
     drawSelection(p, outer);
     drawPinLabels(p);
     // The name label keeps issue #31's font-metric sizing so a long name is
-    // never clipped, centred on the body issue #32 seats the pins on.
-    drawLabel(p, labelRect(body.center()));
+    // never clipped, and seats above the body issue #32 seats the pins on so
+    // it clears the body and the pin labels.
+    drawLabel(p, labelRectAbove(body));
 }
 
 /*****************************************************************************

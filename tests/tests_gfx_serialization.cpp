@@ -33,6 +33,26 @@ static SubcircuitDef makeSerializedDef()
 }
 
 /****************************************************************************
+ * @brief A definition whose single component embeds another definition
+ ****************************************************************************/
+static SubcircuitDef makeNestedSerializedDef()
+{
+    SubcircuitDef inner = makeSerializedDef();
+    inner.name = "Inner";
+
+    SubcircuitDef def;
+    def.name = "Outer";
+    def.inputs = {{"A", 0, 10}};
+    def.outputs = {{"Y", 100, 10}};
+    def.components = {
+        {BasicComponents::QTCIRCUIT, "U1", 50, 10, State::OFF, 0}};
+    def.wires = {{{0, 0, true, false}, {0, 0, false, false}},
+                 {{0, 0, false, true}, {0, 0, true, true}}};
+    def.nested.push_back(inner);
+    return def;
+}
+
+/****************************************************************************
  * @brief Checks every stored field of two definitions
  ****************************************************************************/
 static void definitionsEqual(const SubcircuitDef& a, const SubcircuitDef& b)
@@ -60,7 +80,11 @@ static void definitionsEqual(const SubcircuitDef& a, const SubcircuitDef& b)
         REQUIRE(a.components()[i].x == b.components()[i].x);
         REQUIRE(a.components()[i].y == b.components()[i].y);
         REQUIRE(a.components()[i].state == b.components()[i].state);
+        REQUIRE(a.components()[i].nested == b.components()[i].nested);
     }
+    REQUIRE(a.nested().size() == b.nested().size());
+    for (std::size_t i = 0; i < a.nested().size(); ++i)
+        definitionsEqual(a.nested()[i], b.nested()[i]);
     REQUIRE(a.wires().size() == b.wires().size());
     for (std::size_t i = 0; i < a.wires().size(); ++i)
     {
@@ -227,6 +251,106 @@ TEST_CASE("SubcircuitDef JSON rejects malformed input")
     }
 }
 
+TEST_CASE("SubcircuitDef JSON round-trip with nested definitions")
+{
+    guiApp();
+    const SubcircuitDef original = makeNestedSerializedDef();
+
+    const QJsonObject json = subcircuitToJson(original);
+    CHECK(json.value("nested").isArray());
+    CHECK(json.value("nested").toArray().size() == 1);
+    CHECK(json.value("components")
+              .toArray()
+              .at(0)
+              .toObject()
+              .value("nested")
+              .toInt() == 0);
+    CHECK(json.value("components")
+              .toArray()
+              .at(0)
+              .toObject()
+              .value("kind")
+              .toString() == QString("QTCIRCUIT"));
+
+    const std::optional<SubcircuitDef> decoded = subcircuitFromJson(json);
+    REQUIRE(decoded.has_value());
+    if (decoded.has_value())
+    {
+        definitionsEqual(original, decoded.value());
+        CHECK(subcircuitToJson(decoded.value()) == json);
+    }
+}
+
+TEST_CASE("SubcircuitDef JSON rejects malformed nested input")
+{
+    guiApp();
+    const QJsonObject good = subcircuitToJson(makeNestedSerializedDef());
+
+    SECTION("component nested index is not an integer")
+    {
+        const QJsonObject bad = withComponentField(good, 0, "nested", "zero");
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+    SECTION("component nested index out of range")
+    {
+        const QJsonObject bad = withComponentField(good, 0, "nested", 3);
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+    SECTION("component nested index below -1")
+    {
+        const QJsonObject bad = withComponentField(good, 0, "nested", -2);
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+    SECTION("nested table is not an array")
+    {
+        QJsonObject bad = good;
+        bad.insert("nested", QJsonValue("nope"));
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+    SECTION("nested entry is not an object")
+    {
+        QJsonObject bad = good;
+        QJsonArray nested;
+        nested.append(QJsonValue(7));
+        bad.insert("nested", nested);
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+    SECTION("endpoint pin beyond the embedded instance's ports")
+    {
+        // Component 0 is the embedded instance; its definition has two
+        // inputs, so pin 2 has no port to bind to.
+        const QJsonObject bad = withEndpointField(good, 0, "to", "pin", 2);
+        CHECK_FALSE(subcircuitFromJson(bad).has_value());
+    }
+}
+
+TEST_CASE("SubcircuitDef JSON loads old format files unchanged")
+{
+    guiApp();
+    // Strip the nested keys: this is what files saved before the embedded
+    // nested format look like.
+    QJsonObject json = subcircuitToJson(makeSerializedDef());
+    json.remove("nested");
+    QJsonArray stripped;
+    for (const QJsonValueConstRef& value : json.value("components").toArray())
+    {
+        QJsonObject component = value.toObject();
+        component.remove("nested");
+        stripped.append(component);
+    }
+    json.insert("components", stripped);
+
+    const std::optional<SubcircuitDef> decoded = subcircuitFromJson(json);
+    REQUIRE(decoded.has_value());
+    if (decoded.has_value())
+    {
+        definitionsEqual(makeSerializedDef(), decoded.value());
+        CHECK(decoded->nested.empty());
+        for (const Subcircuit::ComponentDef& component : decoded->components)
+            CHECK(component.nested == -1);
+    }
+}
+
 TEST_CASE("subcircuit instance list JSON round-trip")
 {
     guiApp();
@@ -281,6 +405,40 @@ QList<QtCircuit*> circuitsIn(const CircuitScene& scene)
     return out;
 }
 } // namespace
+
+TEST_CASE("createSubcircuit embeds a selected subcircuit instance")
+{
+    guiApp();
+    CircuitScene scene("embed-instance");
+    auto* sw = new QtSwitch("S");
+    scene.doAddComponent(sw, QPointF(0, 0));
+    auto* inner = new QtCircuit(makeSerializedDef());
+    scene.doAddComponent(inner, QPointF(200, 0));
+    scene.doConnect(sw->outputPin(0), inner->inputPin(0));
+    REQUIRE(inner->inputPin(0)->wires().size() == 1);
+
+    scene.clearSelection();
+    sw->setSelected(true);
+    inner->setSelected(true);
+
+    const std::optional<SubcircuitDef> def = scene.createSubcircuit("Outer");
+    REQUIRE(def.has_value());
+    if (!def.has_value())
+        return;
+
+    CHECK(def->name == "Outer");
+    CHECK(def->inputs.size() == 1); // the switch became an input port
+    REQUIRE(def->components.size() == 1);
+    CHECK(def->components[0].kind == BasicComponents::QTCIRCUIT);
+    CHECK(def->components[0].nested == 0);
+    REQUIRE(def->nested.size() == 1);
+    definitionsEqual(def->nested[0], makeSerializedDef());
+
+    // The selection was replaced by one item carrying the embedded def.
+    const QList<QtCircuit*> circuits = circuitsIn(scene);
+    REQUIRE(circuits.size() == 1);
+    definitionsEqual(circuits[0]->definition(), def.value());
+}
 
 TEST_CASE("save: subcircuit instances and the library round-trip")
 {

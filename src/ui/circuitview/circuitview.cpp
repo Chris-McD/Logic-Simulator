@@ -16,51 +16,65 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMimeData>
+#include <QResizeEvent>
 #include <QScrollBar>
+#include <QShowEvent>
 #include <QWheelEvent>
 #include <QtMath>
+#include <algorithm>
+#include <cstddef>
+#include <vector>
+#include "ui/circuitview/navbreadcrumbs.h"
 #include "ui/mainwindow/componentlibrary/componentlibrary.h"
 #include "ui/qtwrappers/qtcircuit/qtcircuit.h"
+#include "ui/qtwrappers/qtport/qtport.h"
 #include "ui/qtwrappers/qtwrappers.h"
-#include "ui/subcircuit/subcircuiteditor.h"
+#include "ui/subcircuit/levelscene.h"
 #include "ui/subcircuit/subcircuitlibrary.h"
 
-/*****************************************************************************
- * @brief Applies an accepted editor result to one subcircuit instance
- * @param[in] circuit Instance to rebuild
- * @param[in] def Definition accepted by the editor
- * @return true when the definition was accepted and rebuilt
- * @details Goes through CircuitScene::doSetDefinition(), which re-runs the
- *          simulation so pin states and wire colours follow, and tells
- *          collaborators about the edit.
- *****************************************************************************/
-bool applySubcircuitEdit(QtCircuit* circuit, const SubcircuitDef& def)
+namespace
 {
-    if (!circuit)
-        return false;
-    // Through the scene, so collaborators get the edit too
-    if (auto* scene = qobject_cast<CircuitScene*>(circuit->scene()))
-        return scene->doSetDefinition(circuit, def);
-    return circuit->rebuild(def);
-}
+/*****************************************************************************
+ * @brief Seeds a freshly built level's input ports from the drilled instance
+ * @param[in] scene The level scene, built from the instance's definition
+ * @param[in] source The drilled instance carrying the parent-side values
+ * @details
+ * On entry the level shows the parent's CURRENT input state: each input
+ * port pairs with the instance's input pin of the same definition index
+ * (ascending net id, the order buildLevelScene added them) and is set() to
+ * that pin's net state -- QtPort is otherwise passive, set() is the only
+ * way onto its net. One settle then propagates the seeds through the
+ * level's interior. The instance's own scheduler is never touched, so
+ * pending parent edits stay pending.
+ *****************************************************************************/
+void seedLevelInputs(CircuitScene& scene, const QtCircuit& source)
+{
+    std::vector<QtPort*> inputs;
+    for (QGraphicsItem* item : scene.items())
+        if (auto* port = dynamic_cast<QtPort*>(item);
+            port != nullptr && port->direction() == QtPin::INPUT)
+            inputs.push_back(port);
+    std::sort(inputs.begin(), inputs.end(),
+              [](const QtPort* a, const QtPort* b) {
+                  return a->netId() < b->netId();
+              });
 
-/*****************************************************************************
- * @brief Opens the per-instance editor and applies an accepted result
- * @param[in] circuit Instance to edit; null does nothing
- * @details The dialog edits a private copy, so Cancel leaves the instance and
- *          the library untouched. Only this instance is rebuilt.
- *****************************************************************************/
-static void editSubcircuitInstance(QtCircuit* circuit)
-{
-    if (!circuit)
-        return;
-    SubcircuitEditor dialog(circuit->definition());
-    if (dialog.exec() == QDialog::Accepted)
-        applySubcircuitEdit(circuit, dialog.definition());
+    const std::size_t n =
+        std::min(inputs.size(), source.definition().inputs.size());
+    for (std::size_t i = 0; i < n; ++i)
+    {
+        const State value =
+            source.inputPin(static_cast<int>(i))->net()->get_state();
+        inputs[i]->set(value);
+    }
+
+    scene.simulate(); // propagate the seeds through the level's interior
 }
+} // namespace
 
 /*****************************************************************************
  * @brief CircuitView constructor, initializes the view with scene and parent
@@ -87,6 +101,202 @@ CircuitView::CircuitView(CircuitScene* scene, QWidget* parent)
     cursor_anim_.setInterval(16);
     connect(&cursor_anim_, &QTimer::timeout, this,
             &CircuitView::animateCursors);
+
+    // Breadcrumb trail, pinned to the viewport's top-left corner; hidden
+    // while the root scene shows.
+    p_crumbs_ = new NavBreadcrumbs(viewport());
+    p_crumbs_->move(0, 0);
+    p_crumbs_->hide();
+    connect(p_crumbs_, &NavBreadcrumbs::crumbClicked, this,
+            &CircuitView::onCrumbClicked);
+}
+
+// ===========================================================================
+// Drill-down navigation
+// ===========================================================================
+
+CircuitScene* CircuitView::currentScene() const
+{
+    return nav_stack_.empty() ? circuitscene_ : nav_stack_.top()->scene.get();
+}
+
+int CircuitView::navDepth() const
+{
+    return nav_stack_.depth();
+}
+
+/*****************************************************************************
+ * @brief Opens one instance's definition as a new drill-down level
+ * @param[in] instance The instance to drill into
+ *****************************************************************************/
+void CircuitView::pushInstance(QtCircuit* instance)
+{
+    if (!instance)
+        return;
+    pushLevel(instance->definition(), NavMode::INSTANCE, instance, {});
+}
+
+/*****************************************************************************
+ * @brief Opens a library definition as a new drill-down level
+ * @param[in] name Name of the definition to drill into
+ *****************************************************************************/
+void CircuitView::pushDefinition(const std::string& name)
+{
+    const SubcircuitDef* def = p_library_->get(name);
+    if (!def)
+        return;
+    pushLevel(*def, NavMode::DEFINITION, nullptr, name);
+}
+
+/*****************************************************************************
+ * @brief Builds a level from a definition and pushes it onto the stack
+ * @param[in] def Definition the level shows
+ * @param[in] mode Which side of the definition the level was opened from
+ * @param[in] source Drilled instance (Instance mode), null otherwise
+ * @param[in] lib_name Library definition name (Definition mode)
+ * @details
+ * The level scene inherits the outgoing scene's AutoRun state; an instance
+ * level is seeded with the source's current input values and settled on
+ * them. The view swaps to it and the breadcrumb trail and listeners follow.
+ *****************************************************************************/
+void CircuitView::pushLevel(const SubcircuitDef& def, NavMode mode,
+                            QtCircuit* source, const std::string& lib_name)
+{
+    auto level = std::make_unique<NavLevel>();
+    level->scene = buildLevelScene(def);
+    // Building the level records its items as undo commands; the build is
+    // not a user edit, so the level starts with a clean undo history.
+    level->scene->undoStack()->clear();
+    level->def = def;
+    level->mode = mode;
+    level->source = source;
+    level->lib_name = lib_name;
+    level->parent = nav_stack_.top();
+    level->scene->setAutoRun(currentScene()->autoRun());
+    // Instance entry: carry the parent's current input values into the
+    // level and settle it once on them; a definition entry has no source.
+    if (source)
+        seedLevelInputs(*level->scene, *source);
+    nav_stack_.push(std::move(level));
+
+    setScene(nav_stack_.top()->scene.get());
+    updateBreadcrumbs();
+    emit sceneChanged(currentScene());
+}
+
+/*****************************************************************************
+ * @brief Closes the top level, applying its edits (the Esc key)
+ *****************************************************************************/
+void CircuitView::popOneLevel()
+{
+    popTo(nav_stack_.depth() - 2);
+}
+
+/*****************************************************************************
+ * @brief Closes every level above keep, applying their edits as it goes
+ * @param[in] keep Index of the deepest level to keep; -1 for the root
+ * @details
+ * The exiting levels commit deepest first, so a level's edit lands on the
+ * source item of the level below before that level extracts. A nested exit
+ * commits straight into the parent scene's source item; the root-level exit
+ * records its task 03 command as ONE undo macro on the root stack.
+ *****************************************************************************/
+void CircuitView::popTo(int keep)
+{
+    const int depth = nav_stack_.depth();
+    if (keep >= depth - 1)
+        return; // nothing above the kept level
+
+    bool macro_open = false;
+    for (int i = depth - 1; i > keep; --i)
+    {
+        NavLevel* level = nav_stack_.at(i);
+        const SubcircuitDef extracted = extractLevelScene(*level->scene);
+        if (i == 0)
+        {
+            // Root-level exit: the task 03 command, as ONE undo macro.
+            if (!macro_open)
+            {
+                circuitscene_->undoStack()->beginMacro(tr("Exit subcircuit"));
+                macro_open = true;
+            }
+            if (level->mode == NavMode::INSTANCE)
+                circuitscene_->applyInstanceEdit(level->source, extracted);
+            else
+                circuitscene_->applyDefinitionEdit(level->lib_name, extracted,
+                                                   *p_library_);
+        }
+        else if (level->source)
+        {
+            // Nested exit: commit into the parent scene's source item.
+            level->source->rebuild(extracted);
+        }
+    }
+    if (macro_open)
+        circuitscene_->undoStack()->endMacro();
+
+    nav_stack_.truncate(keep);
+    setScene(keep >= 0 ? nav_stack_.at(keep)->scene.get() : circuitscene_);
+    updateBreadcrumbs();
+    emit sceneChanged(currentScene());
+}
+
+/*****************************************************************************
+ * @brief Rebuilds the breadcrumb trail and its visibility from the stack
+ * @details
+ * The root segment is "Project"; every level adds "Name (Inst.)" or
+ * "Name (Defn.)". The trail hides while the root scene shows.
+ *****************************************************************************/
+void CircuitView::updateBreadcrumbs()
+{
+    QStringList segments {tr("Project")};
+    for (int i = 0; i < nav_stack_.depth(); ++i)
+    {
+        const NavLevel* level = nav_stack_.at(i);
+        const bool defn = level->mode == NavMode::DEFINITION;
+        const std::string name =
+            defn
+                ? level->lib_name
+                : (level->source ? std::string(level->source->definition().name)
+                                 : std::string());
+        segments << QStringLiteral("%1 (%2)").arg(
+            QString::fromStdString(name), defn ? tr("Defn.") : tr("Inst."));
+    }
+    p_crumbs_->setSegments(segments);
+    // The view's first show re-centers the viewport's children, overriding
+    // the ctor's move(); re-pin the strip to the corner and keep it on top
+    // on every rebuild so it stays visible at the top-left at any depth.
+    p_crumbs_->move(0, 0);
+    p_crumbs_->raise();
+    p_crumbs_->setVisible(!nav_stack_.empty());
+}
+
+/*****************************************************************************
+ * @brief Closes every level above the clicked breadcrumb segment
+ * @param[in] index Index of the clicked segment (0 = root)
+ * @details
+ * Segment 0 is the root; segment k keeps the levels 0..k-1 open.
+ *****************************************************************************/
+void CircuitView::onCrumbClicked(int index)
+{
+    popTo(index - 1);
+}
+
+/*****************************************************************************
+ * @brief Key press: Esc closes one level while any level is open
+ * @param[in] e The key event
+ * @details
+ * At root level the key falls through to the view's own handling.
+ *****************************************************************************/
+void CircuitView::keyPressEvent(QKeyEvent* e)
+{
+    if (e->key() == Qt::Key_Escape && !nav_stack_.empty())
+    {
+        popOneLevel();
+        e->accept();
+        return;
+    }
+    QGraphicsView::keyPressEvent(e);
 }
 
 // ===========================================================================
@@ -199,7 +409,51 @@ bool CircuitView::viewportEvent(QEvent* e)
     return QGraphicsView::viewportEvent(e);
 }
 
-CircuitView::~CircuitView() = default;
+/*****************************************************************************
+ * @brief Show event: re-pin the breadcrumb strip to the viewport corner
+ * @param[in] e The show event
+ * @details
+ * The view's first show re-centers the viewport's children, overriding the
+ * ctor's pin, so the strip is re-pinned on every show.
+ *****************************************************************************/
+void CircuitView::showEvent(QShowEvent* e)
+{
+    QGraphicsView::showEvent(e);
+    p_crumbs_->move(0, 0);
+}
+
+/*****************************************************************************
+ * @brief Resize event: re-pin the breadcrumb strip to the viewport corner
+ * @param[in] e The resize event
+ *****************************************************************************/
+void CircuitView::resizeEvent(QResizeEvent* e)
+{
+    QGraphicsView::resizeEvent(e);
+    p_crumbs_->move(0, 0);
+}
+
+/*****************************************************************************
+ * @brief Viewport scroll: re-pin the breadcrumb strip after the scroll
+ * @param[in] dx Horizontal scroll delta
+ * @param[in] dy Vertical scroll delta
+ * @details
+ * Scrolling the viewport (Fit, middle-drag pan, scrollbar moves) carries
+ * its child widgets along, stranding the strip mid-canvas; the re-pin keeps
+ * it at the corner at any navigation depth.
+ *****************************************************************************/
+void CircuitView::scrollContentsBy(int dx, int dy)
+{
+    QGraphicsView::scrollContentsBy(dx, dy);
+    p_crumbs_->move(0, 0);
+}
+
+CircuitView::~CircuitView()
+{
+    // Detach the view before the drill-down levels — and the scenes they
+    // own — die with it, so the view never points at a destroyed scene.
+    setScene(nullptr);
+    nav_stack_.truncate(-1);
+}
 
 SubcircuitLibrary& CircuitView::library() const
 {
@@ -214,7 +468,10 @@ void CircuitView::createSubcircuitFromSelection(const QString& name)
 {
     if (name.isEmpty())
         return;
-    auto def = circuitscene_->createSubcircuit(name.toStdString());
+    // Collapse the ACTIVE scene's selection, matching the menu entry's
+    // visibility check: inside a level that is the level, with its own
+    // undo stack.
+    auto def = currentScene()->createSubcircuit(name.toStdString());
     if (def && p_library_->add(*def))
         emit subcircuitAdded(name);
 }
@@ -331,7 +588,8 @@ void CircuitView::wheelEvent(QWheelEvent* e)
  * @brief Builds the menu for an item under the cursor
  * @param[in] item Item found at the cursor position
  * @return Menu with Rename and Properties for a component, Create Subcircuit
- *         for a component selection
+ *         for a component selection, and the drill-down entries for a
+ *         subcircuit instance or a pin sitting on one
  *****************************************************************************/
 std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
 {
@@ -341,7 +599,9 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
     auto* comp = dynamic_cast<QtComponent*>(item);
 
     bool has_component_selection = false;
-    for (QGraphicsItem* selected : circuitscene_->selectedItems())
+    // The selection that matters is the ACTIVE scene's: the item under the
+    // cursor lives there, and a level's selection is invisible at the root.
+    for (QGraphicsItem* selected : currentScene()->selectedItems())
         if (dynamic_cast<QtComponent*>(selected))
         {
             has_component_selection = true;
@@ -359,6 +619,23 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
     if (has_component_selection || (comp && comp->isSelected()))
         connect(menu->addAction(tr("Create Subcircuit")), &QAction::triggered,
                 this, &CircuitView::createFromContext);
+
+    // A pin sits on top of its parent item; the edit entries serve both.
+    auto* circuit = dynamic_cast<QtCircuit*>(item);
+    if (!circuit)
+        circuit = dynamic_cast<QtCircuit*>(item->parentItem());
+    if (circuit)
+    {
+        connect(menu->addAction(tr("Edit instance")), &QAction::triggered, this,
+                [this, circuit] { pushInstance(circuit); });
+        // The definition entry needs the name to resolve in the library,
+        // and only at the root: inside a level the item is embedded, and a
+        // Definition push there would drop the level's edits on exit.
+        const std::string def_name = circuit->definition().name;
+        if (navDepth() == 0 && p_library_->contains(def_name))
+            connect(menu->addAction(tr("Edit definition")), &QAction::triggered,
+                    this, [this, def_name] { pushDefinition(def_name); });
+    }
     return menu;
 }
 
@@ -367,9 +644,9 @@ std::unique_ptr<QMenu> CircuitView::buildContextMenu(QGraphicsItem* item)
  * @param[in] event The context menu event
  * @details
  * Blank space under the cursor gets no options. Rename and Properties act on
- * the component under the cursor. Create Subcircuit collapses the selection
- * and registers the extracted definition; Edit Subcircuit opens the instance
- * editor.
+ * the component under the cursor; Create Subcircuit collapses the selection
+ * and registers the extracted definition; Edit instance and Edit definition
+ * open the drill-down levels.
  *****************************************************************************/
 void CircuitView::contextMenuEvent(QContextMenuEvent* event)
 {
@@ -377,19 +654,7 @@ void CircuitView::contextMenuEvent(QContextMenuEvent* event)
     if (!item)
         return;
 
-    std::unique_ptr<QMenu> menu = buildContextMenu(item);
-    // A pin sits on top of its parent item; offer the editor for both.
-    auto* circuit = dynamic_cast<QtCircuit*>(item);
-    if (!circuit)
-        circuit = dynamic_cast<QtCircuit*>(item->parentItem());
-
-    QAction* edit_action = nullptr;
-    if (circuit)
-        edit_action = menu->addAction(tr("Edit Subcircuit"));
-
-    QAction* chosen = menu->exec(event->globalPos());
-    if (edit_action && chosen == edit_action)
-        editSubcircuitInstance(circuit);
+    buildContextMenu(item)->exec(event->globalPos());
 }
 
 /*****************************************************************************

@@ -112,6 +112,7 @@ add_executable(tests_gfx
     src/ui/subcircuit/subcircuit-json.cpp
     src/network/
     tests/tests_gfx_controls.cpp
+    tests/tests_gfx_drilldown.cpp
     tests/tests_gfx_geometry.cpp
     tests/tests_gfx_interaction.cpp
     tests/tests_gfx_render.cpp

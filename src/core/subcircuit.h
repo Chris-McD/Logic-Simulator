@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <set>
 #include <string>
@@ -79,6 +80,7 @@ public:
         std::string label;        ///< Label copied from the source gate
         double x = 0, y = 0;      ///< Position of the source gate
         State state = State::OFF; ///< Starting state of the source gate
+        int nested = -1;          ///< Index into nested, or -1 for a plain gate
     };
 
     /************************************************************************
@@ -128,11 +130,22 @@ public:
     ValueField<std::vector<Pin>> inputs, outputs; ///< Ordered ports
     ValueField<std::vector<ComponentDef>> components; ///< Internal gates
     ValueField<std::vector<Wire>> wires; ///< Internal and port-to-gate links
+    ValueField<std::vector<Subcircuit>> nested; ///< Embedded definitions
+
+    /************************************************************************
+     * @brief Looks up the definition embedded behind a selected component
+     * @return The definition to embed, or nullptr to keep the component a
+     *         plain gate
+     ************************************************************************/
+    using NestedProvider = std::function<const Subcircuit*(BasicComponent*)>;
 
     /************************************************************************
      * @brief Extracts a definition and its boundary wires from a selection
      * @param[in] selected Components with their drawn positions
      * @param[in] name Name of the new definition
+     * @param[in] nested_provider Optional lookup of embedded definitions;
+     *            when it returns a definition for a selected component, that
+     *            component becomes an embedded instance instead of a stub
      * @return The definition plus the wires crossing its boundary
      * @details
      * Selected switches become input pins and selected LEDs become output
@@ -142,7 +155,8 @@ public:
      * components produce BoundaryWires so the caller can reconnect them.
      ************************************************************************/
     static Extraction extract(const std::vector<SelectedComponent>& selected,
-                              std::string name);
+                              std::string name,
+                              const NestedProvider& nested_provider = nullptr);
 
     /************************************************************************
      * @brief Builds a fresh instance of this definition inside target
@@ -164,6 +178,21 @@ public:
      ************************************************************************/
     [[nodiscard]] Subcircuit clone() const { return *this; }
 private:
+    /************************************************************************
+     * @brief Deepest nesting chain instantiate() accepts
+     ************************************************************************/
+    static constexpr int K_MAX_NESTING_DEPTH = 32;
+
+    /************************************************************************
+     * @brief Builds a fresh instance at a given nesting depth
+     * @details Same as the public instantiate(), plus a depth counter:
+     * embedded definitions are instantiated recursively into the same
+     * target, and a chain deeper than K_MAX_NESTING_DEPTH is rejected.
+     ************************************************************************/
+    void instantiate(std::vector<Component*> in_nets,
+                     std::vector<Component*> out_nets, Circuit& target,
+                     int depth) const;
+
     /************************************************************************
      * @brief Comparable identity of an endpoint, for grouping wire ends
      ************************************************************************/
@@ -391,7 +420,8 @@ inline void Subcircuit::captureBoundary(Extraction& result, Component* outside,
  * @brief Extracts a definition from a selection
  ****************************************************************************/
 inline Subcircuit::Extraction Subcircuit::extract(
-    const std::vector<SelectedComponent>& selected, std::string name)
+    const std::vector<SelectedComponent>& selected, std::string name,
+    const Subcircuit::NestedProvider& nested_provider)
 {
     Extraction result;
     Subcircuit& def = result.def;
@@ -445,6 +475,15 @@ inline Subcircuit::Extraction Subcircuit::extract(
         sub.x = sc.x;
         sub.y = sc.y;
         sub.state = bc->state();
+        if (nested_provider)
+        {
+            const Subcircuit* embedded = nested_provider(bc);
+            if (embedded)
+            {
+                sub.nested = static_cast<int>(def.nested.size());
+                def.nested.push_back(*embedded);
+            }
+        }
         comp_index[bc] = static_cast<int>(def.components.size());
         def.components.push_back(sub);
     }
@@ -519,6 +558,19 @@ inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
                                     std::vector<Component*> out_nets,
                                     Circuit& target) const
 {
+    instantiate(std::move(in_nets), std::move(out_nets), target, 0);
+}
+
+/****************************************************************************
+ * @brief Builds a fresh instance at a given nesting depth
+ ****************************************************************************/
+inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
+                                    std::vector<Component*> out_nets,
+                                    Circuit& target, int depth) const
+{
+    if (depth > K_MAX_NESTING_DEPTH)
+        throw InvalidArgumentError();
+
     const Subcircuit def = clone();
 
     NodeBuilder nodes;
@@ -529,9 +581,19 @@ inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
     std::vector<int> n_in(def.components.size()), n_out(def.components.size());
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
-        auto counts = pinCounts(def.components[j].kind);
-        n_in[j] = counts.first;
-        n_out[j] = counts.second;
+        if (def.components[j].nested >= 0)
+        {
+            // An embedded instance has exactly the ports of its definition.
+            const Subcircuit& embedded = def.nested[def.components[j].nested];
+            n_in[j] = static_cast<int>(embedded.inputs.size());
+            n_out[j] = static_cast<int>(embedded.outputs.size());
+        }
+        else
+        {
+            auto counts = pinCounts(def.components[j].kind);
+            n_in[j] = counts.first;
+            n_out[j] = counts.second;
+        }
     }
     for (const auto& group : groups)
         for (const Endpoint& e : group.second)
@@ -539,6 +601,8 @@ inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
             if (e.isSubPin || e.component < 0 ||
                 e.component >= static_cast<int>(def.components.size()))
                 continue;
+            if (def.components[e.component].nested >= 0)
+                continue; // embedded ports are fixed by the definition
             if (e.isOutput)
                 n_out[e.component] = std::max(n_out[e.component], e.pin + 1);
             else
@@ -605,6 +669,14 @@ inline void Subcircuit::instantiate(std::vector<Component*> in_nets,
     for (int j = 0; j < static_cast<int>(def.components.size()); ++j)
     {
         const ComponentDef& s = def.components[j];
+        if (s.nested >= 0)
+        {
+            // The embedded instance's ports are the nets the group loop just
+            // bound; its definition is instantiated into the same target.
+            def.nested[s.nested].instantiate(ins[j], outs[j], target,
+                                             depth + 1);
+            continue;
+        }
         target.add(ins[j], outs[j], s.label, s.kind, s.state);
     }
 }
@@ -622,9 +694,10 @@ using Extraction = Subcircuit::Extraction;
  * @brief Extracts a definition (compatibility wrapper)
  ****************************************************************************/
 inline Extraction extract_definition(
-    const std::vector<SelectedComponent>& selected, std::string name)
+    const std::vector<SelectedComponent>& selected, std::string name,
+    const Subcircuit::NestedProvider& nested_provider = nullptr)
 {
-    return Subcircuit::extract(selected, std::move(name));
+    return Subcircuit::extract(selected, std::move(name), nested_provider);
 }
 
 /****************************************************************************

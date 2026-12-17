@@ -57,6 +57,19 @@ public:
     explicit PropertiesPanel(CircuitScene* scene, QWidget* parent = nullptr);
 
     /*************************************************************************
+     * @brief Rebinds the panel to another scene
+     * @param[in] scene Scene whose selection is shown and edited
+     * @details
+     * Drops the subscriptions to the previous scene and follows the new
+     * one's selection, component changes and undo stack, then refreshes.
+     * Used when the view drills into or out of a level. The previous scene
+     * may already be destroyed (a popped level is gone before the rebind
+     * fires), so the subscriptions are dropped through their connection
+     * handles, never by dereferencing the scene pointer.
+     *************************************************************************/
+    void setScene(CircuitScene* scene);
+
+    /*************************************************************************
      * @brief Puts keyboard focus in the label field, selecting its text
      *************************************************************************/
     void focusLabel();
@@ -71,6 +84,12 @@ private:
      * @brief Queues one refresh() for the next event loop pass
      *************************************************************************/
     void scheduleRefresh();
+
+    /*************************************************************************
+     * @brief Subscribes to the current scene's selection, component changes
+     *        and undo stack
+     *************************************************************************/
+    void followScene();
 
     /*************************************************************************
      * @brief The single selected component, or nullptr if the selection is
@@ -98,6 +117,11 @@ private:
     CircuitScene* scene_;
     QtComponent* shown_ = nullptr; // component in the widgets, may be stale
     bool refresh_queued_ = false;
+
+    // Subscriptions to the current scene, dropped and re-made by setScene().
+    QMetaObject::Connection selection_conn_;
+    QMetaObject::Connection component_conn_;
+    QMetaObject::Connection undo_conn_;
 
     QStackedWidget* stack_;
     QLabel* empty_text_; // page 0: nothing / several selected
