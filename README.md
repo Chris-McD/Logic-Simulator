@@ -195,6 +195,8 @@ The UI layer stays deliberately thin: `CircuitScene : Circuit` and
 `QtComponent : BasicComponent` derive directly from core types to reuse the
 simulation logic, adding only Qt graphics behaviour on top.
 
+Full documentation: https://chris-mcd.github.io/Logic-Simulator/
+
 ## Links
 
 - [Collaboration networking](doc/networking.md) — how real-time editing works
